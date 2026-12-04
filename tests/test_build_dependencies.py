@@ -59,11 +59,11 @@ def test_download_verifies_caches_and_repairs_extracted_files_without_network(de
         Set-Content -LiteralPath (Join-Path $first.Directory 'mpv/libmpv-2.dll') -Value 'damaged'
         $second = Get-VerifiedDependency -Name libmpv -Root $env:TEST_ROOT
         if ($first.Directory -ne $second.Directory) { throw 'Cache identity changed' }
-        & (Join-Path $env:TEST_ROOT 'setup-playback.ps1') -NoProxy
+        & (Join-Path $env:TEST_ROOT 'setup-playback.ps1')
         $installed = Join-Path $env:TEST_ROOT 'runtime/mpv/libmpv-2.dll'
         $inUse = [System.IO.File]::Open($installed, 'Open', 'Read', 'Read')
         try {
-            & (Join-Path $env:TEST_ROOT 'setup-playback.ps1') -NoProxy
+            & (Join-Path $env:TEST_ROOT 'setup-playback.ps1')
         } finally { $inUse.Dispose() }
     """)
     assert result.returncode == 0, result.stderr
@@ -81,7 +81,7 @@ def test_bad_archive_fails_before_installing_and_cleans_partial_download(depende
         (cache / archive.name).write_bytes(b"corrupt cached archive")
     else:
         archive.write_bytes(b"corrupt download")
-    result = run(dependency, "& (Join-Path $env:TEST_ROOT 'setup-playback.ps1') -NoProxy")
+    result = run(dependency, "& (Join-Path $env:TEST_ROOT 'setup-playback.ps1')")
     assert result.returncode != 0 and "checksum mismatch" in result.stderr
     assert not (root / "runtime/mpv").exists()
     assert not list((root / "cache/dependencies").glob("*.partial"))
@@ -102,7 +102,7 @@ def test_required_files_are_verified_before_runtime_installation(dependency, pro
     else:
         files["../../outside.dll"] = "0" * 64
     (root / "packaging/dependencies.json").write_text(json.dumps(manifest), encoding="utf-8")
-    result = run(dependency, "& (Join-Path $env:TEST_ROOT 'setup-playback.ps1') -NoProxy")
+    result = run(dependency, "& (Join-Path $env:TEST_ROOT 'setup-playback.ps1')")
     assert result.returncode != 0
     assert "checksum mismatch" in result.stderr or "escapes extraction directory" in result.stderr
     assert not (root / "runtime/mpv").exists()

@@ -72,7 +72,7 @@ jobs:
         run: ./packaging/read-release-notes.ps1 -Tag $env:RELEASE_TAG -OutputPath "$env:RUNNER_TEMP/release-notes.md"
       - name: Build portable ZIP
         shell: pwsh
-        run: ./packaging/build-release.ps1 -NoProxy
+        run: ./packaging/build-release.ps1
       - name: Name ZIP for release
         shell: pwsh
         run: Rename-Item -LiteralPath ./build/DFSorter-Windows-x64.zip -NewName "DFSorter-$env:RELEASE_TAG-Windows-x64.zip"
