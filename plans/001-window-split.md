@@ -130,5 +130,7 @@ Scope adjustment (owner, 2026-12-06): Expand P1 to meet both structural targets.
 
 - S6: Five focused offscreen checks for Browse state, Export entry, Config discard and page switching.
 
+- S7-A: 2 focused dark offscreen cases passed.
+
 ## Review
 <!-- Reviewer only: appends "### R<N> — YYYY-MM-DD" sections. Findings are R<N>-A, R<N>-B, …; the executor answers them under "### Response to R<N>" above this section. -->

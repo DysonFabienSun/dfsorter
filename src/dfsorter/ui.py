@@ -87,6 +87,7 @@ from .config_editor import ConfigEditor
 from .config_store import GameFile
 from .deletion import delete_reviewed, preview
 from .deletion_dialog import DeletionDialog
+from .editing import EditingPage
 from .folder_assignment import assignment_summary, validate_assignment
 from .folder_controller import FolderController
 from .history import EditHistory
@@ -550,6 +551,7 @@ class BlockedCloseBell:
 class Window(QMainWindow):
     def __init__(self, root=ROOT):
         super().__init__()
+        self.editing_page = EditingPage(self)
         self.named_value_registration = None
         self.suppressed_named_values = set()
         self.named_value_additions = Counter()
@@ -1706,20 +1708,10 @@ class Window(QMainWindow):
         return self.effective_snapshot()[1]
 
     def editing_history(self):
-        return self.atomic_edit.edits if self.atomic_edit else self.editing_histories[self.current_id]
+        return self.editing_page.editing_history()
 
     def editing_state(self, clip_id, atomic=None):
-        snapshot = atomic.draft if atomic else self.catalogue.snapshot(clip_id)
-        fields = (
-            "clip_id", "game", "triage", "rating", "tag", "mainline", "description",
-            "metadata", "in_ms", "out_ms",
-        )
-        return deepcopy({
-            "snapshot": ({key: snapshot[0][key] for key in fields}, snapshot[1]),
-            "pending": (self.pending_in, self.pending_out)
-            if clip_id == self.current_id else (None, None),
-            "history": atomic.history if atomic else self.history[clip_id],
-        })
+        return self.editing_page.editing_state(clip_id, atomic)
 
     def show_clip_context_menu(self, position):
         item = self.library.itemAt(position)
@@ -1772,120 +1764,28 @@ class Window(QMainWindow):
             QMessageBox.warning(self, "Open file location", str(error))
 
     def start_atomic_edit(self, clip_id, origin=None):
-        if self.atomic_edit:
-            return
-        if not self.ensure_range_complete():
-            return
-        if self.current_panel == "Export":
-            self.workspace.remember()
-        baseline = self.catalogue.snapshot(clip_id)
-        baseline[1].sort()
-        self.atomic_edit = AtomicEditState(
-            clip_id,
-            origin or self.current_panel,
-            baseline,
-            deepcopy(baseline),
-            (
-                self.library.horizontalScrollBar().value(),
-                self.library.verticalScrollBar().value(),
-            ),
-        )
-        self.atomic_edit.history = deepcopy(self.history[clip_id])
-        self.current_id = clip_id
-        self.panel("Editing")
+        return self.editing_page.start_atomic_edit(clip_id, origin)
 
     def atomic_changed(self):
-        return bool(
-            self.atomic_edit
-            and (self.atomic_edit.draft != self.atomic_edit.baseline or self.has_pending_range())
-        )
+        return self.editing_page.atomic_changed()
 
     def can_save_atomic(self):
-        return (
-            self.atomic_changed()
-            and not self.command.text()
-            and not self.has_pending_range()
-        )
+        return self.editing_page.can_save_atomic()
 
     def save_atomic_edit(self):
-        if not self.atomic_edit:
-            return False
-        if self.command.text():
-            self.error("Submit the command with Enter before saving.")
-            return False
-        if not self.ensure_range_complete():
-            return False
-        if not self.atomic_changed():
-            return False
-        try:
-            state = self.atomic_edit
-            self.catalogue.commit_snapshot(state.baseline, state.draft)
-            history = self.editing_histories[state.clip_id]
-            if state.edits.undo_stack:
-                previous = history.pending()
-                if previous and previous.after != state.edits.undo_stack[0].before:
-                    history.undo_stack.clear()
-                history.undo_stack.extend(state.edits.undo_stack)
-                history.redo_stack = state.edits.redo_stack
-            self.history[state.clip_id] = deepcopy(state.history)
-            self.atomic_edit = None
-            self.current_id = None
-            self.return_from_atomic_edit(state.origin, state.clip_id, state.scroll_position)
-            return True
-        except ValueError as error:
-            self.error(error)
-            return False
+        return self.editing_page.save_atomic_edit()
 
     def discard_atomic_edit(self):
-        if not self.atomic_edit:
-            return None
-        origin = self.atomic_edit.origin
-        self.command.clear()
-        self.atomic_edit = None
-        self.current_id = None
-        self.reset_pending_range()
-        return origin
+        return self.editing_page.discard_atomic_edit()
 
     def confirm_revert_atomic(self):
-        if not self.atomic_edit:
-            return True
-        dialog = QMessageBox(self)
-        dialog.setWindowTitle("Discard single-clip changes?")
-        dialog.setText("Discard all staged changes and leave single-clip Editing?")
-        discard = dialog.addButton("Discard changes", QMessageBox.ButtonRole.DestructiveRole)
-        cancel = dialog.addButton(QMessageBox.StandardButton.Cancel)
-        dialog.setDefaultButton(cancel)
-        dialog.exec()
-        return dialog.clickedButton() is discard
+        return self.editing_page.confirm_revert_atomic()
 
     def revert_atomic_edit(self):
-        if not self.atomic_edit:
-            return
-        if (self.atomic_changed() or self.command.text()) and not self.confirm_revert_atomic():
-            return
-        clip_id = self.atomic_edit.clip_id
-        scroll_position = self.atomic_edit.scroll_position
-        origin = self.discard_atomic_edit()
-        self.return_from_atomic_edit(origin, clip_id, scroll_position)
+        return self.editing_page.revert_atomic_edit()
 
     def return_from_atomic_edit(self, origin, clip_id, scroll_position):
-        if origin == "Browse":
-            self.browse_id = clip_id
-            self.browse_selected_id = clip_id
-        self.panel(origin)
-        if self.current_panel != origin or origin not in {"Home", "Browse"}:
-            return
-        for index in range(self.library.count()):
-            item = self.library.item(index)
-            if item.data(Qt.ItemDataRole.UserRole) != clip_id:
-                continue
-            self.library.blockSignals(True)
-            self.library.clearSelection()
-            self.library.setCurrentItem(item)
-            item.setSelected(True)
-            self.library.blockSignals(False)
-            break
-        QTimer.singleShot(0, lambda: self.restore_library_scroll(scroll_position))
+        return self.editing_page.return_from_atomic_edit(origin, clip_id, scroll_position)
 
     def restore_library_scroll(self, position):
         horizontal, vertical = position
