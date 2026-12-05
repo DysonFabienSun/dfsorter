@@ -3432,266 +3432,34 @@ class Window(QMainWindow):
         return self.export_player if self.current_panel == "Export" else self.player
 
     def remember_draft(self, text):
-        self.completed_session_armed = False
-        self.cancel_named_value_registration()
-        self.named_value_error = ""
-        self.restored_command = None
-        self.command_submitted_error = False
-        self.command_submitted_navigation = False
-        self.command_saved_timer.stop()
-        self.command_error.clear()
-        self.command_error.hide()
-        if text:
-            self.submit_resume = False
-        if self.current_id:
-            if not self.atomic_edit:
-                self.drafts[self.current_id] = text
-            clip = self.effective_clip()
-            self.render_field_reminder(clip, self.registry.game(clip["game"]))
-        self.update_command_state()
-        if self.atomic_edit:
-            self.atomic_save_button.setEnabled(self.can_save_atomic())
+        return self.editing_page.remember_draft(text)
 
     def editing_paused(self):
-        return (
-            self.current_panel == "Editing"
-            and self.current_id is not None
-            and not self.player.awaiting_frame
-            and self.player.media.duration() > 0
-            and self.player.media.mediaStatus() != QMediaPlayer.MediaStatus.InvalidMedia
-            and self.player.media.playbackState() == QMediaPlayer.PlaybackState.PausedState
-        )
+        return self.editing_page.editing_paused()
 
     def command_focus_changed(self, old, new):
-        if hasattr(self, "config_editor"):
-            self.config_editor.break_history_group()
-        if old is self.command and new is not self.command:
-            self.cancel_named_value_registration()
-            self.submit_resume = False
-            self.command_submitted_navigation = False
-        self.update_command_state()
+        return self.editing_page.command_focus_changed(old, new)
 
     def command_playback_changed(self, state):
-        self.submit_resume = False
-        self.update_command_state()
+        return self.editing_page.command_playback_changed(state)
 
     def update_command_state(self):
-        clip = self.effective_clip() if self.current_id else None
-        game = self.registry.game(clip["game"]) if clip else None
-        mainline_only = bool(clip and (game is None or not game.fields))
-        self.command_mode.setVisible(mainline_only and self.current_panel == "Editing")
-        self.command_mode.setText(
-            "MAINLINE ONLY · " + ("No configured game" if game is None else "No game fields")
-            + " · Description: -- mainline -- description"
-        )
-        self.command.setPlaceholderText(
-            "Enter mainline, or -- mainline -- description" if mainline_only else
-            game.command_example if game and game.command_example else "Enter clip metadata…"
-        )
-        if self.command.property("mainlineOnly") != mainline_only:
-            self.command.setProperty("mainlineOnly", mainline_only)
-            self.command.style().unpolish(self.command)
-            self.command.style().polish(self.command)
-            self.command.update()
-        registration = self.named_value_registration
-        if registration and (
-            self.current_panel != "Editing" or not clip
-            or registration["clip_id"] != self.current_id
-            or registration["game"] != clip["game"]
-        ):
-            self.cancel_named_value_registration()
-        self.command.set_ghost_context(
-            self.settings.get("ghost_autocomplete_enabled", True),
-            self.registry.game(clip["game"]) if clip else None,
-        )
-        focus = QApplication.focusWidget()
-        state = "review"
-        if self.current_panel == "Editing":
-            if focus is self.command:
-                state = "resume" if self.submit_resume and self.editing_paused() else "input"
-            elif (
-                self.editing_paused()
-                and self.settings.get("paused_typing_enabled", True)
-                and not isinstance(focus, (QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox))
-                and not QApplication.activeModalWidget()
-                and not QApplication.activePopupWidget()
-            ):
-                state = "paused"
-        if self.command.property("commandState") != state:
-            self.command.setProperty("commandState", state)
-        validation, message, patch = "empty", "", {}
-        if self.current_id:
-            clip = self.effective_clip()
-            result, validation, message = preview_command_details(
-                self.command.text(),
-                clip["game"],
-                self.registry,
-                submitted=self.command_submitted_error,
-                existing_metadata=clip["metadata"],
-            )
-            patch = result.patch
-        rating = (
-            patch.get("rating")
-            if validation == "valid" and self.current_panel == "Editing"
-            else None
-        )
-        if self.rating.command_preview != rating:
-            self.rating.command_preview = rating
-            self.rating.update()
-        self.rating_clear.setEnabled(rating is None)
-        self.rating_clear.setIcon(icon("x" if rating is None else "clock"))
-        self.rating_clear.setToolTip(
-            "Clear rating" if rating is None else "Rating pending · press Enter"
-        )
-        self.rating_clear.setAccessibleName("Clear rating" if rating is None else "Rating pending")
-        feedback = html.escape(message)
-        if validation == "valid" and patch.get("tag"):
-            candidate = patch["tag"]
-            known = self.catalogue.tag_exists(candidate)
-            label = "Known tag" if known else "New tag"
-            label_color = COLORS["text_secondary" if known else "accent_default"]
-            feedback = (
-                f'<span style="color:{COLORS["text_primary"]}; font-weight:600">'
-                f'[{html.escape(candidate)}]</span> '
-                f'<span style="color:{label_color}">{label}</span>'
-            )
-        if validation == "empty":
-            if self.command_saved_timer.isActive():
-                validation, message = "saved", "Saved"
-            if state == "resume":
-                message = "Saved · Space to resume"
-            elif state == "paused" and not message:
-                message = "Type to enter commands"
-            feedback = html.escape(message)
-        if self.range_block_message:
-            validation = "invalid"
-            feedback = html.escape(self.range_block_message)
-        if self.named_value_registration:
-            candidate = self.named_value_registration["candidate"]
-            feedback = (
-                f'New {html.escape(candidate.field.replace("_", " "))}: '
-                f'<u>{html.escape(candidate.value)}</u> · Tab to finalize · Enter to cancel'
-            )
-        elif validation == "valid" and self.current_panel == "Editing":
-            candidate = self.named_value_candidate(result, clip)
-            if candidate:
-                feedback += (
-                    ' · <b>Tab to add '
-                    f'<u>{html.escape(candidate.value)}</u> to '
-                    f'{html.escape(clip["game"])} config</b>'
-                )
-        if self.named_value_error:
-            feedback += f' · {html.escape(self.named_value_error)}'
-        self.command_feedback.setText(feedback)
-        if self.command.property("validationState") != validation:
-            self.command.setProperty("validationState", validation)
-            self.command.style().unpolish(self.command)
-            self.command.style().polish(self.command)
-            self.command.update()
+        return self.editing_page.update_command_state()
 
     def named_value_candidate(self, result, clip):
-        if not clip or not self.command.hasFocus() or self.command.hasSelectedText():
-            return None
-        game = self.registry.game(clip["game"])
-        if game is None:
-            return None
-        cursor = self.command.cursorPosition()
-        for candidate in result.freeform_values:
-            identity = (game.name, candidate.field, candidate.value.casefold())
-            resolved = game.values.get(candidate.value.casefold())
-            if (
-                identity not in self.suppressed_named_values
-                and not (candidate.start <= cursor <= candidate.end)
-                and not (resolved and resolved[0] == candidate.field)
-            ):
-                return candidate
-        return None
+        return self.editing_page.named_value_candidate(result, clip)
 
     def cancel_named_value_registration(self):
-        registration = self.named_value_registration
-        if registration:
-            candidate = registration["candidate"]
-            self.suppressed_named_values.add(
-                (registration["game"], candidate.field, candidate.value.casefold())
-            )
-            self.named_value_registration = None
-            self.named_value_error = ""
+        return self.editing_page.cancel_named_value_registration()
 
     def command_registration_changed(self, *_):
-        self.cancel_named_value_registration()
-        self.named_value_error = ""
-        self.update_command_state()
+        return self.editing_page.command_registration_changed(*_)
 
     def register_named_value(self):
-        if self.named_value_registration:
-            registration = self.named_value_registration
-            candidate = registration["candidate"]
-            try:
-                source = registration["source"]
-                self.check_named_value_draft(source)
-                draft = source.draft()
-                definition = draft["fields"][candidate.field]
-                if definition.get("type") != "freeform":
-                    raise ValueError("The field is no longer freeform. Reload configurations.")
-                definition.setdefault("values", []).append(candidate.value)
-                source.save(draft, self.root / "configs/games")
-            except (OSError, ValueError, KeyError, TypeError) as error:
-                self.named_value_error = str(error)
-            else:
-                self.named_value_registration = None
-                self.named_value_error = ""
-                self.named_value_additions[registration["game"]] += 1
-                self.config_editor.rebase_named_value(source.path.name, candidate)
-                self.reload_configs()
-                text = self.command.text()
-                cursor = self.command.cursorPosition()
-                start = candidate.start
-                if text[start] in {'"', "'"}:
-                    start += 1
-                prefix_end = text.index(":", start, candidate.end) + 1
-                self.command.setSelection(start, prefix_end - start)
-                self.command.del_()
-                self.command.setCursorPosition(
-                    cursor - min(max(0, cursor - start), prefix_end - start)
-                )
-        else:
-            clip = self.effective_clip()
-            if not clip:
-                return False
-            result, validation, _ = preview_command_details(
-                self.command.text(), clip["game"], self.registry,
-                existing_metadata=clip["metadata"],
-            )
-            candidate = self.named_value_candidate(result, clip) if validation == "valid" else None
-            if candidate is None or self.range_block_message:
-                return False
-            try:
-                source = None
-                for path in (self.root / "configs/games").glob("*.yaml"):
-                    game_file = GameFile(path)
-                    if (
-                        isinstance(game_file.document, dict)
-                        and game_file.document.get("name") == clip["game"]
-                    ):
-                        source = game_file
-                        break
-                if source is None:
-                    raise ValueError("Game configuration could not be found.")
-                self.check_named_value_draft(source)
-                self.named_value_error = ""
-                self.named_value_registration = {
-                    "candidate": candidate, "game": clip["game"],
-                    "clip_id": self.current_id, "source": source,
-                }
-            except (OSError, ValueError) as error:
-                self.named_value_error = str(error)
-        self.update_command_state()
-        return True
+        return self.editing_page.register_named_value()
 
     def check_named_value_draft(self, source):
-        editor = self.config_editor
-        if editor.dirty and editor.source and editor.source.path == source.path:
-            raise ValueError("Save or discard this game's Config draft before adding a named value.")
+        return self.editing_page.check_named_value_draft(source)
 
     def review_mode(self):
         self.submit_resume = False
@@ -3699,46 +3467,10 @@ class Window(QMainWindow):
         self.update_command_state()
 
     def insert_command_separator(self):
-        start = (
-            self.command.selectionStart()
-            if self.command.hasSelectedText()
-            else self.command.cursorPosition()
-        )
-        restore_space = False
-        text = self.command.text()
-        if "--" not in text and start == len(text) and not self.command.hasSelectedText():
-            trimmed_end = len(text.rstrip(" "))
-            restore_space = trimmed_end < start
-            if restore_space:
-                self.command.setSelection(trimmed_end, start - trimmed_end)
-                start = trimmed_end
-        separator = "-- " if start == 0 else " -- "
-        self.command.insert(separator)
-        self.command_separator_range = (start, start + len(separator), restore_space)
-        self.command_separator_space_pending = True
+        return self.editing_page.insert_command_separator()
 
     def refresh_shortcut_hint(self):
-        pairs = (
-            [("Space", "Play/pause"), ("I/O", "Range"), ("Enter", "Metadata")]
-            + (
-                [("Shift+Enter", "Save and return")]
-                if self.atomic_edit
-                else [("Shift+Enter", "Verdict + next")]
-            )
-            + [("F", "Maximize"), ("?", "All shortcuts")]
-        )
-        key_style = f'color:{COLORS["text_primary"]}; font-weight:600'
-        action_style = f'color:{COLORS["text_muted"]}'
-        self.shortcut_hint.setText(
-            " · ".join(
-                f'<span style="{key_style}">{html.escape(key)}</span> '
-                f'<span style="{action_style}">{html.escape(action)}</span>'
-                for key, action in pairs
-            )
-        )
-        self.shortcut_hint.setAccessibleName(
-            ", ".join(f"{key}: {action}" for key, action in pairs)
-        )
+        return self.editing_page.refresh_shortcut_hint()
 
     def cancel_space(self):
         self.space_timer.stop()
