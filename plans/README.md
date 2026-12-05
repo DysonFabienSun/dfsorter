@@ -1,10 +1,11 @@
 # Plans
 
-Status board for this repository. One plan is `in progress` at a time. Statuses: draft, ready, in progress, review, done, dropped. Standard: DFDesign `standards/plans.md`.
+Status board for this repository. One plan is `in progress` at a time. Statuses: draft, ready, in progress, review, done, dropped. Standard: DFDesign `standards/plans.md`; IDs `standards/ids.md` (P1 = plan 001, F1 = idea 1).
 
-| # | Plan | Status | Updated | Note |
+| ID | Plan | Status | Updated | Note |
 |---|---|---|---|---|
-| 001 | [Split the main Window class](001-window-split.md) | ready | 2026-12-05 | Compatibility facade keeps tests unchanged |
+| P1 | [Split the main Window class](001-window-split.md) | ready | 2026-12-05 | Compatibility facade keeps tests unchanged |
 
 ## Ideas
-- 
+<!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
+- F1 
