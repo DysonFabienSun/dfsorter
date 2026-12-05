@@ -136,5 +136,7 @@ Scope adjustment (owner, 2026-12-06): Expand P1 to meet both structural targets.
 
 - S7-C: 3 focused dark offscreen cases passed.
 
+- S7-D: 3 focused dark offscreen cases passed.
+
 ## Review
 <!-- Reviewer only: appends "### R<N> — YYYY-MM-DD" sections. Findings are R<N>-A, R<N>-B, …; the executor answers them under "### Response to R<N>" above this section. -->

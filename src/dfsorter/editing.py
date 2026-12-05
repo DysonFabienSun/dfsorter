@@ -7,18 +7,26 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtMultimedia import QMediaPlayer
 from PySide6.QtWidgets import (
     QApplication,
+    QHBoxLayout,
+    QLabel,
     QLineEdit,
     QMessageBox,
     QPlainTextEdit,
+    QPushButton,
+    QSizePolicy,
     QSpinBox,
     QTextEdit,
+    QWidget,
 )
 
+from .command_input import CommandInput
 from .config import has_review_metadata
 from .config_store import GameFile
 from .parsing import parse_command_details, preview_command_details
-from .theme import COLORS, symbol_text
-from .widgets import icon
+from .playback import Player
+from .theme import COLORS, role, symbol_text
+from .tips import TipWidget
+from .widgets import Rating, icon, tool
 
 
 class EditingPage:
@@ -992,3 +1000,292 @@ class EditingPage:
         if window.current_panel == "Editing" and window.current_id:
             clip = window.effective_clip()
             window.render_field_reminder(clip, window.registry.game(clip["game"]))
+
+    def build_header(self, outer_left_layout):
+        window = self.window
+        window.session_header = QWidget()
+        session_header_layout = QHBoxLayout(window.session_header)
+        window.session_header.setObjectName("sessionHeader")
+        session_header_layout.setContentsMargins(14, 5, 8, 9)
+        window.session_heading = QLabel("Session clips")
+        role(window.session_heading, "paneHeading")
+        session_header_layout.addWidget(window.session_heading, 0, Qt.AlignmentFlag.AlignVCenter)
+        window.session_position = QLabel()
+        role(window.session_position, "secondary")
+        window.session_position.setContentsMargins(0, 2, 0, 0)
+        session_header_layout.addWidget(window.session_position, 0, Qt.AlignmentFlag.AlignVCenter)
+        session_header_layout.addStretch()
+        window.next_undefined_button = tool(
+            "list-todo",
+            "Next pending clip",
+            window.navigate_next_undefined,
+            pulsing=True,
+        )
+        window.next_undefined_button.setProperty("sessionAction", True)
+        session_header_layout.addWidget(
+            window.next_undefined_button, 0, Qt.AlignmentFlag.AlignVCenter
+        )
+        window.session_header.hide()
+        outer_left_layout.insertWidget(1, window.session_header)
+
+    def build_footer(self, left_layout):
+        window = self.window
+        window.session_counts = QLabel()
+        window.session_counts.setWordWrap(True)
+        window.session_counts.setAccessibleName("Session clip counts")
+        window.session_counts.setContentsMargins(8, 0, 5, 0)
+        role(window.session_counts, "secondary")
+        window.session_counts.hide()
+        left_layout.addWidget(window.session_counts)
+
+    def build(self):
+        from .ui import ProjectMembershipMenu, button
+
+        window = self.window
+        editing = window.pages["Editing"][1]
+        window.player = Player(window.settings)
+        window.player.volume_changed.connect(window.set_playback_volume)
+        window.player.previous.connect(lambda: window.navigate(-1))
+        window.player.next.connect(lambda: window.navigate(1))
+        editing.addWidget(window.player, 1)
+        title_row = QHBoxLayout()
+        window.working_title = QLabel()
+        window.working_title.setWordWrap(True)
+        window.working_title.setTextFormat(Qt.TextFormat.RichText)
+        window.working_title.setObjectName("workingTitle")
+        title_row.addWidget(window.working_title, 1)
+        window.atomic_save_button = button(
+            "Save and return to clip", lambda: window.save_atomic_edit()
+        )
+        window.atomic_revert_button = button("Revert", window.revert_atomic_edit)
+        role(window.atomic_revert_button, "danger")
+        window.atomic_save_button.hide()
+        window.atomic_revert_button.hide()
+        title_row.addWidget(window.atomic_save_button, 0, Qt.AlignmentFlag.AlignTop)
+        title_row.addWidget(window.atomic_revert_button, 0, Qt.AlignmentFlag.AlignTop)
+        editing.addLayout(title_row)
+        window.filename = QLabel()
+        role(window.filename, "secondary")
+        window.filename.setWordWrap(True)
+        editing.addWidget(window.filename)
+        window.clip_status = QLabel()
+        role(window.clip_status, "secondary")
+        window.clip_status.setWordWrap(True)
+        editing.addWidget(window.clip_status)
+        window.membership_button = QPushButton("Projects")
+        window.membership_button.setToolTip("Current clip memberships · Select one or more projects")
+        window.membership_menu = ProjectMembershipMenu(window.membership_button)
+        window.membership_menu.collectionRequested.connect(window.toggle_project_collection)
+        window.membership_menu.aboutToShow.connect(window.show_memberships)
+        window.membership_button.setMenu(window.membership_menu)
+        window.auto_collect_enabled = False
+        triage = QHBoxLayout()
+        window.triage_buttons = {}
+        for text, state in [("Keep", "keep"), ("Discard", "discard"), ("Pending", None)]:
+            control = button(text, lambda checked=False, state=state: window.edit({"triage": state}))
+            control.setCheckable(True)
+            role(control, state or "undefined")
+            if state == "keep":
+                control.setToolTip("Mark clip as Keep")
+            elif state == "discard":
+                control.setToolTip("Mark clip as Discard · Backspace in review mode")
+            elif state is None:
+                control.setToolTip("Clear verdict and mark as pending")
+            window.triage_buttons[state] = control
+            triage.addWidget(control)
+        triage.addWidget(button("Change game", window.change_game))
+        triage.addWidget(window.membership_button)
+        window.remove_session_button = button("Remove from Session", window.remove_from_session)
+        window.remove_session_button.setToolTip("Remove the current clip from the Session")
+        triage.addWidget(window.remove_session_button)
+        triage.addStretch()
+        editing.addLayout(triage)
+        stars = QHBoxLayout()
+        window.rating = Rating()
+        window.rating.changed.connect(lambda value: window.edit({"rating": value}))
+        stars.addWidget(window.rating)
+        window.rating_clear = tool("x", "Clear rating", lambda: window.edit({"rating": None}))
+        stars.addWidget(window.rating_clear)
+        stars.addStretch()
+        stars.addWidget(tool("circle-help", "Review shortcuts · ?", window.show_shortcuts))
+        editing.addLayout(stars)
+        window.structured = QLabel()
+        window.structured.setObjectName("muted")
+        window.structured.setWordWrap(True)
+        editing.addWidget(window.structured)
+        window.description = QLabel()
+        window.description.setTextFormat(Qt.TextFormat.PlainText)
+        window.description.setWordWrap(True)
+        window.description.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        window.description.setAccessibleName("Description")
+        window.description.hide()
+        editing.addWidget(window.description)
+        controls = window.player.controls
+        for text, callback in [
+            ("Set In", window.mark_in),
+            ("Set Out", window.mark_out),
+            ("Clear range", window.clear_range),
+            ("Share", window.share),
+        ]:
+            names = {
+                "Set In": "list-start",
+                "Set Out": "list-end",
+                "Clear range": "brackets",
+                "Share": "share-2",
+            }
+            label = {"Set In": "Set In · I", "Set Out": "Set Out · O"}.get(text, text)
+            control = tool(names[text], label, callback)
+            if text == "Share":
+                window.edit_share_button = control
+            controls.addWidget(control)
+        project_separator = QWidget()
+        project_separator.setFixedSize(1, 20)
+        role(project_separator, "divider")
+        controls.addWidget(project_separator, 0, Qt.AlignmentFlag.AlignVCenter)
+        window.add_project_next = tool(
+            "folder-plus",
+            "Add to project + Next · Ctrl+Enter (review mode)",
+            window.add_to_project_next,
+        )
+        window.add_project_next.setEnabled(False)
+        controls.addWidget(window.add_project_next)
+
+    def build_command_area(self, center_layout):
+        from .ui import FieldReminder, page
+
+        window = self.window
+        window.command_area, command_layout = page()
+        window.command_area.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        command_layout.setContentsMargins(12, 8 + window.fontMetrics().lineSpacing(), 12, 4)
+        command_layout.setSpacing(4)
+        window.command_history = QLabel()
+        window.command_history.setTextFormat(Qt.TextFormat.RichText)
+        role(window.command_history, "muted")
+        window.command_history.setWordWrap(True)
+        window.command_history.hide()
+        command_layout.addWidget(window.command_history)
+        window.shortcut_hint = QLabel()
+        window.shortcut_hint.setTextFormat(Qt.TextFormat.RichText)
+        role(window.shortcut_hint, "helper")
+        window.shortcut_hint.setWordWrap(True)
+        command_layout.addWidget(window.shortcut_hint)
+        window.command_mode = QLabel()
+        role(window.command_mode, "secondary")
+        window.command_mode.setWordWrap(True)
+        window.command_mode.hide()
+        command_layout.addWidget(window.command_mode)
+        window.command = CommandInput()
+        window.command.setObjectName("command")
+        window.command.textChanged.connect(window.remember_draft)
+        window.command.cursorPositionChanged.connect(window.command_registration_changed)
+        window.command.selectionChanged.connect(window.command_registration_changed)
+        window.command.setPlaceholderText("Enter clip metadata…")
+        window.command_separator_range = None
+        window.command_separator_space_pending = False
+        window.command_submitted_error = False
+        window.command_submitted_navigation = False
+        window.command_saved_timer = QTimer(window)
+        window.command_saved_timer.setSingleShot(True)
+        window.command_saved_timer.setInterval(1200)
+        window.command_saved_timer.timeout.connect(window.update_command_state)
+        command_layout.addWidget(window.command)
+        window.command_feedback = QLabel()
+        window.command_feedback.setTextFormat(Qt.TextFormat.RichText)
+        window.command_feedback.setObjectName("muted")
+        window.command_feedback.setWordWrap(True)
+        window.command_feedback.setMinimumHeight(window.command_feedback.fontMetrics().height())
+        command_layout.addWidget(window.command_feedback)
+        window.field_reminder = FieldReminder()
+        window.field_reminder.setTextFormat(Qt.TextFormat.RichText)
+        window.field_reminder.setWordWrap(True)
+        window.field_reminder.setSizePolicy(
+            QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
+        )
+        # Keep the command baseline stable when checklist glyphs change font metrics.
+        window.field_reminder.setMinimumHeight(window.field_reminder.fontMetrics().height())
+        window.field_reminder.setAccessibleName("Metadata field checklist with command preview")
+        window.field_reminder.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
+        window.field_reminder.setMouseTracking(True)
+        window.field_reminder.linkHovered.connect(window.field_reminder_hovered)
+        window.field_reminder_hover = None
+        window.field_reminder_tooltips = {}
+        window.field_reminder_default_tooltip = ""
+        window.field_reminder.hide()
+        fields_row = QHBoxLayout()
+        fields_row.setSpacing(12)
+        fields_row.addWidget(window.field_reminder)
+        window.editing_tip = TipWidget(size=window.editing_bottom_size())
+        fields_row.addWidget(window.editing_tip, 1)
+        window.atomic_edit_notice = TipWidget(
+            size=window.editing_bottom_size(),
+            icon_name="triangle-alert",
+            color_role="status_warning",
+        )
+        window.atomic_edit_notice.set_message(
+            "Single-clip edit: Save or Shift+Enter keeps the selected verdict. "
+            "Use Keep, Discard, or Pending to change it."
+        )
+        window.atomic_edit_notice.hide()
+        fields_row.addWidget(window.atomic_edit_notice, 1)
+        window.tip_timer = QTimer(window)
+        window.tip_timer.setInterval(30_000)
+        window.tip_timer.timeout.connect(window.rotate_tip)
+        window.range_warning_icon = QLabel()
+        window.range_warning_icon.setPixmap(
+            icon("triangle-alert", COLORS["status_danger"], size=12).pixmap(12, 12)
+        )
+        window.range_warning = QLabel("I/O not set")
+        role(window.range_warning, "error")
+        for widget in (window.range_warning_icon, window.range_warning):
+            policy = widget.sizePolicy()
+            policy.setRetainSizeWhenHidden(True)
+            widget.setSizePolicy(policy)
+            widget.hide()
+        window.range_warning_slot = QHBoxLayout()
+        window.range_warning_slot.setSpacing(3)
+        window.range_warning_slot.addWidget(window.range_warning_icon)
+        window.range_warning_slot.addWidget(window.range_warning)
+        window.player.controls.insertLayout(1, window.range_warning_slot)
+        command_layout.addLayout(fields_row)
+        window.command_error = QLabel()
+        role(window.command_error, "error")
+        window.command_error.setWordWrap(True)
+        window.command_error.hide()
+        command_layout.addWidget(window.command_error)
+        center_layout.addWidget(window.command_area)
+
+    def update_visibility(self, visible):
+        window = self.window
+        window.command_area.setVisible(visible)
+        window.command.setEnabled(visible)
+        window.shortcut_hint.setVisible(visible)
+        window.refresh_shortcut_hint()
+        window.field_reminder.hide()
+        window.editing_tip.setVisible(
+            visible
+            and bool(window.editing_tip.message)
+            and window.settings.get("editing_tips_enabled", True)
+            and not window.atomic_edit
+        )
+        window.atomic_edit_notice.setVisible(visible and bool(window.atomic_edit))
+        window.session_header.setVisible(visible)
+        window.session_heading.setText("Single clip" if window.atomic_edit else "Session clips")
+        window.next_undefined_button.setVisible(not window.atomic_edit)
+        window.atomic_save_button.setVisible(bool(window.atomic_edit))
+        window.atomic_revert_button.setVisible(bool(window.atomic_edit))
+        window.remove_session_button.setVisible(not window.atomic_edit)
+        window.player.previous_button.setEnabled(not window.atomic_edit)
+        window.player.next_button.setEnabled(not window.atomic_edit)
+        window.add_project_next.setVisible(not window.atomic_edit)
+
+    def enter(self, previous, *, export_entry=False):
+        window = self.window
+        if window.atomic_edit:
+            window.load_clip(window.atomic_edit.clip_id, prepared=window.take_prepared_clip("Editing", window.atomic_edit.draft[0]))
+        else:
+            session = window.catalogue.state("session")
+            clip_id = session["ids"][session["index"]]
+            window.load_clip(clip_id, prepared=window.take_prepared_clip("Editing", window.catalogue.clip(clip_id)))
+        window.review_mode()
+        if previous != "Editing":
+            window.rotate_tip()
