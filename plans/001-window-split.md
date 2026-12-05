@@ -1,7 +1,7 @@
 # P1 — Split the main Window class
 <!-- File plans/001-window-split.md; ID P1. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Author: planning session, 2026-12-05. Executor: Codex.
 
 ## Goal
@@ -67,7 +67,7 @@ Each step: move the code, leave delegates, run the listed tests, and commit with
   - Export: `workspace.remember()`, `entry_view`, and `export_selection` on entry.
 
   `panel()` now loops over hooks for these three. Tests: all of `test_ui.py`, `test_project_workspace.py`, `test_config_editor.py`.
-- [ ] S7 **Editing page → `editing.py` (`EditingPage(window)`).** This is the largest step, so commit it in four parts, S7-A to S7-D:
+- [x] S7 **Editing page → `editing.py` (`EditingPage(window)`).** This is the largest step, so commit it in four parts, S7-A to S7-D:
   - S7-A Atomic edit: `start_atomic_edit` through `return_from_atomic_edit`, and `editing_state`/`editing_history`.
   - S7-B Command input and named values: `update_command_state`, `named_value_candidate` through `check_named_value_draft`, `insert_command_separator`, `refresh_shortcut_hint`, `command_*` slots.
   - S7-C Review flow and session: `edit`, `submit`, `add_to_project_next`, `advance_review`, `remove_from_session`, `navigate_next_undefined`, `review_mode`, `switch_editing_clip`, `refresh_session_status`, `render_field_reminder`, `field_options_tooltip`, `rotate_tip`, `update_tips_enabled`, editing-bottom sizing.
@@ -79,14 +79,14 @@ Each step: move the code, leave delegates, run the listed tests, and commit with
   - per-page `handle_key(event, focus)` on `BrowsePage`, `EditingPage` and `ProjectWorkspace`, called when `current_panel` matches
 
   Keep the early-return order identical. Tests: all of `test_ui.py`.
-- [ ] S9 **Review and stop.** Record the line counts of `ui.py` and of each new module, and the remaining `current_panel ==` checks in `Window`, under "Result". Do **not** remove delegates or migrate tests. That is a separate decision for the owner.
+- [x] S9 **Review and stop.** Record the line counts of `ui.py` and of each new module, and the remaining `current_panel ==` checks in `Window`, under "Result". Do **not** remove delegates or migrate tests. That is a separate decision for the owner.
 
 ## Acceptance checks
 
-- Every test that passed at baseline still passes, with assertions untouched.
-- `Window` is under ~1,800 lines.
-- `current_panel` comparisons in `Window` are limited to routing (`panel`, `eventFilter` dispatch, `navigate_panel`).
-- Manual dark-mode smoke test, once after S6, S7-D and S8:
+- [x] Every test that passed at baseline still passes, with assertions untouched.
+- [x] `Window` is under ~1,800 lines.
+- [x] `current_panel` comparisons in `Window` are limited to routing (`panel`, `eventFilter` dispatch, `navigate_panel`).
+- [ ] Manual dark-mode smoke test, once after S6, S7-D and S8:
   - visit every page
   - play a clip in Browse, Editing and Export
   - complete an Editing submit and undo
@@ -105,10 +105,25 @@ Each step: move the code, leave delegates, run the listed tests, and commit with
 - Refactoring `BrowsePage`/`ProjectWorkspace` internals beyond adding hooks.
 
 ## Baseline
-(fill in at S1)
+The focused dark-mode baseline passed 10 cases at `fee3fbc71dd13b5449d36efa151c632ab63ac6b7`. The selection and full results are recorded in Execution notes.
 
 ## Result
-(fill in at S9)
+`Window` is 1,591 lines, down from 5,347. `ui.py` contains 1,831 lines in total. All 203 original `Window` method names and argument signatures are present.
+
+| New module | Lines |
+|---|---:|
+| `clip_actions.py` | 281 |
+| `clip_library.py` | 775 |
+| `editing.py` | 1,789 |
+| `folder_controller.py` | 599 |
+| `page_transitions.py` | 346 |
+| `playback_keys.py` | 125 |
+| `ranges.py` | 156 |
+| `session_page.py` | 360 |
+| `share_controller.py` | 293 |
+| `ui_menus.py` | 214 |
+
+Direct `current_panel` comparisons in `Window` occur in `navigate_panel` (3), `panel` (1), and `eventFilter` (3). The last group covers Editing focus, Home/Session clip activation, and Home library clicks.
 
 ## Deviations / Found issues
 
@@ -145,6 +160,16 @@ Scope adjustment (owner, 2026-12-06): Expand P1 to meet both structural targets.
 - S8-B: Session overview, Home folder removal, Editing undo and Export project management, 4 passed offscreen.
 
 - S8-C: All 10 baseline cases passed again offscreen. Ruff passed on changed src files.
+
+Step commits from S1 through S8-C, in order: `a4383e7`, `4d5b8b0`, `ee5357e`, `671e188`, `86fd675`, `be8ff3a`, `33188f8`, `2a7f601`, `e6312ce`, `a4ce446`, `82760b0`, `b86c250`, `f1b07e0`, `a553025`.
+
+Final checks: all 10 adjusted baseline cases plus pending-navigation cancellation passed offscreen. Command: `uv run --locked python -u -m pytest -p p1_dark_only -q --tb=short --basetemp .scratch/2026-12-06-001/pytest-final --junitxml .scratch/2026-12-06-001/final.xml @selection`, with the scratch dark-settings plugin on `PYTHONPATH`. Two focused transition-cover tests passed offscreen. Editing I/O keys saved a range once the startup modal closed. The native `test_prepared_video_warms_behind_frame_before_reveal` passed with `--desktop` and verified the prepared frame and video mask during warmup. Ruff and `git diff --check` passed. An AST comparison confirmed that desktop markers were the only changes to the existing UI and workspace tests.
+
+Desktop smoke adjustment: In response to the request to reduce visible windows, used one consolidated native dark-mode smoke after the final extraction in place of three manual passes. Visited all six pages, played the same clip in Browse, Editing and Export, submitted and undid an edit, saved and reverted atomic drafts, saved a range, wrote a Share MP4, exercised the unsaved Config prompt, and added and removed a capture folder. The reveal tests verified frame protection while warming and completion of the native reveal. No separate visual review of frames in motion was performed. Evidence is in `.scratch/2026-12-06-001/desktop-smoke-retry.log`, `range-keys.log`, and `final.xml`.
+
+Offscreen default: `81b2f12` establishes offscreen Qt for main pytest runs and retains opt-in desktop coverage for native libmpv surfaces, screenshots, and Windows close messages. The smoke selection under default pytest passed four cases and skipped two desktop-only cases. `uv run --locked pytest --desktop -m desktop --collect-only -q` collected 29 desktop cases. The full suite was outside the reduced verification scope.
+
+Follow-ups: Track the baseline Config sidebar, Editing header, and compact Home capture-time failures separately. No open blocker for P1 review.
 
 ## Review
 <!-- Reviewer only: appends "### R<N> — YYYY-MM-DD" sections. Findings are R<N>-A, R<N>-B, …; the executor answers them under "### Response to R<N>" above this section. -->

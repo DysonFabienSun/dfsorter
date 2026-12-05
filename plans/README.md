@@ -4,7 +4,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 
 | ID | Plan | Status | Updated | Note |
 |---|---|---|---|---|
-| P1 | [Split the main Window class](001-window-split.md) | in progress | 2026-12-06 | Compatibility facade keeps tests unchanged |
+| P1 | [Split the main Window class](001-window-split.md) | review | 2026-12-06 | Window at 1,591 lines with the compatibility facade intact |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

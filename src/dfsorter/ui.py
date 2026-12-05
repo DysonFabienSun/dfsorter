@@ -778,8 +778,9 @@ class Window(QMainWindow):
         self.pending_navigation_timer.stop()
         if self.statusBar().currentMessage() == "Loading…":
             self.statusBar().clearMessage()
-        for destination, control in self.nav.items():
-            control.setChecked(destination == self.current_panel)
+        active_control = self.nav.get(self.current_panel)
+        for control in self.nav.values():
+            control.setChecked(control is active_control)
 
     def show_pending_navigation_status(self):
         if self.pending_page is not None:
