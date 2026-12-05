@@ -507,6 +507,20 @@ class ProjectWorkspace:
         self.load_controls()
         self.refresh_readiness()
 
+    def prepare_leave(self, target):
+        self.remember()
+
+    def prepare_entry_view(self):
+        self.view = self.entry_view()
+        self.load_controls()
+
+    def reenter(self, *, export_entry=False):
+        if export_entry and self.entry_view() != self.view:
+            self.switch_view(self.entry_view())
+
+    def enter(self, previous, *, export_entry=False):
+        self.window.export_selection(refresh_library=False)
+
     def remember(self):
         if self.window.current_panel != "Export":
             return

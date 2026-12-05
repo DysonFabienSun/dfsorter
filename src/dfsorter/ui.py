@@ -848,6 +848,9 @@ class Window(QMainWindow):
         self.splitter.addWidget(self.center_column)
         self.pages = {}
         self.build_pages()
+        self.page_lifecycle = {
+            "Browse": self.browse, "Export": self.workspace, "Config": self.config_editor,
+        }
         self.share_controller.build_spinner()
         self.activities.changed.connect(self.update_share_controls)
         self.splitter.setStretchFactor(0, 0)
@@ -1967,20 +1970,26 @@ class Window(QMainWindow):
         self.cancel_pending_navigation()
         self.panel(name, export_entry=name == "Export")
 
+    def call_page_hook(self, panel, hook, *args, **kwargs):
+        method = getattr(self.page_lifecycle.get(panel), hook, None)
+        if method is not None:
+            return method(*args, **kwargs)
+
     def panel(self, name, *, export_entry=False):
         self.cancel_pending_navigation()
         stamp = self.catalogue_stamp()
-        if name == self.current_panel and self._panel_initialized:
+        previous = self.current_panel
+        changing_panel = name != previous
+        if not changing_panel and self._panel_initialized:
             if stamp != self.reference_stamp:
                 self.source_stats.clear()
                 self.refresh_references()
                 self.refresh_library()
-            if export_entry and self.workspace.entry_view() != self.workspace.view:
-                self.workspace.switch_view(self.workspace.entry_view())
+            if export_entry:
+                self.workspace.reenter(export_entry=True)
             return
-        if self.current_panel == "Config" and name != "Config":
-            if not self.config_editor.confirm_discard():
-                return
+        if changing_panel and self.call_page_hook(previous, "can_leave", name) is False:
+            return
         if self.atomic_edit and self.current_panel == "Editing" and name != "Editing":
             if not self.confirm_revert_atomic():
                 return
@@ -1988,8 +1997,7 @@ class Window(QMainWindow):
         if not self.ensure_range_complete():
             return
         if export_entry:
-            self.workspace.view = self.workspace.entry_view()
-            self.workspace.load_controls()
+            self.workspace.prepare_entry_view()
         self.submit_resume = False
         if name == "Editing" and not self.atomic_edit and not self.catalogue.state("session"):
             self.error("Create a session before entering Editing")
@@ -2018,20 +2026,12 @@ class Window(QMainWindow):
             player.play_on_ready = False
             player.end_space_press.invalidate()
             player.media.pause()
-        leaving_browse = self.current_panel == "Browse" and name != "Browse"
-        if leaving_browse:
-            self.browse.set_fullscreen(False)
-            self.thumbnails.retain(set())
-        changing_panel = name != self.current_panel
-        if changing_panel and self.current_panel == "Export":
-            self.workspace.remember()
         if changing_panel:
+            self.call_page_hook(previous, "prepare_leave", name)
             self.share_controller.reset_for_panel_change()
             self.remember_library_page(self.current_panel)
-        entering_browse = name == "Browse" and self.current_panel != "Browse"
-        if entering_browse:
-            self.browse_id = self.browse_selected_id
-            self.browse_newest = True
+        if changing_panel:
+            self.call_page_hook(name, "prepare_enter", previous, export_entry=export_entry)
         # Hiding focused filters can select an item from the outgoing page's list.
         # That automatic focus change must not become a manual Browse selection.
         library_signals_blocked = self.library.blockSignals(True)
@@ -2071,9 +2071,9 @@ class Window(QMainWindow):
             self.rating.command_preview = None
             self.rating.update()
         self.center.setCurrentWidget(self.pages[name][0])
-        if leaving_browse:
+        if changing_panel:
             # Clearing the player changes Browse's layout; do it after the page is hidden.
-            self.browse.leave()
+            self.call_page_hook(previous, "leave", name)
         for destination, control in self.nav.items():
             control.setChecked(destination == name)
         self.command_area.setVisible(name == "Editing")
@@ -2142,10 +2142,8 @@ class Window(QMainWindow):
             self.review_mode()
             if changing_panel:
                 self.rotate_tip()
-        elif name == "Export":
-            self.export_selection(refresh_library=False)
-        elif name == "Config":
-            self.config_editor.enter_panel()
+        else:
+            self.call_page_hook(name, "enter", previous, export_entry=export_entry)
         self.page_transitions.reveal_ready_player(name, ready_player)
         self.queue_page_reveal()
         self.schedule_preload()

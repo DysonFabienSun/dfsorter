@@ -287,7 +287,15 @@ class BrowsePage(QWidget):
             self.player.chrome_title.setText(self.fullscreen_title())
             self.player.update_chrome_geometry()
 
-    def leave(self):
+    def prepare_leave(self, target):
+        self.set_fullscreen(False)
+        self.window.thumbnails.retain(set())
+
+    def prepare_enter(self, previous, *, export_entry=False):
+        self.window.browse_id = self.window.browse_selected_id
+        self.window.browse_newest = True
+
+    def leave(self, target=None):
         self.set_fullscreen(False)
         self.clip = None
         self.in_ms = self.out_ms = None

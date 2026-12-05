@@ -61,7 +61,7 @@ Each step: move the code, leave delegates, run the listed tests, and commit with
 - [x] S3 **Capture folders → `folder_controller.py`.** Move `add_folder`, `edit_capture_folder`, `toggle_folder`, `confirm_folder_removal`, `remove_folder`, `show_folder_context_menu`, `update_folder_actions`, `update_folder_size_row`, `request_folder_sizes`, `rescan`, `request_auto_scan`, `auto_scan`, `reinspect` and `remember_media`. Keep `background()` in `Window` if other areas use it. Tests: `test_scanning.py`, `test_folder_assignment.py`, `test_ui.py -k "folder or scan"`.
 - [x] S4 **Range marking → `ranges.py`.** Move `has_pending_range` through `clear_range` (ui.py lines ~4623–4760) into `RangeController(window)`. `ProjectWorkspace` calls `ensure_range_complete` 10 times through the window; leave those calls as they are (the delegate covers them). Tests: `test_project_workspace.py`, `test_ui.py -k range`.
 - [x] S5 **Page transitions → `page_transitions.py`.** Move the transition cover and prepared-video reveal machinery: `player_loading`, `player_render_ready`, `player_ready`, `capture_inactive_frame`, `position_transition_covers`, `begin_page_transition`, `queue_page_reveal`, `reveal_page`, `cancel_page_transition`, `page_needs_cover`, `cancel_prepared_video_reveal`, `prepared_video_is_current`, `show_ready_video`, `finish_ready_video`. Also move the `ready_player` selection and reveal blocks of `panel()`, as two functions called at the same positions. Tests: `test_ui.py -k "transition or reveal or prepared or page"`, `test_playback_audio.py`.
-- [ ] S6 **Lifecycle hooks for existing pages.** Move the Browse-, Export- and Config-specific blocks of `panel()` into hooks on `BrowsePage`, `ProjectWorkspace` and `ConfigEditor`:
+- [x] S6 **Lifecycle hooks for existing pages.** Move the Browse-, Export- and Config-specific blocks of `panel()` into hooks on `BrowsePage`, `ProjectWorkspace` and `ConfigEditor`:
   - Config: `confirm_discard` becomes `can_leave`, and `enter_panel` becomes `enter`.
   - Browse: fullscreen off, thumbnail retain, and `browse_id` on entry.
   - Export: `workspace.remember()`, `entry_view`, and `export_selection` on entry.
@@ -127,6 +127,8 @@ Scope adjustment (owner, 2026-12-06): Expand P1 to meet both structural targets.
 - S4: Editing and Export range guards and marker order, 4 passed offscreen.
 
 - S5: Non-video transitions, inactive preloading and playback audio, 10 passed offscreen.
+
+- S6: Five focused offscreen checks for Browse state, Export entry, Config discard and page switching.
 
 ## Review
 <!-- Reviewer only: appends "### R<N> — YYYY-MM-DD" sections. Findings are R<N>-A, R<N>-B, …; the executor answers them under "### Response to R<N>" above this section. -->

@@ -651,6 +651,12 @@ class ConfigEditor(QWidget):
                 lambda rows=rows: self.select_table(rows)
             )
 
+    def can_leave(self, target):
+        return self.confirm_discard()
+
+    def enter(self, previous, *, export_entry=False):
+        self.enter_panel()
+
     def enter_panel(self):
         if self.files_loaded:
             self.refresh_named_value_rows()
