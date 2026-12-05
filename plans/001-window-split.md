@@ -74,7 +74,7 @@ Each step: move the code, leave delegates, run the listed tests, and commit with
   - S7-D Widget construction: move the Editing widgets built in `__init__`/`build_pages` into `EditingPage.build()`, keep the old attribute names on `Window`, and move the Editing visibility block of `panel()` into `EditingPage.enter/leave`.
 
   Tests per part: `test_ui.py -k "edit or command or session or atomic or named or review or tip"`. After S7-D, run all of `test_ui.py`.
-- [ ] S8 **Keyboard routing.** Split `eventFilter` into:
+- [x] S8 **Keyboard routing.** Split `eventFilter` into:
   - global handling (deferred close, app activate/deactivate, Space release, ShortcutOverride) that stays in `Window`
   - per-page `handle_key(event, focus)` on `BrowsePage`, `EditingPage` and `ProjectWorkspace`, called when `current_panel` matches
 
@@ -137,6 +137,8 @@ Scope adjustment (owner, 2026-12-06): Expand P1 to meet both structural targets.
 - S7-C: 3 focused dark offscreen cases passed.
 
 - S7-D: 3 focused dark offscreen cases passed.
+
+- S8: Four offscreen checks passed across Editing, Browse and Export. The real frame-step check timed out waiting for libmpv offscreen on both fee3fbc and S8.
 
 ## Review
 <!-- Reviewer only: appends "### R<N> — YYYY-MM-DD" sections. Findings are R<N>-A, R<N>-B, …; the executor answers them under "### Response to R<N>" above this section. -->

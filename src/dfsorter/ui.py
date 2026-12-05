@@ -106,6 +106,7 @@ from .parsing import (
     query_clips,
 )
 from .playback import Player, playback_start_settings, playback_volume
+from .playback_keys import PlaybackKeys
 from .project_export_dialog import ProjectExportDialog
 from .project_workspace import ProjectWorkspace
 from .ranges import RangeController
@@ -821,6 +822,7 @@ class Window(QMainWindow):
         self.splitter.addWidget(self.center_column)
         self.pages = {}
         self.build_pages()
+        self.playback_keys = PlaybackKeys(self)
         self.page_lifecycle = {
             "Browse": self.browse, "Editing": self.editing_page,
             "Export": self.workspace, "Config": self.config_editor,
@@ -3043,276 +3045,15 @@ class Window(QMainWindow):
             or QApplication.activePopupWidget()
         ):
             return super().eventFilter(watched, event)
-        if self.current_panel not in {"Browse", "Editing", "Export"}:
+        handler = getattr(self.page_lifecycle.get(self.current_panel), "handle_key", None)
+        if handler is None:
             return super().eventFilter(watched, event)
         focus = (
             watched
             if isinstance(watched, (QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox))
             else QApplication.focusWidget()
         )
-        text_editing = isinstance(focus, (QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox))
-        key = event.key()
-        modifiers = event.modifiers()
-        if not (
-            key == Qt.Key.Key_Shift
-            or (
-                key in {Qt.Key.Key_Return, Qt.Key.Key_Enter}
-                and modifiers == Qt.KeyboardModifier.ShiftModifier
-            )
-        ):
-            self.completed_session_armed = False
-        if self.current_panel == "Editing" and focus is self.command:
-            if self.named_value_registration and key in {
-                Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Escape,
-            } and modifiers == Qt.KeyboardModifier.NoModifier:
-                if not event.isAutoRepeat():
-                    self.cancel_named_value_registration()
-                    self.update_command_state()
-                return True
-            if key == Qt.Key.Key_Tab and modifiers == Qt.KeyboardModifier.NoModifier:
-                if event.isAutoRepeat():
-                    return True
-                if self.register_named_value():
-                    return True
-        if self.reject_enter_armed and key not in {
-            Qt.Key.Key_Shift,
-            Qt.Key.Key_Control,
-            Qt.Key.Key_Alt,
-            Qt.Key.Key_Meta,
-        }:
-            self.reject_enter_armed = False
-            if (
-                self.current_panel == "Editing"
-                and not text_editing
-                and key in {Qt.Key.Key_Return, Qt.Key.Key_Enter}
-                and modifiers == Qt.KeyboardModifier.NoModifier
-                and not event.isAutoRepeat()
-            ):
-                self.advance_review()
-                return True
-        if self.current_panel == "Browse":
-            if key == Qt.Key.Key_Escape and self.browse.fullscreen_state is not None:
-                self.browse.set_fullscreen(False)
-                return True
-            if self.browse.fullscreen_state is not None and not text_editing and not modifiers:
-                if key in {Qt.Key.Key_Comma, Qt.Key.Key_Period}:
-                    self.browse.player.media.stepFrame(key == Qt.Key.Key_Period)
-                    return True
-                if key in {Qt.Key.Key_BracketLeft, Qt.Key.Key_BracketRight}:
-                    self.navigate(-1 if key == Qt.Key.Key_BracketLeft else 1)
-                    return True
-                if key in {Qt.Key.Key_Up, Qt.Key.Key_Down}:
-                    volume = self.browse.player.volume
-                    current = volume.value()
-                    if key == Qt.Key.Key_Up:
-                        volume.setValue(min(100, (current // 5 + 1) * 5))
-                    else:
-                        volume.setValue(max(0, (current - 1) // 5 * 5))
-                    self.browse.player.show_fullscreen_feedback(
-                        "volume-2" if key == Qt.Key.Key_Up else "volume-1",
-                        volume.value(),
-                    )
-                    return True
-            if (
-                key in {Qt.Key.Key_F, Qt.Key.Key_F11}
-                and modifiers == Qt.KeyboardModifier.NoModifier
-                and not text_editing
-            ):
-                if not event.isAutoRepeat():
-                    self.browse.toggle_fullscreen()
-                return True
-        if key == Qt.Key.Key_Space and self.consume_resume_space:
-            return True
-        if (
-            key == Qt.Key.Key_Space
-            and modifiers == Qt.KeyboardModifier.NoModifier
-            and not text_editing
-            and self.active_player().ended
-        ):
-            if not event.isAutoRepeat():
-                self.consume_resume_space = True
-                self.cancel_space()
-                self.active_player().space_at_end()
-            return True
-        if key == Qt.Key.Key_Escape and self.current_panel == "Editing":
-            self.review_mode()
-            return True
-        if focus is self.command:
-            if (
-                self.current_panel == "Editing"
-                and self.command_submitted_navigation
-                and not self.command.text()
-                and key in {Qt.Key.Key_Up, Qt.Key.Key_Down}
-                and modifiers == Qt.KeyboardModifier.NoModifier
-            ):
-                self.navigate(-1 if key == Qt.Key.Key_Up else 1)
-                return True
-            if self.submit_resume and key not in {
-                Qt.Key.Key_Shift,
-                Qt.Key.Key_Control,
-                Qt.Key.Key_Alt,
-                Qt.Key.Key_Meta,
-            }:
-                resume = (
-                    key == Qt.Key.Key_Space
-                    and modifiers == Qt.KeyboardModifier.NoModifier
-                    and self.editing_paused()
-                    and not self.player.ended
-                )
-                self.submit_resume = False
-                self.update_command_state()
-                if resume:
-                    self.consume_resume_space = True
-                    self.review_mode()
-                    self.player.media.setPlaybackRate(1)
-                    self.player.media.play()
-                    return True
-            if (
-                key == Qt.Key.Key_Equal
-                and modifiers == Qt.KeyboardModifier.NoModifier
-                and not event.isAutoRepeat()
-            ):
-                self.insert_command_separator()
-                return True
-            separator_range = self.command_separator_range
-            suppress_space = self.command_separator_space_pending
-            self.command_separator_range = None
-            self.command_separator_space_pending = False
-            if separator_range is not None:
-                start, end, restore_space = separator_range
-                if (
-                    self.command.cursorPosition() == end
-                    and self.command.text()[start:end] == ("-- " if start == 0 else " -- ")
-                    and not self.command.hasSelectedText()
-                ):
-                    if (
-                        key == Qt.Key.Key_Space
-                        and modifiers == Qt.KeyboardModifier.NoModifier
-                        and suppress_space
-                    ):
-                        self.command_separator_range = separator_range
-                        return True
-                    if key == Qt.Key.Key_Backspace:
-                        self.command.setSelection(start, end - start)
-                        if restore_space:
-                            self.command.insert(" ")
-                        else:
-                            self.command.del_()
-                        return True
-            if event.key() in {Qt.Key.Key_Return, Qt.Key.Key_Enter}:
-                if modifiers == Qt.KeyboardModifier.NoModifier:
-                    self.submit()
-                elif modifiers == Qt.KeyboardModifier.ShiftModifier:
-                    if not event.isAutoRepeat():
-                        self.advance_review(finish_completed=True)
-                return True
-        if text_editing:
-            if key == Qt.Key.Key_Z and modifiers == (
-                Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
-            ):
-                editor = focus.lineEdit() if isinstance(focus, QSpinBox) else focus
-                editor.redo()
-                return True
-            return super().eventFilter(watched, event)
-        if (
-            self.current_panel == "Export"
-            and modifiers == Qt.KeyboardModifier.NoModifier
-            and key in {Qt.Key.Key_A, Qt.Key.Key_S, Qt.Key.Key_R}
-        ):
-            action = (
-                self.workspace.skip_action
-                if key == Qt.Key.Key_S and self.workspace.view == "Available"
-                else self.workspace.selected_action
-                if (key == Qt.Key.Key_A and self.workspace.view == "Available")
-                or (key == Qt.Key.Key_R and self.workspace.view == "Assigned")
-                else None
-            )
-            if action is not None and action.isEnabled() and not event.isAutoRepeat():
-                action.click()
-            return True
-        if (
-            self.current_panel == "Editing"
-            and key == Qt.Key.Key_F
-            and modifiers == Qt.KeyboardModifier.NoModifier
-        ):
-            if not event.isAutoRepeat() and not self.isMaximized():
-                self.showMaximized()
-            return True
-        if self.current_panel == "Editing" and key in {Qt.Key.Key_Return, Qt.Key.Key_Enter}:
-            if modifiers == Qt.KeyboardModifier.ShiftModifier and not event.isAutoRepeat():
-                self.advance_review(finish_completed=True)
-            elif modifiers == Qt.KeyboardModifier.ControlModifier and not event.isAutoRepeat():
-                self.add_to_project_next()
-            elif modifiers == Qt.KeyboardModifier.NoModifier:
-                self.command.setFocus()
-            return True
-        if (
-            self.current_panel in {"Browse", "Editing", "Export"}
-            and key in {Qt.Key.Key_Up, Qt.Key.Key_Down}
-            and modifiers == Qt.KeyboardModifier.NoModifier
-        ):
-            self.navigate(-1 if key == Qt.Key.Key_Up else 1)
-            return True
-        if key in {Qt.Key.Key_Left, Qt.Key.Key_Right} and modifiers in {
-            Qt.KeyboardModifier.NoModifier,
-            Qt.KeyboardModifier.ShiftModifier,
-        }:
-            delta = 1000 if modifiers else 5000
-            player = self.active_player()
-            player.seek_to(
-                max(
-                    0,
-                    min(
-                        player.media.duration(),
-                        player.media.position() + (delta if key == Qt.Key.Key_Right else -delta),
-                    ),
-                )
-            )
-            if player is self.browse.player and self.browse.fullscreen_state is not None:
-                player.show_fullscreen_feedback(
-                    "fast-forward" if key == Qt.Key.Key_Right else "rewind"
-                )
-            return True
-        if self.current_panel == "Editing" and key == Qt.Key.Key_Question:
-            self.show_shortcuts()
-            return True
-        if not modifiers:
-            if event.key() == Qt.Key.Key_Space:
-                if not event.isAutoRepeat() and not self.space_down:
-                    self.space_down = True
-                    self.space_timer.start()
-                return True
-            if self.current_panel == "Editing":
-                if key == Qt.Key.Key_Slash:
-                    self.command.setFocus()
-                    return True
-                if key == Qt.Key.Key_Backspace:
-                    self.edit({"triage": "discard"})
-                    if not event.isAutoRepeat():
-                        self.reject_enter_armed = True
-                    return True
-            if self.current_panel in {"Browse", "Editing", "Export"} and event.key() in {
-                Qt.Key.Key_I,
-                Qt.Key.Key_O,
-            }:
-                (self.mark_in if event.key() == Qt.Key.Key_I else self.mark_out)()
-                return True
-        if (
-            self.editing_paused()
-            and self.settings.get("paused_typing_enabled", True)
-            and modifiers in {Qt.KeyboardModifier.NoModifier, Qt.KeyboardModifier.ShiftModifier}
-            and event.text()
-            and event.text().isprintable()
-        ):
-            self.command.setFocus()
-            if (
-                key == Qt.Key.Key_Equal
-                and modifiers == Qt.KeyboardModifier.NoModifier
-                and not event.isAutoRepeat()
-            ):
-                self.insert_command_separator()
-            else:
-                self.command.insert(event.text())
+        if self.playback_keys.dispatch(handler, event, focus):
             return True
         return super().eventFilter(watched, event)
 

@@ -1289,3 +1289,159 @@ class EditingPage:
         window.review_mode()
         if previous != "Editing":
             window.rotate_tip()
+
+    def handle_command_key(self, event, *, editing=False):
+        window = self.window
+        key = event.key()
+        modifiers = event.modifiers()
+        if (
+            window.current_panel == "Editing"
+            and window.command_submitted_navigation
+            and not window.command.text()
+            and key in {Qt.Key.Key_Up, Qt.Key.Key_Down}
+            and modifiers == Qt.KeyboardModifier.NoModifier
+        ):
+            window.navigate(-1 if key == Qt.Key.Key_Up else 1)
+            return True
+        if window.submit_resume and key not in {
+            Qt.Key.Key_Shift,
+            Qt.Key.Key_Control,
+            Qt.Key.Key_Alt,
+            Qt.Key.Key_Meta,
+        }:
+            resume = (
+                key == Qt.Key.Key_Space
+                and modifiers == Qt.KeyboardModifier.NoModifier
+                and window.editing_paused()
+                and not window.player.ended
+            )
+            window.submit_resume = False
+            window.update_command_state()
+            if resume:
+                window.consume_resume_space = True
+                window.review_mode()
+                window.player.media.setPlaybackRate(1)
+                window.player.media.play()
+                return True
+        if (
+            key == Qt.Key.Key_Equal
+            and modifiers == Qt.KeyboardModifier.NoModifier
+            and not event.isAutoRepeat()
+        ):
+            window.insert_command_separator()
+            return True
+        separator_range = window.command_separator_range
+        suppress_space = window.command_separator_space_pending
+        window.command_separator_range = None
+        window.command_separator_space_pending = False
+        if separator_range is not None:
+            start, end, restore_space = separator_range
+            if (
+                window.command.cursorPosition() == end
+                and window.command.text()[start:end] == ("-- " if start == 0 else " -- ")
+                and not window.command.hasSelectedText()
+            ):
+                if (
+                    key == Qt.Key.Key_Space
+                    and modifiers == Qt.KeyboardModifier.NoModifier
+                    and suppress_space
+                ):
+                    window.command_separator_range = separator_range
+                    return True
+                if key == Qt.Key.Key_Backspace:
+                    window.command.setSelection(start, end - start)
+                    if restore_space:
+                        window.command.insert(" ")
+                    else:
+                        window.command.del_()
+                    return True
+        if event.key() in {Qt.Key.Key_Return, Qt.Key.Key_Enter}:
+            if modifiers == Qt.KeyboardModifier.NoModifier:
+                window.submit()
+            elif modifiers == Qt.KeyboardModifier.ShiftModifier:
+                if not event.isAutoRepeat():
+                    window.advance_review(finish_completed=True)
+            return True
+        return False
+
+    def handle_key(self, event, focus):
+        window = self.window
+        playback = window.playback_keys
+        text_editing = playback.text_editing(focus)
+        key = event.key()
+        modifiers = event.modifiers()
+        if focus is window.command:
+            if window.named_value_registration and key in {
+                Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Escape,
+            } and modifiers == Qt.KeyboardModifier.NoModifier:
+                if not event.isAutoRepeat():
+                    window.cancel_named_value_registration()
+                    window.update_command_state()
+                return True
+            if key == Qt.Key.Key_Tab and modifiers == Qt.KeyboardModifier.NoModifier:
+                if event.isAutoRepeat():
+                    return True
+                if window.register_named_value():
+                    return True
+        if playback.clear_reject_enter(event, text_editing, editing=True):
+            return True
+        if playback.space_before_text(event, text_editing):
+            return True
+        if key == Qt.Key.Key_Escape:
+            window.review_mode()
+            return True
+        if focus is window.command and window.editing_page.handle_command_key(event, editing=True):
+            return True
+        if text_editing:
+            return playback.handle_text_key(event, focus)
+        if (
+            key == Qt.Key.Key_F
+            and modifiers == Qt.KeyboardModifier.NoModifier
+        ):
+            if not event.isAutoRepeat() and not window.isMaximized():
+                window.showMaximized()
+            return True
+        if key in {Qt.Key.Key_Return, Qt.Key.Key_Enter}:
+            if modifiers == Qt.KeyboardModifier.ShiftModifier and not event.isAutoRepeat():
+                window.advance_review(finish_completed=True)
+            elif modifiers == Qt.KeyboardModifier.ControlModifier and not event.isAutoRepeat():
+                window.add_to_project_next()
+            elif modifiers == Qt.KeyboardModifier.NoModifier:
+                window.command.setFocus()
+            return True
+        if playback.navigate_or_seek(event):
+            return True
+        if key == Qt.Key.Key_Question:
+            window.show_shortcuts()
+            return True
+        if not modifiers:
+            if playback.start_space(event):
+                return True
+            if key == Qt.Key.Key_Slash:
+                window.command.setFocus()
+                return True
+            if key == Qt.Key.Key_Backspace:
+                window.edit({"triage": "discard"})
+                if not event.isAutoRepeat():
+                    window.reject_enter_armed = True
+                return True
+            if playback.mark_range(event):
+                return True
+        if (
+            window.editing_paused()
+            and window.settings.get("paused_typing_enabled", True)
+            and modifiers in {Qt.KeyboardModifier.NoModifier, Qt.KeyboardModifier.ShiftModifier}
+            and event.text()
+            and event.text().isprintable()
+        ):
+            window.command.setFocus()
+            if (
+                key == Qt.Key.Key_Equal
+                and modifiers == Qt.KeyboardModifier.NoModifier
+                and not event.isAutoRepeat()
+            ):
+                window.insert_command_separator()
+            else:
+                window.command.insert(event.text())
+            return True
+        return False

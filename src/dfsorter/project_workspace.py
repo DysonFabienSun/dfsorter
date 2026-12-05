@@ -507,6 +507,38 @@ class ProjectWorkspace:
         self.load_controls()
         self.refresh_readiness()
 
+    def handle_key(self, event, focus):
+        window = self.window
+        playback = window.playback_keys
+        text_editing = playback.text_editing(focus)
+        key = event.key()
+        modifiers = event.modifiers()
+        playback.clear_reject_enter(event, text_editing)
+        if playback.space_before_text(event, text_editing):
+            return True
+        if focus is window.command and window.editing_page.handle_command_key(event):
+            return True
+        if text_editing:
+            return playback.handle_text_key(event, focus)
+        if (
+            modifiers == Qt.KeyboardModifier.NoModifier
+            and key in {Qt.Key.Key_A, Qt.Key.Key_S, Qt.Key.Key_R}
+        ):
+            action = (
+                self.skip_action
+                if key == Qt.Key.Key_S and self.view == "Available"
+                else self.selected_action
+                if (key == Qt.Key.Key_A and self.view == "Available")
+                or (key == Qt.Key.Key_R and self.view == "Assigned")
+                else None
+            )
+            if action is not None and action.isEnabled() and not event.isAutoRepeat():
+                action.click()
+            return True
+        if playback.navigate_or_seek(event):
+            return True
+        return not modifiers and (playback.start_space(event) or playback.mark_range(event))
+
     def prepare_leave(self, target):
         self.remember()
 

@@ -287,6 +287,53 @@ class BrowsePage(QWidget):
             self.player.chrome_title.setText(self.fullscreen_title())
             self.player.update_chrome_geometry()
 
+    def handle_key(self, event, focus):
+        window = self.window
+        playback = window.playback_keys
+        text_editing = playback.text_editing(focus)
+        key = event.key()
+        modifiers = event.modifiers()
+        playback.clear_reject_enter(event, text_editing)
+        if key == Qt.Key.Key_Escape and self.fullscreen_state is not None:
+            self.set_fullscreen(False)
+            return True
+        if self.fullscreen_state is not None and not text_editing and not modifiers:
+            if key in {Qt.Key.Key_Comma, Qt.Key.Key_Period}:
+                self.player.media.stepFrame(key == Qt.Key.Key_Period)
+                return True
+            if key in {Qt.Key.Key_BracketLeft, Qt.Key.Key_BracketRight}:
+                window.navigate(-1 if key == Qt.Key.Key_BracketLeft else 1)
+                return True
+            if key in {Qt.Key.Key_Up, Qt.Key.Key_Down}:
+                volume = self.player.volume
+                current = volume.value()
+                if key == Qt.Key.Key_Up:
+                    volume.setValue(min(100, (current // 5 + 1) * 5))
+                else:
+                    volume.setValue(max(0, (current - 1) // 5 * 5))
+                self.player.show_fullscreen_feedback(
+                    "volume-2" if key == Qt.Key.Key_Up else "volume-1",
+                    volume.value(),
+                )
+                return True
+        if (
+            key in {Qt.Key.Key_F, Qt.Key.Key_F11}
+            and modifiers == Qt.KeyboardModifier.NoModifier
+            and not text_editing
+        ):
+            if not event.isAutoRepeat():
+                self.toggle_fullscreen()
+            return True
+        if playback.space_before_text(event, text_editing):
+            return True
+        if focus is window.command and window.editing_page.handle_command_key(event):
+            return True
+        if text_editing:
+            return playback.handle_text_key(event, focus)
+        if playback.navigate_or_seek(event):
+            return True
+        return not modifiers and (playback.start_space(event) or playback.mark_range(event))
+
     def prepare_leave(self, target):
         self.set_fullscreen(False)
         self.window.thumbnails.retain(set())
