@@ -88,7 +88,7 @@ from .config_store import GameFile
 from .deletion import delete_reviewed, preview
 from .deletion_dialog import DeletionDialog
 from .folder_assignment import assignment_summary, validate_assignment
-from .folder_preview_dialog import FolderPreviewDialog
+from .folder_controller import FolderController
 from .history import EditHistory
 from .output import run_export_manifest, safe_stem, share_clip
 from .overview import (
@@ -612,6 +612,7 @@ class Window(QMainWindow):
         self.pending_page_generation = 0
         self.library_items_cache = {}
         self.active_library_signature = None
+        self.folder_controller = FolderController(self)
         self.folder_sizes = {}
         self.folder_size_paths = ()
         self.folder_size_updated_at = 0.0
@@ -2472,57 +2473,10 @@ class Window(QMainWindow):
         self.schedule_preload()
 
     def update_folder_size_row(self, item, data):
-        path = data["path"]
-        folder_bytes = self.folder_sizes.get(path)
-        if folder_bytes is not None:
-            size_text = storage_gb(folder_bytes)
-        else:
-            size_text = "Size unavailable" if path in self.folder_sizes else "Calculating size…"
-        summary = f"{data['summary_base']} · {size_text}"
-        if summary == data.get("summary"):
-            return
-        data["summary"] = summary
-        text = f"{path}\n{data['status']} · {summary}{data['summary_new']}\n{data['details']}"
-        item.setText(text)
-        item.setToolTip(text)
-        item.setData(FOLDER_ROLE, data)
+        return self.folder_controller.update_folder_size_row(item, data)
 
     def request_folder_sizes(self, folders=None, *, force=False):
-        folders = folders if folders is not None else self.catalogue.folders()
-        paths = tuple(folder["path"] for folder in folders)
-        if self.folder_size_worker is not None:
-            self.folder_size_pending |= force or paths != self.folder_size_paths
-            return
-        if not paths or self.close_requested:
-            return
-        if not force and paths == self.folder_size_paths and time.monotonic() - self.folder_size_updated_at < 30:
-            return
-        self.folder_size_paths = paths
-        self.folder_size_worker = Worker(
-            lambda cancelled, progress: folder_storage(paths, cancelled)
-        )
-        results = []
-        self.folder_size_worker.succeeded.connect(results.append)
-
-        def finished():
-            self.folder_size_worker.deleteLater()
-            self.folder_size_worker = None
-            if self.close_requested:
-                QTimer.singleShot(0, self.close)
-                return
-            if results:
-                self.folder_sizes = results[0]
-                self.folder_size_updated_at = time.monotonic()
-                for row in range(self.folders.count()):
-                    item = self.folders.item(row)
-                    if item.data(Qt.ItemDataRole.UserRole) != "__unlinked__":
-                        self.update_folder_size_row(item, item.data(FOLDER_ROLE))
-            if self.folder_size_pending:
-                self.folder_size_pending = False
-                self.request_folder_sizes(force=True)
-
-        self.folder_size_worker.finished.connect(finished)
-        self.folder_size_worker.start()
+        return self.folder_controller.request_folder_sizes(folders, force=force)
 
     def refresh_session_status(self, clips=None):
         if clips is None:
@@ -5145,285 +5099,40 @@ class Window(QMainWindow):
         QTimer.singleShot(0, self.worker.start)
 
     def add_folder(self, directory=None, *, assignment_mode="automatic", selected_game=None):
-        if self.current_panel == "Browse":
-            return
-        if self.worker is not None:
-            self.error("Wait for the current operation to finish")
-            return
-        directory = directory or QFileDialog.getExistingDirectory(self, "Capture folder")
-        if not directory:
-            return
-
-        def done(found):
-            dialog = FolderPreviewDialog(
-                directory, found, self.registry.games, self,
-                game_folder=bool(self.registry.resolve(Path(directory).name)),
-                assignment_mode=assignment_mode, selected_game=selected_game,
-            )
-            accepted = dialog.exec() == QDialog.DialogCode.Accepted
-            forced_game = dialog.forced_game
-            mode = dialog.assignment_mode
-            assigned = dialog.assigned_items()
-            edit_directory = dialog.edit_directory
-            dialog.deleteLater()
-            if edit_directory:
-                return lambda: self.add_folder(edit_directory, assignment_mode=mode, selected_game=forced_game)
-            if accepted:
-                validate_assignment(mode, forced_game, self.registry.games)
-                found = assigned
-
-                def ingest(cancelled, progress):
-                    if cancelled():
-                        raise InterruptedError("Import cancelled")
-                    folder_id = self.catalogue.add_folder(directory, forced_game, assignment_mode=mode)
-                    try:
-                        self.catalogue.ingest(folder_id, found, cancelled)
-                    except Exception:
-                        self.catalogue.remove_folder(folder_id, purge=False)
-                        raise
-                    return found
-
-                def applied(found):
-                    self.remember_media(found)
-                    self.refresh_references()
-                    self.refresh_library()
-
-                return lambda: self.background(ingest, applied, "Updating catalogue…")
-
-        def inspect_folder(cancelled, progress):
-            coordinator = ScanCoordinator(self.catalogue, self.registry, cancelled, progress)
-            found = coordinator.folder({"path": directory})
-            if not coordinator.executable:
-                for item in found:
-                    if item.get("duration") is None:
-                        item["error"] = "ffprobe unavailable"
-            logging.info("Folder preview metrics: %s", coordinator.metrics)
-            return found
-
-        self.background(
-            inspect_folder,
-            done,
-            label="Inspecting capture folder…",
-        )
+        return self.folder_controller.add_folder(directory, assignment_mode=assignment_mode, selected_game=selected_game)
 
     def remember_media(self, found):
-        from .catalogue import normalized
-
-        for item in found:
-            self.media_info[normalized(item["path"])] = item
+        return self.folder_controller.remember_media(found)
 
     def reinspect(self):
-        self.rescan(force=True)
+        return self.folder_controller.reinspect()
 
     def request_auto_scan(self):
-        if self.close_requested:
-            return
-        if not self.scan_retry_timer.isActive():
-            self.scan_retry_timer.start()
+        return self.folder_controller.request_auto_scan()
 
     def auto_scan(self):
-        if self.close_requested:
-            return
-        if (self.worker is not None or self.activities.busy()
-                or QApplication.activeModalWidget() is not None):
-            self.scan_retry_timer.start()
-            return
-        self.rescan(quiet=True)
+        return self.folder_controller.auto_scan()
 
     def rescan(self, force=False, *, quiet=False):
-        if self.close_requested:
-            return
-        self.scan_retry_timer.stop()
-        if not any(folder["enabled"] for folder in self.catalogue.folders()):
-            return
-
-        def scan(cancelled, progress):
-            folders = [folder for folder in self.catalogue.folders() if folder["enabled"]]
-            return ScanCoordinator(self.catalogue, self.registry, cancelled, progress, force).run(
-                folders
-            )
-
-        def done(result):
-            found, errors, metrics = result
-            started = time.perf_counter()
-            self.deleted_clip_counts.update(metrics["deleted"])
-            self.catalogue.hidden_deleted_ids()
-            self.remember_media(found)
-            self.refresh_references()
-            self.request_folder_sizes(force=True)
-            self.refresh_library()
-            metrics["ui_refresh"] = time.perf_counter() - started
-            logging.info("Scan including UI refresh: %s", metrics)
-            if not quiet or errors:
-                self.statusBar().showMessage(
-                    ("Automatic scan: " + " · ".join(errors))
-                    if quiet
-                    else f"Scan: {metrics['hits']} cached, {metrics['probes']} inspected, "
-                    f"{metrics['warnings']} warnings. " + " · ".join(errors),
-                    12000,
-                )
-
-        self.background(scan, done, label="Discovering files…", quiet=quiet)
+        return self.folder_controller.rescan(force, quiet=quiet)
 
     def show_folder_context_menu(self, position):
-        item = self.folders.itemAt(position)
-        if item is None or item.data(Qt.ItemDataRole.UserRole) == "__unlinked__":
-            return
-        self.folders.setCurrentItem(item)
-        self.update_folder_actions()
-        self.folder_context_menu.popup(self.folders.viewport().mapToGlobal(position))
+        return self.folder_controller.show_folder_context_menu(position)
 
     def update_folder_actions(self):
-        folder_id = self.selected_id(self.folders)
-        folder = next(
-            (folder for folder in self.catalogue.folders() if folder["folder_id"] == folder_id),
-            None,
-        )
-        for action in (
-            self.folder_toggle_action,
-            self.folder_edit_action,
-        ):
-            action.setEnabled(folder is not None and self.worker is None and not self.activities.busy())
-        self.folder_toggle_action.setText(
-            "Pause scanning" if not folder or folder["enabled"] else "Resume scanning"
-        )
-        self.folder_unlinked_remove_action.setVisible(folder_id == "__unlinked__")
-        self.folder_unlinked_remove_action.setEnabled(
-            folder_id == "__unlinked__" and self.worker is None
-        )
+        return self.folder_controller.update_folder_actions()
 
     def edit_capture_folder(self):
-        if self.worker is not None or self.activities.busy() or self.current_panel == "Browse":
-            return
-        folder = next((entry for entry in self.catalogue.folders()
-                       if entry["folder_id"] == self.selected_id(self.folders)), None)
-        if folder is None:
-            return
-        clips = self.catalogue.rows(
-            "SELECT clips.* FROM clips JOIN sources USING(clip_id) WHERE folder_id=?",
-            (folder["folder_id"],),
-        )
-
-        def save(dialog):
-            try:
-                destination = dialog.edit_directory
-                if destination is not None:
-                    new, rows, updates = self.catalogue.migration_plan(folder["folder_id"], destination)
-                    found = sum(Path(path).is_file() for path, _ in updates)
-                    if not self.confirm(
-                        f"Relink {len(rows)} catalogue clips to:\n{new}\n\n"
-                        f"{found} files found; {len(rows) - found} will be unavailable.\n"
-                        "Keep clip metadata, projects and session references. No files will be moved."
-                    ):
-                        return False
-                self.catalogue.update_folder(
-                    folder["folder_id"], mode=dialog.assignment_mode, game=dialog.forced_game,
-                    games=self.registry.games, destination=destination,
-                )
-            except Exception as error:
-                self.error(error)
-                return False
-            self.media_info = self.catalogue.media_cache()
-            self.refresh_references()
-            self.refresh_library()
-            return True
-
-        dialog = FolderPreviewDialog(
-            folder["path"], clips, self.registry.games, self, folder=folder,
-            assignment_mode=folder["assignment_mode"], selected_game=folder["forced_game"],
-            save_handler=save,
-            remove_handler=lambda: self.remove_folder(saved_folder_id=folder["folder_id"]),
-        )
-        try:
-            dialog.exec()
-        finally:
-            dialog.deleteLater()
+        return self.folder_controller.edit_capture_folder()
 
     def toggle_folder(self):
-        if self.current_panel == "Browse":
-            return
-        if self.worker is not None:
-            self.error("Wait for the current operation to finish")
-            return
-        folder_id = self.selected_id(self.folders)
-        for folder in self.catalogue.folders():
-            if folder["folder_id"] == folder_id:
-                self.catalogue.enable_folder(folder_id, not folder["enabled"])
-        self.refresh_references()
-        self.refresh_library()
+        return self.folder_controller.toggle_folder()
 
     def confirm_folder_removal(self, folder, clips):
-        ids = {clip["clip_id"] for clip in clips}
-        session = self.catalogue.state("session")
-        in_session = len(ids.intersection(session["ids"])) if session else 0
-        in_projects = len(
-            ids.intersection(
-                row["clip_id"]
-                for row in self.catalogue.rows("SELECT DISTINCT clip_id FROM members")
-            )
-        )
-        dialog = QMessageBox(self)
-        dialog.setWindowTitle("Remove capture folder" if folder else "Remove unlinked entries")
-        dialog.setText(folder["path"] if folder else "Unlinked catalogue clips")
-        dialog.setInformativeText(
-            f"{len(clips)} saved clips · {in_session} in the current session · {in_projects} in projects.\n\n"
-            "Remove entries from the catalogue, including their metadata and project/session references? "
-            "A database backup will be saved first. Original files will stay untouched."
-        )
-        dialog.setDetailedText("\n".join(clip["source_path"] for clip in clips))
-        remove = dialog.addButton("Remove from catalogue", QMessageBox.ButtonRole.DestructiveRole)
-        role(remove, "danger")
-        cancel = dialog.addButton(QMessageBox.StandardButton.Cancel)
-        dialog.setDefaultButton(cancel)
-        dialog.exec()
-        clicked = dialog.clickedButton()
-        dialog.deleteLater()
-        return clicked is remove
+        return self.folder_controller.confirm_folder_removal(folder, clips)
 
     def remove_folder(self, *, saved_folder_id=None):
-        if self.current_panel == "Browse":
-            return
-        if self.worker is not None:
-            self.error("Wait for the current operation to finish")
-            return
-        folder_id = saved_folder_id or self.selected_id(self.folders)
-        folder = next(
-            (row for row in self.catalogue.folders() if row["folder_id"] == folder_id), None
-        )
-        if folder_id == "__unlinked__":
-            clips = self.catalogue.unlinked_clips()
-        elif folder:
-            ids = {
-                row["clip_id"]
-                for row in self.catalogue.rows(
-                    "SELECT clip_id FROM sources WHERE folder_id=?", (folder_id,)
-                )
-            }
-            clips = [clip for clip in self.catalogue.clips() if clip["clip_id"] in ids]
-        else:
-            return
-        if not self.confirm_folder_removal(folder, clips):
-            return
-        try:
-            backup = self.catalogue.backup()
-            if folder:
-                self.catalogue.remove_folder(folder_id)
-            else:
-                self.catalogue.remove_unlinked([clip["clip_id"] for clip in clips])
-            self.media_info = self.catalogue.media_cache()
-            for clip in clips:
-                self.drafts.pop(clip["clip_id"], None)
-                self.history.pop(clip["clip_id"], None)
-            if self.current_id in {clip["clip_id"] for clip in clips}:
-                self.current_id = None
-                self.player.load(None)
-            self.refresh_references()
-            self.refresh_library()
-            if backup:
-                self.statusBar().showMessage(f"Catalogue entries removed. Backup: {backup}", 20000)
-            return True
-        except Exception as error:
-            self.error(error)
+        return self.folder_controller.remove_folder(saved_folder_id=saved_folder_id)
 
     def export_selection(self, *, refresh_library=True):
         if not self.refreshing:
