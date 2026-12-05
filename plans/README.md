@@ -11,3 +11,4 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F1 Remove P1 compatibility delegates and migrate tests to the page modules; split `editing.py` (1,789 lines) (P1 R1-C).
 - F2 Fix pre-existing failures: Config sidebar surfaces, Editing header inset, compact Home capture time (P1 R1-F).
 - F3 Add a "split a god-window" row to DFDesign `standards/patterns.md` (P1 R1-G).
+- F4 Profile the offscreen suite once (`--durations=25`). Mark the slowest tests `desktop` or shorten their waits, where that keeps coverage.
