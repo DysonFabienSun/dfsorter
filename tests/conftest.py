@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from time import monotonic
 
@@ -5,6 +6,48 @@ import pytest
 
 from dfsorter.catalogue import Catalogue
 from dfsorter.config import Registry
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--desktop", action="store_true", help="Use native Qt windows and enable desktop tests"
+    )
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "desktop: requires a native Qt desktop window")
+    if config.getoption("--desktop"):
+        if _offscreen():
+            os.environ.pop("QT_QPA_PLATFORM")
+    else:
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+
+def _offscreen():
+    return os.environ.get("QT_QPA_PLATFORM", "").split(":", 1)[0] in {"offscreen", "minimal"}
+
+
+def pytest_collection_modifyitems(items):
+    if _offscreen():
+        desktop_required = pytest.mark.skip(reason="Requires native Qt windows. Run with --desktop.")
+        for item in items:
+            if item.get_closest_marker("desktop") is not None:
+                item.add_marker(desktop_required)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def offscreen_close_hook():
+    if os.name != "nt" or not _offscreen():
+        yield
+        return
+
+    from dfsorter.ui import BlockedCloseBell
+
+    # The offscreen Qt plugin has no HWND for the Windows close-message subclass.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(BlockedCloseBell, "__init__", lambda self, window: None)
+        patch.setattr(BlockedCloseBell, "remove", lambda self: None)
+        yield
 
 
 @pytest.fixture

@@ -1144,6 +1144,7 @@ def test_pending_view_switch_can_be_cancelled(window, application, tmp_path, mon
     assert not window.transition_pending
 
 
+@pytest.mark.desktop
 def test_real_video_view_switch_prepares_once_before_list_change(
     window, application, tmp_path, monkeypatch
 ):

@@ -634,6 +634,7 @@ def test_startup_filters_never_show_as_standalone_windows(application, tmp_path,
         application.removeEventFilter(watcher)
 
 
+@pytest.mark.desktop
 def test_first_theme_application_sets_library_font(tmp_path):
     data = tmp_path / "data"
     data.mkdir()
@@ -2216,6 +2217,7 @@ def test_home_and_session_cards_show_compact_time_without_rebuilding(
     assert window.library.item(0).data(CLIP_ROLE)["compact_time"] is None
 
 
+@pytest.mark.desktop
 def test_browse_temporary_range_and_share(window, application, tmp_path, monkeypatch):
     ids = add_clips(window, tmp_path, valid=True)
     window.catalogue.patch(ids[0], {"in_ms": 500, "out_ms": 1500})
@@ -2456,6 +2458,7 @@ def test_hdr_thumbnail_failure_is_explained_and_rekeyed(window, application, tmp
         cache.close()
 
 
+@pytest.mark.desktop
 @pytest.mark.parametrize("transfer", ["smpte2084", "arib-std-b67"])
 def test_hdr_playback_range_changes_preserve_transport_and_clear_on_sdr(window, application, tmp_path, transfer):
     window.set_theme("dark")
@@ -2539,6 +2542,7 @@ def test_generated_share_dialog_defaults_and_master_toggle(
     window.share()
 
 
+@pytest.mark.desktop
 def test_all_players_mix_tracks_and_ignore_stale_loads(window, application, tmp_path):
     ids = add_clips(window, tmp_path, valid=True)
     window.preload_timer.stop()
@@ -2588,6 +2592,7 @@ def test_browse_runtime_failure_reveals_page(window, application, tmp_path, monk
     assert not window.browse.player.play.isEnabled()
 
 
+@pytest.mark.desktop
 def test_browse_layout(window, application, tmp_path):
     ids = add_clips(window, tmp_path, valid=True)
     clip = window.catalogue.clip(ids[0])
@@ -3113,6 +3118,7 @@ def test_settings_dialog_blocks_main_window_controls(window, application):
     assert window.settings_dialog is None
 
 
+@pytest.mark.desktop
 @pytest.mark.skipif(os.name != "nt", reason="Windows taskbar close behavior")
 def test_windows_close_message_ends_open_settings_dialog(window, application):
     import ctypes
@@ -4551,6 +4557,7 @@ def test_held_space_does_not_restart_completed_video(window, completed_playback,
     assert player.ended
 
 
+@pytest.mark.desktop
 @pytest.mark.parametrize("codec", ["libx264", "libaom-av1"])
 def test_real_playback(window, application, tmp_path, codec):
     if not shutil.which("ffmpeg"):
@@ -4699,6 +4706,7 @@ def test_equal_expands_when_entering_command_input(
     assert window.command.text() == restored
 
 
+@pytest.mark.desktop
 def test_paused_typing_and_submit_resume(window, application, tmp_path):
     if not shutil.which("ffmpeg"):
         pytest.skip("ffmpeg required for playback fixtures")
@@ -5292,6 +5300,7 @@ def test_clicking_active_tab_does_not_reload_media_or_library(
     assert window.current_panel == "Browse"
 
 
+@pytest.mark.desktop
 def test_export_return_reuses_loaded_preview(window, application, tmp_path):
     clip_id = add_clips(window, tmp_path, valid=True)[0]
     project_id = window.catalogue.save_project("Navigation preview")
@@ -5771,6 +5780,7 @@ def test_replacement_session_rearms_first_editing_position(window, application, 
     assert window.library.verticalScrollBar().value() == scroll
 
 
+@pytest.mark.desktop
 def test_real_clip_switch_reveals_local_preview(window, application, tmp_path):
     if not shutil.which("ffmpeg"):
         pytest.skip("ffmpeg required for playback fixtures")
@@ -7402,6 +7412,7 @@ def test_preload_tracks_changed_browse_and_session_targets(window, tmp_path, mon
     assert window.browse_id == ids[0]
 
 
+@pytest.mark.desktop
 def test_prepared_video_frame_survives_tab_entry(window, application, tmp_path):
     add_clips(window, tmp_path, valid=True)
     window.preload_timer.stop()
@@ -7430,6 +7441,7 @@ def test_prepared_video_frame_survives_tab_entry(window, application, tmp_path):
     assert not window.transition_pending
 
 
+@pytest.mark.desktop
 def test_prepared_video_first_show_uses_final_size(window, application, tmp_path):
     add_clips(window, tmp_path, valid=True)
     window.preload_timer.stop()
@@ -7465,6 +7477,7 @@ def test_prepared_video_first_show_uses_final_size(window, application, tmp_path
             player.video.removeEventFilter(observer)
 
 
+@pytest.mark.desktop
 def test_prepared_video_warms_behind_frame_before_reveal(window, application, tmp_path):
     add_clips(window, tmp_path, valid=True)
     window.preload_timer.stop()
@@ -7489,6 +7502,7 @@ def test_prepared_video_warms_behind_frame_before_reveal(window, application, tm
         )
 
 
+@pytest.mark.desktop
 def test_hdr_preloaded_browse_reveals_live_surface(window, application, tmp_path):
     window.set_theme("dark")
     clip_id = add_clips(window, tmp_path, valid=True)[0]
@@ -7505,6 +7519,7 @@ def test_hdr_preloaded_browse_reveals_live_surface(window, application, tmp_path
     assert window.transition_cover.isHidden()
 
 
+@pytest.mark.desktop
 def test_prepared_video_reveal_is_cancelled_on_page_change(window, application, tmp_path):
     add_clips(window, tmp_path, valid=True)
     window.preload_timer.stop()
@@ -7525,6 +7540,7 @@ def test_prepared_video_reveal_is_cancelled_on_page_change(window, application, 
     assert not player.video.isVisible()
 
 
+@pytest.mark.desktop
 def test_prepared_video_reveal_is_cancelled_on_clip_change(window, application, tmp_path):
     add_clips(window, tmp_path, valid=True)
     window.preload_timer.stop()
@@ -7549,6 +7565,7 @@ def test_prepared_video_reveal_is_cancelled_on_clip_change(window, application, 
     assert wait_for(application, lambda: not player.awaiting_frame)
 
 
+@pytest.mark.desktop
 def test_prepared_video_rewarms_after_layout_resize(window, application, tmp_path):
     add_clips(window, tmp_path, valid=True)
     window.preload_timer.stop()
@@ -7910,6 +7927,7 @@ def test_browse_fullscreen_clip_and_volume_keys(window, application, tmp_path):
     assert window.library.currentRow() == 1
 
 
+@pytest.mark.desktop
 def test_browse_fullscreen_frame_step_keys(window, application, tmp_path, monkeypatch):
     add_clips(window, tmp_path, valid=True)
     window.panel("Browse")
@@ -7938,6 +7956,7 @@ def test_browse_fullscreen_frame_step_keys(window, application, tmp_path, monkey
     assert calls == [True, False, True, True]
 
 
+@pytest.mark.desktop
 def test_browse_fullscreen_chrome_and_share_flow(window, application, tmp_path):
     original_cursor_position = QCursor.pos()
     add_clips(window, tmp_path, valid=True)
@@ -8090,6 +8109,7 @@ def test_browse_fullscreen_chrome_and_share_flow(window, application, tmp_path):
     QCursor.setPos(original_cursor_position)
 
 
+@pytest.mark.desktop
 @pytest.mark.parametrize("maximized", [False, True])
 def test_browse_fullscreen_restores_player_and_window(window, application, tmp_path, maximized):
     add_clips(window, tmp_path, valid=True)
@@ -8159,6 +8179,7 @@ def test_browse_fullscreen_restores_player_and_window(window, application, tmp_p
         assert not window.isFullScreen()
 
 
+@pytest.mark.desktop
 @pytest.mark.skipif(os.name != "nt", reason="Windows blocked close behavior")
 @pytest.mark.parametrize("message,wparam", [(0x0010, 0), (0x0112, 0xF060)])
 @pytest.mark.parametrize("accepted", [False, True])
@@ -8184,6 +8205,7 @@ def test_windows_blocked_close_resumes_after_export_dialog(window, application, 
     assert not window.deferred_close_requested
 
 
+@pytest.mark.desktop
 @pytest.mark.skipif(os.name != "nt", reason="Windows blocked close behavior")
 def test_deferred_close_waits_for_nested_dialogs_and_allows_exit_decline(window, application, monkeypatch):
     import ctypes
