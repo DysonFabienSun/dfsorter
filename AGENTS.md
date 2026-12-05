@@ -5,6 +5,12 @@
 - Use PowerShell 7 (`pwsh`) for shell commands.
 - Use `uv` to manage Python environments and dependencies and to run Python commands.
 
+## Scratch and Test Artifacts
+
+- Put throwaway scripts, probes, logs, screenshots and fixtures under `.scratch/YYYY-MM-DD-topic/` (git-ignored). The owner prunes `.scratch/`.
+- Promote a check to `tests/` only when it guards behavior likely to regress.
+- `cache/` belongs to the application, packaging scripts and the tests that already write there (`cache/verification/`, `cache/test-videos/`). Do not put ad-hoc files in `cache/`, `build/`, `data/` or the repository root.
+
 ## Minimal Relevant Testing
 
 - For each feature or edit, run only the smallest set of tests directly relevant to the changed behavior. Prefer individual test cases or narrowly selected parametrizations over entire test files or suites.
