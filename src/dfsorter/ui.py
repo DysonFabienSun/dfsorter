@@ -106,6 +106,7 @@ from .parsing import (
 from .playback import Player, playback_start_settings, playback_volume
 from .project_export_dialog import ProjectExportDialog
 from .project_workspace import ProjectWorkspace
+from .ranges import RangeController
 from .release_update import installed_release
 from .scanning import ScanCoordinator
 from .settings_dialog import SettingsDialog
@@ -624,6 +625,7 @@ class Window(QMainWindow):
         self.thumbnail_timer = QTimer(self)
         self.thumbnail_timer.setSingleShot(True)
         self.thumbnail_timer.timeout.connect(self.request_visible_thumbnails)
+        self.range_controller = RangeController(self)
         self.pending_in = None
         self.pending_out = None
         self.range_block_message = ""
@@ -4564,142 +4566,39 @@ class Window(QMainWindow):
         return super().eventFilter(watched, event)
 
     def has_pending_range(self):
-        return self.pending_in is not None or self.pending_out is not None
+        return self.range_controller.has_pending_range()
 
     def range_endpoints(self):
-        clip = self.range_clip()
-        return (
-            self.pending_in if self.pending_in is not None else clip["in_ms"],
-            self.pending_out if self.pending_out is not None else clip["out_ms"],
-        )
+        return self.range_controller.range_endpoints()
 
     def range_clip(self):
-        if self.current_panel == "Export":
-            # The loaded preview owns pending endpoints even during a rejected row change.
-            return self.export_player.loaded_clip
-        return self.effective_clip() if self.current_id else None
+        return self.range_controller.range_clip()
 
     def ensure_range_complete(self):
-        if not self.has_pending_range():
-            return True
-        start, end = self.range_endpoints()
-        if start is None:
-            reason = "Set In to complete the range"
-        elif end is None:
-            reason = "Set Out to complete the range"
-        else:
-            reason = "Set In earlier than Out to complete a valid range"
-        self.range_block_message = f"{reason}, or use Clear range."
-        self.update_range_warning()
-        self.update_command_state()
-        warning = self.workspace.range_warning if self.current_panel == "Export" else self.range_warning
-        warning.setToolTip(f"{reason}, or use Clear range, before leaving this clip.")
-        return False
+        return self.range_controller.ensure_range_complete()
 
     def update_range_warning(self):
-        clip = self.range_clip()
-        start, end = self.range_endpoints() if clip else (None, None)
-        has_endpoint = start is not None or end is not None
-        missing = start is None or end is None
-        visible = self.current_panel in {"Editing", "Export"} and bool(clip)
-        visible = visible and has_endpoint and (missing or not 0 <= start < end)
-        warning = self.workspace.range_warning if self.current_panel == "Export" else self.range_warning
-        glyph = self.workspace.range_warning_icon if self.current_panel == "Export" else self.range_warning_icon
-        glyph.setPixmap(icon("triangle-alert", COLORS["status_danger"], size=12).pixmap(12, 12))
-        warning.setText("I/O not set" if missing else "I/O invalid")
-        warning.setToolTip(
-            "Set both In and Out to complete the range."
-            if missing
-            else "In must be earlier than Out."
-        )
-        warning.setVisible(visible)
-        glyph.setVisible(visible)
-        if not visible and getattr(self, "range_block_message", ""):
-            self.range_block_message = ""
-            self.update_command_state()
+        return self.range_controller.update_range_warning()
 
     def reset_pending_range(self):
-        self.pending_in = self.pending_out = None
-        player = self.active_player()
-        player.seek.pending_in = player.seek.pending_out = None
-        player.seek.update()
+        return self.range_controller.reset_pending_range()
 
     def mark_in(self):
-        self.mark_range_point("in")
+        return self.range_controller.mark_in()
 
     def mark_out(self):
-        self.mark_range_point("out")
+        return self.range_controller.mark_out()
 
     @editing_action
     def mark_range_point(self, endpoint):
-        if self.current_panel == "Browse":
-            self.browse.mark(endpoint)
-            return
-        if self.current_panel not in {"Editing", "Export"} or not self.range_clip():
-            return
-        player = self.active_player()
-        position = player.media.position()
-        if endpoint == "in":
-            self.pending_in = player.seek.pending_in = position
-        else:
-            self.pending_out = player.seek.pending_out = position
-        player.seek.update()
-        start, end = self.range_endpoints()
-        if start is None or end is None or not 0 <= start < end:
-            self.ensure_range_complete()
-            if self.atomic_edit:
-                self.atomic_save_button.setEnabled(False)
-            return
-        self.save_range(start, end)
+        return self.range_controller.mark_range_point(endpoint)
 
     @editing_action
     def save_range(self, start, end):
-        if self.current_panel == "Browse":
-            return
-        if self.current_panel == "Export":
-            clip = self.range_clip()
-            if clip is None:
-                return
-            try:
-                changed = self.catalogue.update_range(
-                    clip["clip_id"], start, end, expected=(clip["in_ms"], clip["out_ms"])
-                )
-                if changed:
-                    self.editing_histories.pop(clip["clip_id"], None)
-                updated = self.catalogue.clip(clip["clip_id"])
-                self.export_player.loaded_clip = updated
-                self.workspace.clips = [updated if row["clip_id"] == clip["clip_id"] else row
-                                        for row in self.workspace.clips]
-                self.export_player.seek.marker_range = (start, end)
-                self.reset_pending_range()
-                self.update_range_warning()
-                self.update_share_controls()
-            except (ValueError, sqlite3.Error) as error:
-                self.error(error)
-            return
-        try:
-            if self.atomic_edit:
-                self.atomic_edit.draft = self.catalogue.draft_snapshot(
-                    self.atomic_edit.draft, {"in_ms": start, "out_ms": end}, editing=True
-                )
-            else:
-                self.catalogue.patch(
-                    self.current_id, {"in_ms": start, "out_ms": end}, editing=True
-                )
-            self.reset_pending_range()
-            self.command_error.clear()
-            self.command_error.hide()
-            self.statusBar().clearMessage()
-            self.render_clip()
-        except (ValueError, OSError) as error:
-            self.error(error)
+        return self.range_controller.save_range(start, end)
 
     def clear_range(self):
-        if self.current_panel == "Browse":
-            self.browse.clear_range()
-            return
-        if self.current_panel in {"Editing", "Export"} and self.range_clip():
-            self.save_range(None, None)
+        return self.range_controller.clear_range()
 
     def new_project(self):
         if self.current_panel != "Export":
