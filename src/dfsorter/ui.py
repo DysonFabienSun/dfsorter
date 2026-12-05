@@ -109,7 +109,7 @@ from .project_workspace import ProjectWorkspace
 from .release_update import installed_release
 from .scanning import ScanCoordinator
 from .settings_dialog import SettingsDialog
-from .share_profiles import share_quality
+from .share_controller import ShareController
 from .theme import (
     COLORS,
     SIZES,
@@ -627,11 +627,7 @@ class Window(QMainWindow):
         self.pending_out = None
         self.range_block_message = ""
         self.worker = None
-        self.share_flash_timers = {}
-        self.share_context = None
-        self.share_watched_job = None
-        self.share_completed = False
-        self.share_ignored_jobs = set()
+        self.share_controller = ShareController(self)
         self.refreshing = False
         self.positioned_clip_pages = set()
         self.prepared_clips = {}
@@ -848,10 +844,7 @@ class Window(QMainWindow):
         self.splitter.addWidget(self.center_column)
         self.pages = {}
         self.build_pages()
-        self.share_spinner = QTimer(self)
-        self.share_spinner.setInterval(80)
-        self.share_spinner.timeout.connect(self.advance_share_spinner)
-        self.share_spinner_angle = 0
+        self.share_controller.build_spinner()
         self.activities.changed.connect(self.update_share_controls)
         self.splitter.setStretchFactor(0, 0)
         self.splitter.setStretchFactor(1, 1)
@@ -2219,11 +2212,7 @@ class Window(QMainWindow):
         if changing_panel and self.current_panel == "Export":
             self.workspace.remember()
         if changing_panel:
-            if self.share_watched_job is not None:
-                self.share_ignored_jobs.add(id(self.share_watched_job))
-            self.share_context = None
-            self.share_watched_job = None
-            self.share_completed = False
+            self.share_controller.reset_for_panel_change()
             self.remember_library_page(self.current_panel)
         entering_browse = name == "Browse" and self.current_panel != "Browse"
         if entering_browse:
@@ -5537,248 +5526,45 @@ class Window(QMainWindow):
                 paused=True,
             )
 
+    @property
+    def share_flash_timers(self):
+        return self.share_controller.share_flash_timers
+
+    @property
+    def share_context(self):
+        return self.share_controller.share_context
+
+    @property
+    def share_watched_job(self):
+        return self.share_controller.share_watched_job
+
+    @property
+    def share_completed(self):
+        return self.share_controller.share_completed
+
+    @property
+    def share_ignored_jobs(self):
+        return self.share_controller.share_ignored_jobs
+
+    @property
+    def share_spinner(self):
+        return self.share_controller.share_spinner
+
+    @property
+    def share_spinner_angle(self):
+        return self.share_controller.share_spinner_angle
+
     def flash_share(self, control):
-        control.setProperty("shareAccepted", True)
-        control.style().unpolish(control)
-        control.style().polish(control)
-        timer = self.share_flash_timers.get(control)
-        if timer is None:
-            timer = QTimer(control)
-            timer.setSingleShot(True)
-            def reset():
-                control.setProperty("shareAccepted", False)
-                control.style().unpolish(control)
-                control.style().polish(control)
-            timer.timeout.connect(reset)
-            self.share_flash_timers[control] = timer
-        timer.start(1200)
+        return self.share_controller.flash_share(control)
 
     def update_share_controls(self):
-        context = (
-            ("Browse", self.browse.clip["clip_id"]) if self.current_panel == "Browse" and self.browse.clip
-            else ("Editing", self.current_id) if self.current_panel == "Editing" and self.current_id
-            else ("Export", self.workspace.preview_clip()["clip_id"])
-            if self.current_panel == "Export" and self.workspace.preview_clip()
-            else None
-        )
-        if context != self.share_context:
-            if (
-                self.share_watched_job is not None
-                and self.share_context is not None
-                and (context is None or context[1] != self.share_context[1])
-            ):
-                self.share_ignored_jobs.add(id(self.share_watched_job))
-            self.share_context = context
-            self.share_watched_job = None
-            self.share_completed = False
-        active_job = self.activities.active_share(context[1]) if context else None
-        if active_job and id(active_job) not in self.share_ignored_jobs:
-            self.share_watched_job = active_job
-            self.share_completed = False
-        elif self.share_watched_job:
-            self.share_completed = self.share_watched_job.state == "Completed"
-            self.share_watched_job = None
-        self.share_ignored_jobs.intersection_update(
-            id(job) for job in self.activities.jobs
-            if job.kind == "Share" and job.state in {"Queued", "Running", "Cancelling"}
-        )
-        sharing_browse = bool(self.browse.clip and self.activities.active_share(
-            self.browse.clip["clip_id"]
-        ))
-        sharing_edit = bool(self.activities.active_share(self.current_id))
-        if not sharing_browse:
-            self.browse.share_button.setIcon(QIcon())
-            set_icon(self.browse.fullscreen_share_button, "share-2")
-        self.browse.update_share()
-        export_clip = self.workspace.preview_clip() if self.current_panel == "Export" else None
-        export_id = export_clip["clip_id"] if export_clip else None
-        sharing_export = bool(export_id and self.activities.active_share(export_id))
-        for pane, control, clip_id, sharing in (
-            ("Editing", self.edit_share_button, self.current_id, sharing_edit),
-            ("Export", self.workspace.share_button, export_id, sharing_export),
-        ):
-            completed = bool(clip_id and self.share_completed and context == (pane, clip_id))
-            control.setEnabled(bool(clip_id) and not sharing and not completed)
-            hint = ("Share in progress · Open Output Jobs for progress" if sharing
-                    else "Shared" if completed else "Share")
-            control.setToolTip(hint)
-            control.setAccessibleName(hint)
-            if control.property("shareCompleted") != completed:
-                control.setProperty("shareCompleted", completed)
-                control.style().unpolish(control)
-                control.style().polish(control)
-            if not sharing:
-                if completed:
-                    control.setIcon(success_check_icon(20))
-                else:
-                    set_icon(control, "share-2")
-        if sharing_edit or sharing_browse or sharing_export:
-            if not self.share_spinner.isActive():
-                self.share_spinner.start()
-            self.advance_share_spinner()
-        else:
-            self.share_spinner.stop()
+        return self.share_controller.update_share_controls()
 
     def advance_share_spinner(self):
-        self.share_spinner_angle = (self.share_spinner_angle + 30) % 360
-        for control, clip_id, size in (
-            (self.browse.share_button,
-             self.browse.clip["clip_id"] if self.browse.clip else None, 16),
-            (self.browse.fullscreen_share_button,
-             self.browse.clip["clip_id"] if self.browse.clip else None, 20),
-            (self.edit_share_button, self.current_id, 20),
-            (self.workspace.share_button,
-             self.workspace.preview_clip()["clip_id"]
-             if self.current_panel == "Export" and self.workspace.preview_clip() else None, 20),
-        ):
-            if not self.activities.active_share(clip_id):
-                continue
-            source = icon("loader-circle", COLORS["text_disabled"], size=size).pixmap(size, size)
-            pixmap = QPixmap(size, size)
-            pixmap.fill(Qt.GlobalColor.transparent)
-            painter = QPainter(pixmap)
-            painter.translate(size / 2, size / 2)
-            painter.rotate(self.share_spinner_angle)
-            painter.drawPixmap(-size // 2, -size // 2, source)
-            painter.end()
-            control.setIcon(QIcon(pixmap))
-            control.setIconSize(QSize(size, size))
+        return self.share_controller.advance_share_spinner()
 
     def share(self):
-        if self.current_panel == "Browse":
-            self.browse.share()
-            return
-        try:
-            clip = deepcopy(self.selected_clip())
-        except ValueError as error:
-            self.error(error)
-            return
-        if self.activities.active_share(clip["clip_id"]):
-            return
-        if self.share_completed and self.share_context == (self.current_panel, clip["clip_id"]):
-            return
-        dialog = QDialog(self)
-        dialog.setWindowTitle("Share clip")
-        layout = QFormLayout(dialog)
-        mode = QComboBox()
-        valid_range = clip["in_ms"] is not None and clip["out_ms"] is not None
-        if valid_range:
-            mode.addItem(
-                f"Selected range · {clip['in_ms'] / 1000:.3f}–{clip['out_ms'] / 1000:.3f}s · {(clip['out_ms'] - clip['in_ms']) / 1000:.3f}s",
-                True,
-            )
-        mode.addItem("Whole clip", False)
-        layout.addRow("Share", mode)
-        layout.addRow(QLabel("H.264 MP4 · All audio tracks mixed to stereo AAC"))
-        color_policy = ColorPolicy.from_settings(self.settings).for_source(clip["source_path"])
-        if self.media_info.get(clip["source_path"], {}).get("hdr"):
-            color_summary = QLabel(color_policy.summary)
-            color_summary.setWordWrap(True)
-            role(color_summary, "secondary")
-            layout.addRow(color_summary)
-        if self.atomic_edit and self.command.text():
-            self.error("Submit the command with Enter before sharing.")
-            return
-        if self.atomic_edit and not self.ensure_range_complete():
-            return
-        if self.current_panel in {"Editing", "Export"} and self.has_pending_range():
-            layout.addRow(
-                QLabel("Range changes are pending; selected range uses the saved markers.")
-            )
-        destination = QLineEdit(self.settings.get("share_folder", ""))
-        layout.addRow("Output folder", destination)
-
-        def browse():
-            folder = QFileDialog.getExistingDirectory(dialog, "Share folder", destination.text())
-            if folder:
-                destination.setText(folder)
-
-        layout.addRow(button("Browse", browse))
-        custom = QLineEdit()
-        custom.setObjectName("shareCustomFilename")
-        custom.setPlaceholderText("Leave empty to generate; .mp4 is appended")
-        layout.addRow("Custom filename stem", custom)
-        all_fields = QCheckBox("All fields")
-        all_fields.setObjectName("shareAllFields")
-        layout.addRow(all_fields)
-        prefix = QCheckBox("Game code prefix")
-        prefix.setObjectName("shareGamePrefix")
-        layout.addRow(prefix)
-        game = self.registry.game(clip["game"])
-        checks = []
-        for field in game.display_order if game else ["mainline"]:
-            check = QCheckBox(field)
-            check.setObjectName(f"shareField_{field}")
-            checks.append(check)
-            layout.addRow(check)
-        buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        )
-        buttons.accepted.connect(dialog.accept)
-        buttons.rejected.connect(dialog.reject)
-        layout.addRow(buttons)
-        confirm = buttons.button(QDialogButtonBox.StandardButton.Ok)
-
-        def update_choices():
-            all_fields.blockSignals(True)
-            all_fields.setChecked(bool(checks) and all(check.isChecked() for check in checks))
-            all_fields.blockSignals(False)
-            usable_prefix = bool(game and game.code.strip() and prefix.isChecked())
-            confirm.setEnabled(
-                bool(custom.text().strip())
-                or any(check.isChecked() for check in checks)
-                or usable_prefix
-            )
-
-        def toggle_all(checked):
-            for check in checks:
-                check.setChecked(checked)
-            update_choices()
-
-        all_fields.toggled.connect(toggle_all)
-        for check in checks:
-            check.toggled.connect(update_choices)
-        prefix.toggled.connect(update_choices)
-        custom.textChanged.connect(update_choices)
-        update_choices()
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        folder = destination.text().strip()
-        if not folder:
-            self.error("Choose a share folder")
-            return
-        self.settings["share_folder"] = folder
-        self.save_settings()
-        fields = [check.text() for check in checks if check.isChecked()]
-        custom_name = custom.text().strip() or None
-        folders = self.catalogue.folders()
-        include_prefix = prefix.isChecked()
-        selected_range = mode.currentData()
-        quality = share_quality(self.settings.get("share_quality", "native"))
-        color_policy = ColorPolicy.from_settings(self.settings).for_source(clip["source_path"])
-        lowercase = self.settings.get("lowercase_generated_titles", True)
-        stem = custom_name or title(clip, self.registry, fields, include_prefix, lowercase=lowercase)
-        self.activities.submit(
-            "Share", f"Share · {clip['game'] or 'Unassigned'}",
-            lambda cancelled, progress: share_clip(
-                clip,
-                self.registry,
-                folder,
-                folders,
-                stem,
-                None,
-                False,
-                cancelled,
-                selected_range=selected_range,
-                detailed_progress=progress,
-                quality=quality,
-                color_policy=color_policy,
-            ),
-            clip_id=clip["clip_id"], subtitle=f"{safe_stem(stem)}.mp4",
-            destination=folder,
-        )
-        self.flash_share(self.workspace.share_button if self.current_panel == "Export"
-                         else self.edit_share_button)
+        return self.share_controller.share()
 
     def open_configs(self):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.root / "configs/games")))
