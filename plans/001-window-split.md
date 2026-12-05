@@ -140,5 +140,7 @@ Scope adjustment (owner, 2026-12-06): Expand P1 to meet both structural targets.
 
 - S8: Four offscreen checks passed across Editing, Browse and Export. The real frame-step check timed out waiting for libmpv offscreen on both fee3fbc and S8.
 
+- S8-A: Browse filter and inactive preloading checks passed. Compact capture-time test fails because the same-panel Home library is empty, reproduced on fee3fbc.
+
 ## Review
 <!-- Reviewer only: appends "### R<N> — YYYY-MM-DD" sections. Findings are R<N>-A, R<N>-B, …; the executor answers them under "### Response to R<N>" above this section. -->

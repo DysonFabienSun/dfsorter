@@ -80,6 +80,7 @@ from .activities import Activities
 from .app_paths import ROOT, prepare_game_configs, prepare_tip_configs
 from .browse import BrowsePage
 from .catalogue import Catalogue
+from .clip_library import ClipLibrary
 from .color import ColorPolicy
 from .command_input import CommandInput
 from .config import Registry, has_review_metadata, source_fallback, title
@@ -553,6 +554,7 @@ class Window(QMainWindow):
     def __init__(self, root=ROOT):
         super().__init__()
         self.editing_page = EditingPage(self)
+        self.clip_library = ClipLibrary(self)
         self.named_value_registration = None
         self.suppressed_named_values = set()
         self.named_value_additions = Counter()
@@ -711,108 +713,7 @@ class Window(QMainWindow):
         workspace_layout.setSpacing(0)
         workspace_layout.addWidget(self.splitter)
         outer.addWidget(workspace, 1)
-        self.left, outer_left_layout = page()
-        self.left.setObjectName("clipLibraryPane")
-        outer_left_layout.setContentsMargins(0, 0, 0, 0)
-        outer_left_layout.setSpacing(0)
-        role(self.left, "sidebar")
-        self.library_toolbar = QWidget()
-        self.library_toolbar.setObjectName("libraryToolbar")
-        toolbar_layout = QVBoxLayout(self.library_toolbar)
-        toolbar_layout.setContentsMargins(8, 8, 8, 8)
-        toolbar_layout.setSpacing(8)
-        outer_left_layout.addWidget(self.library_toolbar)
-        library_body = QWidget()
-        role(library_body, "transparent")
-        left_layout = QVBoxLayout(library_body)
-        left_layout.setContentsMargins(0, 4, 8, 4)
-        left_layout.setSpacing(8)
-        self.left_layout = left_layout
-        outer_left_layout.addWidget(library_body, 1)
-        self.search = QLineEdit()
-        self.search.setProperty("librarySearch", True)
-        self.search.setPlaceholderText("Search or game:VAL agent:Jett kill:>=4")
-        self.search.textChanged.connect(self.refresh_library_from_controls)
-        toolbar_layout.addWidget(self.search)
-        self.filters, filter_layout = page()
-        filter_layout.setContentsMargins(0, 0, 0, 0)
-        filter_layout.setSpacing(4)
-        role(self.filters, "transparent")
-        filter_row = QHBoxLayout()
-        filter_row.setContentsMargins(0, 0, 0, 0)
-        filter_row.setSpacing(4)
-        self.shared_filter_buttons = self.make_library_filter_buttons()
-        self.browse_filter_buttons = self.make_library_filter_buttons()
-        self.clip_filter, self.game_filter, self.project_filter = self.shared_filter_buttons
-        for controls in (self.shared_filter_buttons, self.browse_filter_buttons):
-            for control in controls:
-                control.selectionChanged.connect(self.refresh_library_from_controls)
-                filter_row.addWidget(control)
-        filter_row.addStretch()
-        self.unavailable_toggle = tool(
-            "eye-off", "Unavailable clips hidden · Show unavailable clips", self.toggle_unavailable
-        )
-        self.unavailable_toggle.setCheckable(True)
-        self.update_unavailable_control()
-        filter_row.addWidget(self.unavailable_toggle)
-        self.time_sort = tool(
-            "arrow-down-up", "Oldest first · Switch to newest first", self.toggle_time_sort
-        )
-        filter_row.addWidget(self.time_sort)
-        filter_layout.addLayout(filter_row)
-        toolbar_layout.addWidget(self.filters)
-        self.browse_filters, browse_filters_layout = page()
-        browse_filters_layout.setContentsMargins(0, 0, 0, 0)
-        browse_filters_layout.setSpacing(8)
-        role(self.browse_filters, "transparent")
-        self.browse_search = QLineEdit()
-        self.browse_search.setProperty("librarySearch", True)
-        self.browse_search.setPlaceholderText("Search clips")
-        self.browse_search.textChanged.connect(self.refresh_library_from_controls)
-        browse_filters_layout.addWidget(self.browse_search)
-        toolbar_layout.insertWidget(1, self.browse_filters)
-        self.library_error = QLabel()
-        role(self.library_error, "error")
-        self.library_error.setWordWrap(True)
-        self.library_error.hide()
-        left_layout.addWidget(self.library_error)
-        self.editing_page.build_header(outer_left_layout)
-        self.library = ClipList()
-        self.library.library_hover_row = -1
-        self.library.setObjectName("clipLibrary")
-        self.library.setMouseTracking(True)
-        self.library.setUniformItemSizes(True)
-        self.library.setVerticalScrollMode(QListWidget.ScrollMode.ScrollPerPixel)
-        self.library.setItemDelegate(ClipDelegate(self.library))
-        self.library.viewport().installEventFilter(self)
-        self.library.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.library.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
-        self.library_top_fade = ClipScrollFade("top", self.library.viewport())
-        self.library_top_fade.setObjectName("clipScrollTopFade")
-        self.library_bottom_fade = ClipScrollFade("bottom", self.library.viewport())
-        self.library_bottom_fade.setObjectName("clipScrollBottomFade")
-        self.library_top_fade.hide()
-        self.library_bottom_fade.hide()
-        scrollbar = self.library.verticalScrollBar()
-        scrollbar.rangeChanged.connect(self.update_library_scroll_fades)
-        scrollbar.valueChanged.connect(self.update_library_scroll_fades)
-        scrollbar.valueChanged.connect(self.schedule_thumbnails)
-        scrollbar.rangeChanged.connect(self.schedule_thumbnails)
-        self.library.currentItemChanged.connect(self.select_clip)
-        self.library.itemSelectionChanged.connect(self.library.viewport().update)
-        self.library.itemSelectionChanged.connect(self.update_session_scope_outline)
-        self.library.itemEntered.connect(self.update_library_hover_row)
-        self.library.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-        self.library.customContextMenuRequested.connect(self.show_clip_context_menu)
-        self.clip_context_menu = QMenu(self.library)
-        self.edit_clip_action = self.clip_context_menu.addAction("Edit clip…")
-        self.edit_clip_action.triggered.connect(self.edit_context_clip)
-        self.open_file_location_action = self.clip_context_menu.addAction("Open file location")
-        self.open_file_location_action.triggered.connect(self.open_context_file_location)
-        self.context_clip_id = None
-        left_layout.addWidget(self.library, 1)
-        self.editing_page.build_footer(left_layout)
-        self.splitter.addWidget(self.left)
+        self.clip_library.build()
         self.center_column = QWidget()
         center_layout = QVBoxLayout(self.center_column)
         center_layout.setContentsMargins(0, 0, 0, 0)
@@ -1148,18 +1049,10 @@ class Window(QMainWindow):
         self.config_editor.sidebar.hide()
 
     def make_library_filter_buttons(self):
-        return (
-            FilterMenuButton(
-                "Clips", "All clips",
-                [("Pending", None), ("Keep", "keep"), ("Discard", "discard")],
-                selected={None, "keep"},
-            ),
-            FilterMenuButton("Games", "All games", [("Uncategorized", "")]),
-            FilterMenuButton("Projects", "All clips", empty_text="No projects"),
-        )
+        return self.clip_library.make_library_filter_buttons()
 
     def library_filter_buttons(self, panel):
-        return self.browse_filter_buttons if panel == "Browse" else self.shared_filter_buttons
+        return self.clip_library.library_filter_buttons(panel)
 
     def build_settings_menu(self):
         self.settings_menu = QMenu(self)
@@ -1484,54 +1377,19 @@ class Window(QMainWindow):
         return self.editing_page.editing_state(clip_id, atomic)
 
     def show_clip_context_menu(self, position):
-        item = self.library.itemAt(position)
-        if item is None or self.current_panel == "Editing":
-            return
-        self.context_clip_id = item.data(Qt.ItemDataRole.UserRole)
-        self.clip_context_menu.popup(self.library.viewport().mapToGlobal(position))
+        return self.clip_library.show_clip_context_menu(position)
 
     def highlight_home_clip(self, item):
-        self.library.setSelectionMode(QListWidget.SelectionMode.SingleSelection)
-        self.library.blockSignals(True)
-        self.library.clearSelection()
-        self.library.setCurrentItem(item)
-        item.setSelected(True)
-        self.library.blockSignals(False)
-        self.library.viewport().update()
+        return self.clip_library.highlight_home_clip(item)
 
     def browse_library_clip(self, item):
-        if self.current_panel not in {"Home", "Session"}:
-            return
-        clip_id = item.data(Qt.ItemDataRole.UserRole)
-        self.browse_selected_id = clip_id
-        if self.browse_search.text():
-            self.browse_search.clear()
-        self.panel("Browse")
-        for index in range(self.library.count()):
-            candidate = self.library.item(index)
-            if candidate.data(Qt.ItemDataRole.UserRole) == clip_id:
-                self.library.setCurrentItem(candidate)
-                self.library.scrollToItem(candidate)
-                break
+        return self.clip_library.browse_library_clip(item)
 
     def edit_context_clip(self):
-        if self.context_clip_id:
-            self.start_atomic_edit(self.context_clip_id, self.current_panel)
+        return self.clip_library.edit_context_clip()
 
     def open_context_file_location(self):
-        clip = self.catalogue.clip(self.context_clip_id) if self.context_clip_id else None
-        if clip is None:
-            return
-        source = Path(clip["source_path"])
-        try:
-            if not source.parent.is_dir():
-                raise OSError(f"Source folder is unavailable: {source.parent}")
-            if source.is_file() and sys.platform == "win32":
-                subprocess.Popen(["explorer.exe", "/select,", str(source)])
-            elif not QDesktopServices.openUrl(QUrl.fromLocalFile(str(source.parent))):
-                raise OSError(f"Could not open source folder: {source.parent}")
-        except OSError as error:
-            QMessageBox.warning(self, "Open file location", str(error))
+        return self.clip_library.open_context_file_location()
 
     def start_atomic_edit(self, clip_id, origin=None):
         return self.editing_page.start_atomic_edit(clip_id, origin)
@@ -1558,9 +1416,7 @@ class Window(QMainWindow):
         return self.editing_page.return_from_atomic_edit(origin, clip_id, scroll_position)
 
     def restore_library_scroll(self, position):
-        horizontal, vertical = position
-        self.library.horizontalScrollBar().setValue(horizontal)
-        self.library.verticalScrollBar().setValue(vertical)
+        return self.clip_library.restore_library_scroll(position)
 
     def navigation_target(self, name):
         if name == "Browse":
@@ -1790,123 +1646,7 @@ class Window(QMainWindow):
         self._panel_initialized = True
 
     def refresh_references(self):
-        if not self._navigating:
-            self.source_stats.clear()
-        self.library_items_cache.clear()
-        self.update_history_controls()
-        self.refreshing = True
-        projects = self.catalogue.projects()
-        self.update_collection_controls(projects)
-        for _clips, games, project_filter in (
-            self.shared_filter_buttons, self.browse_filter_buttons
-        ):
-            project_filter.set_options([
-                (project["name"], project["project_id"]) for project in projects
-            ])
-            games.set_options(
-                [("Uncategorized", ""), *((name, name) for name in self.registry.games)]
-            )
-        self.workspace.refresh_references()
-        folder_selection = self.selected_id(self.folders)
-        self.folders.clear()
-        clips = {clip["clip_id"]: clip for clip in self.catalogue.clips()}
-        folders = self.catalogue.folders()
-        self.request_folder_sizes(folders)
-        linked_clip_count = 0
-        for folder in folders:
-            ids = [
-                row["clip_id"]
-                for row in self.catalogue.rows(
-                    "SELECT clip_id FROM sources WHERE folder_id=?", (folder["folder_id"],)
-                )
-            ]
-            counts = Counter(clips[clip_id]["game"] or "Unknown" for clip_id in ids)
-            new_counts = Counter(
-                clips[clip_id]["game"] or "Unknown"
-                for clip_id in ids
-                if clip_id not in self.opening_clip_ids
-            )
-            deleted_counts = Counter({
-                game: count for (deleted_folder, game), count in self.deleted_clip_counts.items()
-                if deleted_folder == folder["folder_id"]
-            })
-            new_bytes = 0
-            for clip_id in ids:
-                if clip_id in self.opening_clip_ids:
-                    continue
-                stamp = self.source_stat(clips[clip_id]["source_path"])
-                if stamp is not None:
-                    new_bytes += stamp.st_size
-            new_size_text = f" (+{storage_gb(new_bytes)} new)" if new_bytes else ""
-            linked_clip_count += len(ids)
-            game_details = [
-                {
-                    "text": f"{name}: {count}",
-                    "new": new_counts[name],
-                    "deleted": deleted_counts[name],
-                }
-                for name, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
-            ]
-            games = "   ".join(
-                detail["text"]
-                + (f" ({detail['new']} new)" if detail["new"] else "")
-                + (f" ({detail['deleted']} deleted)" if detail["deleted"] else "")
-                for detail in game_details
-            )
-            for name, count in sorted(deleted_counts.items()):
-                if name not in counts:
-                    game_details.append({"text": f"{name}: 0", "new": 0, "deleted": count})
-                    games += ("   " if games else "") + f"{name}: 0 ({count} deleted)"
-            item = QListWidgetItem()
-            item.setData(Qt.ItemDataRole.UserRole, folder["folder_id"])
-            self.update_folder_size_row(
-                item,
-                {
-                    "path": folder["path"],
-                    "status": "Enabled" if folder["enabled"] else "Paused",
-                    "enabled": bool(folder["enabled"]),
-                    "summary_base": f"{assignment_summary(folder)} · {len(ids)} clips",
-                    "summary_new": new_size_text,
-                    "details": games or "No detected games",
-                    "game_details": game_details,
-                },
-            )
-            self.folders.addItem(item)
-            if folder["folder_id"] == folder_selection:
-                self.folders.setCurrentItem(item)
-        unlinked = self.catalogue.unlinked_clips()
-        if unlinked:
-            item = QListWidgetItem(
-                f"Unlinked catalogue clips\n{len(unlinked)} clips from removed folders · "
-                "Select More → Remove saved entries… to review"
-            )
-            item.setData(Qt.ItemDataRole.UserRole, "__unlinked__")
-            item.setData(
-                FOLDER_ROLE,
-                {
-                    "path": "Unlinked catalogue clips",
-                    "summary": f"{len(unlinked)} clips from removed folders",
-                    "details": "Select More → Remove saved entries… to review",
-                },
-            )
-            item.setToolTip(
-                "\n".join(sorted({str(Path(clip["source_path"]).parent) for clip in unlinked}))
-            )
-            self.folders.addItem(item)
-            if folder_selection == "__unlinked__":
-                self.folders.setCurrentItem(item)
-        if self.folders.count() == 1 and self.folders.currentRow() < 0:
-            self.folders.setCurrentRow(0)
-        folder_word = "folder" if len(folders) == 1 else "folders"
-        clip_word = "clip" if linked_clip_count == 1 else "clips"
-        self.folder_summary.setText(
-            f"{len(folders)} {folder_word} · {linked_clip_count} {clip_word}"
-        )
-        self.refresh_library_overview(list(clips.values()))
-        self.refresh_session_status(clips)
-        self.refreshing = False
-        self.reference_stamp = self.catalogue_stamp()
-        self.schedule_preload()
+        return self.clip_library.refresh_references()
 
     def update_folder_size_row(self, item, data):
         return self.folder_controller.update_folder_size_row(item, data)
@@ -2016,218 +1756,37 @@ class Window(QMainWindow):
         self.overview_rows.addWidget(row)
 
     def render_card(self, item, clip):
-        previous = item.data(CLIP_ROLE) or {}
-        compact_card = self.current_panel in {"Home", "Session", "Editing", "Export"}
-        available = "" if self.source_available(clip["source_path"]) else " [unavailable]"
-        card_title = tag_prefix(clip) + title(
-            {**clip, "mainline": (clip.get("mainline") or "").strip()},
-            self.registry,
-            lowercase=self.settings.get("lowercase_generated_titles", True),
-            mainline_separator=" | ",
-        )
-        browse_details = None
-        compact_time = None
-        captured = None
-        if self.current_panel == "Browse":
-            captured = self.capture_datetime(clip)
-            capture_label = relative_capture_time(captured)
-            folder_name = self.clip_folder_names.get(clip["clip_id"], "Unlinked")
-            browse_details = f"{capture_label} · {folder_name}"
-        elif self.current_panel in {"Home", "Session"}:
-            captured = self.capture_datetime(clip)
-            compact_time = compact_capture_time(captured)
-        rating = f" · R{clip['rating']}" if clip["rating"] is not None else ""
-        folder_name = self.clip_folder_names.get(clip["clip_id"], "Unlinked")
-        hdr = bool(self.media_info.get(clip["source_path"], {}).get("hdr"))
-        details = browse_details or (
-            f"{clip['game'] or 'Unassigned'}{rating} · {folder_name}"
-        )
-        item.setText(f"{card_title}\n{details}{' HDR' if hdr else ''}{available}")
-        tooltip = item.text()
-        if self.current_panel in {"Browse", "Home", "Session"} and captured is not None:
-            tooltip += "\nCaptured: " + captured.astimezone().strftime("%Y-%m-%d %H:%M:%S")
-        item.setToolTip(tooltip + "\n" + clip["source_path"])
-        item.setData(Qt.ItemDataRole.UserRole, clip["clip_id"])
-        item.setData(
-            CLIP_ROLE,
-            {
-                "title": card_title,
-                "rich_title": tag_prefix(
-                    clip,
-                    rich=True,
-                    size_role="md" if self.current_panel == "Browse" or compact_card else "base",
-                )
-                + title(
-                    {**clip, "mainline": (clip.get("mainline") or "").strip()},
-                    self.registry,
-                    rich=True,
-                    lowercase=self.settings.get("lowercase_generated_titles", True),
-                    rich_styles=title_styles(
-                        card=True,
-                        library=False,
-                        compact_card=compact_card,
-                    ),
-                    mainline_separator=" | ",
-                    underline_first_mainline_word=(clip.get("tag") or "").strip().casefold()
-                    == "3rd",
-                ),
-                "browse_details": browse_details,
-                "compact_time": compact_time,
-                "compact_card": compact_card,
-                "game": clip["game"],
-                "rating": clip["rating"],
-                "folder": folder_name,
-                "hdr": hdr,
-                "triage": clip["triage"],
-                "unavailable": bool(available),
-                "thumbnail": previous.get("thumbnail") if self.current_panel == "Browse" else None,
-                "thumbnail_key": previous.get("thumbnail_key") if self.current_panel == "Browse" else None,
-            },
-        )
+        return self.clip_library.render_card(item, clip)
 
     def schedule_thumbnails(self, *_args):
-        if self.current_panel == "Browse" and hasattr(self, "thumbnail_timer"):
-            self.thumbnail_timer.start(30)
+        return self.clip_library.schedule_thumbnails(*_args)
 
     def resume_thumbnails(self):
-        if (self.current_panel != "Browse" or self.thumbnail_timer.isActive()
-                or self.browse.player.awaiting_frame):
-            return
-        item = self.library.currentItem()
-        first = None
-        if item is not None and self.library.visualItemRect(item).intersects(
-            self.library.viewport().rect()
-        ):
-            first = (item.data(CLIP_ROLE) or {}).get("thumbnail_key")
-        self.thumbnails.resume(first)
+        return self.clip_library.resume_thumbnails()
 
     def request_visible_thumbnails(self):
-        if self.current_panel != "Browse" or not self.library.count():
-            self.thumbnails.retain(set())
-            return
-        viewport = self.library.viewport()
-        top = self.library.indexAt(QPoint(4, 0)).row()
-        bottom = self.library.indexAt(QPoint(4, max(0, viewport.height() - 1))).row()
-        top = max(0, top)
-        bottom = self.library.count() - 1 if bottom < 0 else bottom
-        screen = max(1, bottom - top + 1)
-        clips = {clip["clip_id"]: clip for clip in self.catalogue.clips()}
-        visible = list(range(top, bottom + 1))
-        selected = self.library.currentRow()
-        if selected in visible:
-            visible.remove(selected)
-            visible.insert(0, selected)
-        nearby = [
-            row
-            for distance in range(1, screen + 1)
-            for row in (top - distance, bottom + distance)
-            if 0 <= row < self.library.count()
-        ]
-        needed = []
-        for row in visible + nearby:
-            item = self.library.item(row)
-            clip = clips.get(item.data(Qt.ItemDataRole.UserRole))
-            if clip is None:
-                continue
-            media = self.media_info.get(clip["source_path"])
-            duration = media["duration"] if media is not None and "duration" in media.keys() else None
-            request_clip = {**clip, "duration": duration, "hdr": media.get("hdr") if media else None}
-            key, image = self.thumbnails.request(request_clip, dispatch=False)
-            self.thumbnail_status(item, key)
-            if key is not None:
-                needed.append(key)
-            data = item.data(CLIP_ROLE) or {}
-            if data.get("thumbnail_key") != key or data.get("thumbnail") is not image:
-                data["thumbnail_key"] = key
-                data["thumbnail"] = image
-                item.setData(CLIP_ROLE, data)
-        self.thumbnails.retain(
-            needed, paused=self.transition_pending or self.browse.player.awaiting_frame
-        )
+        return self.clip_library.request_visible_thumbnails()
 
     def thumbnail_status(self, item, key):
-        tooltip = item.toolTip().split("\nThumbnail unavailable:", 1)[0]
-        failure = self.thumbnails.errors.get(key)
-        item.setToolTip(tooltip + (f"\nThumbnail unavailable: {failure}" if failure else ""))
+        return self.clip_library.thumbnail_status(item, key)
 
     def thumbnail_ready(self, clip_id, key, image):
-        if self.current_panel != "Browse":
-            return
-        clip = self.catalogue.clip(clip_id)
-        if clip is None:
-            return
-        hdr = self.media_info.get(clip["source_path"], {}).get("hdr")
-        if self.thumbnails.signature({**clip, "hdr": hdr}) != key:
-            return
-        for row in range(self.library.count()):
-            item = self.library.item(row)
-            if item.data(Qt.ItemDataRole.UserRole) != clip_id:
-                continue
-            data = item.data(CLIP_ROLE) or {}
-            if data.get("thumbnail_key") == key:
-                self.thumbnail_status(item, key)
-                data["thumbnail"] = image
-                item.setData(CLIP_ROLE, data)
-            break
+        return self.clip_library.thumbnail_ready(clip_id, key, image)
 
     def refresh_browse_times(self):
-        if self.current_panel != "Browse":
-            return
-        clips = {clip["clip_id"]: clip for clip in self.catalogue.clips()}
-        for index in range(self.library.count()):
-            item = self.library.item(index)
-            clip = clips.get(item.data(Qt.ItemDataRole.UserRole))
-            if clip is not None:
-                self.render_card(item, clip)
+        return self.clip_library.refresh_browse_times()
 
     def refresh_library_times(self):
-        if self.current_panel not in {"Home", "Session"}:
-            return
-        clips = {clip["clip_id"]: clip for clip in self.catalogue.clips()}
-        for index in range(self.library.count()):
-            item = self.library.item(index)
-            clip = clips.get(item.data(Qt.ItemDataRole.UserRole))
-            if clip is not None:
-                self.render_card(item, clip)
+        return self.clip_library.refresh_library_times()
 
     def browse_sort_key(self, clip):
-        captured = self.capture_datetime(clip)
-        return captured.isoformat() if captured else "", clip["source_path"]
+        return self.clip_library.browse_sort_key(clip)
 
     def filtered_clips(self, clips, panel):
-        if panel == "Browse":
-            hidden = self.catalogue.hidden_deleted_ids()
-            clips = [clip for clip in clips if clip["clip_id"] not in hidden]
-            clips = query_clips(clips, self.browse_search.text(), self.registry)
-        else:
-            clips = query_clips(clips, self.search.text(), self.registry)
-            if panel == "Session":
-                excluded = self.catalogue.session_excluded_ids()
-                clips = [clip for clip in clips if clip["clip_id"] not in excluded]
-        if not self.settings.get(self.unavailable_setting_key(panel), False):
-            clips = [clip for clip in clips if self.source_available(clip["source_path"])]
-        clip_filter, game_filter, project_filter = self.library_filter_buttons(panel)
-        triage = clip_filter.selected_values()
-        clips = [clip for clip in clips if clip["triage"] in triage]
-        games = game_filter.selected_values()
-        clips = [clip for clip in clips if (clip["game"] or "") in games]
-        if not project_filter.all_selected():
-            project_ids = set()
-            for project_id in project_filter.selected_values():
-                project_ids.update(self.catalogue.member_ids(project_id))
-            clips = [clip for clip in clips if clip["clip_id"] in project_ids]
-        clips.sort(
-            key=self.browse_sort_key,
-            reverse=self.browse_newest if panel == "Browse" else self.library_newest,
-        )
-        return clips
+        return self.clip_library.filtered_clips(clips, panel)
 
     def expected_browse_clip(self):
-        clips = self.filtered_clips(self.catalogue.clips(), "Browse")
-        if not clips:
-            return None
-        candidate = self.browse_id if self.current_panel == "Browse" else self.browse_selected_id
-        return next((clip for clip in clips if clip["clip_id"] == candidate), clips[0])
+        return self.clip_library.expected_browse_clip()
 
     def expected_editing_clip(self):
         if self.atomic_edit:
@@ -2297,265 +1856,46 @@ class Window(QMainWindow):
         return key is not None and key == self.clip_load_key(clip, panel)
 
     def update_time_sort_control(self):
-        newest = self.browse_newest if self.current_panel == "Browse" else self.library_newest
-        current, other = ("Newest", "oldest") if newest else ("Oldest", "newest")
-        label = f"{current} first · Switch to {other} first"
-        self.time_sort.setToolTip(label)
-        self.time_sort.setAccessibleName(label)
+        return self.clip_library.update_time_sort_control()
 
     def toggle_time_sort(self):
-        if self.current_panel == "Browse":
-            self.browse_newest = not self.browse_newest
-        else:
-            self.library_newest = not self.library_newest
-        self.update_time_sort_control()
-        self.refresh_library(reset_selection=True)
+        return self.clip_library.toggle_time_sort()
 
     def toggle_browse_sort(self):
-        self.toggle_time_sort()
+        return self.clip_library.toggle_browse_sort()
 
     def unavailable_setting_key(self, panel):
-        return "browse_show_unavailable_clips" if panel == "Browse" else "show_unavailable_clips"
+        return self.clip_library.unavailable_setting_key(panel)
 
     def update_unavailable_control(self):
-        checked = bool(self.settings.get(self.unavailable_setting_key(self.current_panel), False))
-        self.unavailable_toggle.setChecked(checked)
-        set_icon(self.unavailable_toggle, "eye" if checked else "eye-off")
-        label = (
-            "Unavailable clips shown · Hide unavailable clips"
-            if checked
-            else "Unavailable clips hidden · Show unavailable clips"
-        )
-        self.unavailable_toggle.setToolTip(label)
-        self.unavailable_toggle.setAccessibleName(label)
+        return self.clip_library.update_unavailable_control()
 
     def toggle_unavailable(self, checked):
-        self.settings[self.unavailable_setting_key(self.current_panel)] = checked
-        self.update_unavailable_control()
-        self.save_settings()
-        self.refresh_library(reset_selection=True)
+        return self.clip_library.toggle_unavailable(checked)
 
     def update_browse_navigation(self):
-        row = self.library.currentRow()
-        self.browse.player.previous_button.setEnabled(row > 0)
-        self.browse.player.next_button.setEnabled(0 <= row < self.library.count() - 1)
+        return self.clip_library.update_browse_navigation()
 
     def remember_library_page(self, panel=None):
-        panel = panel or self.current_panel
-        self.library_page_states[panel] = {
-            "current": self.selected_id(self.library),
-            "selected": {
-                item.data(Qt.ItemDataRole.UserRole) for item in self.library.selectedItems()
-            },
-            "scroll": (
-                self.library.horizontalScrollBar().value(),
-                self.library.verticalScrollBar().value(),
-            ),
-        }
+        return self.clip_library.remember_library_page(panel)
 
     def position_selected_clip(self):
-        row = self.library.currentRow()
-        if row < 0:
-            return
-        self.library.doItemsLayout()
-        scrollbar = self.library.verticalScrollBar()
-        offset = scrollbar.value()
-        anchor = self.library.item(max(0, row - 1))
-        anchor_rect = self.library.visualItemRect(anchor)
-        target = anchor_rect.top() + offset
-        if row > 0:
-            target += round(anchor_rect.height() * 2 / 3)
-        last = self.library.visualItemRect(self.library.item(self.library.count() - 1))
-        content_bottom = last.bottom() + offset + 1
-        natural_maximum = max(0, content_bottom - self.library.viewport().height())
-        scrollbar.setMaximum(max(natural_maximum, target))
-        scrollbar.setValue(target)
+        return self.clip_library.position_selected_clip()
 
     def position_clip_page_once(self, panel):
-        if panel == "Export":
-            return
-        if panel != self.current_panel or panel in self.positioned_clip_pages:
-            return
-        self.positioned_clip_pages.add(panel)
-        if self.library.currentRow() >= 0:
-            self.position_selected_clip()
+        return self.clip_library.position_clip_page_once(panel)
 
     def update_library_scroll_fades(self, *_args):
-        viewport = self.library.viewport()
-        fade_height = 16
-        self.library_top_fade.setGeometry(0, 0, viewport.width(), fade_height)
-        self.library_bottom_fade.setGeometry(
-            0, max(0, viewport.height() - fade_height), viewport.width(), fade_height
-        )
-        first = self.library.item(0)
-        last = self.library.item(self.library.count() - 1)
-        self.library_top_fade.setVisible(
-            first is not None and self.library.visualItemRect(first).top() < 0
-        )
-        self.library_bottom_fade.setVisible(
-            last is not None
-            and self.library.visualItemRect(last).bottom() > viewport.rect().bottom()
-        )
-        self.library_top_fade.raise_()
-        self.library_bottom_fade.raise_()
+        return self.clip_library.update_library_scroll_fades(*_args)
 
     def refresh_library_from_controls(self, *_args):
-        self.refresh_library(reset_selection=True)
+        return self.clip_library.refresh_library_from_controls(*_args)
 
     def refresh_library(self, *, reset_selection=False):
-        if self.current_panel == "Export":
-            self.workspace.refresh(reset=reset_selection, restore=self.library_page_switch)
-            self.library_page_switch = False
-            return
-        if not self._navigating:
-            self.source_stats.clear()
-            self.library_items_cache.clear()
-        self.update_history_controls()
-        if self.refreshing:
-            return
-        if self.current_panel == "Config":
-            self.library_page_switch = False
-            return
-        try:
-            self.clip_folder_names = self.catalogue.clip_folder_names()
-            clips = self.catalogue.clips()
-            if self.current_panel == "Editing":
-                if self.atomic_edit:
-                    clips = [self.atomic_edit.draft[0]]
-                else:
-                    session = self.catalogue.state("session")
-                    mapping = {clip["clip_id"]: clip for clip in clips}
-                    clips = [mapping[clip_id] for clip_id in session["ids"]] if session else []
-            else:
-                clips = self.filtered_clips(clips, self.current_panel)
-            if self.current_panel == "Session":
-                self.update_session_scope_label(clips)
-                self.update_session_game_bar(clips)
-            signature = tuple(
-                (
-                    clip["clip_id"], clip["catalogue_modified_at"],
-                    clip["source_path"],
-                    (stamp.st_size, stamp.st_mtime_ns) if (
-                        stamp := self.source_stat(clip["source_path"])
-                    ) else None,
-                    self.media_info.get(clip["source_path"], {}).get("created"),
-                )
-                for clip in clips
-            )
-            cached = self.library_items_cache.pop(self.current_panel, None)
-            reusable_items = cached[1] if cached and cached[0] == signature else None
-            page_state = (
-                self.library_page_states.get(self.current_panel)
-                if self.library_page_switch
-                else None
-            )
-            selected = (
-                set(page_state["selected"])
-                if page_state
-                else getattr(self, "_library_prior_selected", set()) if self.library_page_switch
-                else {
-                    item.data(Qt.ItemDataRole.UserRole)
-                    for item in self.library.selectedItems()
-                }
-            )
-            current = (
-                page_state["current"] if page_state
-                else getattr(self, "_library_prior_current", None) if self.library_page_switch
-                else self.selected_id(self.library)
-            )
-            if reset_selection and self.current_panel in {"Home", "Browse", "Session"}:
-                current = clips[0]["clip_id"] if clips else None
-                selected = {current} if current else set()
-                if self.current_panel == "Browse":
-                    self.browse_selected_id = current
-            elif self.current_panel == "Browse":
-                current = self.browse_id
-                if current not in {clip["clip_id"] for clip in clips}:
-                    current = clips[0]["clip_id"] if clips else None
-                selected = {current}
-            if self.current_panel == "Editing" and self.atomic_edit:
-                current = self.atomic_edit.clip_id
-            elif self.current_panel == "Editing" and self.catalogue.state("session"):
-                session = self.catalogue.state("session")
-                current = session["ids"][session["index"]]
-            horizontal_scroll = (
-                page_state["scroll"][0]
-                if page_state
-                else self._library_prior_scroll[0] if self.library_page_switch
-                else self.library.horizontalScrollBar().value()
-            )
-            scroll = (
-                page_state["scroll"][1]
-                if page_state
-                else self._library_prior_scroll[1] if self.library_page_switch
-                else self.library.verticalScrollBar().value()
-            )
-            if reset_selection:
-                horizontal_scroll = scroll = 0
-            anchor = self.library.itemAt(1, 1)
-            anchor_id = anchor.data(Qt.ItemDataRole.UserRole) if anchor else None
-            anchor_offset = self.library.visualItemRect(anchor).top() if anchor else 0
-            self.library.blockSignals(True)
-            self.library.clear()
-            for index, clip in enumerate(clips):
-                item = reusable_items[index] if reusable_items is not None else QListWidgetItem()
-                if reusable_items is None:
-                    self.render_card(item, clip)
-                self.library.addItem(item)
-                if clip["clip_id"] == current:
-                    self.library.setCurrentItem(item)
-                item.setSelected(clip["clip_id"] in selected or clip["clip_id"] == current)
-            self.library.doItemsLayout()
-            if not page_state and not reset_selection:
-                for index in range(self.library.count()):
-                    item = self.library.item(index)
-                    if item.data(Qt.ItemDataRole.UserRole) == anchor_id:
-                        scroll = (
-                            self.library.verticalScrollBar().value()
-                            + self.library.visualItemRect(item).top()
-                            - anchor_offset
-                        )
-                        break
-            self.library.horizontalScrollBar().setValue(horizontal_scroll)
-            self.library.verticalScrollBar().setValue(scroll)
-            self.schedule_thumbnails()
-            self.library.blockSignals(False)
-            if self.current_panel == "Session":
-                self.update_session_scope_outline()
-            self.library_page_switch = False
-            self.active_library_signature = signature
-            if self.current_panel == "Browse":
-                self.browse_id = current
-                clip = self.catalogue.clip(current) if current else None
-                self.browse.load(clip, prepared=self.take_prepared_clip("Browse", clip))
-                self.update_browse_navigation()
-                self.schedule_thumbnails()
-            self.library_error.clear()
-            self.library_error.hide()
-        except ValueError as error:
-            self.library_error.setText(str(error))
-            self.library_error.show()
-        self.schedule_preload()
+        return self.clip_library.refresh_library(reset_selection=reset_selection)
 
     def select_clip(self, item, previous=None):
-        if not item:
-            return
-        clip_id = item.data(Qt.ItemDataRole.UserRole)
-        if self.current_panel == "Browse":
-            self.cancel_space()
-            self.browse_id = clip_id
-            self.browse_selected_id = clip_id
-            self.browse.load(self.catalogue.clip(clip_id))
-            self.update_browse_navigation()
-        elif self.current_panel == "Editing":
-            self.switch_editing_clip(clip_id)
-        elif self.current_panel == "Export":
-            loaded = self.export_player.loaded_clip
-            if loaded and loaded["clip_id"] != clip_id and not self.ensure_range_complete():
-                self.workspace.restore_selection()
-                return
-            self.workspace.preview()
-            self.workspace.remember()
+        return self.clip_library.select_clip(item, previous)
 
     def switch_editing_clip(self, clip_id):
         return self.editing_page.switch_editing_clip(clip_id)
@@ -2737,22 +2077,7 @@ class Window(QMainWindow):
         return self.editing_page.navigate_next_undefined()
 
     def navigate(self, offset):
-        if self.atomic_edit:
-            return
-        if self.current_panel == "Export":
-            self.workspace.navigate(offset, select_current=True)
-            return
-        with self.active_player().continue_playback_on_navigation():
-            if self.current_panel == "Browse":
-                index = self.library.currentRow() + offset
-                if 0 <= index < self.library.count():
-                    self.library.setCurrentRow(index)
-                return
-            session = self.catalogue.state("session")
-            if not session:
-                return
-            index = max(0, min(len(session["ids"]) - 1, session["index"] + offset))
-            self.switch_editing_clip(session["ids"][index])
+        return self.clip_library.navigate(offset)
 
     def active_player(self):
         if self.current_panel == "Browse":
@@ -2896,15 +2221,7 @@ class Window(QMainWindow):
         )
 
     def update_library_hover_row(self, hovered=None):
-        row = self.library.row(hovered) if hovered is not None else -1
-        if row == self.library.library_hover_row:
-            return
-        previous = self.library.library_hover_row
-        self.library.library_hover_row = row
-        for changed in {previous, previous + 1, row, row + 1}:
-            item = self.library.item(changed) if changed >= 0 else None
-            if item is not None:
-                self.library.viewport().update(self.library.visualItemRect(item))
+        return self.clip_library.update_library_hover_row(hovered)
 
     def eventFilter(self, watched: QObject, event):
         if self.deferred_close_requested and (

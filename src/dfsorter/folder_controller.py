@@ -1,11 +1,12 @@
 import logging
 import time
+from collections import Counter
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QMessageBox
+from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QListWidgetItem, QMessageBox
 
-from .folder_assignment import validate_assignment
+from .folder_assignment import assignment_summary, validate_assignment
 from .folder_preview_dialog import FolderPreviewDialog
 from .scanning import ScanCoordinator
 from .theme import role
@@ -365,3 +366,102 @@ class FolderController:
 
         for item in found:
             window.media_info[normalized(item["path"])] = item
+
+    def refresh_folders(self):
+        window = self.window
+        folder_selection = window.selected_id(window.folders)
+        window.folders.clear()
+        clips = {clip["clip_id"]: clip for clip in window.catalogue.clips()}
+        folders = window.catalogue.folders()
+        window.request_folder_sizes(folders)
+        linked_clip_count = 0
+        for folder in folders:
+            ids = [
+                row["clip_id"]
+                for row in window.catalogue.rows(
+                    "SELECT clip_id FROM sources WHERE folder_id=?", (folder["folder_id"],)
+                )
+            ]
+            counts = Counter(clips[clip_id]["game"] or "Unknown" for clip_id in ids)
+            new_counts = Counter(
+                clips[clip_id]["game"] or "Unknown"
+                for clip_id in ids
+                if clip_id not in window.opening_clip_ids
+            )
+            deleted_counts = Counter({
+                game: count for (deleted_folder, game), count in window.deleted_clip_counts.items()
+                if deleted_folder == folder["folder_id"]
+            })
+            new_bytes = 0
+            for clip_id in ids:
+                if clip_id in window.opening_clip_ids:
+                    continue
+                stamp = window.source_stat(clips[clip_id]["source_path"])
+                if stamp is not None:
+                    new_bytes += stamp.st_size
+            new_size_text = f" (+{storage_gb(new_bytes)} new)" if new_bytes else ""
+            linked_clip_count += len(ids)
+            game_details = [
+                {
+                    "text": f"{name}: {count}",
+                    "new": new_counts[name],
+                    "deleted": deleted_counts[name],
+                }
+                for name, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+            ]
+            games = "   ".join(
+                detail["text"]
+                + (f" ({detail['new']} new)" if detail["new"] else "")
+                + (f" ({detail['deleted']} deleted)" if detail["deleted"] else "")
+                for detail in game_details
+            )
+            for name, count in sorted(deleted_counts.items()):
+                if name not in counts:
+                    game_details.append({"text": f"{name}: 0", "new": 0, "deleted": count})
+                    games += ("   " if games else "") + f"{name}: 0 ({count} deleted)"
+            item = QListWidgetItem()
+            item.setData(Qt.ItemDataRole.UserRole, folder["folder_id"])
+            window.update_folder_size_row(
+                item,
+                {
+                    "path": folder["path"],
+                    "status": "Enabled" if folder["enabled"] else "Paused",
+                    "enabled": bool(folder["enabled"]),
+                    "summary_base": f"{assignment_summary(folder)} · {len(ids)} clips",
+                    "summary_new": new_size_text,
+                    "details": games or "No detected games",
+                    "game_details": game_details,
+                },
+            )
+            window.folders.addItem(item)
+            if folder["folder_id"] == folder_selection:
+                window.folders.setCurrentItem(item)
+        unlinked = window.catalogue.unlinked_clips()
+        if unlinked:
+            item = QListWidgetItem(
+                f"Unlinked catalogue clips\n{len(unlinked)} clips from removed folders · "
+                "Select More → Remove saved entries… to review"
+            )
+            item.setData(Qt.ItemDataRole.UserRole, "__unlinked__")
+            item.setData(
+                FOLDER_ROLE,
+                {
+                    "path": "Unlinked catalogue clips",
+                    "summary": f"{len(unlinked)} clips from removed folders",
+                    "details": "Select More → Remove saved entries… to review",
+                },
+            )
+            item.setToolTip(
+                "\n".join(sorted({str(Path(clip["source_path"]).parent) for clip in unlinked}))
+            )
+            window.folders.addItem(item)
+            if folder_selection == "__unlinked__":
+                window.folders.setCurrentItem(item)
+        if window.folders.count() == 1 and window.folders.currentRow() < 0:
+            window.folders.setCurrentRow(0)
+        folder_word = "folder" if len(folders) == 1 else "folders"
+        clip_word = "clip" if linked_clip_count == 1 else "clips"
+        window.folder_summary.setText(
+            f"{len(folders)} {folder_word} · {linked_clip_count} {clip_word}"
+        )
+        return clips
