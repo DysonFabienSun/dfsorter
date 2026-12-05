@@ -6,8 +6,9 @@
 - Use `uv` to manage Python environments and dependencies and to run Python commands.
 
 ## Plans
-
-- Multi-step work may come as `plans/NNN-topic.md`. When executing one, follow its decisions and step order, tick steps as each commit lands, and record baseline, results and deviations in the plan file itself. Stop and ask when a step conflicts with the code.
+- Multi-step work comes as `plans/NNN-topic.md`, indexed in `plans/README.md` (standard: DFDesign `standards/plans.md`). When executing a plan: read it fully, follow its Decisions and step order, make one commit per step where practical, tick each step as it lands, and record baseline, results, deviations and follow-ups under `## Execution notes`. Set Status to `review` when done.
+- Stop and ask when a step conflicts with the code or a Decision looks wrong. Do not expand scope; record follow-ups instead.
+- Reusable approaches from the other DF projects are indexed in `D:/1. Workflow/2. Resources (for Projects)/DFS/DFDesign/standards/patterns.md`; adapt those before inventing new ones.
 
 ## Scratch and Test Artifacts
 
@@ -65,13 +66,10 @@
 - After that investigation, identify every material ambiguity and design choice that cannot be resolved from repository evidence. Ask the user explicit questions, written in question form, before implementation. Include a concrete recommendation and meaningful alternatives when tradeoffs exist.
 - Continue clarifying until the feature's intended behavior, scope, interactions, persistence, failure and cancellation behavior, and acceptance criteria are decision-complete. Do not silently choose consequential product behavior merely to begin implementation sooner.
 
-## Premise Checking and Technical Pushback
+## Git
+- Check `git status` before starting and before committing. Do not commit, revert or stash changes you did not make; report them.
+- Small single-purpose commits with imperative subjects. No AI attribution trailers.
+- Do not push, tag, force-push or rewrite history unless asked.
 
-- Do not assume the user's diagnosis, proposed solution, or description of the current implementation is correct.
-- Before implementing a non-trivial change, inspect the relevant code and verify the premise against the repository.
-- If the requested behavior is already implemented, partially implemented, or available through an existing abstraction or configuration, point that out before adding another implementation.
-- If the proposed direction is technically unsound, unnecessarily complex, inconsistent with the architecture, or solves the wrong problem, push back with concrete reasoning and suggest a better direction.
-- Distinguish clearly between what the repository actually does, what the user believes it does, and what you recommend changing.
-- Prefer evidence from code, tests, documentation, configuration, and runtime behavior over assumptions.
-- Do not manufacture agreement. If evidence contradicts the user's premise, say so explicitly.
-- After explaining the disagreement, follow the user's final decision unless it would violate a hard constraint or safety requirement.
+## Premise Checking
+- Before non-trivial changes, verify the user's diagnosis, proposed solution and description of the code against the repository. Point out when the behavior already exists. When evidence contradicts the premise or the direction is unsound, say so with concrete reasoning and a better option, distinguishing what the code does, what the user believes and what you recommend; then follow the user's final decision.
