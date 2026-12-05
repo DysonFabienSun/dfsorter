@@ -18,7 +18,7 @@ from .config import title
 from .output import safe_stem
 from .share_profiles import share_quality
 from .theme import COLORS, role
-from .widgets import icon, set_icon, success_check_icon
+from .widgets import button, icon, set_icon, success_check_icon
 
 
 class ShareController:
@@ -153,7 +153,8 @@ class ShareController:
             control.setIconSize(QSize(size, size))
 
     def share(self):
-        from .ui import button, share_clip
+        # Keep share_clip injectable through the Window module.
+        from .ui import share_clip
 
         window = self.window
         if window.current_panel == "Browse":

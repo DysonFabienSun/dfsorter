@@ -1,17 +1,10 @@
-import html
 import logging
 import os
-import sqlite3
 import stat
-import subprocess
+import subprocess as subprocess
 import sys
 import threading
-import time
 from collections import Counter, defaultdict
-from copy import deepcopy
-from dataclasses import dataclass
-from dataclasses import field as dataclass_field
-from functools import wraps
 from pathlib import Path
 
 os.environ.setdefault("QT_MEDIA_BACKEND", "ffmpeg")
@@ -22,9 +15,6 @@ from PySide6.QtCore import (
     QEvent,
     QLockFile,
     QObject,
-    QPoint,
-    QRect,
-    QSize,
     Qt,
     QThread,
     QTimer,
@@ -33,43 +23,28 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import (
     QAction,
-    QColor,
-    QDesktopServices,
     QIcon,
-    QPainter,
-    QPixmap,
-    QRegion,
-    QTextDocument,
 )
-from PySide6.QtMultimedia import QMediaPlayer
+from PySide6.QtGui import (
+    QDesktopServices as QDesktopServices,
+)
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QApplication,
-    QCheckBox,
     QComboBox,
     QDialog,
-    QDialogButtonBox,
-    QFileDialog,
-    QFormLayout,
     QHBoxLayout,
-    QInputDialog,
     QLabel,
-    QLayout,
     QLineEdit,
     QListWidget,
-    QListWidgetItem,
     QMainWindow,
     QMenu,
     QMessageBox,
     QPlainTextEdit,
     QProgressDialog,
-    QPushButton,
-    QScrollArea,
-    QSizePolicy,
     QSpinBox,
     QSplitter,
     QStackedWidget,
-    QStyleOptionMenuItem,
     QTextEdit,
     QToolButton,
     QVBoxLayout,
@@ -82,38 +57,24 @@ from .browse import BrowsePage
 from .catalogue import Catalogue
 from .clip_actions import ClipActions
 from .clip_library import ClipLibrary
-from .color import ColorPolicy
-from .command_input import CommandInput
-from .config import Registry, has_review_metadata, source_fallback, title
+from .config import Registry
 from .config_editor import ConfigEditor
-from .config_store import GameFile
-from .deletion import delete_reviewed, preview
-from .deletion_dialog import DeletionDialog
-from .editing import EditingPage
-from .folder_assignment import assignment_summary, validate_assignment
+from .editing import AtomicEditState as AtomicEditState
+from .editing import EditingPage, editing_action
+from .editing import FieldReminder as FieldReminder
 from .folder_controller import FolderController
+from .folder_controller import folder_storage as folder_storage
 from .history import EditHistory
-from .output import run_export_manifest, safe_stem, share_clip
-from .page_transitions import PageTransitions
+from .output import share_clip as share_clip
 from .overview import (
-    PERIOD_DAYS,
     capture_datetime,
-    compact_capture_time,
-    library_overview,
-    relative_capture_time,
 )
-from .parsing import (
-    parse_command_details,
-    preview_command_details,
-    query_clips,
-)
-from .playback import Player, playback_start_settings, playback_volume
+from .page_transitions import PageTransitions
+from .playback import playback_volume
 from .playback_keys import PlaybackKeys
-from .project_export_dialog import ProjectExportDialog
 from .project_workspace import ProjectWorkspace
 from .ranges import RangeController
 from .release_update import installed_release
-from .scanning import ScanCoordinator
 from .session_page import SessionPage
 from .settings_dialog import SettingsDialog
 from .share_controller import ShareController
@@ -121,79 +82,28 @@ from .theme import (
     COLORS,
     SIZES,
     apply_theme,
-    font,
-    game_color,
     resolved_scheme,
     role,
-    symbol_text,
-    title_styles,
 )
 from .thumbnails import ThumbnailCache
-from .tips import TipLibrary, TipWidget
-from .unavailable_dialog import UnavailableClipsDialog
+from .tips import TipLibrary
+from .ui_menus import CheckMenu as CheckMenu
+from .ui_menus import FilterMenuButton as FilterMenuButton
+from .ui_menus import ProjectMembershipMenu as ProjectMembershipMenu
 from .update_ui import UpdateController
 from .widgets import (
-    CLIP_ROLE,
-    FOLDER_ROLE,
-    CaptureFolderDelegate,
-    ClipDelegate,
-    ClipList,
-    ClipScrollFade,
-    Rating,
-    SessionGameBar,
-    SessionProgressBar,
     VerdictBar,
-    heading,
     icon,
     refresh_icons,
     set_icon,
-    storage_gb,
-    success_check_icon,
-    tag_prefix,
     tool,
 )
-
-
-def editing_action(function):
-    """Record one user action, including nested edits and navigation after a verdict."""
-    @wraps(function)
-    def record(self, *args, **kwargs):
-        enabled = self.current_panel == "Editing" and self.current_id is not None
-        outer = enabled and self._editing_action_depth == 0
-        if outer and function.__name__ != "advance_review":
-            self.completed_session_armed = False
-        if outer:
-            clip_id, atomic = self.current_id, self.atomic_edit
-            history = self.editing_history()
-            before = self.editing_state(clip_id, atomic)
-            command = self.command.text() if function.__name__ == "submit" else None
-        self._editing_action_depth += 1
-        try:
-            return function(self, *args, **kwargs)
-        finally:
-            self._editing_action_depth -= 1
-            if outer:
-                after = self.editing_state(clip_id, atomic)
-                previous = history.pending()
-                if previous and previous.after != before:
-                    history.undo_stack.clear()
-                    history.redo_stack.clear()
-                history.record(before, after, command=command)
-                self.update_history_controls()
-    return record
-
-
-@dataclass
-class AtomicEditState:
-    clip_id: str
-    origin: str
-    baseline: tuple
-    draft: tuple
-    scroll_position: tuple[int, int]
-    history: list[str | tuple[str, list[tuple[str, object]]]] = dataclass_field(
-        default_factory=list
-    )
-    edits: EditHistory = dataclass_field(default_factory=EditHistory)
+from .widgets import (
+    button as button,
+)
+from .widgets import (
+    page as page,
+)
 
 
 class Worker(QThread):
@@ -212,284 +122,6 @@ class Worker(QThread):
         except Exception as error:
             logging.exception("Background operation failed")
             self.failed.emit(str(error))
-
-
-class FieldReminder(QLabel):
-    def sizeHint(self):
-        result = super().sizeHint()
-        if self.text():
-            document = QTextDocument()
-            document.setDefaultFont(self.font())
-            document.setHtml(self.text())
-            document.setTextWidth(-1)
-            result.setWidth(round(document.idealWidth() + 1))
-        return result
-
-
-def folder_storage(paths, cancelled):
-    sizes = {}
-    for path in paths:
-        total = 0
-        failed = False
-
-        def walk_error(error):
-            nonlocal failed
-            failed = True
-
-        try:
-            if not Path(path).is_dir():
-                sizes[path] = None
-                continue
-            for directory, subdirectories, filenames in os.walk(
-                path, followlinks=False, onerror=walk_error
-            ):
-                if cancelled():
-                    return sizes
-                subdirectories[:] = [
-                    name for name in subdirectories
-                    if not (Path(directory) / name).is_symlink()
-                ]
-                for filename in filenames:
-                    if cancelled():
-                        return sizes
-                    try:
-                        info = (Path(directory) / filename).stat(follow_symlinks=False)
-                        if stat.S_ISREG(info.st_mode):
-                            total += info.st_size
-                    except OSError:
-                        failed = True
-                        continue
-            sizes[path] = None if failed else total
-        except OSError:
-            sizes[path] = None
-    return sizes
-
-
-class CheckMenu(QMenu):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setProperty("checkMenu", True)
-
-    def mouseReleaseEvent(self, event):
-        action = self.activeAction()
-        if action is not None and action.isCheckable() and action.isEnabled():
-            action.trigger()
-            event.accept()
-            return
-        super().mouseReleaseEvent(event)
-
-    def paintEvent(self, event):
-        super().paintEvent(event)
-        painter = QPainter(self)
-        gap = SIZES["menu_gap"]
-        check_size = SIZES["menu_check"]
-        check_column = SIZES["menu_check_column"]
-        for action in self.actions():
-            if not action.isCheckable() or not action.isVisible():
-                continue
-            rect = self.actionGeometry(action)
-            option = QStyleOptionMenuItem()
-            self.initStyleOption(option, action)
-            # Keep native action geometry and interaction, but draw an explicit
-            # check column instead of combining Qt's gutter with stylesheet padding.
-            selected = action == self.activeAction() and action.isEnabled()
-            painter.fillRect(rect, QColor(COLORS["accent_selection" if selected else "surface_panel"]))
-            text_color = COLORS["text_primary" if action.isEnabled() else "text_disabled"]
-            if action.isChecked():
-                icon("check", text_color, size=check_size).paint(
-                    painter, QRect(rect.left() + (check_column - check_size) // 2,
-                                   rect.center().y() - check_size // 2 + SIZES["menu_icon_y_offset"],
-                                   check_size, check_size)
-                )
-            label_rect = rect.adjusted(check_column + gap, 0, -self.trailing_inset(), 0)
-            painter.setFont(option.font)
-            painter.setPen(QColor(text_color))
-            label = option.fontMetrics.elidedText(action.text(), Qt.TextElideMode.ElideRight,
-                                                 max(0, label_rect.width()))
-            painter.drawText(label_rect, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                             label)
-            self.paint_action_decoration(painter, action, rect)
-
-    def trailing_inset(self):
-        return SIZES["menu_gap"]
-
-    def paint_action_decoration(self, painter, action, rect):
-        pass
-
-
-class ProjectMembershipMenu(CheckMenu):
-    collectionRequested = Signal(str)
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.collection_changes_enabled = True
-        self.setObjectName("projectMembershipMenu")
-        self.setToolTipsVisible(True)
-
-    def mouseReleaseEvent(self, event):
-        if event.button() == Qt.MouseButton.RightButton:
-            action = self.actionAt(event.position().toPoint())
-            if self.collection_changes_enabled and action and action.isEnabled() and action.data():
-                self.collectionRequested.emit(action.data())
-            event.accept()
-            return
-        super().mouseReleaseEvent(event)
-
-    def keyPressEvent(self, event):
-        if event.key() == Qt.Key.Key_Menu:
-            action = self.activeAction()
-            if self.collection_changes_enabled and action and action.isEnabled() and action.data():
-                self.collectionRequested.emit(action.data())
-            event.accept()
-            return
-        super().keyPressEvent(event)
-
-    def trailing_inset(self):
-        return SIZES["icon_md"] + 2 * SIZES["menu_gap"]
-
-    def paint_action_decoration(self, painter, action, rect):
-        size = SIZES["icon_md"]
-        gap = SIZES["menu_gap"]
-        divider = rect.left() + SIZES["menu_check_column"]
-        painter.setPen(QColor(COLORS["border_subtle"]))
-        painter.drawLine(divider, rect.top(), divider, rect.bottom())
-        if action.property("autoCollection"):
-            color = COLORS["accent_default" if self.collection_changes_enabled else "text_disabled"]
-            icon("refresh-cw", color, size=size).paint(
-                painter, QRect(rect.right() + 1 - size - gap,
-                               rect.center().y() - size // 2 + SIZES["menu_cycle_y_offset"],
-                               size, size)
-            )
-
-
-class FilterMenuButton(QPushButton):
-    selectionChanged = Signal()
-
-    def __init__(self, label, all_label, options=(), selected=None, empty_text=None):
-        super().__init__(label)
-        self.label = label
-        self.all_label = all_label
-        self.empty_text = empty_text
-        self._all_selected = selected is None or not selected
-        self._selected = set(selected or ())
-        self._options = []
-        self._option_actions = {}
-        self._menu = CheckMenu(self)
-        self.setMenu(self._menu)
-        self.setAccessibleName(f"{label} filter")
-        self._all_action = self._menu.addAction(all_label)
-        self._all_action.setCheckable(True)
-        self._all_action.triggered.connect(self._toggle_all)
-        self._separator = QAction(self._menu)
-        self._separator.setSeparator(True)
-        self._empty_action = QAction(empty_text or "", self._menu)
-        self._empty_action.setEnabled(False)
-        self.set_options(options)
-
-    def set_options(self, options):
-        options = list(options)
-        changed = options != self._options
-        self._options = options
-        values = {value for _label, value in options}
-        self._selected.intersection_update(values)
-        if not self._selected:
-            self._all_selected = True
-        if changed or len(self._menu.actions()) == 1:
-            for value in self._option_actions.keys() - values:
-                action = self._option_actions.pop(value)
-                self._menu.removeAction(action)
-                action.deleteLater()
-            desired = [self._all_action]
-            if options or self.empty_text:
-                desired.append(self._separator)
-            for label, value in options:
-                action = self._option_actions.get(value)
-                if action is None:
-                    action = QAction(self._menu)
-                    action.setCheckable(True)
-                    action.triggered.connect(
-                        lambda checked=False, value=value: self._toggle_value(value, checked)
-                    )
-                    self._option_actions[value] = action
-                action.setText(label)
-                desired.append(action)
-            if not options and self.empty_text:
-                desired.append(self._empty_action)
-            for action in self._menu.actions():
-                if action not in desired:
-                    self._menu.removeAction(action)
-            for index, action in enumerate(desired):
-                current = self._menu.actions()
-                if index >= len(current) or current[index] is not action:
-                    before = current[index] if index < len(current) else None
-                    self._menu.insertAction(before, action)
-        self._update_selection()
-
-    def selected_values(self):
-        if self._all_selected:
-            return {value for _label, value in self._options}
-        return set(self._selected)
-
-    def set_selected_values(self, selected):
-        values = {value for _label, value in self._options}
-        self._selected = set(selected).intersection(values)
-        self._all_selected = not self._selected
-        self._update_selection()
-        self.selectionChanged.emit()
-
-    def all_selected(self):
-        return self._all_selected
-
-    def _update_selection(self):
-        selected = self.selected_values()
-        if self.label == "Clips":
-            choices = (
-                "all" if self._all_selected
-                else ", ".join(label.lower() for label, value in self._options if value in selected)
-            )
-            self.setText(f"Clips: {choices}")
-        else:
-            self.setText(f"{self.label} ({len(selected)})")
-        self.setMinimumWidth(self.sizeHint().width())
-        self._all_action.setChecked(self._all_selected)
-        for value, action in self._option_actions.items():
-            action.setChecked(not self._all_selected and value in self._selected)
-
-    def _toggle_all(self, checked):
-        changed = not self._all_selected
-        self._all_selected = True
-        self._selected.clear()
-        self._update_selection()
-        if changed:
-            self.selectionChanged.emit()
-
-    def _toggle_value(self, value, checked):
-        if checked:
-            self._selected.add(value)
-        else:
-            self._selected.discard(value)
-        self._all_selected = not self._selected
-        self._update_selection()
-        self.selectionChanged.emit()
-
-
-def button(text, callback):
-    result = QPushButton(text)
-    result.clicked.connect(callback)
-    result.setMaximumWidth(260)
-    if text in {"Create Session", "Export project"}:
-        role(result, "primary")
-    elif text in {"Purge folder catalogue entries", "Delete project"}:
-        role(result, "danger")
-    return result
-
-
-def page():
-    widget = QWidget()
-    layout = QVBoxLayout(widget)
-    layout.setContentsMargins(*([SIZES["panel_padding"]] * 4))
-    layout.setSpacing(8)
-    return widget, layout
 
 
 class CurrentPageStack(QStackedWidget):
@@ -1132,13 +764,11 @@ class Window(QMainWindow):
         return self.clip_library.restore_library_scroll(position)
 
     def navigation_target(self, name):
-        if name == "Browse":
-            return self.expected_browse_clip(), self.browse.player
-        if name == "Editing":
-            return self.expected_editing_clip(), self.player
-        if name == "Export":
-            return self.workspace.expected_clip(self.workspace.entry_view()), self.export_player
-        return None, None
+        page = self.page_lifecycle.get(name)
+        if page is None:
+            return None, None
+        expected = getattr(page, "expected_entry_clip", None) or getattr(page, "expected_clip", None)
+        return expected() if expected else None, getattr(page, "player", None)
 
     def cancel_pending_navigation(self):
         if self.pending_page is None:
@@ -1248,12 +878,7 @@ class Window(QMainWindow):
             if player.loaded_clip is not None:
                 self.source_stats.pop(player.loaded_clip["source_path"], None)
         self.cancel_prepared_video_reveal()
-        target_clip = (
-            self.expected_browse_clip() if name == "Browse"
-            else self.expected_editing_clip() if name == "Editing"
-            else self.expected_export_clip() if name == "Export"
-            else None
-        )
+        target_clip = self.call_page_hook(name, "expected_clip")
         needs_cover = self.page_needs_cover(name, target_clip)
         if needs_cover:
             self.begin_page_transition()
@@ -1535,9 +1160,7 @@ class Window(QMainWindow):
         return self.clip_library.navigate(offset)
 
     def active_player(self):
-        if self.current_panel == "Browse":
-            return self.browse.player
-        return self.export_player if self.current_panel == "Export" else self.player
+        return getattr(self.page_lifecycle.get(self.current_panel), "player", self.player)
 
     def remember_draft(self, text):
         return self.editing_page.remember_draft(text)

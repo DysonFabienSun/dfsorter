@@ -20,7 +20,17 @@ from .config import title
 from .overview import compact_capture_time, relative_capture_time
 from .parsing import query_clips
 from .theme import role, title_styles
-from .widgets import CLIP_ROLE, ClipDelegate, ClipList, ClipScrollFade, set_icon, tag_prefix, tool
+from .ui_menus import FilterMenuButton
+from .widgets import (
+    CLIP_ROLE,
+    ClipDelegate,
+    ClipList,
+    ClipScrollFade,
+    page,
+    set_icon,
+    tag_prefix,
+    tool,
+)
 
 
 class ClipLibrary:
@@ -28,8 +38,6 @@ class ClipLibrary:
         self.window = window
 
     def make_library_filter_buttons(self):
-        from .ui import FilterMenuButton
-
         return (
             FilterMenuButton(
                 "Clips", "All clips",
@@ -662,8 +670,6 @@ class ClipLibrary:
                 window.library.viewport().update(window.library.visualItemRect(item))
 
     def build(self):
-        from .ui import page
-
         window = self.window
         window.left, outer_left_layout = page()
         window.left.setObjectName("clipLibraryPane")

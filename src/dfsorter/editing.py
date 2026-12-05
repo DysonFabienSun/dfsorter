@@ -2,9 +2,13 @@ import html
 import sqlite3
 from collections import Counter, defaultdict
 from copy import deepcopy
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
+from functools import wraps
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QTextDocument
 from PySide6.QtMultimedia import QMediaPlayer
 from PySide6.QtWidgets import (
     QApplication,
@@ -23,11 +27,67 @@ from PySide6.QtWidgets import (
 from .command_input import CommandInput
 from .config import has_review_metadata, source_fallback, title
 from .config_store import GameFile
+from .history import EditHistory
 from .parsing import parse_command_details, preview_command_details
 from .playback import Player
 from .theme import COLORS, role, symbol_text, title_styles
 from .tips import TipWidget
-from .widgets import Rating, icon, tag_prefix, tool
+from .ui_menus import ProjectMembershipMenu
+from .widgets import Rating, button, icon, page, tag_prefix, tool
+
+
+def editing_action(function):
+    """Record one user action, including nested edits and navigation after a verdict."""
+    @wraps(function)
+    def record(self, *args, **kwargs):
+        enabled = self.current_panel == "Editing" and self.current_id is not None
+        outer = enabled and self._editing_action_depth == 0
+        if outer and function.__name__ != "advance_review":
+            self.completed_session_armed = False
+        if outer:
+            clip_id, atomic = self.current_id, self.atomic_edit
+            history = self.editing_history()
+            before = self.editing_state(clip_id, atomic)
+            command = self.command.text() if function.__name__ == "submit" else None
+        self._editing_action_depth += 1
+        try:
+            return function(self, *args, **kwargs)
+        finally:
+            self._editing_action_depth -= 1
+            if outer:
+                after = self.editing_state(clip_id, atomic)
+                previous = history.pending()
+                if previous and previous.after != before:
+                    history.undo_stack.clear()
+                    history.redo_stack.clear()
+                history.record(before, after, command=command)
+                self.update_history_controls()
+    return record
+
+
+@dataclass
+class AtomicEditState:
+    clip_id: str
+    origin: str
+    baseline: tuple
+    draft: tuple
+    scroll_position: tuple[int, int]
+    history: list[str | tuple[str, list[tuple[str, object]]]] = dataclass_field(
+        default_factory=list
+    )
+    edits: EditHistory = dataclass_field(default_factory=EditHistory)
+
+
+class FieldReminder(QLabel):
+    def sizeHint(self):
+        result = super().sizeHint()
+        if self.text():
+            document = QTextDocument()
+            document.setDefaultFont(self.font())
+            document.setHtml(self.text())
+            document.setTextWidth(-1)
+            result.setWidth(round(document.idealWidth() + 1))
+        return result
 
 
 class EditingPage:
@@ -53,8 +113,6 @@ class EditingPage:
         })
 
     def start_atomic_edit(self, clip_id, origin=None):
-        from .ui import AtomicEditState
-
         window = self.window
         if window.atomic_edit:
             return
@@ -1040,8 +1098,6 @@ class EditingPage:
         left_layout.addWidget(window.session_counts)
 
     def build(self):
-        from .ui import ProjectMembershipMenu, button
-
         window = self.window
         editing = window.pages["Editing"][1]
         window.player = Player(window.settings)
@@ -1152,8 +1208,6 @@ class EditingPage:
         controls.addWidget(window.add_project_next)
 
     def build_command_area(self, center_layout):
-        from .ui import FieldReminder, page
-
         window = self.window
         window.command_area, command_layout = page()
         window.command_area.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
@@ -1460,6 +1514,13 @@ class EditingPage:
     def effective_memberships(self):
         window = self.window
         return window.effective_snapshot()[1]
+
+    @property
+    def player(self):
+        return self.window.player
+
+    def expected_clip(self):
+        return self.window.expected_editing_clip()
 
     def expected_editing_clip(self):
         window = self.window

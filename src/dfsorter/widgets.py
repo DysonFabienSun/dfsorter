@@ -46,6 +46,7 @@ from PySide6.QtWidgets import (
     QStyleOptionViewItem,
     QStylePainter,
     QToolButton,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -56,6 +57,25 @@ ICONS = ROOT / "resources/icons"
 CLIP_ROLE = Qt.ItemDataRole.UserRole + 1
 FOLDER_ROLE = Qt.ItemDataRole.UserRole + 2
 UNDERLINE_ROLE = Qt.ItemDataRole.UserRole + 3
+
+
+def button(text, callback):
+    result = QPushButton(text)
+    result.clicked.connect(callback)
+    result.setMaximumWidth(260)
+    if text in {"Create Session", "Export project"}:
+        role(result, "primary")
+    elif text in {"Purge folder catalogue entries", "Delete project"}:
+        role(result, "danger")
+    return result
+
+
+def page():
+    widget = QWidget()
+    layout = QVBoxLayout(widget)
+    layout.setContentsMargins(*([SIZES["panel_padding"]] * 4))
+    layout.setSpacing(8)
+    return widget, layout
 
 
 def storage_gb(size):

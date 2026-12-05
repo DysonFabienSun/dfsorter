@@ -334,6 +334,9 @@ class BrowsePage(QWidget):
             return True
         return not modifiers and (playback.start_space(event) or playback.mark_range(event))
 
+    def expected_clip(self):
+        return self.window.expected_browse_clip()
+
     def prepare_leave(self, target):
         self.set_fullscreen(False)
         self.window.thumbnails.retain(set())

@@ -144,5 +144,7 @@ Scope adjustment (owner, 2026-12-06): Expand P1 to meet both structural targets.
 
 - S8-B: Session overview, Home folder removal, Editing undo and Export project management, 4 passed offscreen.
 
+- S8-C: All 10 baseline cases passed again offscreen. Ruff passed on changed src files.
+
 ## Review
 <!-- Reviewer only: appends "### R<N> — YYYY-MM-DD" sections. Findings are R<N>-A, R<N>-B, …; the executor answers them under "### Response to R<N>" above this section. -->

@@ -635,6 +635,9 @@ class ProjectWorkspace:
     def prepare_leave(self, target):
         self.remember()
 
+    def expected_entry_clip(self):
+        return self.expected_clip(self.entry_view())
+
     def prepare_entry_view(self):
         self.view = self.entry_view()
         self.load_controls()

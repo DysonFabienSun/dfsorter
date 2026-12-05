@@ -164,23 +164,14 @@ class PageTransitions:
 
     def page_needs_cover(self, name, clip=None):
         window = self.window
-        if name not in {"Browse", "Editing", "Export"}:
+        player = getattr(window.page_lifecycle.get(name), "player", None)
+        if player is None:
             return False
         if name == window.current_panel:
             return True
-        if name == "Export":
-            clip = clip if clip is not None else window.expected_export_clip()
-            player = window.export_player
-            return clip is not None and not window.player_has_clip(player, clip)
-        if name == "Browse":
-            clip = clip if clip is not None else window.expected_browse_clip()
-            player = window.browse.player
-        else:
-            clip = clip if clip is not None else window.expected_editing_clip()
-            player = window.player
         if clip is None:
-            return False
-        return not window.player_has_clip(player, clip)
+            clip = window.call_page_hook(name, "expected_clip")
+        return clip is not None and not window.player_has_clip(player, clip)
 
     def cancel_prepared_video_reveal(self):
         window = self.window
@@ -247,13 +238,8 @@ class PageTransitions:
     def prepare_ready_player(self, name, target_clip, needs_cover):
         window = self.window
         ready_player = None
-        if not needs_cover and name != window.current_panel:
-            if name == "Browse" and target_clip is not None:
-                ready_player = window.browse.player
-            elif name == "Editing" and target_clip is not None:
-                ready_player = window.player
-            elif name == "Export" and target_clip is not None:
-                ready_player = window.export_player
+        if not needs_cover and name != window.current_panel and target_clip is not None:
+            ready_player = getattr(window.page_lifecycle.get(name), "player", None)
             if (
                 ready_player is not None
                 and ready_player.media.mediaStatus() != QMediaPlayer.MediaStatus.LoadedMedia

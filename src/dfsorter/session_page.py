@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 
 from .overview import PERIOD_DAYS, library_overview
 from .theme import SIZES, font, game_color, role
-from .widgets import SessionGameBar, SessionProgressBar, VerdictBar, heading, storage_gb
+from .widgets import SessionGameBar, SessionProgressBar, VerdictBar, button, heading, storage_gb
 
 
 class SessionPage:
@@ -217,8 +217,6 @@ class SessionPage:
         window.panel("Session")
 
     def build(self):
-        from .ui import button
-
         window = self.window
         session = window.pages["Session"][1]
         session.setContentsMargins(SIZES["panel_padding"], 4, SIZES["panel_padding"], 4)

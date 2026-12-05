@@ -1,4 +1,6 @@
 import logging
+import os
+import stat
 import time
 from collections import Counter
 from pathlib import Path
@@ -21,7 +23,46 @@ from .folder_assignment import assignment_summary, validate_assignment
 from .folder_preview_dialog import FolderPreviewDialog
 from .scanning import ScanCoordinator
 from .theme import SIZES, role
-from .widgets import FOLDER_ROLE, CaptureFolderDelegate, heading, set_icon, storage_gb
+from .widgets import FOLDER_ROLE, CaptureFolderDelegate, button, heading, set_icon, storage_gb
+
+
+def folder_storage(paths, cancelled):
+    sizes = {}
+    for path in paths:
+        total = 0
+        failed = False
+
+        def walk_error(error):
+            nonlocal failed
+            failed = True
+
+        try:
+            if not Path(path).is_dir():
+                sizes[path] = None
+                continue
+            for directory, subdirectories, filenames in os.walk(
+                path, followlinks=False, onerror=walk_error
+            ):
+                if cancelled():
+                    return sizes
+                subdirectories[:] = [
+                    name for name in subdirectories
+                    if not (Path(directory) / name).is_symlink()
+                ]
+                for filename in filenames:
+                    if cancelled():
+                        return sizes
+                    try:
+                        info = (Path(directory) / filename).stat(follow_symlinks=False)
+                        if stat.S_ISREG(info.st_mode):
+                            total += info.st_size
+                    except OSError:
+                        failed = True
+                        continue
+            sizes[path] = None if failed else total
+        except OSError:
+            sizes[path] = None
+    return sizes
 
 
 class FolderController:
@@ -275,7 +316,7 @@ class FolderController:
         item.setData(FOLDER_ROLE, data)
 
     def request_folder_sizes(self, folders=None, *, force=False):
-        from .ui import Worker, folder_storage
+        from .ui import Worker
 
         window = self.window
         folders = folders if folders is not None else window.catalogue.folders()
@@ -478,8 +519,6 @@ class FolderController:
         return clips
 
     def build_home(self):
-        from .ui import button
-
         window = self.window
         home = window.pages["Home"][1]
         home.setContentsMargins(SIZES["panel_padding"], 4, SIZES["panel_padding"], SIZES["panel_padding"])
