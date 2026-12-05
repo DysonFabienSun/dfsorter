@@ -5,6 +5,10 @@
 - Use PowerShell 7 (`pwsh`) for shell commands.
 - Use `uv` to manage Python environments and dependencies and to run Python commands.
 
+## Plans
+
+- Multi-step work may come as `plans/NNN-topic.md`. When executing one, follow its decisions and step order, tick steps as each commit lands, and record baseline, results and deviations in the plan file itself. Stop and ask when a step conflicts with the code.
+
 ## Scratch and Test Artifacts
 
 - Put throwaway scripts, probes, logs, screenshots and fixtures under `.scratch/YYYY-MM-DD-topic/` (git-ignored). The owner prunes `.scratch/`.

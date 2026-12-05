@@ -1,0 +1,112 @@
+# 001 Split the main Window class
+
+Status: ready
+Author: planning session, 2026-12-05. Executor: Codex.
+
+## Goal
+
+Make `Window` in `src/dfsorter/ui.py` a thin shell that owns shared services, navigation and routing, and move page-specific and feature-specific behavior into focused modules. This is a pure refactor: **no user-visible behavior, layout, styling, wording, settings key or persisted data changes.**
+
+## Current state (measured 2026-12-05)
+
+- `ui.py` is 5,651 lines. `Window` spans lines 549–5894 and has 203 methods.
+- Four methods carry most cross-page logic: `__init__` (482 lines), `eventFilter` (411), `build_pages` (344), `panel` (219).
+- `current_panel` is read in 80 places. Branches name Browse 37 times, Editing 33, Export 20, Config 6, Session 3, Home 1.
+- Some pages are already extracted and hold a back-reference to the window:
+  - `BrowsePage` (`browse.py`) uses 20 distinct window members.
+  - `ProjectWorkspace` (`project_workspace.py`, the Export page) uses 22.
+  - `ConfigEditor` (`config_editor.py`) uses 7.
+
+  **Follow this existing pattern** (a class constructed with `window`). Do not introduce a new framework, event bus or dependency-injection layer.
+- Still inside `Window`:
+  - the whole Editing page (command input, atomic edit, review flow, named values, field reminder, tips, session header)
+  - Home and Session
+  - page transitions and prepared-video reveal
+  - folder management, sharing, and range marking
+- The tests reach into `Window` heavily: 920 calls to 93 distinct methods (`panel` 279, `set_theme` 73, `undo` 60, `refresh_references` 59, `edit` 53, …) and 3,156 attribute accesses.
+
+## Decisions (already made; do not relitigate)
+
+1. **Compatibility facade.** Every `Window` method or attribute name used by tests or sibling modules keeps working for the whole refactor:
+   - A moved method becomes a one-line delegate on `Window`.
+   - A moved widget stays reachable under its old attribute name, as the same object.
+   - Tests are not edited in steps 1–8, except for a mechanical import-path change if a test imports a moved symbol directly.
+
+   This keeps the existing suite as the behavior oracle.
+2. **Pages get a lifecycle, not a base-class hierarchy.** Each page object may implement these methods, and `Window.panel` calls whichever exist, in this order. Missing methods are skipped.
+   - `can_leave(target) -> bool`
+   - `leave(target)`
+   - `enter(previous, export_entry=False)`
+   - `expected_clip()`
+   - `handle_key(event, focus) -> bool`
+   - a `player` attribute
+3. **Order inside `panel()` is behavior.** Preserve the exact order of side effects: confirmations, range check, player pausing, library item caching, `center.setCurrentWidget`, `browse.leave()` after the page is hidden, refresh, then `QTimer.singleShot` reveals. When moving a block into a page hook, call the hook at the same position.
+4. One step per commit. Each commit must leave the app runnable and the step's tests green.
+5. Styling stays where it is. Do not touch `theme.py` or stylesheets unless a moved widget's style was set inline, and then move it unchanged.
+
+## Constraints
+
+- Follow `AGENTS.md`: `uv` for Python, PowerShell 7, dark-mode UI tests only, and the smallest relevant test selection. A refactor of shared UI code is a concrete dependency impact, so each step runs the test files listed for it, not only single cases.
+- Specs (`specs/dfsorter-specs-clean.md`, `specs/ui-layout-guide.md`) are unchanged by this plan.
+- Do not change public signals, `settings.yaml` keys, catalogue schema or file layout.
+- If a block cannot be moved without changing behavior, leave it in `Window`, note why under "Deviations" at the end of this file, and continue.
+
+## Steps
+
+Each step: move the code, leave delegates, run the listed tests, commit with the step title.
+
+- [ ] **1. Baseline.** Run `tests/test_ui.py`, `tests/test_project_workspace.py`, `tests/test_config_editor.py` and `tests/test_sharing.py` (dark-mode selection) on the current `main`. Record pass/fail counts and any pre-existing failures under "Baseline" below. Fix nothing; known failures stay known.
+- [ ] **2. Sharing → `share_controller.py`.** Move `flash_share`, `update_share_controls`, `advance_share_spinner`, `share` and the `share_*` state (`share_context`, `share_watched_job`, `share_ignored_jobs`, `share_completed`) into `ShareController(window)`. In `panel()`, replace the inline share reset with `self.share_controller.reset_for_panel_change()` at the same position. Tests: `test_sharing.py`, `test_sharing_seek.py`, `test_share_quality.py`, Share cases in `test_ui.py` (`-k share`).
+- [ ] **3. Capture folders → `folder_controller.py`.** Move `add_folder`, `edit_capture_folder`, `toggle_folder`, `confirm_folder_removal`, `remove_folder`, `show_folder_context_menu`, `update_folder_actions`, `update_folder_size_row`, `request_folder_sizes`, `rescan`, `request_auto_scan`, `auto_scan`, `reinspect` and `remember_media`. Keep `background()` in `Window` if other areas use it. Tests: `test_scanning.py`, `test_folder_assignment.py`, `test_ui.py -k "folder or scan"`.
+- [ ] **4. Range marking → `ranges.py`.** Move `has_pending_range` through `clear_range` (ui.py lines ~4623–4760) into `RangeController(window)`. `ProjectWorkspace` calls `ensure_range_complete` 10 times through the window; leave those calls as they are (the delegate covers them). Tests: `test_project_workspace.py`, `test_ui.py -k range`.
+- [ ] **5. Page transitions → `page_transitions.py`.** Move the transition cover and prepared-video reveal machinery: `player_loading`, `player_render_ready`, `player_ready`, `capture_inactive_frame`, `position_transition_covers`, `begin_page_transition`, `queue_page_reveal`, `reveal_page`, `cancel_page_transition`, `page_needs_cover`, `cancel_prepared_video_reveal`, `prepared_video_is_current`, `show_ready_video`, `finish_ready_video`. Also move the `ready_player` selection and reveal blocks of `panel()`, as two functions called at the same positions. Tests: `test_ui.py -k "transition or reveal or prepared or page"`, `test_playback_audio.py`.
+- [ ] **6. Lifecycle hooks for existing pages.** Move the Browse-, Export- and Config-specific blocks of `panel()` into hooks on `BrowsePage`, `ProjectWorkspace` and `ConfigEditor`:
+  - Config: `confirm_discard` becomes `can_leave`, and `enter_panel` becomes `enter`.
+  - Browse: fullscreen off, thumbnail retain, and `browse_id` on entry.
+  - Export: `workspace.remember()`, `entry_view`, and `export_selection` on entry.
+
+  `panel()` now loops over hooks for these three. Tests: all of `test_ui.py`, `test_project_workspace.py`, `test_config_editor.py`.
+- [ ] **7. Editing page → `editing.py` (`EditingPage(window)`).** This is the largest step, so commit it in four parts:
+  - 7a. Atomic edit: `start_atomic_edit` through `return_from_atomic_edit`, and `editing_state`/`editing_history`.
+  - 7b. Command input and named values: `update_command_state`, `named_value_candidate` through `check_named_value_draft`, `insert_command_separator`, `refresh_shortcut_hint`, `command_*` slots.
+  - 7c. Review flow and session: `edit`, `submit`, `add_to_project_next`, `advance_review`, `remove_from_session`, `navigate_next_undefined`, `review_mode`, `switch_editing_clip`, `refresh_session_status`, `render_field_reminder`, `field_options_tooltip`, `rotate_tip`, `update_tips_enabled`, editing-bottom sizing.
+  - 7d. Widget construction: move the Editing widgets built in `__init__`/`build_pages` into `EditingPage.build()`, keep the old attribute names on `Window`, and move the Editing visibility block of `panel()` into `EditingPage.enter/leave`.
+
+  Tests per part: `test_ui.py -k "edit or command or session or atomic or named or review or tip"`. After 7d, run all of `test_ui.py`.
+- [ ] **8. Keyboard routing.** Split `eventFilter` into:
+  - global handling (deferred close, app activate/deactivate, Space release, ShortcutOverride) that stays in `Window`
+  - per-page `handle_key(event, focus)` on `BrowsePage`, `EditingPage` and `ProjectWorkspace`, called when `current_panel` matches
+
+  Keep the early-return order identical. Tests: all of `test_ui.py`.
+- [ ] **9. Review and stop.** Record the line counts of `ui.py` and of each new module, and the remaining `current_panel ==` checks in `Window`, under "Result". Do **not** remove delegates or migrate tests. That is a separate decision for the owner.
+
+## Acceptance checks
+
+- Every test that passed at baseline still passes, with assertions untouched.
+- `Window` is under ~1,800 lines.
+- `current_panel` comparisons in `Window` are limited to routing (`panel`, `eventFilter` dispatch, `navigate_panel`).
+- Manual dark-mode smoke test, once after steps 6, 7d and 8:
+  - visit every page
+  - play a clip in Browse, Editing and Export
+  - complete an Editing submit and undo
+  - run an atomic edit, save it and revert it
+  - mark and save a range
+  - share a clip
+  - leave Config with unsaved changes (the prompt must appear)
+  - add and remove a capture folder
+  - check the page-switch video reveal has no flash
+
+## Out of scope
+
+- Removing compatibility delegates or rewriting tests to the new modules (possible plan 002).
+- Splitting `test_ui.py`.
+- Any UI, wording, styling or behavior change, including bugs noticed on the way. List those under "Found issues" instead.
+- Refactoring `BrowsePage`/`ProjectWorkspace` internals beyond adding hooks.
+
+## Baseline
+(fill in at step 1)
+
+## Result
+(fill in at step 9)
+
+## Deviations / Found issues
