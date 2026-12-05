@@ -2176,64 +2176,7 @@ class Window(QMainWindow):
         return self.folder_controller.request_folder_sizes(folders, force=force)
 
     def refresh_session_status(self, clips=None):
-        if clips is None:
-            clips = {clip["clip_id"]: clip for clip in self.catalogue.clips()}
-        session = self.catalogue.state("session")
-        self.nav["Editing"].setEnabled(bool(session))
-        self.remove_session_button.setEnabled(bool(session) and not self.atomic_edit)
-        self.session_setup_heading.setText("Active session" if session else "No active session")
-        self.session_setup_states.setCurrentIndex(0 if session else 1)
-        self.session_counts.setVisible(
-            bool(session) and self.current_panel == "Editing" and not self.atomic_edit
-        )
-        if self.atomic_edit:
-            self.next_undefined_button.set_pulsing(False)
-            self.session_position.clear()
-            return
-        if session:
-            states = []
-            decided = []
-            for clip_id in session["ids"]:
-                clip = clips[clip_id]
-                verdict = clip["triage"] or "pending"
-                states.append(
-                    verdict if self.source_available(clip["source_path"]) else "unavailable"
-                )
-                decided.append(clip["triage"] is not None)
-            counts = Counter(states)
-            total = len(session["ids"])
-            self.session_position.setText(f"{session['index'] + 1} / {total}")
-            processed = sum(decided)
-            rejected = sum(clips[clip_id]["triage"] == "discard" for clip_id in session["ids"])
-            pending = total - processed
-            remind_pending = bool(decided and decided[-1] and pending)
-            self.next_undefined_button.set_pulsing(remind_pending)
-            self.session_counts.setText(
-                f"{processed}/{total} ({rejected} rejected)"
-                + (
-                    f' · <span style="color: {COLORS["status_danger"]}">'
-                    f'{pending} still pending</span>'
-                    if remind_pending else ""
-                )
-            )
-            last_processed = max((index + 1 for index, value in enumerate(decided) if value), default=0)
-            self.session_progress.set_states(states, processed, last_processed)
-            self.session_verdicts.setText(
-                f"{counts['keep']} Keep · {counts['discard']} Discard · "
-                f"{counts['pending']} Pending"
-                + (
-                    f' · <span style="color: {COLORS["status_warning"]}">'
-                    f'{counts["unavailable"]} Unavailable</span>'
-                    if counts["unavailable"] else ""
-                )
-            )
-        else:
-            self.next_undefined_button.set_pulsing(False)
-            self.session_position.clear()
-            self.session_counts.clear()
-            self.session_progress.set_states((), 0, 0)
-            self.session_verdicts.clear()
-            self.update_session_game_bar()
+        return self.editing_page.refresh_session_status(clips)
 
     def update_session_game_bar(self, clips=None):
         if self.catalogue.state("session"):
@@ -2876,34 +2819,7 @@ class Window(QMainWindow):
             self.workspace.remember()
 
     def switch_editing_clip(self, clip_id):
-        self.completed_session_armed = False
-        if self.atomic_edit:
-            return
-        if clip_id == self.current_id:
-            return
-        if not self.ensure_range_complete():
-            self.library.blockSignals(True)
-            for index in range(self.library.count()):
-                item = self.library.item(index)
-                if item.data(Qt.ItemDataRole.UserRole) == self.current_id:
-                    self.library.setCurrentItem(item)
-                    break
-            self.library.blockSignals(False)
-            return
-        session = self.catalogue.state("session")
-        self.catalogue.navigate(session["ids"].index(clip_id))
-        for index in range(self.library.count()):
-            item = self.library.item(index)
-            item_id = item.data(Qt.ItemDataRole.UserRole)
-            if item_id in {self.current_id, clip_id}:
-                self.render_card(item, self.catalogue.clip(item_id))
-            if item_id == clip_id:
-                self.library.blockSignals(True)
-                self.library.setCurrentItem(item)
-                self.library.blockSignals(False)
-        self.refresh_session_status()
-        self.begin_page_transition("clip")
-        self.load_clip(clip_id)
+        return self.editing_page.switch_editing_clip(clip_id)
 
     def load_clip(self, clip_id, *, prepared=False):
         if not self.ensure_range_complete():
@@ -3047,366 +2963,39 @@ class Window(QMainWindow):
         self.command_history.setVisible(bool(self.command_history.text()))
 
     def field_reminder_hovered(self, link):
-        self.field_reminder_hover = link.removeprefix("field:") if link.startswith("field:") else None
-        self.field_reminder.setToolTip(
-            self.field_reminder_tooltips.get(
-                self.field_reminder_hover, self.field_reminder_default_tooltip
-            )
-        )
+        return self.editing_page.field_reminder_hovered(link)
 
     @staticmethod
     def field_options_tooltip(game, key, state):
-        label = html.escape(key.replace("_", " ").title())
-        definition = game.fields.get(key, {})
-        if definition.get("type") == "enum":
-            values = definition["values"]
-            aliases = defaultdict(list)
-            for alias, canonical in definition.get("aliases", {}).items():
-                aliases[canonical].append(alias)
-            options = [
-                html.escape(str(value))
-                + (
-                    " (" + ", ".join(
-                        f"<i>{html.escape(alias)}</i>" for alias in aliases[value]
-                    ) + ")"
-                    if aliases[value]
-                    else ""
-                )
-                for value in values
-            ]
-            columns = 4 if len(options) > 36 else 3 if len(options) > 20 else 2 if len(options) > 10 else 1
-            if max(map(len, options)) > 28:
-                columns = min(columns, 2)
-            rows = (len(options) + columns - 1) // columns
-            cells = [
-                "<tr>" + "".join(
-                    f'<td style="padding-right:12px; white-space:nowrap">{options[row + col * rows]}</td>'
-                    if row + col * rows < len(options) else "<td></td>"
-                    for col in range(columns)
-                ) + "</tr>"
-                for row in range(rows)
-            ]
-            details = f"Valid options ({len(values)}):<br><table>{''.join(cells)}</table>"
-            if definition.get("multiple"):
-                details += "<br>Multiple values can be entered in order."
-        elif definition.get("type") == "freeform":
-            prefixes = [key, *definition.get("prefixes", [])]
-            details = "Free text. Use " + " or ".join(
-                f"{html.escape(prefix)}:text" for prefix in prefixes
-            ) + "."
-            if definition.get("multiple"):
-                details += " Repeat the prefix for multiple values."
-        elif key == "kill":
-            details = "Enter 0K, 1K, 2K, and so on."
-        elif key == "clutch":
-            details = "Enter 1v1, 1v2, 1v3, and so on."
-        elif key == "rating":
-            details = "Valid options: R1, R2, R3, R4, R5."
-        elif key == "tag":
-            details = 'Enter [TAG], tag:TAG, or tag:"text with spaces".'
-        elif key == "mainline":
-            details = "Enter text after the first -- separator."
-        else:
-            details = "Enter a value in the metadata command."
-        return f"{html.escape(state)}<br><br><b>{label}</b><br>{details}"
+        return EditingPage.field_options_tooltip(game, key, state)
 
     def render_field_reminder(self, clip, game):
-        self.update_range_warning()
-        self.field_reminder.setVisible(self.current_panel == "Editing" and game is not None)
-        if game is None:
-            self.field_reminder.clear()
-            self.field_reminder_hover = None
-            self.field_reminder_tooltips = {}
-            self.field_reminder_default_tooltip = ""
-            self.field_reminder.setToolTip("")
-            return
-        state = "Saved metadata."
-        inferred_fields = set()
-        if self.command.text().strip():
-            result, validation, _ = preview_command_details(
-                self.command.text(),
-                clip["game"],
-                self.registry,
-                existing_metadata=clip["metadata"],
-            )
-            patch = result.patch
-            inferred_fields = {key for key, _value in result.inferred}
-            clip = {
-                **clip,
-                **patch,
-                "metadata": {**clip["metadata"], **patch.get("metadata", {})},
-            }
-            state = (
-                "Command preview; press Enter to save."
-                if validation == "valid"
-                else "Partial command preview; finish or correct the command before saving."
-            )
-        self.field_reminder_default_tooltip = (
-            state
-            + " ✓ populated · ◇ inferred · ! suggested · o optional · x invalid for current configuration."
-        )
-        fields = game.review_fields
-        entries = []
-        self.field_reminder_tooltips = {
-            key: self.field_options_tooltip(game, key, state) for key in fields
-        }
-        for key in fields:
-            if key == "description":
-                continue
-            value = clip["metadata"].get(key) if key in game.fields else clip.get(key)
-            missing = value in (None, "", [])
-            valid = True
-            if not missing:
-                if key in {"kill", "clutch", "rating"}:
-                    valid = type(value) is int and value >= (0 if key == "kill" else 1)
-                    if key == "rating":
-                        valid = valid and value <= 5
-                elif key in game.fields:
-                    definition = game.fields[key]
-                    multiple = definition.get("multiple", False)
-                    values = value if isinstance(value, list) else [value]
-                    valid = isinstance(value, list) if multiple else isinstance(value, str)
-                    valid = valid and all(
-                        isinstance(entry, str) and bool(entry.strip()) for entry in values
-                    )
-                    if definition.get("type") == "enum":
-                        valid = valid and all(
-                            entry in definition.get("values", []) for entry in values
-                        )
-                else:
-                    valid = isinstance(value, str)
-            if not valid:
-                mark, color = "x", "status_danger"
-            elif key in inferred_fields:
-                mark, color = (
-                    symbol_text("◇", self.editing_bottom_size()),
-                    "accent_default",
-                )
-            elif not missing:
-                mark, color = symbol_text("✓"), "status_success"
-            elif key in game.suggested_fields:
-                mark, color = "!", "status_warning"
-            else:
-                mark, color = "o", "text_muted"
-            entries.append(
-                f'<a href="field:{key}" style="color:{COLORS[color]}; text-decoration:none">'
-                f"{mark}&nbsp;{html.escape(key)}</a>"
-            )
-        self.field_reminder.setText(
-            f'<span style="font-size:{self.editing_bottom_size()}px">'
-            + " &nbsp; ".join(entries) + "</span>"
-        )
-        self.field_reminder.setToolTip(
-            self.field_reminder_tooltips.get(
-                self.field_reminder_hover, self.field_reminder_default_tooltip
-            )
-        )
+        return self.editing_page.render_field_reminder(clip, game)
 
     @editing_action
     def edit(self, patch, **kwargs):
-        if self.current_panel == "Browse":
-            return
-        if self.current_panel != "Editing" or not self.current_id:
-            return
-        try:
-            if self.atomic_edit:
-                self.atomic_edit.draft = self.catalogue.draft_snapshot(
-                    self.atomic_edit.draft, patch, editing=True,
-                    auto_add_destination=self.auto_add_destination(), **kwargs
-                )
-            else:
-                self.catalogue.patch(self.current_id, patch, editing=True,
-                                     auto_add_destination=self.auto_add_destination(), **kwargs)
-            self.render_clip()
-        except (ValueError, OSError) as error:
-            self.error(error)
+        return self.editing_page.edit(patch, **kwargs)
 
     @editing_action
     def submit(self):
-        if self.current_panel == "Browse":
-            return
-        if self.current_panel != "Editing" or not self.current_id:
-            return
-        text = self.command.text()
-        try:
-            clip = self.effective_clip()
-            result = parse_command_details(
-                text, clip["game"], self.registry, existing_metadata=clip["metadata"]
-            )
-            patch = result.patch
-            if self.atomic_edit:
-                self.atomic_edit.draft = self.catalogue.draft_snapshot(
-                    self.atomic_edit.draft, patch, editing=True,
-                    auto_add_destination=self.auto_add_destination()
-                )
-            else:
-                self.catalogue.patch(self.current_id, patch, editing=True,
-                                     auto_add_destination=self.auto_add_destination())
-            if text.strip():
-                history = self.atomic_edit.history if self.atomic_edit else self.history[self.current_id]
-                history.append((text, result.inferred) if result.inferred else text)
-                del history[:-3]
-            self.command.clear()
-            self.command_submitted_navigation = bool(text.strip())
-            self.command_error.clear()
-            self.command_error.hide()
-            self.render_clip()
-            self.command.setFocus()
-            self.submit_resume = self.editing_paused()
-            if text.strip():
-                self.command_saved_timer.start()
-            self.update_command_state()
-        except ValueError as error:
-            self.submit_resume = False
-            self.command_submitted_navigation = False
-            self.command_submitted_error = True
-            self.update_command_state()
-            self.error(error)
+        return self.editing_page.submit()
 
     @editing_action
     def add_to_project_next(self):
-        if self.atomic_edit:
-            return
-        if self.current_panel == "Browse":
-            return
-        if not self.ensure_range_complete():
-            return
-        project_id = self.catalogue.state("review_destination")
-        session = self.catalogue.state("session")
-        if self.current_panel != "Editing" or not self.current_id or not project_id or not session:
-            return
-        try:
-            self.catalogue.patch(self.current_id, {}, membership=(project_id, True))
-            if session["index"] + 1 < len(session["ids"]):
-                self.switch_editing_clip(session["ids"][session["index"] + 1])
-            else:
-                self.render_clip()
-                self.statusBar().showMessage("Added to review destination — end of session.", 12000)
-            self.review_mode()
-        except (ValueError, OSError) as error:
-            self.error(error)
+        return self.editing_page.add_to_project_next()
 
     @editing_action
     def advance_review(self, *, finish_completed=False):
-        if self.atomic_edit:
-            self.save_atomic_edit()
-            return
-        if self.current_panel == "Browse":
-            return
-        if self.current_panel != "Editing" or not self.current_id:
-            return
-        if not self.ensure_range_complete():
-            return
-        if self.command.text():
-            self.error(
-                "Enter input mode if needed, then press Enter to submit existing commands first."
-            )
-            return
-        session = self.catalogue.state("session")
-        if not session or not session["ids"]:
-            return
-        clips = {clip["clip_id"]: clip for clip in self.catalogue.clips()}
-        if all(clips[clip_id]["triage"] is not None for clip_id in session["ids"]):
-            if finish_completed and self.completed_session_armed:
-                try:
-                    self.end_session()
-                except (ValueError, OSError, sqlite3.Error) as error:
-                    self.error(error)
-            else:
-                self.completed_session_armed = finish_completed
-                self.show_session_complete()
-            return
-        self.completed_session_armed = False
-        clip = self.catalogue.clip(self.current_id)
-        if clip["triage"] != "discard":
-            game = self.registry.game(clip["game"])
-            if not game:
-                self.error("Assign a configured game before Keep + Next, or explicitly Discard.")
-                return
-            if not has_review_metadata(clip, game):
-                self.error("Cannot Keep + Next: add at least one metadata field or mainline")
-                return
-        try:
-            if clip["triage"] != "discard":
-                self.catalogue.patch(
-                    self.current_id, {"triage": "keep"}, editing=True,
-                    auto_add_destination=self.auto_add_destination(),
-                )
-            self.command_error.clear()
-            self.command_error.hide()
-            clips = {clip["clip_id"]: clip for clip in self.catalogue.clips()}
-            next_id = next(
-                (
-                    clip_id
-                    for clip_id in session["ids"][session["index"] + 1 :]
-                    if clips[clip_id]["triage"] is None
-                ),
-                None,
-            )
-            if next_id is not None:
-                self.switch_editing_clip(next_id)
-            else:
-                self.render_clip()
-                self.refresh_session_status(clips)
-                item = self.library.currentItem()
-                if item is not None:
-                    self.render_card(item, clips[self.current_id])
-                unfinished = any(clips[clip_id]["triage"] is None for clip_id in session["ids"])
-                self.completed_session_armed = finish_completed and not unfinished
-                if unfinished:
-                    self.statusBar().showMessage(
-                        "No pending clips ahead — earlier Session clips remain pending.", 12000
-                    )
-                else:
-                    self.show_session_complete()
-            self.review_mode()
-        except (ValueError, OSError) as error:
-            self.error(error)
+        return self.editing_page.advance_review(finish_completed=finish_completed)
 
     def show_session_complete(self):
-        self.statusBar().showMessage(
-            "Session complete — press Shift+Enter again to end the Session.", 12000
-        )
+        return self.editing_page.show_session_complete()
 
     def remove_from_session(self):
-        if self.current_panel != "Editing" or self.atomic_edit or not self.current_id:
-            return
-        if not self.ensure_range_complete():
-            return
-        try:
-            session = self.catalogue.remove_from_session(self.current_id)
-        except (ValueError, OSError, sqlite3.Error) as error:
-            self.error(error)
-            return
-        self.completed_session_armed = False
-        if session is None:
-            self.return_to_session_setup()
-            return
-        self.refresh_library()
-        self.refresh_session_status()
-        self.begin_page_transition("clip")
-        self.load_clip(session["ids"][session["index"]])
+        return self.editing_page.remove_from_session()
 
     def navigate_next_undefined(self):
-        self.completed_session_armed = False
-        if self.atomic_edit:
-            return
-        session = self.catalogue.state("session")
-        if self.current_panel != "Editing" or not session:
-            return
-        clips = {clip["clip_id"]: clip for clip in self.catalogue.clips()}
-        next_id = next(
-            (
-                clip_id
-                for clip_id in session["ids"][session["index"] + 1 :]
-                if clips[clip_id]["triage"] is None
-            ),
-            None,
-        )
-        if next_id is not None:
-            self.switch_editing_clip(next_id)
-        else:
-            self.statusBar().showMessage("No pending clips ahead in this session.", 12000)
+        return self.editing_page.navigate_next_undefined()
 
     def navigate(self, offset):
         if self.atomic_edit:
@@ -3462,9 +3051,7 @@ class Window(QMainWindow):
         return self.editing_page.check_named_value_draft(source)
 
     def review_mode(self):
-        self.submit_resume = False
-        self.player.setFocus()
-        self.update_command_state()
+        return self.editing_page.review_mode()
 
     def insert_command_separator(self):
         return self.editing_page.insert_command_separator()
@@ -4474,43 +4061,16 @@ class Window(QMainWindow):
         self.schedule_preload()
 
     def rotate_tip(self):
-        if (
-            self.current_panel != "Editing"
-            or self.atomic_edit
-            or not self.settings.get("editing_tips_enabled", True)
-        ):
-            self.tip_timer.stop()
-            self.editing_tip.hide()
-            return
-        clip = self.effective_clip() if self.current_id else None
-        message = self.tips.next(clip["game"] if clip else None)
-        self.editing_tip.set_message(message)
-        self.editing_tip.setVisible(bool(message))
-        if message:
-            self.tip_timer.start()
-        else:
-            self.tip_timer.stop()
+        return self.editing_page.rotate_tip()
 
     def update_tips_enabled(self):
-        if self.atomic_edit:
-            self.tip_timer.stop()
-            self.editing_tip.hide()
-        elif self.settings.get("editing_tips_enabled", True):
-            self.rotate_tip()
-        else:
-            self.tip_timer.stop()
-            self.editing_tip.hide()
+        return self.editing_page.update_tips_enabled()
 
     def editing_bottom_size(self):
-        size = self.settings.get("editing_bottom_size", 12)
-        return size if type(size) is int and size in (11, 12, 13) else 12
+        return self.editing_page.editing_bottom_size()
 
     def update_editing_bottom_size(self):
-        self.editing_tip.set_tip_size(self.editing_bottom_size())
-        self.atomic_edit_notice.set_tip_size(self.editing_bottom_size())
-        if self.current_panel == "Editing" and self.current_id:
-            clip = self.effective_clip()
-            self.render_field_reminder(clip, self.registry.game(clip["game"]))
+        return self.editing_page.update_editing_bottom_size()
 
     def set_playback_volume(self, value):
         self.settings["playback_volume"] = value
