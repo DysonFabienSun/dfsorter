@@ -1,7 +1,7 @@
 # P1 — Split the main Window class
 <!-- File plans/001-window-split.md; ID P1. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Author: planning session, 2026-12-05. Executor: Codex.
 
 ## Goal
@@ -173,3 +173,23 @@ Follow-ups: Track the baseline Config sidebar, Editing header, and compact Home 
 
 ## Review
 <!-- Reviewer only: appends "### R<N> — YYYY-MM-DD" sections. Findings are R<N>-A, R<N>-B, …; the executor answers them under "### Response to R<N>" above this section. -->
+
+### R1 — 2026-12-06
+Verdict: pass (owner accepted 2026-12-06)
+Reviewed: fee3fbc..d86deaa
+Checks run:
+- AST comparison of `Window` methods, baseline vs HEAD → all 203 baseline methods present with unchanged argument signatures; 211 now
+- Line counts → `Window` 1,591 lines (187–1777), `ui.py` 1,831; the module table in Result matches
+- `uv run --locked ruff check src/dfsorter` → all checks passed
+- `git diff --check fee3fbc..HEAD` → clean
+- Read-through of `panel()` against the baseline: the side-effect order is preserved, including confirmations, the range check, pausing, library caching, `setCurrentWidget`, `leave` after hiding, refresh, and reveal (Q3)
+- Read-through of `eventFilter`: global handling stays in `Window`, and key presses go to `handle_key` on the active page with the baseline early-return order
+- Full dark-mode comparison of the plan's test files at baseline and HEAD (601 cases) → stopped by the owner before HEAD ran. The partial baseline run already showed 4 failures in its first 11%, which are pre-existing.
+Findings:
+- **R1-A** [note] Waived by the owner. The S1 baseline was 10 hand-picked cases, not the four full files S1 names. As a result, "every test that passed at baseline still passes" was checked only against those cases. The full-file regression comparison was not run.
+- **R1-B** [note] Decision Q2 named `can_leave/leave/enter/expected_clip/handle_key`. The work added two more hooks, `prepare_leave` (Browse and Export) and `prepare_enter` (Browse), plus `EditingPage.update_visibility`, `ProjectWorkspace.prepare_entry_view/reenter`, and a `PlaybackKeys.dispatch` wrapper. They keep the baseline order, but they are not recorded under Deviations.
+- **R1-C** [note] `editing.py` is 1,789 lines, over the ~1,000-line guideline. Split it in a later plan, for example atomic edit, command input and review flow.
+- **R1-D** [note] `81b2f12` falls outside the step list. It changes the test harness to offscreen by default, adds `--desktop`, and marks 23 existing test functions `desktop` (29 cases). Default runs now skip those cases. The AGENTS.md rule it adds is a recommended adopt, and it is already committed.
+- **R1-E** [note] The manual smoke acceptance item remains unticked. A single consolidated native smoke run replaced the three passes. The video reveal was checked by tests only, with no visual flash review.
+- **R1-F** [note] Track the pre-existing failures separately: Config sidebar surfaces, Editing header inset, and compact Home capture time.
+- **R1-G** [note] Pattern candidate for `standards/patterns.md`: "Split a god-window: page objects constructed with `window`, optional lifecycle hooks called by the router in fixed order, one-line compatibility delegates so the existing suite stays the oracle."

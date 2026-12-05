@@ -4,8 +4,10 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 
 | ID | Plan | Status | Updated | Note |
 |---|---|---|---|---|
-| P1 | [Split the main Window class](001-window-split.md) | review | 2026-12-06 | Window at 1,591 lines with the compatibility facade intact |
+| P1 | [Split the main Window class](001-window-split.md) | done | 2026-12-06 | R1 pass, owner accepted; Window at 1,591 lines with the compatibility facade intact |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
-- F1 
+- F1 Remove P1 compatibility delegates and migrate tests to the page modules; split `editing.py` (1,789 lines) (P1 R1-C).
+- F2 Fix pre-existing failures: Config sidebar surfaces, Editing header inset, compact Home capture time (P1 R1-F).
+- F3 Add a "split a god-window" row to DFDesign `standards/patterns.md` (P1 R1-G).
