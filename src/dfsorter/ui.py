@@ -91,6 +91,7 @@ from .folder_assignment import assignment_summary, validate_assignment
 from .folder_controller import FolderController
 from .history import EditHistory
 from .output import run_export_manifest, safe_stem, share_clip
+from .page_transitions import PageTransitions
 from .overview import (
     PERIOD_DAYS,
     capture_datetime,
@@ -951,6 +952,7 @@ class Window(QMainWindow):
         self.command_error.hide()
         command_layout.addWidget(self.command_error)
         center_layout.addWidget(self.command_area)
+        self.page_transitions = PageTransitions(self)
         self.transition_generation = 0
         self.prepared_reveal_generation = 0
         self.prepared_reveal_attempt = 0
@@ -1628,164 +1630,34 @@ class Window(QMainWindow):
             return None
 
     def player_loading(self, player):
-        if (
-            player.loaded_clip is not None
-            and self.current_panel in {"Browse", "Editing", "Export"}
-            and player is self.active_player()
-        ):
-            self.begin_page_transition("clip")
+        return self.page_transitions.player_loading(player)
 
     def player_render_ready(self, player):
-        if (
-            self.transition_pending
-            and self.current_panel in {"Browse", "Editing", "Export"}
-            and player is self.active_player()
-        ):
-            player.video_container.layout_surface()
-            # A native video child can paint above the Qt cover on its first show.
-            player.video.setMask(QRegion(0, 0, 1, 1))
-            player.video.show()
-            self.command_cover.raise_()
-            self.transition_cover.raise_()
+        return self.page_transitions.player_render_ready(player)
 
     def player_ready(self, player):
-        if self.current_panel in {"Browse", "Editing", "Export"} and player is self.active_player():
-            self.queue_page_reveal()
-        elif player.loaded_clip is not None:
-            generation = player.media.generation
-            pending = self.pending_page
-            if pending is not None and pending["player"] is player:
-                QTimer.singleShot(
-                    0,
-                    lambda: self.finish_pending_navigation(pending["generation"], generation),
-                )
-            else:
-                QTimer.singleShot(0, lambda: self.capture_inactive_frame(player, generation))
+        return self.page_transitions.player_ready(player)
 
     def capture_inactive_frame(self, player, generation):
-        if (
-            not player.isVisible()
-            and player.media.generation == generation
-            and not player.awaiting_frame
-            and player.media.mediaStatus() == QMediaPlayer.MediaStatus.LoadedMedia
-            and player.prepared_image is None
-            and not self.media_info.get(player.loaded_clip["source_path"], {}).get("hdr")
-        ):
-            image = player.media.frame_image()
-            if not image.isNull():
-                player.prepared_image = image
-                player.prepared_position = player.media.position()
+        return self.page_transitions.capture_inactive_frame(player, generation)
 
     def position_transition_covers(self):
-        target = self.centralWidget() if self.transition_scope == "page" else self.center
-        if self.transition_scope == "clip" and self.current_panel == "Export":
-            target = self.export_player.video_container
-        self.transition_cover.setGeometry(
-            target.mapTo(self.centralWidget(), QPoint(0, 0)).x(),
-            target.mapTo(self.centralWidget(), QPoint(0, 0)).y(),
-            target.width(),
-            target.height(),
-        )
-        self.command_cover.setGeometry(self.command_area.rect())
-        self.transition_image.setGeometry(self.transition_cover.rect())
+        return self.page_transitions.position_transition_covers()
 
     def begin_page_transition(self, scope="page"):
-        self.cancel_prepared_video_reveal()
-        if self.current_panel == "Browse":
-            self.thumbnails.pause()
-        active = self.active_player() if self.current_panel in {"Browse", "Editing", "Export"} else None
-        active_hdr = bool(
-            active and active.loaded_clip and self.media_info.get(
-                active.loaded_clip["source_path"], {}
-            ).get("hdr")
-        )
-        if scope == "page" and not self.transition_pending and self.isVisible() and not active_hdr:
-            self.transition_image.setPixmap(self.centralWidget().grab())
-            self.transition_image.show()
-            self.transition_image.raise_()
-            self.loading_label.raise_()
-        else:
-            self.transition_image.hide()
-            self.transition_image.clear()
-        if not self.transition_pending or scope == "page":
-            self.transition_scope = scope
-        self.transition_generation += 1
-        if not self.transition_pending:
-            self.transition_pending = True
-            self.loading_label.hide()
-            self.loading_indicator_timer.start()
-        for player in (self.player, self.export_player, self.browse.player):
-            policy = player.video.sizePolicy()
-            policy.setRetainSizeWhenHidden(True)
-            player.video.setSizePolicy(policy)
-            player.video.hide()
-            player.video.clearMask()
-        self.position_transition_covers()
-        self.command_cover.setVisible(
-            self.transition_scope == "clip" and self.current_panel == "Editing"
-        )
-        self.command_cover.raise_()
-        self.transition_cover.show()
-        self.transition_cover.raise_()
+        return self.page_transitions.begin_page_transition(scope)
 
     def queue_page_reveal(self):
-        generation = self.transition_generation
-        QTimer.singleShot(0, lambda: self.reveal_page(generation))
+        return self.page_transitions.queue_page_reveal()
 
     def reveal_page(self, generation):
-        if generation != self.transition_generation or not self.transition_pending:
-            return
-        if (
-            self.current_panel in {"Browse", "Editing", "Export"}
-            and self.active_player().awaiting_frame
-        ):
-            return
-        self.loading_indicator_timer.stop()
-        self.transition_pending = False
-        self.centralWidget().layout().activate()
-        for player in (self.player, self.export_player, self.browse.player):
-            player.video_container.layout_surface()
-            player.video.clearMask()
-            player.video.show()
-        self.transition_cover.hide()
-        self.command_cover.hide()
-        self.transition_image.hide()
-        self.transition_image.clear()
-        self.resume_thumbnails()
+        return self.page_transitions.reveal_page(generation)
 
     def cancel_page_transition(self):
-        if not self.transition_pending:
-            return
-        self.transition_generation += 1
-        self.transition_pending = False
-        self.loading_indicator_timer.stop()
-        self.transition_cover.hide()
-        self.command_cover.hide()
-        self.transition_image.hide()
-        self.transition_image.clear()
-        for player in (self.player, self.export_player, self.browse.player):
-            player.video.clearMask()
-            player.video.show()
-        self.resume_thumbnails()
+        return self.page_transitions.cancel_page_transition()
 
     def page_needs_cover(self, name, clip=None):
-        if name not in {"Browse", "Editing", "Export"}:
-            return False
-        if name == self.current_panel:
-            return True
-        if name == "Export":
-            clip = clip if clip is not None else self.expected_export_clip()
-            player = self.export_player
-            return clip is not None and not self.player_has_clip(player, clip)
-        if name == "Browse":
-            clip = clip if clip is not None else self.expected_browse_clip()
-            player = self.browse.player
-        else:
-            clip = clip if clip is not None else self.expected_editing_clip()
-            player = self.player
-        if clip is None:
-            return False
-        return not self.player_has_clip(player, clip)
+        return self.page_transitions.page_needs_cover(name, clip)
 
     def player_has_clip(self, player, clip):
         return (
@@ -1801,62 +1673,18 @@ class Window(QMainWindow):
         )
 
     def cancel_prepared_video_reveal(self):
-        self.prepared_reveal_generation += 1
-        for player in (self.player, self.export_player, self.browse.player):
-            if not player.video_container.prepared_frame.isHidden():
-                player.video.hide()
-                player.video_container.clear_prepared_frame()
-                player.video.clearMask()
+        return self.page_transitions.cancel_prepared_video_reveal()
 
     def prepared_video_is_current(self, panel, player, media_generation, reveal_generation):
-        return (
-            self.current_panel == panel
-            and not self.transition_pending
-            and player.media.generation == media_generation
-            and self.prepared_reveal_generation == reveal_generation
-        )
+        return self.page_transitions.prepared_video_is_current(panel, player, media_generation, reveal_generation)
 
     def show_ready_video(self, panel, player, media_generation, reveal_generation):
-        if not self.prepared_video_is_current(
-            panel, player, media_generation, reveal_generation
-        ):
-            return
-        self.centralWidget().layout().activate()
-        player.video_container.layout_surface()
-        player.video.setMask(QRegion(0, 0, 1, 1))
-        player.video.show()
-        player.video_container.prepared_frame.raise_()
-        geometry = (player.video.size(), player.video.devicePixelRatioF())
-        screen = player.video.screen()
-        refresh_rate = screen.refreshRate() if screen else 60
-        frame_delay = max(1, round(2000 / refresh_rate)) if refresh_rate > 0 else 33
-        delay = max(100, frame_delay) if player.warmed_video_geometry != geometry else frame_delay
-        self.prepared_reveal_attempt += 1
-        attempt = self.prepared_reveal_attempt
-        QTimer.singleShot(
-            delay,
-            lambda: self.finish_ready_video(
-                panel, player, media_generation, reveal_generation, attempt, geometry
-            ),
-        )
+        return self.page_transitions.show_ready_video(panel, player, media_generation, reveal_generation)
 
     def finish_ready_video(
         self, panel, player, media_generation, reveal_generation, attempt, geometry
     ):
-        if (
-            attempt != self.prepared_reveal_attempt
-            or not self.prepared_video_is_current(
-                panel, player, media_generation, reveal_generation
-            )
-        ):
-            return
-        if (player.video.size(), player.video.devicePixelRatioF()) != geometry:
-            self.show_ready_video(panel, player, media_generation, reveal_generation)
-            return
-        player.video.clearMask()
-        player.video_container.clear_prepared_frame()
-        player.native_surface_warmed = True
-        player.warmed_video_geometry = geometry
+        return self.page_transitions.finish_ready_video(panel, player, media_generation, reveal_generation, attempt, geometry)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -2184,24 +2012,7 @@ class Window(QMainWindow):
             self.begin_page_transition()
         else:
             self.cancel_page_transition()
-        ready_player = None
-        if not needs_cover and name != self.current_panel:
-            if name == "Browse" and target_clip is not None:
-                ready_player = self.browse.player
-            elif name == "Editing" and target_clip is not None:
-                ready_player = self.player
-            elif name == "Export" and target_clip is not None:
-                ready_player = self.export_player
-            if (
-                ready_player is not None
-                and ready_player.media.mediaStatus() != QMediaPlayer.MediaStatus.LoadedMedia
-            ):
-                ready_player = None
-        if ready_player is not None:
-            policy = ready_player.video.sizePolicy()
-            policy.setRetainSizeWhenHidden(True)
-            ready_player.video.setSizePolicy(policy)
-            ready_player.video.hide()
+        ready_player = self.page_transitions.prepare_ready_player(name, target_clip, needs_cover)
         self.cancel_space()
         for player in (self.player, self.export_player, self.browse.player):
             player.play_on_ready = False
@@ -2335,21 +2146,7 @@ class Window(QMainWindow):
             self.export_selection(refresh_library=False)
         elif name == "Config":
             self.config_editor.enter_panel()
-        if ready_player is not None and not self.transition_pending:
-            ready_player.video_container.layout_surface()
-            if not self.media_info.get(ready_player.loaded_clip["source_path"], {}).get("hdr"):
-                image = ready_player.prepared_image
-                if image is None:
-                    image = ready_player.media.frame_image()
-                ready_player.video_container.show_prepared_frame(image)
-            # The splitter can resize the new page on the next event pass.
-            QTimer.singleShot(
-                0,
-                lambda panel=name, player=ready_player,
-                media_generation=ready_player.media.generation,
-                reveal_generation=self.prepared_reveal_generation:
-                    self.show_ready_video(panel, player, media_generation, reveal_generation),
-            )
+        self.page_transitions.reveal_ready_player(name, ready_player)
         self.queue_page_reveal()
         self.schedule_preload()
         self._navigating = False
