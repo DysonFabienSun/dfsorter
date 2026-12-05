@@ -1,0 +1,281 @@
+from copy import deepcopy
+
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import (
+    QDialog,
+    QDialogButtonBox,
+    QInputDialog,
+    QLabel,
+    QPlainTextEdit,
+    QVBoxLayout,
+)
+
+from .config import Registry
+from .deletion import delete_reviewed, preview
+from .deletion_dialog import DeletionDialog
+from .unavailable_dialog import UnavailableClipsDialog
+
+
+class ClipActions:
+    def __init__(self, window):
+        self.window = window
+
+    def delete_rejected(self):
+        window = self.window
+        if window.current_panel == "Browse" or window.atomic_edit:
+            return
+        if window.worker is not None:
+            window.error("Wait for the current operation to finish")
+            return
+        window.background(
+            lambda cancelled, progress: preview(
+                window.catalogue, window.media_info, cancelled, progress
+            ),
+            lambda candidates: QTimer.singleShot(0, lambda: window.review_deletion(candidates)),
+        )
+
+    def manage_unavailable_clips(self):
+        window = self.window
+        if window.atomic_edit:
+            return
+        if window.worker is not None:
+            window.error("Wait for the current operation to finish")
+            return
+        dialog = UnavailableClipsDialog(window)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def review_deletion(self, candidates):
+        window = self.window
+        if window.current_panel == "Browse":
+            return
+        if window.worker is not None:
+            QTimer.singleShot(25, lambda: window.review_deletion(candidates))
+            return
+        dialog = DeletionDialog(candidates, window)
+        accepted = dialog.exec() == QDialog.DialogCode.Accepted
+        reviewed = dialog.candidates
+        dialog.deleteLater()
+        if not accepted:
+            return
+        window.player.load(None)
+        window.export_player.load(None)
+
+        def done(results):
+            window.refresh_references()
+            window.refresh_library()
+            if window.current_id:
+                window.player.load(window.effective_clip())
+                window.render_clip()
+            window.export_selection()
+            report = QDialog(window)
+            report.setWindowTitle("Deletion results")
+            report.resize(850, 500)
+            layout = QVBoxLayout(report)
+            count = sum(status == "Deleted" for path, status in results)
+            layout.addWidget(
+                QLabel(
+                    f"Deleted {count} of {len(results)} reviewed originals. "
+                    "Catalogue records remain."
+                )
+            )
+            details = QPlainTextEdit()
+            details.setReadOnly(True)
+            details.setPlainText("\n".join(f"{status}: {path}" for path, status in results))
+            layout.addWidget(details)
+            close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+            close.rejected.connect(report.reject)
+            layout.addWidget(close)
+            report.exec()
+            report.deleteLater()
+
+        window.background(
+            lambda cancelled, progress: delete_reviewed(
+                window.catalogue, reviewed, cancelled=cancelled, progress=progress
+            ),
+            done,
+        )
+
+    def edit_tag(self):
+        window = self.window
+        if window.current_panel == "Browse":
+            return
+        try:
+            clip = window.selected_clip()
+        except ValueError as error:
+            window.error(error)
+            return
+        value, accepted = QInputDialog.getText(
+            window,
+            "Tag",
+            "Optional tag",
+            text=clip["tag"] or "",
+        )
+        if accepted:
+            if window.atomic_edit:
+                window.edit({"tag": value or None})
+                return
+            window.catalogue.patch(clip["clip_id"], {"tag": value or None})
+            if window.current_panel == "Editing":
+                window.render_clip()
+            else:
+                window.refresh_library()
+
+    def selected_clip(self):
+        window = self.window
+        clip_id = (
+            window.current_id if window.current_panel == "Editing" else window.selected_id(window.library)
+        )
+        if not clip_id:
+            raise ValueError("Select a clip first")
+        return window.effective_clip() if window.atomic_edit else window.catalogue.clip(clip_id)
+
+    def change_game(self):
+        window = self.window
+        if window.current_panel == "Browse":
+            return
+        try:
+            clip = window.selected_clip()
+            options = ["Unassigned", *window.registry.games]
+            name, accepted = QInputDialog.getItem(
+                window, "Change game", "New game", options, editable=False
+            )
+            game = None if name == "Unassigned" else name
+            if (
+                accepted
+                and game != clip["game"]
+                and window.confirm("Changing game clears all game-specific metadata. Continue?")
+            ):
+                if window.atomic_edit:
+                    window.atomic_edit.draft = window.catalogue.draft_snapshot(
+                        window.atomic_edit.draft,
+                        {"game": game, "metadata": {}},
+                        replace_metadata=True,
+                    )
+                else:
+                    window.catalogue.patch(
+                        clip["clip_id"], {"game": game, "metadata": {}}, replace_metadata=True
+                    )
+                window.refresh_library()
+                if window.current_panel == "Editing":
+                    window.render_clip()
+        except ValueError as error:
+            window.error(error)
+
+    def reset_metadata(self):
+        window = self.window
+        if window.current_panel == "Browse":
+            return
+        try:
+            clip = window.selected_clip()
+            if window.confirm(
+                "Reset notes, structured metadata, triage, rating and range? Source, game and project memberships stay unchanged."
+            ):
+                reset_patch = {
+                        "metadata": {},
+                        "mainline": None,
+                        "description": None,
+                        "tag": None,
+                        "triage": None,
+                        "rating": None,
+                        "in_ms": None,
+                        "out_ms": None,
+                    }
+                if window.atomic_edit:
+                    window.atomic_edit.draft = window.catalogue.draft_snapshot(
+                        window.atomic_edit.draft, reset_patch, replace_metadata=True
+                    )
+                else:
+                    window.catalogue.patch(
+                        clip["clip_id"], reset_patch, replace_metadata=True
+                    )
+                window.reset_pending_range()
+                window.refresh_library()
+                if window.current_panel == "Editing":
+                    window.render_clip()
+        except ValueError as error:
+            window.error(error)
+
+    def update_history_controls(self):
+        window = self.window
+        for clip_id in window.catalogue.invalidated_clip_histories:
+            window.editing_histories.pop(clip_id, None)
+        window.catalogue.invalidated_clip_histories.clear()
+        history = None
+        if window.current_panel == "Config" and hasattr(window, "config_editor"):
+            history = window.config_editor.edit_history()
+        elif window.current_panel == "Editing" and window.current_id:
+            history = window.editing_history()
+        elif window.current_panel == "Export" and hasattr(window, "workspace"):
+            coordinator = window.workspace.history()
+            history = coordinator.sync() if coordinator else None
+        window.undo_button.setEnabled(bool(history and history.undo_stack))
+        window.redo_button.setEnabled(bool(history and history.redo_stack))
+        for action in getattr(window, "browse_write_actions", []):
+            action.setEnabled(
+                window.current_panel != "Browse"
+                and (
+                    not window.atomic_edit
+                    or action.text() in {"Reset clip metadata…", "Edit tag…"}
+                )
+            )
+
+    def undo(self, redo=False):
+        window = self.window
+        window.completed_session_armed = False
+        if window.current_panel == "Export":
+            window.workspace.undo(redo)
+            return
+        if window.current_panel == "Config":
+            window.config_editor.undo(redo)
+            return
+        if window.current_panel != "Editing" or not window.current_id:
+            return
+        history = window.editing_history()
+        operation = history.pending(redo)
+        if operation is None:
+            return
+        expected = operation.before if redo else operation.after
+        target = operation.after if redo else operation.before
+        if window.editing_state(window.current_id, window.atomic_edit) != expected:
+            history.undo_stack.clear()
+            history.redo_stack.clear()
+            window.update_history_controls()
+            window.error("Clip state changed outside this history; previous edits can no longer be undone.")
+            return
+        try:
+            snapshot = window.effective_snapshot()
+            restored = (dict(snapshot[0], **target["snapshot"][0]), target["snapshot"][1])
+            if window.atomic_edit:
+                window.atomic_edit.draft = deepcopy(restored)
+                window.atomic_edit.history = deepcopy(target["history"])
+            else:
+                window.catalogue.commit_snapshot(snapshot, restored)
+                window.history[window.current_id] = deepcopy(target["history"])
+            window.pending_in, window.pending_out = target["pending"]
+            window.player.seek.pending_in, window.player.seek.pending_out = target["pending"]
+            history.finish(redo)
+            if operation.command:
+                if not redo and not window.command.text():
+                    window.command.setText(operation.command)
+                    window.restored_command = (window.current_id, operation.command)
+                elif redo and window.restored_command == (window.current_id, operation.command):
+                    window.command.clear()
+            window.range_block_message = ""
+            window.command_error.clear()
+            window.command_error.hide()
+            window.submit_resume = False
+            window.command_saved_timer.stop()
+            window.refresh_references()
+            window.refresh_library()
+            window.render_clip()
+        except (ValueError, OSError) as error:
+            window.error(error)
+
+    def reload_configs(self):
+        window = self.window
+        window.registry = Registry(window.root / "configs/games")
+        window.refresh_references()
+        window.refresh_library()
+        if window.current_panel == "Editing" and window.current_id:
+            window.render_clip()

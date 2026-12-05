@@ -2,6 +2,7 @@ import html
 import sqlite3
 from collections import Counter, defaultdict
 from copy import deepcopy
+from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtMultimedia import QMediaPlayer
@@ -20,13 +21,13 @@ from PySide6.QtWidgets import (
 )
 
 from .command_input import CommandInput
-from .config import has_review_metadata
+from .config import has_review_metadata, source_fallback, title
 from .config_store import GameFile
 from .parsing import parse_command_details, preview_command_details
 from .playback import Player
-from .theme import COLORS, role, symbol_text
+from .theme import COLORS, role, symbol_text, title_styles
 from .tips import TipWidget
-from .widgets import Rating, icon, tool
+from .widgets import Rating, icon, tag_prefix, tool
 
 
 class EditingPage:
@@ -1445,3 +1446,283 @@ class EditingPage:
                 window.command.insert(event.text())
             return True
         return False
+
+    def effective_snapshot(self):
+        window = self.window
+        if window.atomic_edit and window.current_id == window.atomic_edit.clip_id:
+            return window.atomic_edit.draft
+        return window.catalogue.snapshot(window.current_id)
+
+    def effective_clip(self):
+        window = self.window
+        return window.effective_snapshot()[0]
+
+    def effective_memberships(self):
+        window = self.window
+        return window.effective_snapshot()[1]
+
+    def expected_editing_clip(self):
+        window = self.window
+        if window.atomic_edit:
+            return window.atomic_edit.draft[0]
+        session = window.catalogue.state("session")
+        if not session:
+            return None
+        return window.catalogue.clip(session["ids"][session["index"]])
+
+    def load_clip(self, clip_id, *, prepared=False):
+        window = self.window
+        if not window.ensure_range_complete():
+            return
+        window.completed_session_armed = False
+        window.command_submitted_error = False
+        window.command_submitted_navigation = False
+        window.command_saved_timer.stop()
+        window.submit_resume = False
+        window.cancel_space()
+        window.current_id = clip_id
+        window.update_share_controls()
+        window.reject_enter_armed = False
+        window.pending_in = None
+        window.pending_out = None
+        window.command.setText("" if window.atomic_edit else window.drafts.get(clip_id, ""))
+        window.command_error.clear()
+        window.command_error.hide()
+        window.render_clip()
+        if not prepared:
+            window.player.load(window.effective_clip())
+        window.review_mode()
+
+    def refresh_title_presentation(self):
+        window = self.window
+        if window.current_panel == "Export":
+            window.workspace.refresh()
+            return
+        window.browse.render_title()
+        for index in range(window.library.count()):
+            item = window.library.item(index)
+            clip = (
+                window.atomic_edit.draft[0]
+                if window.atomic_edit and item.data(Qt.ItemDataRole.UserRole) == window.atomic_edit.clip_id
+                else window.catalogue.clip(item.data(Qt.ItemDataRole.UserRole))
+            )
+            if clip:
+                window.render_card(item, clip)
+        if window.current_id:
+            window.render_working_title(window.effective_clip())
+
+    def render_working_title(self, clip, label=None):
+        window = self.window
+        game = window.registry.game(clip["game"])
+        title_fields = game.display_order if game else ["mainline"]
+        has_title = any(
+            (clip.get("mainline") if key == "mainline" else clip["metadata"].get(key))
+            not in (None, "", [])
+            for key in title_fields
+        )
+        if has_title:
+            rendered = title(
+                clip,
+                window.registry,
+                rich=True,
+                mainline_separator=" | ",
+                lowercase=window.settings.get("lowercase_generated_titles", True),
+                rich_styles=title_styles(),
+                underline_first_mainline_word=(clip.get("tag") or "").strip().casefold() == "3rd",
+            )
+        else:
+            fallback = html.escape(source_fallback(clip, game, include_suffix=True))
+            if game:
+                fallback = (
+                    f'<span style="{title_styles()["prefix"]}">'
+                    f"{html.escape(game.code + '_')}</span>{fallback}"
+                )
+            rendered = fallback
+            rendered += (
+                f' <span style="color:{COLORS["text_secondary"]}; font-size:12px; font-weight:400">'
+                "— Working title not set</span>"
+            )
+        rendered = f'<span style="color:{COLORS["text_secondary"]}">{rendered}</span>'
+        (label if label is not None else window.working_title).setText(tag_prefix(clip, rich=True) + rendered)
+
+    def render_clip(self):
+        window = self.window
+        window.update_history_controls()
+        if not window.current_id:
+            return
+        clip = window.effective_clip()
+        game = window.registry.game(clip["game"])
+        for index in range(window.library.count()):
+            item = window.library.item(index)
+            if item.data(Qt.ItemDataRole.UserRole) == window.current_id:
+                window.render_card(item, clip)
+                break
+        window.command.setPlaceholderText(
+            game.command_example if game and game.command_example else "Enter clip metadata…"
+        )
+        window.render_working_title(clip)
+        window.render_field_reminder(clip, game)
+        window.filename.setText(Path(clip["source_path"]).name)
+        member_ids = window.effective_memberships()
+        names = [
+            project["name"]
+            for project in window.catalogue.projects()
+            if project["project_id"] in member_ids
+        ]
+        window.clip_status.setText(
+            f"{clip['triage'] or 'Pending'} | {clip['game'] or 'No game'} | Projects: {', '.join(names) or 'None'}"
+        )
+        window.rating.value = clip["rating"]
+        window.rating.preview = None
+        window.rating.update()
+        for state, control in window.triage_buttons.items():
+            control.setChecked(clip["triage"] == state)
+        window.structured.setText(
+            " | ".join(
+                f"{key}: {', '.join(map(str, value)) if isinstance(value, list) else value}"
+                for key, value in clip["metadata"].items()
+                if game and key in game.fields
+            )
+            or "No structured metadata"
+        )
+        window.description.setText(clip["description"] or "")
+        window.description.setVisible(bool((clip["description"] or "").strip()))
+        window.player.seek.marker_range = (clip["in_ms"], clip["out_ms"])
+        window.player.seek.update()
+        window.render_command_history()
+        window.refresh_session_status()
+        window.atomic_save_button.setEnabled(window.can_save_atomic())
+        window.update_command_state()
+
+    def render_command_history(self):
+        window = self.window
+        command_history = window.atomic_edit.history if window.atomic_edit else window.history[window.current_id]
+        history_lines = []
+        for entry in command_history[-3:]:
+            if isinstance(entry, tuple):
+                command_text, inferred = entry
+                details = ", ".join(
+                    f"{key.replace('_', ' ').title()} = "
+                    + (", ".join(map(str, value)) if isinstance(value, list) else str(value))
+                    for key, value in inferred
+                )
+                history_lines.append(
+                    f"{html.escape(command_text)} "
+                    f'<span style="font-size:11px; color:{COLORS["text_muted"]}">'
+                    f"(Inferred: {html.escape(details)})</span>"
+                )
+            else:
+                history_lines.append(html.escape(entry))
+        window.command_history.setText("<br>".join(history_lines))
+        window.command_history.setVisible(bool(window.command_history.text()))
+
+    def show_shortcuts(self):
+        window = self.window
+        if window.command.property("mainlineOnly"):
+            QMessageBox.information(
+                window, "MAINLINE ONLY",
+                "The violet command bar accepts literal mainline text.\n"
+                "Enter applies the text. A leading -- is optional.\n"
+                "Descriptions require -- mainline -- description, with nothing before the first --.\n"
+                "Rating and tag commands are literal text in this mode; use the rating stars or Edit tag.\n"
+                "Shift+Enter saves and returns in single-clip Editing, or applies the verdict and advances "
+                "in session Editing. The command bar must be empty.\n"
+                "Keep + Next and Project Export require a configured game and metadata or mainline.",
+            )
+            return
+        if window.atomic_edit:
+            QMessageBox.information(
+                window,
+                "Single-clip Editing shortcuts",
+                "SINGLE-CLIP EDITING\n"
+                "Shift+Enter: Save and return to the originating clip (command bar must be empty)\n"
+                "Save and return to clip: Save the staged changes\n"
+                "Both actions retain the selected Keep, Discard, or Pending verdict. "
+                "Use the verdict buttons to change it.\n\n"
+                "F in review mode maximizes the window.\n"
+                "Enter in the command bar submits metadata. Escape returns to review mode.",
+            )
+            return
+        QMessageBox.information(
+            window,
+            "Review shortcuts",
+            'REVIEW MODE\nSpace: Play / Pause · Hold Space: 3×\n← / →: Seek ±5 s · Shift+←/→: ±1 s\n↑ / ↓: Previous / next session clip\nI / O: Set range · Backspace: Reject\nF: Maximize window · / or Enter: Metadata · ?: Help\nShift+Enter: Verdict + Next Pending (command bar must be empty)\nShift+Enter again after Session complete: End Session and open Session\nCtrl+Enter: Add to review destination + Next (requires a destination; preserves triage)\n\nINPUT MODE\nEnter: Submit command and stay in input\n=: Insert “-- ” at start, “ -- ” elsewhere\nShift+Enter: Verdict + Next Pending (command bar must be empty)\nCtrl+Enter: Unavailable\nEscape: Return to review, preserving the draft\n\nType while paused to enter input (Settings → General).\nBlue: valid command. Amber underline: incomplete. Red underline: invalid.\nBrief green underline: saved. The hint shows when Space resumes playback.\nExisting review shortcuts take priority over paused typing.\nUse [LOW_FPS], tag:LOW_FPS or tag:"audio issue"; tag:"" clears.\nSubmit metadata with Enter, then Shift+Enter for verdict.\nKeep requires a configured game and at least one metadata field or mainline.\nExplicit Discard advances without metadata.\nRatings never change verdicts. Drafts last for this run only.',
+        )
+
+    def update_collection_controls(self, projects=None):
+        window = self.window
+        projects = window.catalogue.projects() if projects is None else projects
+        destination = window.catalogue.state("review_destination")
+        names = {project["project_id"]: project["name"] for project in projects}
+        if destination not in names:
+            if destination is not None:
+                window.catalogue.set_state("review_destination", None)
+            destination = None
+            window.auto_collect_enabled = False
+        active = bool(destination and window.auto_collect_enabled)
+        if window.membership_button.property("autoCollection") != active:
+            window.membership_button.setProperty("autoCollection", active)
+            window.membership_button.style().unpolish(window.membership_button)
+            window.membership_button.style().polish(window.membership_button)
+            window.membership_button.update()
+        window.membership_menu.collection_changes_enabled = not bool(window.atomic_edit)
+        for action in window.membership_menu.actions():
+            project_id = action.data()
+            action.setProperty("autoCollection", active and project_id == destination)
+            if project_id:
+                action.setToolTip(
+                    f"{action.text()} · {'Auto on' if active and project_id == destination else 'Auto off'}\n"
+                    "Left-click: current clip membership\n"
+                    + ("Collection changes unavailable in single-clip Editing" if window.atomic_edit
+                       else "Right-click or Menu key: toggle automatic collection of new Keep decisions")
+                )
+        window.membership_menu.update()
+        window.membership_button.setToolTip(
+            "Projects · Left-click checkboxes: current clip memberships\n"
+            + ("Collection changes unavailable in single-clip Editing\n" if window.atomic_edit
+               else "Right-click a project: toggle automatic collection of new Keep decisions\n")
+            + f"Collection destination: {names.get(destination, 'None')} · Auto {'on' if active else 'off'}"
+        )
+        window.membership_button.setAccessibleDescription(window.membership_button.toolTip())
+        window.add_project_next.setEnabled(bool(destination) and not window.atomic_edit)
+
+    def toggle_project_collection(self, project_id):
+        window = self.window
+        if window.current_panel != "Editing" or window.atomic_edit:
+            return
+        if project_id not in {project["project_id"] for project in window.catalogue.projects()}:
+            return
+        if window.auto_collect_enabled and window.catalogue.state("review_destination") == project_id:
+            window.auto_collect_enabled = False
+        else:
+            window.catalogue.set_state("review_destination", project_id)
+            window.auto_collect_enabled = True
+        window.update_collection_controls()
+
+    def auto_add_destination(self):
+        window = self.window
+        return window.catalogue.state("review_destination") if window.auto_collect_enabled else None
+
+    def show_memberships(self):
+        window = self.window
+        window.membership_menu.clear()
+        if not window.current_id:
+            return
+        members = window.effective_memberships()
+        for project in window.catalogue.projects():
+            action = window.membership_menu.addAction(project["name"])
+            action.setData(project["project_id"])
+            action.setCheckable(True)
+            action.setChecked(project["project_id"] in members)
+            action.toggled.connect(
+                lambda checked, project_id=project["project_id"]: window.membership(checked, project_id)
+            )
+        if not window.membership_menu.actions():
+            action = window.membership_menu.addAction("No projects · Create a project in Export")
+            action.setEnabled(False)
+        window.update_collection_controls()
+
+    def membership(self, include, project_id):
+        window = self.window
+        if window.current_panel == "Editing" and window.current_id:
+            window.edit({}, membership=(project_id, include))

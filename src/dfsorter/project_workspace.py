@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QGridLayout,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QListWidgetItem,
@@ -22,8 +23,10 @@ from PySide6.QtWidgets import (
 
 from .date_input import DateInput, parse_capture_date
 from .history import EditHistory
+from .output import run_export_manifest
 from .parsing import query_clips
 from .playback import Player, playback_start_settings
+from .project_export_dialog import ProjectExportDialog
 from .project_summary import SIZE_EXPLANATION, project_readiness, ready_source_bytes
 from .theme import role
 from .widgets import CLIP_ROLE, MiddleElideComboBox, TrailingIconButton, set_icon, storage_gb, tool
@@ -538,6 +541,96 @@ class ProjectWorkspace:
         if playback.navigate_or_seek(event):
             return True
         return not modifiers and (playback.start_space(event) or playback.mark_range(event))
+
+    def new_project(self):
+        window = self.window
+        if window.current_panel != "Export":
+            return
+        if not window.ensure_range_complete():
+            return
+        name, accepted = QInputDialog.getText(window, "New project", "Project name")
+        if accepted:
+            try:
+                project_id = window.catalogue.save_project(name)
+                window.refresh_references()
+                self.select_project(project_id, new=True)
+            except ValueError as error:
+                window.error(error)
+
+    def rename_project(self):
+        window = self.window
+        if window.current_panel != "Export":
+            return
+        project_id = self.project_id
+        if project_id:
+            name, accepted = QInputDialog.getText(
+                window, "Rename project", "New name", text=window.export_project.currentText()
+            )
+            if accepted:
+                try:
+                    window.catalogue.save_project(name, project_id)
+                    window.refresh_references()
+                except ValueError as error:
+                    window.error(error)
+
+    def delete_project(self):
+        window = self.window
+        if window.current_panel != "Export":
+            return
+        if not window.ensure_range_complete():
+            return
+        project_id = self.project_id
+        if project_id and window.confirm(
+            "Delete this project and its memberships? Clips and source files remain."
+        ):
+            window.catalogue.delete_project(project_id)
+            window.refresh_references()
+            self.refresh(restore=True)
+
+    def export_selection(self, *, refresh_library=True):
+        window = self.window
+        if not window.refreshing:
+            if refresh_library:
+                self.refresh()
+            else:
+                self.refresh_readiness()
+
+    def run_export(self):
+        window = self.window
+        if not window.ensure_range_complete():
+            return
+        project_id = window.export_project.currentData()
+        if project_id:
+            dialog = ProjectExportDialog(window, project_id)
+            dialog.exec()
+            dialog.deleteLater()
+
+    def add_export_job(self, job_id, label, *, paused=False):
+        window = self.window
+        record = next(record for record in window.catalogue.export_jobs()
+                      if record["job_id"] == job_id)
+        count = len(record["manifest"]["items"])
+        return window.activities.submit(
+            "Export", label,
+            lambda cancelled, progress: run_export_manifest(
+                window.catalogue, job_id, cancelled, progress,
+            ),
+            record_id=job_id, forget=window.catalogue.delete_export_job, paused=paused,
+            subtitle=f"{count} {'clip' if count == 1 else 'clips'}",
+            destination=record["manifest"]["destination"],
+        )
+
+    def restore_export_jobs(self):
+        window = self.window
+        for record in window.catalogue.export_jobs():
+            if record["status"] == "Completed":
+                window.catalogue.delete_export_job(record["job_id"])
+                continue
+            window.add_export_job(
+                record["job_id"],
+                f"Export · {record['manifest'].get('project_name', Path(record['manifest']['destination']).name)}",
+                paused=True,
+            )
 
     def prepare_leave(self, target):
         self.remember()

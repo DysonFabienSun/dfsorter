@@ -1,6 +1,11 @@
+from pathlib import Path
+
 from PySide6.QtCore import QPoint, QTimer
 from PySide6.QtGui import QRegion
 from PySide6.QtMultimedia import QMediaPlayer
+
+from .color import ColorPolicy
+from .playback import playback_start_settings
 
 
 class PageTransitions:
@@ -278,3 +283,78 @@ class PageTransitions:
                 reveal_generation=window.prepared_reveal_generation:
                     window.show_ready_video(panel, player, media_generation, reveal_generation),
             )
+
+    def player_has_clip(self, player, clip):
+        window = self.window
+        return (
+            clip is not None
+            and player.loaded_clip is not None
+            and getattr(player, "loaded_start_settings", None)
+            == playback_start_settings(window.settings, player.pane)
+            and getattr(player, "loaded_color_policy", None)
+            == ColorPolicy.from_settings(window.settings).for_source(clip["source_path"])
+            and window.clip_load_key(player.loaded_clip, player.pane)
+            == window.clip_load_key(clip, player.pane)
+            and not player.awaiting_frame
+        )
+
+    def clip_load_key(self, clip, pane="Editing"):
+        window = self.window
+        if clip is None:
+            return None
+        source = Path(clip["source_path"])
+        try:
+            stamp = window.source_stat(str(source))
+            if stamp is None:
+                raise OSError
+            identity = (stamp.st_size, stamp.st_mtime_ns)
+        except OSError:
+            identity = None
+        return (
+            clip["clip_id"], clip["source_path"], identity,
+            clip["in_ms"], clip["out_ms"],
+            playback_start_settings(window.settings, pane),
+            ColorPolicy.from_settings(window.settings).for_source(clip["source_path"]),
+        )
+
+    def refresh_video_preferences(self):
+        window = self.window
+        window.prepared_clips.clear()
+        for player in (window.player, window.browse.player, window.export_player):
+            player.refresh_color_policy()
+        window.browse.update_share()
+        window.thumbnail_timer.start()
+        window.schedule_preload()
+
+    def schedule_preload(self):
+        window = self.window
+        if not window.close_requested and hasattr(window, "preload_timer"):
+            window.preload_timer.start()
+
+    def prepare_inactive_clips(self):
+        window = self.window
+        if window.close_requested:
+            return
+        for player in (window.player, window.browse.player, window.export_player):
+            if player.loaded_clip is not None:
+                window.source_stats.pop(player.loaded_clip["source_path"], None)
+        for panel, player, clip in (
+            ("Browse", window.browse.player, window.expected_browse_clip()),
+            ("Editing", window.player, window.expected_editing_clip()),
+            ("Export", window.export_player, window.expected_export_clip()),
+        ):
+            if window.current_panel == panel:
+                continue
+            key = window.clip_load_key(clip, panel)
+            if panel in window.prepared_clips and window.prepared_clips[panel] == key:
+                continue
+            window.prepared_clips[panel] = key
+            if clip is not None and window.player_has_clip(player, clip):
+                continue
+            if clip is not None or player.loaded_clip is not None:
+                player.load(clip)
+
+    def take_prepared_clip(self, panel, clip):
+        window = self.window
+        key = window.prepared_clips.pop(panel, None)
+        return key is not None and key == window.clip_load_key(clip, panel)

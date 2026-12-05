@@ -142,5 +142,7 @@ Scope adjustment (owner, 2026-12-06): Expand P1 to meet both structural targets.
 
 - S8-A: Browse filter and inactive preloading checks passed. Compact capture-time test fails because the same-panel Home library is empty, reproduced on fee3fbc.
 
+- S8-B: Session overview, Home folder removal, Editing undo and Export project management, 4 passed offscreen.
+
 ## Review
 <!-- Reviewer only: appends "### R<N> — YYYY-MM-DD" sections. Findings are R<N>-A, R<N>-B, …; the executor answers them under "### Response to R<N>" above this section. -->

@@ -4,13 +4,24 @@ from collections import Counter
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QListWidgetItem, QMessageBox
+from PySide6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QMenu,
+    QMessageBox,
+    QToolButton,
+)
 
 from .folder_assignment import assignment_summary, validate_assignment
 from .folder_preview_dialog import FolderPreviewDialog
 from .scanning import ScanCoordinator
-from .theme import role
-from .widgets import FOLDER_ROLE, storage_gb
+from .theme import SIZES, role
+from .widgets import FOLDER_ROLE, CaptureFolderDelegate, heading, set_icon, storage_gb
 
 
 class FolderController:
@@ -465,3 +476,85 @@ class FolderController:
             f"{len(folders)} {folder_word} · {linked_clip_count} {clip_word}"
         )
         return clips
+
+    def build_home(self):
+        from .ui import button
+
+        window = self.window
+        home = window.pages["Home"][1]
+        home.setContentsMargins(SIZES["panel_padding"], 4, SIZES["panel_padding"], SIZES["panel_padding"])
+        home_title_row, _home_title = heading("Capture folders", "folder-open")
+        home.addLayout(home_title_row)
+        explanation = QLabel(
+            "Add folders containing recordings. Rescans discover new clips; source media is never modified."
+        )
+        explanation.setWordWrap(True)
+        role(explanation, "secondary")
+        home.addWidget(explanation)
+        window.folder_summary = QLabel()
+        role(window.folder_summary, "secondary")
+        home.addWidget(window.folder_summary)
+        folder_controls = QHBoxLayout()
+        window.add_folder_button = button("Add folder…", lambda: window.add_folder())
+        role(window.add_folder_button, "prominentNeutral")
+        window.add_folder_button.setProperty("captureFolderAction", True)
+        set_icon(window.add_folder_button, "folder-plus", "accent_default")
+        folder_controls.addWidget(window.add_folder_button)
+        window.game_configs_button = button("Game configs…", lambda: window.navigate_panel("Config"))
+        window.game_configs_button.setProperty("captureFolderAction", True)
+        folder_controls.addWidget(window.game_configs_button)
+        window.rescan_button = button("Rescan", window.rescan)
+        window.rescan_button.setProperty("captureFolderAction", True)
+        set_icon(window.rescan_button, "refresh-cw")
+        window.rescan_button.setToolTip(
+            "Find new files in all enabled folders. Reuse cached media information for unchanged files."
+        )
+        folder_controls.addWidget(window.rescan_button)
+        window.folder_more = QToolButton()
+        window.folder_more.setObjectName("captureFolderMenuButton")
+        window.folder_more.setProperty("captureFolderAction", True)
+        window.folder_more.setText("More…")
+        window.folder_more.setToolTip("More capture folder actions")
+        window.folder_more.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+        window.folder_more.setFixedHeight(SIZES["large"])
+        window.folder_menu = QMenu(window.folder_more)
+        window.folder_toggle_action = window.folder_menu.addAction("Pause scanning", window.toggle_folder)
+        window.folder_edit_action = window.folder_menu.addAction("Edit capture folder…", window.edit_capture_folder)
+        window.folder_toggle_action.setToolTip(
+            "Pause scanning and exclude this folder from new sessions. Existing clips and sessions remain."
+        )
+        window.folder_unlinked_remove_action = window.folder_menu.addAction(
+            "Remove saved entries…", window.remove_folder
+        )
+        window.folder_menu.addSeparator()
+        rebuild = window.folder_menu.addAction("Rebuild media information…", window.reinspect)
+        rebuild.setToolTip(
+            "Rescan all enabled folders and reread every file’s media information, ignoring the cache."
+        )
+        window.folder_menu.setToolTipsVisible(True)
+        window.folder_menu.aboutToShow.connect(window.update_folder_actions)
+        window.folder_more.setMenu(window.folder_menu)
+        window.folder_more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        folder_controls.addWidget(window.folder_more)
+        folder_controls.addStretch()
+        home.addLayout(folder_controls)
+        window.folders = QListWidget()
+        window.folders.setProperty("contentSurface", "secondary")
+        window.folders.setItemDelegate(CaptureFolderDelegate(window.folders))
+        window.folders.setMinimumHeight(120)
+        window.folders.setWordWrap(True)
+        window.folder_context_menu = QMenu(window.folders)
+        window.folder_context_menu.addAction(window.folder_edit_action)
+        window.folder_context_menu.addAction(window.folder_toggle_action)
+        window.folder_context_menu.setToolTipsVisible(True)
+        window.folders.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        window.folders.customContextMenuRequested.connect(window.show_folder_context_menu)
+        home.addWidget(window.folders, 1)
+        note = QLabel(
+            "Right-click a folder to edit its settings or pause or resume scanning.\n"
+            "Paused folders remain in the library but are excluded from new sessions. "
+            "Unlinked clips are saved entries from folders no longer tracked."
+        )
+        note.setWordWrap(True)
+        role(note, "muted")
+        home.addWidget(note)

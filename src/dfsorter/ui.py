@@ -80,6 +80,7 @@ from .activities import Activities
 from .app_paths import ROOT, prepare_game_configs, prepare_tip_configs
 from .browse import BrowsePage
 from .catalogue import Catalogue
+from .clip_actions import ClipActions
 from .clip_library import ClipLibrary
 from .color import ColorPolicy
 from .command_input import CommandInput
@@ -113,6 +114,7 @@ from .project_workspace import ProjectWorkspace
 from .ranges import RangeController
 from .release_update import installed_release
 from .scanning import ScanCoordinator
+from .session_page import SessionPage
 from .settings_dialog import SettingsDialog
 from .share_controller import ShareController
 from .theme import (
@@ -554,7 +556,9 @@ class Window(QMainWindow):
     def __init__(self, root=ROOT):
         super().__init__()
         self.editing_page = EditingPage(self)
+        self.clip_actions = ClipActions(self)
         self.clip_library = ClipLibrary(self)
+        self.session_page = SessionPage(self)
         self.named_value_registration = None
         self.suppressed_named_values = set()
         self.named_value_additions = Counter()
@@ -816,223 +820,8 @@ class Window(QMainWindow):
             self.center.addWidget(widget)
         self.browse = BrowsePage(self)
         self.pages["Browse"][1].addWidget(self.browse)
-        home = self.pages["Home"][1]
-        home.setContentsMargins(SIZES["panel_padding"], 4, SIZES["panel_padding"], SIZES["panel_padding"])
-        home_title_row, _home_title = heading("Capture folders", "folder-open")
-        home.addLayout(home_title_row)
-        explanation = QLabel(
-            "Add folders containing recordings. Rescans discover new clips; source media is never modified."
-        )
-        explanation.setWordWrap(True)
-        role(explanation, "secondary")
-        home.addWidget(explanation)
-        self.folder_summary = QLabel()
-        role(self.folder_summary, "secondary")
-        home.addWidget(self.folder_summary)
-        folder_controls = QHBoxLayout()
-        self.add_folder_button = button("Add folder…", lambda: self.add_folder())
-        role(self.add_folder_button, "prominentNeutral")
-        self.add_folder_button.setProperty("captureFolderAction", True)
-        set_icon(self.add_folder_button, "folder-plus", "accent_default")
-        folder_controls.addWidget(self.add_folder_button)
-        self.game_configs_button = button("Game configs…", lambda: self.navigate_panel("Config"))
-        self.game_configs_button.setProperty("captureFolderAction", True)
-        folder_controls.addWidget(self.game_configs_button)
-        self.rescan_button = button("Rescan", self.rescan)
-        self.rescan_button.setProperty("captureFolderAction", True)
-        set_icon(self.rescan_button, "refresh-cw")
-        self.rescan_button.setToolTip(
-            "Find new files in all enabled folders. Reuse cached media information for unchanged files."
-        )
-        folder_controls.addWidget(self.rescan_button)
-        self.folder_more = QToolButton()
-        self.folder_more.setObjectName("captureFolderMenuButton")
-        self.folder_more.setProperty("captureFolderAction", True)
-        self.folder_more.setText("More…")
-        self.folder_more.setToolTip("More capture folder actions")
-        self.folder_more.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
-        self.folder_more.setFixedHeight(SIZES["large"])
-        self.folder_menu = QMenu(self.folder_more)
-        self.folder_toggle_action = self.folder_menu.addAction("Pause scanning", self.toggle_folder)
-        self.folder_edit_action = self.folder_menu.addAction("Edit capture folder…", self.edit_capture_folder)
-        self.folder_toggle_action.setToolTip(
-            "Pause scanning and exclude this folder from new sessions. Existing clips and sessions remain."
-        )
-        self.folder_unlinked_remove_action = self.folder_menu.addAction(
-            "Remove saved entries…", self.remove_folder
-        )
-        self.folder_menu.addSeparator()
-        rebuild = self.folder_menu.addAction("Rebuild media information…", self.reinspect)
-        rebuild.setToolTip(
-            "Rescan all enabled folders and reread every file’s media information, ignoring the cache."
-        )
-        self.folder_menu.setToolTipsVisible(True)
-        self.folder_menu.aboutToShow.connect(self.update_folder_actions)
-        self.folder_more.setMenu(self.folder_menu)
-        self.folder_more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        folder_controls.addWidget(self.folder_more)
-        folder_controls.addStretch()
-        home.addLayout(folder_controls)
-        self.folders = QListWidget()
-        self.folders.setProperty("contentSurface", "secondary")
-        self.folders.setItemDelegate(CaptureFolderDelegate(self.folders))
-        self.folders.setMinimumHeight(120)
-        self.folders.setWordWrap(True)
-        self.folder_context_menu = QMenu(self.folders)
-        self.folder_context_menu.addAction(self.folder_edit_action)
-        self.folder_context_menu.addAction(self.folder_toggle_action)
-        self.folder_context_menu.setToolTipsVisible(True)
-        self.folders.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-        self.folders.customContextMenuRequested.connect(self.show_folder_context_menu)
-        home.addWidget(self.folders, 1)
-        note = QLabel(
-            "Right-click a folder to edit its settings or pause or resume scanning.\n"
-            "Paused folders remain in the library but are excluded from new sessions. "
-            "Unlinked clips are saved entries from folders no longer tracked."
-        )
-        note.setWordWrap(True)
-        role(note, "muted")
-        home.addWidget(note)
-        session = self.pages["Session"][1]
-        session.setContentsMargins(SIZES["panel_padding"], 4, SIZES["panel_padding"], 4)
-        session_scroll = QScrollArea()
-        session_scroll.setObjectName("sessionOverviewScroll")
-        session_scroll.setWidgetResizable(True)
-        session_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        overview_group = QWidget()
-        overview_group.setObjectName("sessionOverview")
-        role(overview_group, "transparent")
-        overview_layout = QVBoxLayout(overview_group)
-        overview_layout.setContentsMargins(0, 0, 0, 0)
-        overview_layout.setSpacing(8)
-        overview_layout.setSizeConstraint(QLayout.SizeConstraint.SetMinAndMaxSize)
-        overview_title_row, _overview_heading = heading(
-            "Library overview", "chart-no-axes-column", row_height=self.search.sizeHint().height()
-        )
-        _overview_heading.setObjectName("overviewHeading")
-        overview_layout.addLayout(overview_title_row)
-        overview_description = QLabel(
-            "Current verdicts for clips captured in the selected period."
-        )
-        role(overview_description, "secondary")
-        overview_layout.addWidget(overview_description)
-        periods = QHBoxLayout()
-        periods.setSpacing(0)
-        self.overview_period = "All time"
-        self.overview_period_buttons = {}
-        period_labels = list(PERIOD_DAYS)
-        for index, label in enumerate(period_labels):
-            control = QPushButton(label)
-            control.setCheckable(True)
-            control.setChecked(label == self.overview_period)
-            control.setProperty("periodSegment", True)
-            control.setProperty(
-                "periodPosition",
-                "first" if index == 0 else "last" if index == len(period_labels) - 1 else "middle",
-            )
-            control.clicked.connect(
-                lambda checked=False, label=label: self.set_overview_period(label)
-            )
-            periods.addWidget(control)
-            self.overview_period_buttons[label] = control
-        periods.addStretch()
-        overview_layout.addLayout(periods)
-        self.overview_rows = QVBoxLayout()
-        self.overview_rows.setSpacing(12)
-        overview_layout.addLayout(self.overview_rows)
-        self.overview_empty = QLabel("No available clips captured in this period.")
-        role(self.overview_empty, "muted")
-        self.overview_empty.hide()
-        overview_layout.addWidget(self.overview_empty)
-        self.overview_undated = QLabel()
-        role(self.overview_undated, "muted")
-        self.overview_undated.setWordWrap(True)
-        self.overview_undated.hide()
-        overview_layout.addWidget(self.overview_undated)
-        overview_layout.addStretch()
-        session_scroll.setWidget(overview_group)
-        session.addWidget(session_scroll, 1)
-        session_group = QWidget()
-        session_group.setObjectName("sessionSetup")
-        session_group.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        role(session_group, "transparent")
-        session_setup = QVBoxLayout(session_group)
-        session_setup.setContentsMargins(0, 0, 0, 0)
-        session_setup.setSpacing(4)
-        session_divider = QWidget()
-        role(session_divider, "divider")
-        session_divider.setFixedHeight(1)
-        session_setup.addWidget(session_divider)
-        session_setup.addSpacing(10)
-        session_title_row, self.session_setup_heading = heading("", "circle-play")
-        session_setup.addLayout(session_title_row)
-        self.session_setup_states = QStackedWidget()
-        active_session_page = QWidget()
-        active_session = QVBoxLayout(active_session_page)
-        active_session.setContentsMargins(0, 0, 0, 0)
-        active_session.setSpacing(6)
-        active_session.setAlignment(Qt.AlignmentFlag.AlignTop)
-        self.session_progress = SessionProgressBar()
-        active_session.addWidget(self.session_progress)
-        self.session_verdicts = QLabel()
-        role(self.session_verdicts, "muted")
-        self.session_verdicts.setTextFormat(Qt.TextFormat.RichText)
-        active_session.addWidget(self.session_verdicts)
-        existing_actions = QHBoxLayout()
-        existing_actions.setSpacing(8)
-        existing_actions.addWidget(button("End session", self.end_session))
-        existing_actions.addStretch()
-        active_session.addLayout(existing_actions)
-        self.session_setup_states.addWidget(active_session_page)
-        create_session_page = QWidget()
-        create_session = QVBoxLayout(create_session_page)
-        create_session.setContentsMargins(0, 0, 0, 0)
-        create_session.setSpacing(8)
-        create_session.setAlignment(Qt.AlignmentFlag.AlignTop)
-        self.session_game_bar = SessionGameBar()
-        create_session.addWidget(self.session_game_bar)
-        self.session_game_legend = QLabel()
-        role(self.session_game_legend, "muted")
-        self.session_game_legend.setTextFormat(Qt.TextFormat.RichText)
-        self.session_game_legend.setWordWrap(True)
-        create_session.addWidget(self.session_game_legend)
-        inactive_status = QLabel("Choose pending clips from the library to create a session.")
-        role(inactive_status, "secondary")
-        create_session.addWidget(inactive_status)
-        scope_label = QLabel("Scope")
-        role(scope_label, "muted")
-        create_session.addWidget(scope_label)
-        self.session_count = QSpinBox()
-        self.session_count.setRange(1, 1000000)
-        self.session_count.setValue(50)
-        session_choices = QHBoxLayout()
-        self.session_mode = "first"
-        self.session_count.valueChanged.connect(self.update_session_scope_outline)
-        self.session_choices = {}
-        for text, mode in [
-            ("Session from selected", "selected"),
-            ("Session from first N", "first"),
-            ("Session from all results", "all"),
-        ]:
-            control = button(
-                {"selected": "Selected", "first": "First N", "all": "All"}[mode],
-                lambda checked=False, mode=mode: self.choose_session_mode(mode),
-            )
-            control.setCheckable(True)
-            control.setChecked(mode == "first")
-            self.session_choices[mode] = control
-            session_choices.addWidget(control)
-        session_choices.addWidget(self.session_count)
-        session_choices.addStretch()
-        create_session.addLayout(session_choices)
-        create_session.addWidget(
-            button("Create Session", lambda: self.create_session(self.session_mode)),
-            0,
-            Qt.AlignmentFlag.AlignLeft,
-        )
-        self.session_setup_states.addWidget(create_session_page)
-        session_setup.addWidget(self.session_setup_states)
-        session.addWidget(session_group)
+        self.folder_controller.build_home()
+        self.session_page.build()
         self.editing_page.build()
         self.workspace = ProjectWorkspace(self, self.pages["Export"][1])
         self.export_project = self.workspace.selector
@@ -1194,77 +983,13 @@ class Window(QMainWindow):
             self.set_theme("system", persist=False)
 
     def delete_rejected(self):
-        if self.current_panel == "Browse" or self.atomic_edit:
-            return
-        if self.worker is not None:
-            self.error("Wait for the current operation to finish")
-            return
-        self.background(
-            lambda cancelled, progress: preview(
-                self.catalogue, self.media_info, cancelled, progress
-            ),
-            lambda candidates: QTimer.singleShot(0, lambda: self.review_deletion(candidates)),
-        )
+        return self.clip_actions.delete_rejected()
 
     def manage_unavailable_clips(self):
-        if self.atomic_edit:
-            return
-        if self.worker is not None:
-            self.error("Wait for the current operation to finish")
-            return
-        dialog = UnavailableClipsDialog(self)
-        dialog.exec()
-        dialog.deleteLater()
+        return self.clip_actions.manage_unavailable_clips()
 
     def review_deletion(self, candidates):
-        if self.current_panel == "Browse":
-            return
-        if self.worker is not None:
-            QTimer.singleShot(25, lambda: self.review_deletion(candidates))
-            return
-        dialog = DeletionDialog(candidates, self)
-        accepted = dialog.exec() == QDialog.DialogCode.Accepted
-        reviewed = dialog.candidates
-        dialog.deleteLater()
-        if not accepted:
-            return
-        self.player.load(None)
-        self.export_player.load(None)
-
-        def done(results):
-            self.refresh_references()
-            self.refresh_library()
-            if self.current_id:
-                self.player.load(self.effective_clip())
-                self.render_clip()
-            self.export_selection()
-            report = QDialog(self)
-            report.setWindowTitle("Deletion results")
-            report.resize(850, 500)
-            layout = QVBoxLayout(report)
-            count = sum(status == "Deleted" for path, status in results)
-            layout.addWidget(
-                QLabel(
-                    f"Deleted {count} of {len(results)} reviewed originals. "
-                    "Catalogue records remain."
-                )
-            )
-            details = QPlainTextEdit()
-            details.setReadOnly(True)
-            details.setPlainText("\n".join(f"{status}: {path}" for path, status in results))
-            layout.addWidget(details)
-            close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-            close.rejected.connect(report.reject)
-            layout.addWidget(close)
-            report.exec()
-            report.deleteLater()
-
-        self.background(
-            lambda cancelled, progress: delete_reviewed(
-                self.catalogue, reviewed, cancelled=cancelled, progress=progress
-            ),
-            done,
-        )
+        return self.clip_actions.review_deletion(candidates)
 
     def confirm(self, message):
         return (
@@ -1328,17 +1053,7 @@ class Window(QMainWindow):
         return self.page_transitions.page_needs_cover(name, clip)
 
     def player_has_clip(self, player, clip):
-        return (
-            clip is not None
-            and player.loaded_clip is not None
-            and getattr(player, "loaded_start_settings", None)
-            == playback_start_settings(self.settings, player.pane)
-            and getattr(player, "loaded_color_policy", None)
-            == ColorPolicy.from_settings(self.settings).for_source(clip["source_path"])
-            and self.clip_load_key(player.loaded_clip, player.pane)
-            == self.clip_load_key(clip, player.pane)
-            and not player.awaiting_frame
-        )
+        return self.page_transitions.player_has_clip(player, clip)
 
     def cancel_prepared_video_reveal(self):
         return self.page_transitions.cancel_prepared_video_reveal()
@@ -1360,15 +1075,13 @@ class Window(QMainWindow):
             self.position_transition_covers()
 
     def effective_snapshot(self):
-        if self.atomic_edit and self.current_id == self.atomic_edit.clip_id:
-            return self.atomic_edit.draft
-        return self.catalogue.snapshot(self.current_id)
+        return self.editing_page.effective_snapshot()
 
     def effective_clip(self):
-        return self.effective_snapshot()[0]
+        return self.editing_page.effective_clip()
 
     def effective_memberships(self):
-        return self.effective_snapshot()[1]
+        return self.editing_page.effective_memberships()
 
     def editing_history(self):
         return self.editing_page.editing_history()
@@ -1658,102 +1371,16 @@ class Window(QMainWindow):
         return self.editing_page.refresh_session_status(clips)
 
     def update_session_game_bar(self, clips=None):
-        if self.catalogue.state("session"):
-            return
-        if clips is None:
-            clips = self.filtered_clips(self.catalogue.clips(), "Session")
-        pending = [clip for clip in clips if clip["triage"] is None]
-        self.session_game_clip_ids = [clip["clip_id"] for clip in pending]
-        games = [clip["game"] or "" for clip in pending]
-        self.session_game_bar.set_games(games)
-        self.update_session_scope_outline()
-        counts = Counter(games)
-        legend = " · ".join(
-            f'<span style="color:{game_color(game).name()}">■</span> '
-            f'{html.escape(game or "Uncategorized")} ({count})'
-            for game, count in counts.items()
-        )
-        self.session_game_legend.setText(legend or "No pending clips in the library results.")
-        self.session_game_bar.setToolTip(
-            " · ".join(f"{game or 'Uncategorized'} ({count})" for game, count in counts.items())
-            or "No pending clips in the library results."
-        )
+        return self.session_page.update_session_game_bar(clips)
 
     def set_overview_period(self, period):
-        self.overview_period = period
-        for label, control in self.overview_period_buttons.items():
-            control.setChecked(label == period)
-        self.refresh_library_overview()
+        return self.session_page.set_overview_period(period)
 
     def refresh_library_overview(self, clips=None):
-        clips = clips if clips is not None else self.catalogue.clips()
-        total, rows, undated, unavailable, sizes = library_overview(
-            clips, self.media_info, self.overview_period, stat_for=self.source_stat
-        )
-        while self.overview_rows.count():
-            item = self.overview_rows.takeAt(0)
-            widget = item.widget()
-            if widget:
-                widget.setParent(None)
-                widget.deleteLater()
-        self.add_overview_row("All games", total, sum(sizes.values()), emphasized=True)
-        aggregate_total = sum(total.values())
-        for game, counts in rows:
-            self.add_overview_row(game, counts, sizes[game], reference_total=aggregate_total)
-        self.overview_empty.setVisible(not sum(total.values()))
-        finite = PERIOD_DAYS[self.overview_period] is not None
-        exclusions = []
-        if unavailable:
-            noun = "file is" if unavailable == 1 else "files are"
-            exclusions.append(f"{unavailable} clip {noun} missing or unreachable (excluded)")
-        if undated:
-            noun = "file lacks" if undated == 1 else "files lack"
-            treatment = "excluded from this period" if finite else "included in All time"
-            exclusions.append(
-                f"{undated} available clip {noun} a usable capture date ({treatment})"
-            )
-        self.overview_undated.setVisible(bool(exclusions))
-        self.overview_undated.setText("; ".join(exclusions) + ".")
+        return self.session_page.refresh_library_overview(clips)
 
     def add_overview_row(self, name, counts, size, *, emphasized=False, reference_total=None):
-        keep = counts["keep"]
-        discard = counts["discard"]
-        pending = counts["pending"]
-        total = keep + discard + pending
-        processed = keep + discard
-        percentage = processed / total if total else 0
-        row = QWidget()
-        row.setObjectName("overviewSummary" if emphasized else "overviewGame")
-        layout = QVBoxLayout(row)
-        layout.setContentsMargins(0, 4 if emphasized else 0, 0, 4 if emphasized else 0)
-        layout.setSpacing(4)
-        heading = QHBoxLayout()
-        label = QLabel(name)
-        label.setFont(
-            font("base" if emphasized else "md", "semibold" if emphasized else "medium")
-        )
-        heading.addWidget(label)
-        heading.addStretch()
-        progress = QLabel(f"{total} clips · {processed} processed ({percentage:.0%})")
-        role(progress, "secondary")
-        heading.addWidget(progress)
-        layout.addLayout(heading)
-        bar = VerdictBar()
-        if not emphasized:
-            bar.setFixedHeight(12)
-            bar.set_reference_total(reference_total)
-        bar.set_counts(keep, discard, pending)
-        layout.addWidget(bar)
-        details = QHBoxLayout()
-        verdicts = QLabel(f"{keep} Keep · {discard} Discard · {pending} Pending")
-        role(verdicts, "muted")
-        details.addWidget(verdicts)
-        details.addStretch()
-        storage = QLabel(storage_gb(size))
-        role(storage, "muted")
-        details.addWidget(storage)
-        layout.addLayout(details)
-        self.overview_rows.addWidget(row)
+        return self.session_page.add_overview_row(name, counts, size, emphasized=emphasized, reference_total=reference_total)
 
     def render_card(self, item, clip):
         return self.clip_library.render_card(item, clip)
@@ -1789,71 +1416,25 @@ class Window(QMainWindow):
         return self.clip_library.expected_browse_clip()
 
     def expected_editing_clip(self):
-        if self.atomic_edit:
-            return self.atomic_edit.draft[0]
-        session = self.catalogue.state("session")
-        if not session:
-            return None
-        return self.catalogue.clip(session["ids"][session["index"]])
+        return self.editing_page.expected_editing_clip()
 
     def expected_export_clip(self):
         return self.workspace.expected_clip()
 
     def clip_load_key(self, clip, pane="Editing"):
-        if clip is None:
-            return None
-        source = Path(clip["source_path"])
-        try:
-            stamp = self.source_stat(str(source))
-            if stamp is None:
-                raise OSError
-            identity = (stamp.st_size, stamp.st_mtime_ns)
-        except OSError:
-            identity = None
-        return (
-            clip["clip_id"], clip["source_path"], identity,
-            clip["in_ms"], clip["out_ms"],
-            playback_start_settings(self.settings, pane),
-            ColorPolicy.from_settings(self.settings).for_source(clip["source_path"]),
-        )
+        return self.page_transitions.clip_load_key(clip, pane)
 
     def refresh_video_preferences(self):
-        self.prepared_clips.clear()
-        for player in (self.player, self.browse.player, self.export_player):
-            player.refresh_color_policy()
-        self.browse.update_share()
-        self.thumbnail_timer.start()
-        self.schedule_preload()
+        return self.page_transitions.refresh_video_preferences()
 
     def schedule_preload(self):
-        if not self.close_requested and hasattr(self, "preload_timer"):
-            self.preload_timer.start()
+        return self.page_transitions.schedule_preload()
 
     def prepare_inactive_clips(self):
-        if self.close_requested:
-            return
-        for player in (self.player, self.browse.player, self.export_player):
-            if player.loaded_clip is not None:
-                self.source_stats.pop(player.loaded_clip["source_path"], None)
-        for panel, player, clip in (
-            ("Browse", self.browse.player, self.expected_browse_clip()),
-            ("Editing", self.player, self.expected_editing_clip()),
-            ("Export", self.export_player, self.expected_export_clip()),
-        ):
-            if self.current_panel == panel:
-                continue
-            key = self.clip_load_key(clip, panel)
-            if panel in self.prepared_clips and self.prepared_clips[panel] == key:
-                continue
-            self.prepared_clips[panel] = key
-            if clip is not None and self.player_has_clip(player, clip):
-                continue
-            if clip is not None or player.loaded_clip is not None:
-                player.load(clip)
+        return self.page_transitions.prepare_inactive_clips()
 
     def take_prepared_clip(self, panel, clip):
-        key = self.prepared_clips.pop(panel, None)
-        return key is not None and key == self.clip_load_key(clip, panel)
+        return self.page_transitions.take_prepared_clip(panel, clip)
 
     def update_time_sort_control(self):
         return self.clip_library.update_time_sort_control()
@@ -1901,145 +1482,19 @@ class Window(QMainWindow):
         return self.editing_page.switch_editing_clip(clip_id)
 
     def load_clip(self, clip_id, *, prepared=False):
-        if not self.ensure_range_complete():
-            return
-        self.completed_session_armed = False
-        self.command_submitted_error = False
-        self.command_submitted_navigation = False
-        self.command_saved_timer.stop()
-        self.submit_resume = False
-        self.cancel_space()
-        self.current_id = clip_id
-        self.update_share_controls()
-        self.reject_enter_armed = False
-        self.pending_in = None
-        self.pending_out = None
-        self.command.setText("" if self.atomic_edit else self.drafts.get(clip_id, ""))
-        self.command_error.clear()
-        self.command_error.hide()
-        self.render_clip()
-        if not prepared:
-            self.player.load(self.effective_clip())
-        self.review_mode()
+        return self.editing_page.load_clip(clip_id, prepared=prepared)
 
     def refresh_title_presentation(self):
-        if self.current_panel == "Export":
-            self.workspace.refresh()
-            return
-        self.browse.render_title()
-        for index in range(self.library.count()):
-            item = self.library.item(index)
-            clip = (
-                self.atomic_edit.draft[0]
-                if self.atomic_edit and item.data(Qt.ItemDataRole.UserRole) == self.atomic_edit.clip_id
-                else self.catalogue.clip(item.data(Qt.ItemDataRole.UserRole))
-            )
-            if clip:
-                self.render_card(item, clip)
-        if self.current_id:
-            self.render_working_title(self.effective_clip())
+        return self.editing_page.refresh_title_presentation()
 
     def render_working_title(self, clip, label=None):
-        game = self.registry.game(clip["game"])
-        title_fields = game.display_order if game else ["mainline"]
-        has_title = any(
-            (clip.get("mainline") if key == "mainline" else clip["metadata"].get(key))
-            not in (None, "", [])
-            for key in title_fields
-        )
-        if has_title:
-            rendered = title(
-                clip,
-                self.registry,
-                rich=True,
-                mainline_separator=" | ",
-                lowercase=self.settings.get("lowercase_generated_titles", True),
-                rich_styles=title_styles(),
-                underline_first_mainline_word=(clip.get("tag") or "").strip().casefold() == "3rd",
-            )
-        else:
-            fallback = html.escape(source_fallback(clip, game, include_suffix=True))
-            if game:
-                fallback = (
-                    f'<span style="{title_styles()["prefix"]}">'
-                    f"{html.escape(game.code + '_')}</span>{fallback}"
-                )
-            rendered = fallback
-            rendered += (
-                f' <span style="color:{COLORS["text_secondary"]}; font-size:12px; font-weight:400">'
-                "— Working title not set</span>"
-            )
-        rendered = f'<span style="color:{COLORS["text_secondary"]}">{rendered}</span>'
-        (label if label is not None else self.working_title).setText(tag_prefix(clip, rich=True) + rendered)
+        return self.editing_page.render_working_title(clip, label)
 
     def render_clip(self):
-        self.update_history_controls()
-        if not self.current_id:
-            return
-        clip = self.effective_clip()
-        game = self.registry.game(clip["game"])
-        for index in range(self.library.count()):
-            item = self.library.item(index)
-            if item.data(Qt.ItemDataRole.UserRole) == self.current_id:
-                self.render_card(item, clip)
-                break
-        self.command.setPlaceholderText(
-            game.command_example if game and game.command_example else "Enter clip metadata…"
-        )
-        self.render_working_title(clip)
-        self.render_field_reminder(clip, game)
-        self.filename.setText(Path(clip["source_path"]).name)
-        member_ids = self.effective_memberships()
-        names = [
-            project["name"]
-            for project in self.catalogue.projects()
-            if project["project_id"] in member_ids
-        ]
-        self.clip_status.setText(
-            f"{clip['triage'] or 'Pending'} | {clip['game'] or 'No game'} | Projects: {', '.join(names) or 'None'}"
-        )
-        self.rating.value = clip["rating"]
-        self.rating.preview = None
-        self.rating.update()
-        for state, control in self.triage_buttons.items():
-            control.setChecked(clip["triage"] == state)
-        self.structured.setText(
-            " | ".join(
-                f"{key}: {', '.join(map(str, value)) if isinstance(value, list) else value}"
-                for key, value in clip["metadata"].items()
-                if game and key in game.fields
-            )
-            or "No structured metadata"
-        )
-        self.description.setText(clip["description"] or "")
-        self.description.setVisible(bool((clip["description"] or "").strip()))
-        self.player.seek.marker_range = (clip["in_ms"], clip["out_ms"])
-        self.player.seek.update()
-        self.render_command_history()
-        self.refresh_session_status()
-        self.atomic_save_button.setEnabled(self.can_save_atomic())
-        self.update_command_state()
+        return self.editing_page.render_clip()
 
     def render_command_history(self):
-        command_history = self.atomic_edit.history if self.atomic_edit else self.history[self.current_id]
-        history_lines = []
-        for entry in command_history[-3:]:
-            if isinstance(entry, tuple):
-                command_text, inferred = entry
-                details = ", ".join(
-                    f"{key.replace('_', ' ').title()} = "
-                    + (", ".join(map(str, value)) if isinstance(value, list) else str(value))
-                    for key, value in inferred
-                )
-                history_lines.append(
-                    f"{html.escape(command_text)} "
-                    f'<span style="font-size:11px; color:{COLORS["text_muted"]}">'
-                    f"(Inferred: {html.escape(details)})</span>"
-                )
-            else:
-                history_lines.append(html.escape(entry))
-        self.command_history.setText("<br>".join(history_lines))
-        self.command_history.setVisible(bool(self.command_history.text()))
+        return self.editing_page.render_command_history()
 
     def field_reminder_hovered(self, link):
         return self.editing_page.field_reminder_hovered(link)
@@ -2130,95 +1585,20 @@ class Window(QMainWindow):
             self.active_player().fast(False)
 
     def choose_session_mode(self, mode):
-        self.session_mode = mode
-        self.session_count.setEnabled(mode == "first")
-        for name, control in self.session_choices.items():
-            control.setChecked(name == mode)
-        self.update_session_scope_label()
-        self.update_session_scope_outline()
+        return self.session_page.choose_session_mode(mode)
 
     def update_session_scope_outline(self, *_args):
-        if not hasattr(self, "session_game_bar"):
-            return
-        selected = {item.data(Qt.ItemDataRole.UserRole) for item in self.library.selectedItems()}
-        indices = (
-            [index for index, clip_id in enumerate(getattr(self, "session_game_clip_ids", ()))
-             if clip_id in selected]
-            if self.session_mode == "selected" and self.current_panel == "Session" else ()
-        )
-        count = (
-            self.session_count.value() if self.session_mode == "first"
-            else len(self.session_game_bar.games) if self.session_mode == "all"
-            else max(indices, default=-1) + 1
-        )
-        label = {"all": "All", "first": "First N", "selected": "Selected"}[self.session_mode]
-        self.session_game_bar.set_scope(count, label, indices)
+        return self.session_page.update_session_scope_outline(*_args)
 
     def update_session_scope_label(self, clips=None):
-        text = "All"
-        if self.session_mode == "all":
-            if clips is None:
-                clips = self.filtered_clips(self.catalogue.clips(), "Session")
-            count = sum(clip["triage"] is None for clip in clips)
-            text = f"All ({count})"
-        self.session_choices["all"].setText(text)
+        return self.session_page.update_session_scope_label(clips)
 
     @editing_action
     def edit_tag(self):
-        if self.current_panel == "Browse":
-            return
-        try:
-            clip = self.selected_clip()
-        except ValueError as error:
-            self.error(error)
-            return
-        value, accepted = QInputDialog.getText(
-            self,
-            "Tag",
-            "Optional tag",
-            text=clip["tag"] or "",
-        )
-        if accepted:
-            if self.atomic_edit:
-                self.edit({"tag": value or None})
-                return
-            self.catalogue.patch(clip["clip_id"], {"tag": value or None})
-            if self.current_panel == "Editing":
-                self.render_clip()
-            else:
-                self.refresh_library()
+        return self.clip_actions.edit_tag()
 
     def show_shortcuts(self):
-        if self.command.property("mainlineOnly"):
-            QMessageBox.information(
-                self, "MAINLINE ONLY",
-                "The violet command bar accepts literal mainline text.\n"
-                "Enter applies the text. A leading -- is optional.\n"
-                "Descriptions require -- mainline -- description, with nothing before the first --.\n"
-                "Rating and tag commands are literal text in this mode; use the rating stars or Edit tag.\n"
-                "Shift+Enter saves and returns in single-clip Editing, or applies the verdict and advances "
-                "in session Editing. The command bar must be empty.\n"
-                "Keep + Next and Project Export require a configured game and metadata or mainline.",
-            )
-            return
-        if self.atomic_edit:
-            QMessageBox.information(
-                self,
-                "Single-clip Editing shortcuts",
-                "SINGLE-CLIP EDITING\n"
-                "Shift+Enter: Save and return to the originating clip (command bar must be empty)\n"
-                "Save and return to clip: Save the staged changes\n"
-                "Both actions retain the selected Keep, Discard, or Pending verdict. "
-                "Use the verdict buttons to change it.\n\n"
-                "F in review mode maximizes the window.\n"
-                "Enter in the command bar submits metadata. Escape returns to review mode.",
-            )
-            return
-        QMessageBox.information(
-            self,
-            "Review shortcuts",
-            'REVIEW MODE\nSpace: Play / Pause · Hold Space: 3×\n← / →: Seek ±5 s · Shift+←/→: ±1 s\n↑ / ↓: Previous / next session clip\nI / O: Set range · Backspace: Reject\nF: Maximize window · / or Enter: Metadata · ?: Help\nShift+Enter: Verdict + Next Pending (command bar must be empty)\nShift+Enter again after Session complete: End Session and open Session\nCtrl+Enter: Add to review destination + Next (requires a destination; preserves triage)\n\nINPUT MODE\nEnter: Submit command and stay in input\n=: Insert “-- ” at start, “ -- ” elsewhere\nShift+Enter: Verdict + Next Pending (command bar must be empty)\nCtrl+Enter: Unavailable\nEscape: Return to review, preserving the draft\n\nType while paused to enter input (Settings → General).\nBlue: valid command. Amber underline: incomplete. Red underline: invalid.\nBrief green underline: saved. The hint shows when Space resumes playback.\nExisting review shortcuts take priority over paused typing.\nUse [LOW_FPS], tag:LOW_FPS or tag:"audio issue"; tag:"" clears.\nSubmit metadata with Enter, then Shift+Enter for verdict.\nKeep requires a configured game and at least one metadata field or mainline.\nExplicit Discard advances without metadata.\nRatings never change verdicts. Drafts last for this run only.',
-        )
+        return self.editing_page.show_shortcuts()
 
     def update_library_hover_row(self, hovered=None):
         return self.clip_library.update_library_hover_row(hovered)
@@ -2410,318 +1790,55 @@ class Window(QMainWindow):
         return self.range_controller.clear_range()
 
     def new_project(self):
-        if self.current_panel != "Export":
-            return
-        if not self.ensure_range_complete():
-            return
-        name, accepted = QInputDialog.getText(self, "New project", "Project name")
-        if accepted:
-            try:
-                project_id = self.catalogue.save_project(name)
-                self.refresh_references()
-                self.workspace.select_project(project_id, new=True)
-            except ValueError as error:
-                self.error(error)
+        return self.workspace.new_project()
 
     def rename_project(self):
-        if self.current_panel != "Export":
-            return
-        project_id = self.workspace.project_id
-        if project_id:
-            name, accepted = QInputDialog.getText(
-                self, "Rename project", "New name", text=self.export_project.currentText()
-            )
-            if accepted:
-                try:
-                    self.catalogue.save_project(name, project_id)
-                    self.refresh_references()
-                except ValueError as error:
-                    self.error(error)
+        return self.workspace.rename_project()
 
     def delete_project(self):
-        if self.current_panel != "Export":
-            return
-        if not self.ensure_range_complete():
-            return
-        project_id = self.workspace.project_id
-        if project_id and self.confirm(
-            "Delete this project and its memberships? Clips and source files remain."
-        ):
-            self.catalogue.delete_project(project_id)
-            self.refresh_references()
-            self.workspace.refresh(restore=True)
+        return self.workspace.delete_project()
 
     def update_collection_controls(self, projects=None):
-        projects = self.catalogue.projects() if projects is None else projects
-        destination = self.catalogue.state("review_destination")
-        names = {project["project_id"]: project["name"] for project in projects}
-        if destination not in names:
-            if destination is not None:
-                self.catalogue.set_state("review_destination", None)
-            destination = None
-            self.auto_collect_enabled = False
-        active = bool(destination and self.auto_collect_enabled)
-        if self.membership_button.property("autoCollection") != active:
-            self.membership_button.setProperty("autoCollection", active)
-            self.membership_button.style().unpolish(self.membership_button)
-            self.membership_button.style().polish(self.membership_button)
-            self.membership_button.update()
-        self.membership_menu.collection_changes_enabled = not bool(self.atomic_edit)
-        for action in self.membership_menu.actions():
-            project_id = action.data()
-            action.setProperty("autoCollection", active and project_id == destination)
-            if project_id:
-                action.setToolTip(
-                    f"{action.text()} · {'Auto on' if active and project_id == destination else 'Auto off'}\n"
-                    "Left-click: current clip membership\n"
-                    + ("Collection changes unavailable in single-clip Editing" if self.atomic_edit
-                       else "Right-click or Menu key: toggle automatic collection of new Keep decisions")
-                )
-        self.membership_menu.update()
-        self.membership_button.setToolTip(
-            "Projects · Left-click checkboxes: current clip memberships\n"
-            + ("Collection changes unavailable in single-clip Editing\n" if self.atomic_edit
-               else "Right-click a project: toggle automatic collection of new Keep decisions\n")
-            + f"Collection destination: {names.get(destination, 'None')} · Auto {'on' if active else 'off'}"
-        )
-        self.membership_button.setAccessibleDescription(self.membership_button.toolTip())
-        self.add_project_next.setEnabled(bool(destination) and not self.atomic_edit)
+        return self.editing_page.update_collection_controls(projects)
 
     def toggle_project_collection(self, project_id):
-        if self.current_panel != "Editing" or self.atomic_edit:
-            return
-        if project_id not in {project["project_id"] for project in self.catalogue.projects()}:
-            return
-        if self.auto_collect_enabled and self.catalogue.state("review_destination") == project_id:
-            self.auto_collect_enabled = False
-        else:
-            self.catalogue.set_state("review_destination", project_id)
-            self.auto_collect_enabled = True
-        self.update_collection_controls()
+        return self.editing_page.toggle_project_collection(project_id)
 
     def auto_add_destination(self):
-        return self.catalogue.state("review_destination") if self.auto_collect_enabled else None
+        return self.editing_page.auto_add_destination()
 
     def show_memberships(self):
-        self.membership_menu.clear()
-        if not self.current_id:
-            return
-        members = self.effective_memberships()
-        for project in self.catalogue.projects():
-            action = self.membership_menu.addAction(project["name"])
-            action.setData(project["project_id"])
-            action.setCheckable(True)
-            action.setChecked(project["project_id"] in members)
-            action.toggled.connect(
-                lambda checked, project_id=project["project_id"]: self.membership(checked, project_id)
-            )
-        if not self.membership_menu.actions():
-            action = self.membership_menu.addAction("No projects · Create a project in Export")
-            action.setEnabled(False)
-        self.update_collection_controls()
+        return self.editing_page.show_memberships()
 
     @editing_action
     def membership(self, include, project_id):
-        if self.current_panel == "Editing" and self.current_id:
-            self.edit({}, membership=(project_id, include))
+        return self.editing_page.membership(include, project_id)
 
     def create_session(self, mode):
-        if self.current_panel == "Browse" or self.atomic_edit:
-            return
-        if not self.ensure_range_complete():
-            return
-        selected = {item.data(Qt.ItemDataRole.UserRole) for item in self.library.selectedItems()}
-        visible_ids = [
-            self.library.item(index).data(Qt.ItemDataRole.UserRole)
-            for index in range(self.library.count())
-        ]
-        clips = {clip["clip_id"]: clip for clip in self.catalogue.clips()}
-        ids = [clip_id for clip_id in visible_ids if clips[clip_id]["triage"] is None]
-        if mode == "selected":
-            ids = [clip_id for clip_id in ids if clip_id in selected]
-        elif mode == "first":
-            ids = ids[: self.session_count.value()]
-        replace = bool(self.catalogue.state("session"))
-        if replace and not self.confirm(
-            "End the existing session and replace its queue? Clip metadata stays unchanged."
-        ):
-            return
-        try:
-            self.catalogue.create_session(ids, replace)
-            self.positioned_clip_pages.discard("Editing")
-            self.library_page_states.pop("Editing", None)
-            self.panel("Editing")
-        except ValueError as error:
-            self.error(error)
+        return self.session_page.create_session(mode)
 
     def end_session(self):
-        if self.current_panel == "Browse" or self.atomic_edit:
-            return
-        if not self.ensure_range_complete():
-            return
-        session = self.catalogue.state("session")
-        if not session:
-            return
-        clips = {clip["clip_id"]: clip for clip in self.catalogue.clips()}
-        complete = all(clips[clip_id]["triage"] is not None for clip_id in session["ids"])
-        if complete or self.confirm("End this session? Clip metadata stays unchanged."):
-            self.catalogue.set_state("session", None)
-            self.return_to_session_setup()
+        return self.session_page.end_session()
 
     def return_to_session_setup(self):
-        self.completed_session_armed = False
-        self.current_id = None
-        self.player.load(None)
-        self.clip_filter.set_selected_values({None})
-        self.panel("Session")
+        return self.session_page.return_to_session_setup()
 
     def selected_clip(self):
-        clip_id = (
-            self.current_id if self.current_panel == "Editing" else self.selected_id(self.library)
-        )
-        if not clip_id:
-            raise ValueError("Select a clip first")
-        return self.effective_clip() if self.atomic_edit else self.catalogue.clip(clip_id)
+        return self.clip_actions.selected_clip()
 
     @editing_action
     def change_game(self):
-        if self.current_panel == "Browse":
-            return
-        try:
-            clip = self.selected_clip()
-            options = ["Unassigned", *self.registry.games]
-            name, accepted = QInputDialog.getItem(
-                self, "Change game", "New game", options, editable=False
-            )
-            game = None if name == "Unassigned" else name
-            if (
-                accepted
-                and game != clip["game"]
-                and self.confirm("Changing game clears all game-specific metadata. Continue?")
-            ):
-                if self.atomic_edit:
-                    self.atomic_edit.draft = self.catalogue.draft_snapshot(
-                        self.atomic_edit.draft,
-                        {"game": game, "metadata": {}},
-                        replace_metadata=True,
-                    )
-                else:
-                    self.catalogue.patch(
-                        clip["clip_id"], {"game": game, "metadata": {}}, replace_metadata=True
-                    )
-                self.refresh_library()
-                if self.current_panel == "Editing":
-                    self.render_clip()
-        except ValueError as error:
-            self.error(error)
+        return self.clip_actions.change_game()
 
     @editing_action
     def reset_metadata(self):
-        if self.current_panel == "Browse":
-            return
-        try:
-            clip = self.selected_clip()
-            if self.confirm(
-                "Reset notes, structured metadata, triage, rating and range? Source, game and project memberships stay unchanged."
-            ):
-                reset_patch = {
-                        "metadata": {},
-                        "mainline": None,
-                        "description": None,
-                        "tag": None,
-                        "triage": None,
-                        "rating": None,
-                        "in_ms": None,
-                        "out_ms": None,
-                    }
-                if self.atomic_edit:
-                    self.atomic_edit.draft = self.catalogue.draft_snapshot(
-                        self.atomic_edit.draft, reset_patch, replace_metadata=True
-                    )
-                else:
-                    self.catalogue.patch(
-                        clip["clip_id"], reset_patch, replace_metadata=True
-                    )
-                self.reset_pending_range()
-                self.refresh_library()
-                if self.current_panel == "Editing":
-                    self.render_clip()
-        except ValueError as error:
-            self.error(error)
+        return self.clip_actions.reset_metadata()
 
     def update_history_controls(self):
-        for clip_id in self.catalogue.invalidated_clip_histories:
-            self.editing_histories.pop(clip_id, None)
-        self.catalogue.invalidated_clip_histories.clear()
-        history = None
-        if self.current_panel == "Config" and hasattr(self, "config_editor"):
-            history = self.config_editor.edit_history()
-        elif self.current_panel == "Editing" and self.current_id:
-            history = self.editing_history()
-        elif self.current_panel == "Export" and hasattr(self, "workspace"):
-            coordinator = self.workspace.history()
-            history = coordinator.sync() if coordinator else None
-        self.undo_button.setEnabled(bool(history and history.undo_stack))
-        self.redo_button.setEnabled(bool(history and history.redo_stack))
-        for action in getattr(self, "browse_write_actions", []):
-            action.setEnabled(
-                self.current_panel != "Browse"
-                and (
-                    not self.atomic_edit
-                    or action.text() in {"Reset clip metadata…", "Edit tag…"}
-                )
-            )
+        return self.clip_actions.update_history_controls()
 
     def undo(self, redo=False):
-        self.completed_session_armed = False
-        if self.current_panel == "Export":
-            self.workspace.undo(redo)
-            return
-        if self.current_panel == "Config":
-            self.config_editor.undo(redo)
-            return
-        if self.current_panel != "Editing" or not self.current_id:
-            return
-        history = self.editing_history()
-        operation = history.pending(redo)
-        if operation is None:
-            return
-        expected = operation.before if redo else operation.after
-        target = operation.after if redo else operation.before
-        if self.editing_state(self.current_id, self.atomic_edit) != expected:
-            history.undo_stack.clear()
-            history.redo_stack.clear()
-            self.update_history_controls()
-            self.error("Clip state changed outside this history; previous edits can no longer be undone.")
-            return
-        try:
-            snapshot = self.effective_snapshot()
-            restored = (dict(snapshot[0], **target["snapshot"][0]), target["snapshot"][1])
-            if self.atomic_edit:
-                self.atomic_edit.draft = deepcopy(restored)
-                self.atomic_edit.history = deepcopy(target["history"])
-            else:
-                self.catalogue.commit_snapshot(snapshot, restored)
-                self.history[self.current_id] = deepcopy(target["history"])
-            self.pending_in, self.pending_out = target["pending"]
-            self.player.seek.pending_in, self.player.seek.pending_out = target["pending"]
-            history.finish(redo)
-            if operation.command:
-                if not redo and not self.command.text():
-                    self.command.setText(operation.command)
-                    self.restored_command = (self.current_id, operation.command)
-                elif redo and self.restored_command == (self.current_id, operation.command):
-                    self.command.clear()
-            self.range_block_message = ""
-            self.command_error.clear()
-            self.command_error.hide()
-            self.submit_resume = False
-            self.command_saved_timer.stop()
-            self.refresh_references()
-            self.refresh_library()
-            self.render_clip()
-        except (ValueError, OSError) as error:
-            self.error(error)
+        return self.clip_actions.undo(redo)
 
     def background(self, function, done, label="Working…", *, quiet=False):
         if self.close_requested:
@@ -2843,11 +1960,7 @@ class Window(QMainWindow):
         return self.folder_controller.remove_folder(saved_folder_id=saved_folder_id)
 
     def export_selection(self, *, refresh_library=True):
-        if not self.refreshing:
-            if refresh_library:
-                self.workspace.refresh()
-            else:
-                self.workspace.refresh_readiness()
+        return self.workspace.export_selection(refresh_library=refresh_library)
 
     def save_settings(self):
         temporary = self.settings_path.with_suffix(".tmp")
@@ -2883,38 +1996,13 @@ class Window(QMainWindow):
         self.save_settings()
 
     def run_export(self):
-        if not self.ensure_range_complete():
-            return
-        project_id = self.export_project.currentData()
-        if project_id:
-            dialog = ProjectExportDialog(self, project_id)
-            dialog.exec()
-            dialog.deleteLater()
+        return self.workspace.run_export()
 
     def add_export_job(self, job_id, label, *, paused=False):
-        record = next(record for record in self.catalogue.export_jobs()
-                      if record["job_id"] == job_id)
-        count = len(record["manifest"]["items"])
-        return self.activities.submit(
-            "Export", label,
-            lambda cancelled, progress: run_export_manifest(
-                self.catalogue, job_id, cancelled, progress,
-            ),
-            record_id=job_id, forget=self.catalogue.delete_export_job, paused=paused,
-            subtitle=f"{count} {'clip' if count == 1 else 'clips'}",
-            destination=record["manifest"]["destination"],
-        )
+        return self.workspace.add_export_job(job_id, label, paused=paused)
 
     def restore_export_jobs(self):
-        for record in self.catalogue.export_jobs():
-            if record["status"] == "Completed":
-                self.catalogue.delete_export_job(record["job_id"])
-                continue
-            self.add_export_job(
-                record["job_id"],
-                f"Export · {record['manifest'].get('project_name', Path(record['manifest']['destination']).name)}",
-                paused=True,
-            )
+        return self.workspace.restore_export_jobs()
 
     @property
     def share_flash_timers(self):
@@ -2960,11 +2048,7 @@ class Window(QMainWindow):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.root / "configs/games")))
 
     def reload_configs(self):
-        self.registry = Registry(self.root / "configs/games")
-        self.refresh_references()
-        self.refresh_library()
-        if self.current_panel == "Editing" and self.current_id:
-            self.render_clip()
+        return self.clip_actions.reload_configs()
 
     def reset_layout(self):
         self.showNormal()
@@ -3006,8 +2090,7 @@ class Window(QMainWindow):
 
         if (
             not self.close_requested
-            and self.current_panel == "Config"
-            and not self.config_editor.confirm_discard()
+            and self.call_page_hook(self.current_panel, "can_leave", None) is False
         ):
             event.ignore()
             return
