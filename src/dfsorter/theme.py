@@ -350,10 +350,10 @@ def stylesheet():
         QLineEdit#command[validationState="incomplete"] { border-bottom: 2px solid %(status_warning)s; }
         QLineEdit#command[validationState="invalid"] { border-bottom: 2px solid %(status_danger)s; }
         QLineEdit#command[validationState="saved"] { border-bottom: 2px solid %(status_success)s; }
-        QPushButton, QToolButton { background: %(surface_subtle)s; border: 1px solid %(border_subtle)s; border-radius: 4px; padding: 5px 9px; min-height: 20px; }
+        QPushButton, QToolButton, QToolButton#configYamlButton { background: %(surface_subtle)s; border: 1px solid %(border_subtle)s; border-radius: 4px; padding: 5px 9px; min-height: 20px; }
         QPushButton[role="primary"], QPushButton[role="prominentNeutral"], QPushButton[role="completed"] { min-height: 24px; }
-        QPushButton:hover, QToolButton:hover { background: %(surface_hover)s; }
-        QPushButton:pressed, QToolButton:pressed { background: %(surface_pressed)s; }
+        QPushButton:hover, QToolButton:hover, QToolButton#configYamlButton:hover { background: %(surface_hover)s; }
+        QPushButton:pressed, QToolButton:pressed, QToolButton#configYamlButton:pressed { background: %(surface_pressed)s; }
         QPushButton:checked, QToolButton:checked { background: %(accent_soft)s; border-color: %(accent_default)s; }
         QPushButton[autoCollection="true"] { border-color: %(accent_default)s; }
         QPushButton[role="primary"] { background: %(accent_default)s; color: %(text_inverse)s; border-color: %(accent_default)s; font-weight: 600; }
@@ -366,7 +366,7 @@ def stylesheet():
         QPushButton[role="keep"]:checked { background: %(status_success_soft)s; color: %(status_success)s; border-color: %(status_success)s; }
         QPushButton[role="discard"]:checked { background: %(status_danger_soft)s; color: %(status_danger)s; border-color: %(status_danger)s; }
         QPushButton[role="undefined"]:checked { background: %(surface_pressed)s; color: %(text_secondary)s; border-color: %(border_strong)s; }
-        QPushButton:focus, QToolButton:focus { border: 2px solid %(focus)s; }
+        QPushButton:focus, QToolButton:focus, QToolButton#configYamlButton:focus { border: 2px solid %(focus)s; }
         QPushButton[periodSegment="true"]:focus { border: 1px solid %(focus)s; }
         QPushButton[editingSizeChoice="true"]:focus,
         QPushButton[editingSizeChoice="true"]:pressed {
@@ -379,6 +379,9 @@ def stylesheet():
         }
         QToolButton#settingsMenuButton::menu-indicator, QToolButton#captureFolderMenuButton::menu-indicator, QToolButton#activitiesButton::menu-indicator { image: none; width: 0px; }
         QToolButton { background: transparent; border: 1px solid transparent; padding: 2px; }
+        QToolButton#configYamlButton { max-height: 20px; padding-right: 26px; }
+        QToolButton#configYamlButton::menu-button { subcontrol-origin: border; subcontrol-position: right center; width: 21px; border-left: 1px solid %(border_subtle)s; }
+        QToolButton#configYamlButton::menu-arrow { image: url("%(combo_chevron)s"); width: 14px; height: 14px; }
         QLineEdit QToolButton { min-height: 0px; padding: 0px; border: none; }
         QToolButton[unavailableSources="true"]:focus { border: 1px solid transparent; }
         QToolButton[unavailableSources="true"]:checked { border: 1px solid %(accent_default)s; }

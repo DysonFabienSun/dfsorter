@@ -5,8 +5,11 @@ from pathlib import Path
 import PySide6
 import pytest
 from PySide6.QtCore import QCoreApplication, QPoint, Qt
-from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QMessageBox
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QMessageBox, QToolButton
 
+from dfsorter import config_editor
+from dfsorter.app_paths import agent_guide_path
 from dfsorter.config import Registry
 from dfsorter.config_editor import (
     GAME_SIZE_ROLE,
@@ -461,6 +464,61 @@ def test_dirty_draft_external_edit_applies_when_another_game_is_saved(editor_win
     assert editor.tabs.currentIndex() == 1
     assert editor.field_key == "weapon"
     assert not window.external_game_configs_pending
+
+
+def test_yaml_menu_opens_folder_guide_and_selected_file(editor_window, monkeypatch):
+    editor = open_weapon_field(editor_window)
+    button = editor.yaml_button
+    assert button.popupMode() == QToolButton.ToolButtonPopupMode.MenuButtonPopup
+    show_file, guide, prompt = button.menu().actions()
+    assert [item.text() for item in (show_file, guide, prompt)] == [
+        "Show game file in Explorer", "Open agent guide", "Copy agent prompt",
+    ]
+    launched = []
+    opened = []
+    monkeypatch.setattr(config_editor.subprocess, "Popen", launched.append)
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(Path(url.toLocalFile())))
+    assert show_file.isEnabled()
+    assert guide.isEnabled()
+    show_file.trigger()
+    guide.trigger()
+    button.click()
+    assert launched == [["explorer.exe", "/select,", str(editor.source.path)]]
+    assert opened == [agent_guide_path(), editor.directory]
+
+    monkeypatch.setattr(config_editor, "agent_guide_path", lambda: editor.directory / "missing-guide.md")
+
+    def create(dialog):
+        dialog.name.setText("Draft Game")
+        dialog.code.setText("DRFT")
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(NewGameDialog, "exec", create)
+    editor.new_game()
+    assert not show_file.isEnabled()
+    assert not guide.isEnabled()
+    assert guide.toolTip() == "Agent guide not found"
+
+
+def test_agent_prompt_copies_paths_and_clears_confirmation(editor_window):
+    editor = open_weapon_field(editor_window)
+    prompt = editor.yaml_button.menu().actions()[2]
+    prompt.trigger()
+    text = QApplication.clipboard().text()
+    assert f"Guide: {agent_guide_path()}" in text
+    assert f"Config folder: {editor.directory}" in text
+    assert str(editor.directory.parent / "validation-report.txt") in text
+    assert text.endswith("Requested change: ")
+    assert editor.status.text() == "Agent prompt copied."
+    editor.tabs.setCurrentIndex(0)
+    assert not editor.status.text()
+    prompt.trigger()
+    editor.example.setText("Changed command example")
+    assert not editor.status.text()
+    editor.example.setText(editor.source.draft()["command_example"])
+    prompt.trigger()
+    select_game(editor, "Escape from Tarkov.yaml")
+    assert not editor.status.text()
 
 
 def test_paste_multiline_inserts_rows(editor_window):

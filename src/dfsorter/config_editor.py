@@ -1,11 +1,12 @@
 """Structured editor for game YAML definitions."""
 
 import re
+import subprocess
 from copy import deepcopy
 from types import SimpleNamespace
 
-from PySide6.QtCore import QEvent, QItemSelectionModel, QRect, QSize, Qt, QTimer
-from PySide6.QtGui import QBrush, QColor, QDrag, QFontMetrics, QIcon, QPalette
+from PySide6.QtCore import QEvent, QItemSelectionModel, QRect, QSize, Qt, QTimer, QUrl
+from PySide6.QtGui import QBrush, QColor, QDesktopServices, QDrag, QFontMetrics, QIcon, QPalette
 from PySide6.QtWidgets import (
     QAbstractItemDelegate,
     QAbstractItemView,
@@ -20,6 +21,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
+    QMenu,
     QMessageBox,
     QPlainTextEdit,
     QPushButton,
@@ -31,10 +33,12 @@ from PySide6.QtWidgets import (
     QTableWidget,
     QTableWidgetItem,
     QTabWidget,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
+from .app_paths import agent_guide_path
 from .config import GAME_CODE_MAX_LENGTH, GAME_CODE_PATTERN, GLOBAL_FIELDS, title
 from .config_store import GameFile, new_game_path, validate_candidate, yaml_parser
 from .field_presentation import FieldPresentation
@@ -46,6 +50,7 @@ GAME_SUMMARY_ROLE = Qt.ItemDataRole.UserRole + 1
 GAME_SIZE_ROLE = Qt.ItemDataRole.UserRole + 2
 GAME_ADDITIONS_ROLE = Qt.ItemDataRole.UserRole + 3
 MATCHING_HELP_TITLE = "How matching works"
+AGENT_PROMPT_COPIED = "Agent prompt copied."
 EXTERNAL_CHANGE_NOTICE = (
     "Game configuration files changed on disk. Reload applies them; "
     "unsaved edits must be saved or discarded first."
@@ -763,7 +768,8 @@ class ConfigEditor(QWidget):
         self.status.hide()
         body.addWidget(self.status)
         self.revert_button = action("Revert", self.revert)
-        actions = row(action("Open YAML folder", window.open_configs), self.revert_button)
+        self.yaml_button = self.build_yaml_button()
+        actions = row(self.yaml_button, self.revert_button)
         self.validation_message = QLabel()
         self.validation_message.setWordWrap(True)
         role(self.validation_message, "error")
@@ -772,6 +778,7 @@ class ConfigEditor(QWidget):
         self.save_button = action("Save", self.save)
         role(self.save_button, "primary")
         self.tabs.currentChanged.connect(self.clear_save_confirmation)
+        self.tabs.currentChanged.connect(self.clear_agent_prompt)
         actions.addWidget(self.save_button)
         body.addLayout(actions)
         QApplication.instance().installEventFilter(self)
@@ -788,6 +795,65 @@ class ConfigEditor(QWidget):
 
     def leave(self, target):
         self.clear_save_confirmation()
+
+    def build_yaml_button(self):
+        button = QToolButton()
+        button.setObjectName("configYamlButton")
+        button.setText("Open YAML folder")
+        button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+        button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+        button.clicked.connect(self.window.open_configs)
+        menu = QMenu(button)
+        menu.setToolTipsVisible(True)
+        self.show_yaml_action = menu.addAction("Show game file in Explorer", self.show_yaml_file)
+        self.agent_guide_action = menu.addAction("Open agent guide", self.open_agent_guide)
+        menu.addAction("Copy agent prompt", self.copy_agent_prompt)
+        menu.aboutToShow.connect(self.update_yaml_menu)
+        button.setMenu(menu)
+        self.update_yaml_menu()
+        return button
+
+    def selected_yaml_path(self):
+        source = self.source
+        if source and source.digest is not None and source.path.is_file():
+            return source.path.resolve()
+        return None
+
+    def update_yaml_menu(self):
+        self.show_yaml_action.setEnabled(self.selected_yaml_path() is not None)
+        has_guide = agent_guide_path().is_file()
+        self.agent_guide_action.setEnabled(has_guide)
+        self.agent_guide_action.setToolTip("" if has_guide else "Agent guide not found")
+
+    def show_yaml_file(self):
+        path = self.selected_yaml_path()
+        if path is not None:
+            try:
+                subprocess.Popen(["explorer.exe", "/select,", str(path)])
+            except OSError as error:
+                self.message(f"Could not show the game file in Explorer: {error}", True)
+
+    def open_agent_guide(self):
+        path = agent_guide_path()
+        if path.is_file():
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+
+    def copy_agent_prompt(self):
+        directory = self.directory.resolve()
+        report = directory.parent / "validation-report.txt"
+        QApplication.clipboard().setText(
+            "Update DFSorter game configurations.\n"
+            f"Guide: {agent_guide_path()}\n"
+            f"Config folder: {directory}\n"
+            "Read the guide first. Edit only the YAML files in the config folder. "
+            f"After each change, read {report} and fix every problem it lists.\n"
+            "Requested change: "
+        )
+        self.message(AGENT_PROMPT_COPIED)
+
+    def clear_agent_prompt(self):
+        if self.status.text() == AGENT_PROMPT_COPIED:
+            self.message("")
 
     def clear_save_confirmation(self):
         if self.save_button.property("role") == "completed":
@@ -1103,6 +1169,7 @@ class ConfigEditor(QWidget):
         return error
 
     def restore_state(self, state):
+        self.clear_agent_prompt()
         self.cancel_revert()
         self.commit_table_edit()
         self.loading = True
@@ -1212,6 +1279,7 @@ class ConfigEditor(QWidget):
 
     def mark_dirty(self, *_):
         if not self.loading and self.source is not None:
+            self.clear_agent_prompt()
             if self.tabs.currentWidget() is not self.recovery:
                 self.refresh_presentation_previews()
             self.cancel_revert()
@@ -1265,6 +1333,7 @@ class ConfigEditor(QWidget):
             self.save_button.setEnabled(False)
             self.revert_button.setEnabled(False)
         self.files_loaded = True
+        self.update_yaml_menu()
 
     def refresh_after_external_reload(self):
         selected = self.source.path.name if self.source and self.source.digest is not None else None
@@ -1450,6 +1519,7 @@ class ConfigEditor(QWidget):
         if filename not in self.saved_histories:
             self.saved_histories[filename] = deepcopy(self.edit_history())
         self.update_dirty()
+        self.update_yaml_menu()
 
     def show_draft(self):
         self.name.setText(self.draft.get("name", ""))
@@ -1879,4 +1949,5 @@ class ConfigEditor(QWidget):
         self.initial_states[filename] = deepcopy(self.last_state)
         self.saved_states[filename] = deepcopy(self.last_state)
         self.update_dirty()
+        self.update_yaml_menu()
         self.message("New game draft. Save to create the configuration file.")
