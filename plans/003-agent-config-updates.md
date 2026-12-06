@@ -1,0 +1,98 @@
+# P3 — Let agents update game configs alongside the in-app editor
+<!-- File plans/003-agent-config-updates.md; ID P3. IDs: DFDesign standards/ids.md. -->
+
+Status: ready
+Base: 74867e2
+Created: 2026-12-06 · Approved: 2026-12-06
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+A DFSorter user can hand game-config changes to their own coding agent (Claude Code, Codex or similar) as easily as editing them in the Config page. DFSorter ships a guide that works as an agent skill. Config offers a ready-made agent prompt. A running DFSorter picks up edits made on disk without a manual Reload. After every reload it writes a plain-text validation report, so the agent can check its own work. The in-app editor stays the main, user-friendly way to edit.
+
+## Context
+Verified at Base `74867e2`.
+
+- "Open YAML folder" is a plain `action(...)` button in `ConfigEditor.__init__` (`src/dfsorter/config_editor.py:638`) calling `Window.open_configs` (`src/dfsorter/ui.py:1670`), which opens `root/configs/games` with `QDesktopServices`.
+- No document describes the YAML format to a user or an agent. `configs/games/README.txt` is repo-only (tracked; not packaged). The format is specified in `specs/dfsorter-specs-clean.md` §7 (around lines 159–305) and enforced by `Registry._load` (`src/dfsorter/config.py:63`) and `config_store.validate_candidate`.
+- Loading: `Registry(directory)` (`config.py:36`) collects one error per invalid file into `registry.errors` as `"<file>.yaml: <message>"`, or `"No game YAML files found in <dir>"`. The window builds it at `ui.py:201`; `ClipActions.reload_configs` (`src/dfsorter/clip_actions.py:275`) rebuilds it and refreshes views. `ConfigEditor.reload` (`config_editor.py:1687`) asks `confirm_discard`, then calls `window.reload_configs()` and `refresh_files(select=…)`.
+- External changes today: only noticed on manual Reload. `GameFile.save` refuses to overwrite a file whose digest changed on disk (`config_store.py:105`). That guard stays.
+- Writers that are DFSorter itself: Config Save (`ConfigEditor.save`, line 1602, then `window.reload_configs()` at line 1639) and Editing's "Tab to add value" registration (`editing.py:449–459`, also ends in `reload_configs`).
+- Packaging: `packaging/build-release.ps1` copies `configs/shipped/*.yaml` → `defaults/games` and `configs/tips/*.yaml` → `defaults/tips` (lines 49–50). At startup the frozen app runs `prepare_game_configs` / `prepare_tip_configs` (`src/dfsorter/app_paths.py:35`, `:113`; called at `ui.py:1793–1794`); both return early when not frozen. `ROOT` is the exe folder when frozen, the repo root otherwise (`app_paths.root`). The exe is `--windowed`, so it has no console output.
+- Existing menu-button precedent: `folder_controller.py:553` (`QToolButton` with `objectName captureFolderMenuButton`, styled in `theme.py:380–393`). Shared help/action helpers: `widgets.tool`, `config_editor.action`.
+- Shipped defaults vs personal configs: AGENTS.md "Portable ZIP Builds"; DFDesign `standards/patterns.md` row "Shipped defaults separate from the user's editable configs".
+- Depends on nothing in P2; can run before or after it. If P2 has landed, keep its Config status/help layout.
+
+## Decisions
+- Q6 guide: one Markdown file that is also a valid agent skill (owner: Q6a).
+  - Source of truth: `resources/agent-skill/dfsorter-game-config/SKILL.md` (tracked). Frontmatter: `name: dfsorter-game-config`, `description: Read and edit DFSorter game configuration YAML files (games, fields, values, aliases, prefixes, inference links, title order). Use when asked to add or change a game, weapon, agent, map or other field value in DFSorter.`
+  - Body sections, in order: Where files live (`configs/games/*.yaml`, one file per game; filename normally equals the canonical name; never edit `defaults/` or `configs/default-updates/`); File format (every key from spec §7: `name`, `code`, `aliases`, `command_example`, `fields` with `type` enum/freeform, `multiple`, `prefixes`, `values`, `aliases`, `links`; built-ins `kill: {}` and `clutch: {}`; `display_order` ending with `mainline`; `suggested_fields`); Rules (case-insensitive matching and collisions, stored spelling, code 2–6 uppercase letters or digits, R1–R6 reserved, canonical name and field keys of existing games must not change, aliases target existing values, links use canonical values and no cycles, removing a field keeps clip data); Workflow (edit → save the file → DFSorter reloads within about a second if running → read `configs/validation-report.txt` → fix every listed problem; if DFSorter is closed, the report is written at next start); Updates (DFSorter merges new release defaults into these files; when both sides changed the same setting the local value wins and the conflict is listed in `configs/default-updates/merge-conflicts.txt`); Examples (add a value with aliases to an existing enum field; add an inference link; a complete minimal new game).
+  - Every complete game example is in a fenced ```` ```yaml ```` block whose first line is `# example: complete game`; a test loads each one with `Registry` so the guide cannot drift from the loader.
+  - Written for an agent reader, imperative and impersonal (no "you").
+  - The first line after the frontmatter states: "This file is replaced each time DFSorter starts. Copy it elsewhere before changing it."
+  - Packaging copies `resources/agent-skill` → `defaults/agent-skill`. At frozen startup, `prepare_agent_guide()` copies the whole `defaults/agent-skill` tree into `configs/agent-skill`, always overwriting (app-owned). Implement the copy as a pure function `install_agent_guide(source: Path, target: Path)` so it can be tested without freezing. `agent_guide_path()` in `app_paths.py` returns `ROOT/configs/agent-skill/dfsorter-game-config/SKILL.md` when frozen, else `ROOT/resources/agent-skill/dfsorter-game-config/SKILL.md`. Copy failure logs a warning and does not block startup.
+- Q7 feedback: file watching with auto-reload, plus a validation report (owner: Q7b).
+  - Report path: `<root>/configs/validation-report.txt` (outside `configs/games`, so it never triggers the watcher). Written by a pure function `write_validation_report(registry, directory, path)` in a new module `src/dfsorter/config_report.py`, after the startup `Registry` load (`ui.py:201`) and after every `reload_configs`. Atomic write (temp file + replace), UTF-8. A write failure logs a warning and is otherwise ignored.
+  - Format (stable; agents parse it):
+    ```
+    DFSorter game configuration check
+    Checked: 2026-12-06 14:03:12
+    Folder: E:\…\configs\games
+    Result: 1 problem
+
+    OK       Apex Legends.yaml
+    INVALID  VALORANT.yaml: <loader message>
+    ```
+    One line per `*.yaml` file in sorted name order. Errors not tied to a file go after the file lines as `ERROR    <message>`. `Result: no problems` when clean.
+  - Watcher: new module `src/dfsorter/config_watch.py` with a `QObject` owning a `QFileSystemWatcher` on `configs/games` and each `*.yaml` in it. Re-add paths after every event, because editors that save by replacing the file drop the watch. A 400 ms single-shot debounce timer fires at most one check per burst.
+  - The check computes `{filename: sha256}` for `*.yaml` and compares it with a snapshot stored on the window. `reload_configs` and the startup load refresh the snapshot, so DFSorter's own Save and Editing registrations never count as external changes.
+  - If the snapshot differs and Config has **no dirty draft**: call `window.reload_configs()`. If Config is the current panel, also do what `ConfigEditor.reload` does after its confirmation, keeping the selected game and tab (`refresh_files(select=…)`). The current Editing command text is untouched.
+  - If Config **has a dirty draft** (including an unsaved new game): reload nothing and keep the draft. Show in the Config status line (`ConfigEditor.message`, secondary role): "Game configuration files changed on disk. Reload applies them; unsaved edits must be saved or discarded first." If the changed file is the one being edited, Save is blocked by the existing stale-digest guard, as today. After that draft is saved or discarded, run the pending check once.
+  - Deleted or newly added files count as changes. An invalid file after reload shows as an "Invalid configuration" row, as it does today.
+- Q8 Open YAML folder becomes a split button (owner: Q8a).
+  - `QToolButton`, `objectName configYamlButton`, text **Open YAML folder**, `popupMode MenuButtonPopup`; the main part opens the folder as today. Style it as the neutral `action()` button, using theme tokens in `theme.py` (add a rule for the object name, including the menu-arrow section). No local stylesheet.
+  - Menu items:
+    - **Show game file in Explorer**: runs `explorer.exe /select,"<path>"`. Disabled when no saved file is selected (new unsaved game, or nothing selected).
+    - **Open agent guide**: opens `agent_guide_path()` with `QDesktopServices`. Disabled with tooltip "Agent guide not found" if the file is missing.
+    - **Copy agent prompt**: copies the prompt below to the clipboard. The Config status line then reads "Agent prompt copied." until the next edit, game switch or tab switch.
+  - Prompt text (absolute paths filled in, impersonal, ends ready for the request):
+    ```
+    Update DFSorter game configurations.
+    Guide: <agent_guide_path()>
+    Config folder: <root>\configs\games
+    Read the guide first. Edit only the YAML files in the config folder. After each change, read <root>\configs\validation-report.txt and fix every problem it lists.
+    Requested change: 
+    ```
+- Q9 defaults: agents and users edit only `configs/games`; the existing three-way merge with release defaults is unchanged and described in the guide (owner: Q9a).
+- Headless `--check-configs` CLI: not built (Q7c not chosen).
+
+## Constraints
+- YAML schema, `Registry` rules, `config_merge` behavior, `GameFile` save guards and Config history are unchanged.
+- Never write inside `configs/games/` except through existing save paths. The report and guide live outside it.
+- Do not modify personal `configs/games/*.yaml` or `configs/shipped/*.yaml` content.
+- Application text stays impersonal; theme tokens only; Dark-mode UI tests only.
+- Do not generate the release ZIP locally (AGENTS.md); verify packaging by reading the script diff.
+
+## Steps
+- [ ] S1 Write `resources/agent-skill/dfsorter-game-config/SKILL.md` per Q6, plus `install_agent_guide`, `prepare_agent_guide` (wired next to `prepare_tip_configs` at `ui.py:1794`), `agent_guide_path`, and the `build-release.ps1` copy line. — check: new `tests/test_agent_guide.py`: (a) every `# example: complete game` block loads with `Registry` into a temp folder with no errors; (b) frontmatter parses as YAML with `name` and `description`; (c) `install_agent_guide` overwrites an edited target copy.
+- [ ] S2 `config_report.write_validation_report`; call it after startup load and in `reload_configs`. — check: new tests in `tests/test_config_report.py`: clean folder → `Result: no problems` and one `OK` line per file; one broken file → `Result: 1 problem` and `INVALID <name>: …`; empty folder → `ERROR` line.
+- [ ] S3 `config_watch` watcher, snapshot, debounce, clean auto-reload and dirty-draft notice with pending reload. — check: new offscreen tests in `tests/test_config_editor.py`: external edit adds a VALORANT weapon value → within 2 s `window.registry` resolves it and the Config list is unchanged in selection; a DFSorter Save does not cause a second reload (count `reload_configs` calls); with a dirty draft, an external edit leaves the draft text intact, shows the notice, and Discard then applies the reload.
+- [ ] S4 Split button and menu (Show game file in Explorer, Open agent guide, Copy agent prompt), theme rule. — check: tests: menu has the three actions; Show is disabled for a new unsaved game; Copy puts text containing the guide path, the folder path and `validation-report.txt` on the clipboard and shows "Agent prompt copied."; Explorer launch is monkeypatched, asserting the `/select,` argument.
+- [ ] S5 Specs: `specs/dfsorter-specs-clean.md` §17 (split button, prompt, watcher behavior, report) and the packaging paragraph (around line 42: `defaults/agent-skill`, `configs/agent-skill` overwritten at start, `configs/validation-report.txt`); `specs/ui-layout-guide.md` Config section (split button placement and styling). — check: diff review only.
+
+## Acceptance checks
+- [ ] `uv run pytest tests/test_agent_guide.py tests/test_config_report.py` → pass.
+- [ ] `uv run pytest tests/test_config_editor.py -k "external_edit or dirty_draft_external or own_save_no_reload or yaml_menu or agent_prompt"` → pass.
+- [ ] Manual, dev run (`uv run dfsorter`), Dark: open Config → VALORANT; in a text editor add `Spectre2` to weapon values and save → within about a second, the Fields tab shows it without pressing Reload, and `configs/validation-report.txt` reads `Result: no problems`. Make the file invalid (duplicate value) → the row shows Invalid configuration and the report lists `INVALID  VALORANT.yaml: …`. Restore the file afterwards.
+- [ ] Config bottom row, Dark, 1400×918: Open YAML folder split button aligned with Revert, same height and neutral styling as other secondary buttons, menu arrow visible, hover/pressed/focus states consistent with `specs/ui-layout-guide.md` buttons rule. Capture to `.scratch/YYYY-MM-DD-003/`.
+- [ ] Paste the copied prompt into an agent session with a request ("add Vandal alias 'vd' in VALORANT") → the agent edits `configs/games/VALORANT.yaml` and the report stays clean. Optional owner check; record the outcome in Execution notes.
+- [ ] `packaging/build-release.ps1` diff copies `resources/agent-skill` into `defaults/agent-skill` (read only; no local ZIP build).
+
+## Out of scope
+- Config editor table and helper-text work (P2).
+- A headless validation CLI, a JSON Schema, an MCP/named-pipe bridge to the running app.
+- Watching `configs/tips/` or settings files.
+- Installing the skill into any agent's skills folder automatically.
+
+## Execution notes
+
+## Review
