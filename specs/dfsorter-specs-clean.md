@@ -1093,24 +1093,31 @@ Edits remain drafts until Save. Validate the prospective YAML and registry on ev
 
 Saving from the structured editor keeps the current Config tab and selected field. After a successful save, the disabled Save button reads **Saved** with a green checkmark. Editing the draft, switching tabs or games, or leaving Config clears the confirmation.
 
-Fields exposes values and value aliases for both ordinary field types. The values row
-is labelled **Enum values** for enum fields and **Named values** for freeform fields.
-Freeform named values are optional shortcuts; arbitrary prefixed input remains accepted.
-Switching between these types retains the value and alias rows and their contents.
-An alias canonical value must match a listed value for both types. Invalid alias values
-and inference link source values, target fields, or target values are red and underlined
-in their respective cells, with an explanatory tooltip. Removing a canonical value
-leaves dependent aliases and links visible for correction; invalid references block Save.
-Duplicate values, prefix aliases, and value alias names are invalid case-insensitively;
-their cells show the same error styling and block Save.
+Fields uses a shared **Value | Aliases** grid labelled **Enum values** or **Named values**
+according to field type. Freeform accepts arbitrary prefixed input alongside optional
+named shortcuts. Switching field type retains the rows and their contents. Enter aliases
+for each value in its Aliases cell, separated by commas. Trim surrounding whitespace and
+ignore empty aliases. Structured saves split existing YAML aliases containing commas
+into separate aliases. YAML continues to store a values list and an alias-to-value map,
+rebuilt in row order and the order of aliases within each cell.
+An alias requires a Value on the same row. Duplicate values, prefix aliases, and value
+aliases are invalid case-insensitively. An alias also cannot duplicate a value. Invalid
+cells are red and underlined, with an explanatory tooltip. Errors in values, aliases,
+prefixes or inference link references block Save.
+Structured row tables display at least three rows of space and scroll above 12 rows.
+In multi-column tables, size the leading columns to their contents on load, allow manual
+resizing, and stretch the last column. Single-column tables stretch their column.
 Add row inserts below the selected cell's row, or appends when no cell is selected.
 Double-clicking empty table space appends a row. Both actions immediately focus and
-edit the new row's first cell. Remove row is available only while a cell is selected.
+edit the new row's first cell. Remove row is available while any cell is selected.
+Remove row and Delete remove every row containing a selected cell in one Config undo
+step. Delete inside an open cell editor keeps its text-editing behavior.
 Adding a row must immediately reveal the complete row vertically, both inside the table
 and in the enclosing Fields scroll area. Starting cell editing or typing into an active
 cell must likewise reveal its full row height on the first keystroke, including after
 manual scrolling. Preserve the active cell, typed text and normal editing/navigation.
-Dragging a cell reorders its entire row within that table, preserving all column values.
+Dragging a cell confines the selection to its row and reorders that row within the
+table, preserving all column values.
 Each table has a search field and previous/next match arrows after its row buttons on
 the same line. Search highlights every cell containing a case-insensitive substring
 without filtering rows; the arrows select matches in table order and wrap at the ends.
@@ -1118,15 +1125,21 @@ Clicking an
 already-selected cell or double-clicking an existing cell edits it; Tab commits the
 current cell and moves to the next cell. Enter on the last row adds a new row and
 opens its first cell for editing; Enter on earlier rows commits without adding a row.
-Only one cell across the editor tables is
-selected at a time. Clicking another table or outside the tables clears the previous
-selection; row action buttons retain the selection so Remove row can act on it.
-Fields shows a brief instruction for table entry.
+Multiple cells can be selected within one table. Clicking another table, empty table
+space or outside the tables clears the previous selection. Row action buttons retain
+selection. With no cell editor open, Ctrl+V pastes one line without tabs into the
+current cell if there is one. Otherwise it inserts rows below the selected row or
+appends them when nothing is selected. Split columns at tabs, ignore extra columns,
+and leave missing columns empty. A paste takes one Config undo step. Inside an open
+cell editor, Ctrl+V pastes text normally.
+Fields shows brief notes below each table and a **How matching works** button on the
+Type row for ordinary fields. It explains case-insensitive matching, stored spelling,
+prefixes and aliases, and the setting for lowercasing working titles and generated filenames.
 Table typing marks the configuration as changed immediately. Navigation includes the
 active cell's uncommitted text in the Save / Discard / Cancel prompt; Save captures it,
 Discard restores the loaded configuration, and Cancel retains the draft in Config.
 
-Removing a field or canonical enum value used by clips shows affected counts and requires confirmation. Stored clip metadata is retained, including values hidden by a removed field. Removing a field removes links targeting it. Removing a canonical value leaves dependent aliases and inference links in the draft for correction before Save. Config history is separate from clip history and restores editor drafts without writing YAML files.
+Removing a field or canonical enum value used by clips shows affected counts and requires confirmation. Stored clip metadata is retained, including values hidden by a removed field. Removing a field removes links targeting it. Removing a value row also removes its aliases. Dependent inference links remain visible and must be corrected before Save. Config history is separate from clip history and restores editor drafts without writing YAML files.
 
 ---
 

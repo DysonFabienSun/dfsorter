@@ -567,9 +567,14 @@ Title & review uses a single expanding field table with numbered drag grips, fie
 MAINLINE ONLY Editing uses a persistent secondary label explaining whether the game is unassigned or fieldless, alongside the description syntax guidance. The command background uses `component.commandMainline`: `#F0EAF8` in Light and `#30263F` in Dark, including valid drafts. Preserve the shared focus outline and incomplete/invalid/saved borders. Other command modes retain their existing colors. This mode applies equally to session and single-clip Editing.
 Config tables use consistent header typography regardless of column selection. Brief
 wrapping notes beneath tables use the shared secondary-text role to explain command syntax.
-Selection highlights only the current cell, with at most one table selection across
-the editor. Empty table space and clicks outside tables clear the selection; row
-action buttons retain it. Clicking a selected cell opens its editor. Double-clicking
+Give structured tables space for at least three rows and at most 12 rows before they
+scroll. Size leading columns to their contents on load with the header width as a
+minimum, then allow manual resizing. Stretch the final column. The Fields list starts
+at 180 px on its first show, has a 140 px minimum and can be resized with the splitter.
+Put the shared circle-help button at the right end of the Type row for ordinary fields.
+Selection can highlight multiple cells within one table at a time. Empty table space
+and clicks outside tables clear the selection. Row action buttons retain it. Clicking
+a selected cell opens its editor. Double-clicking
 empty table space adds a row and opens its first cell for editing. Adding a row or
 starting cell editing reveals the complete row height in both the table viewport and
 any enclosing scroll area. The first keystroke in an active editor restores that
