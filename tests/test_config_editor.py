@@ -328,6 +328,74 @@ def test_table_search_highlights_and_wraps_matches(editor_window):
     assert rows.matches() == []
 
 
+def open_weapon_field(window, filename="VALORANT.yaml"):
+    window.panel("Config")
+    editor = window.config_editor
+    editor.load_game(filename)
+    editor.tabs.setCurrentIndex(1)
+    editor.fields.setCurrentRow(next(
+        index for index in range(editor.fields.count()) if editor.fields.item(index).text() == "weapon"
+    ))
+    QApplication.processEvents()
+    return editor
+
+
+def test_paste_multiline_inserts_rows(editor_window):
+    from PySide6.QtTest import QTest
+
+    editor = open_weapon_field(editor_window)
+    table = editor.values.table
+    before = editor.values.raw_values()
+    table.setCurrentCell(1, 0)
+    table.setFocus()
+    QApplication.clipboard().setText("Practice Pistol\r\nPractice Rifle\r\n")
+    QTest.keyClick(table, Qt.Key.Key_V, Qt.KeyboardModifier.ControlModifier)
+    assert editor.values.raw_values() == before[:2] + [
+        [value] + [""] * (table.columnCount() - 1) for value in ("Practice Pistol", "Practice Rifle")
+    ] + before[2:]
+    editor.undo()
+    assert editor.values.raw_values() == before
+    assert editor.edit_history().pending() is None
+
+
+def test_paste_tab_separated_fills_columns(editor_window):
+    from PySide6.QtTest import QTest
+
+    rows = Rows(["Value", "Aliases"], lambda: None)
+    rows.set_values([["Rifle", "r"]])
+    table = rows.table
+    clipboard = QApplication.clipboard()
+    clipboard.setText("Sidearm\ts, side\textra\nShotgun\n")
+    QTest.keyClick(table, Qt.Key.Key_V, Qt.KeyboardModifier.ControlModifier)
+    assert rows.raw_values() == [["Rifle", "r"], ["Sidearm", "s, side"], ["Shotgun", ""]]
+    table.setCurrentCell(1, 1)
+    clipboard.setText("side")
+    QTest.keyClick(table, Qt.Key.Key_V, Qt.KeyboardModifier.ControlModifier)
+    assert rows.raw_values()[1] == ["Sidearm", "side"]
+
+
+@pytest.mark.parametrize("action", ["delete", "button"])
+def test_delete_removes_selected_rows_as_one_undo(editor_window, action):
+    from PySide6.QtCore import QItemSelectionModel
+    from PySide6.QtTest import QTest
+
+    editor = open_weapon_field(editor_window)
+    rows = editor.values
+    before = rows.raw_values()
+    rows.table.setCurrentCell(0, 0)
+    rows.table.selectionModel().select(rows.table.model().index(2, 0), QItemSelectionModel.SelectionFlag.Select)
+    rows.table.setFocus()
+    flags = Qt.KeyboardModifier.NoModifier
+    if action == "delete":
+        QTest.keyClick(rows.table, Qt.Key.Key_Delete, flags)
+    else:
+        QTest.mouseClick(rows.remove_button, Qt.MouseButton.LeftButton)
+    assert rows.raw_values() == [before[1], *before[3:]]
+    editor.undo()
+    assert rows.raw_values() == before
+    assert editor.edit_history().pending() is None
+
+
 def test_field_type_popup_shows_both_options_without_scrolling(editor_window):
     application = QApplication.instance()
     editor_window.panel("Config")

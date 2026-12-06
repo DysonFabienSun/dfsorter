@@ -4,8 +4,8 @@ import re
 from copy import deepcopy
 from types import SimpleNamespace
 
-from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer
-from PySide6.QtGui import QBrush, QColor, QFontMetrics, QIcon, QPalette
+from PySide6.QtCore import QEvent, QItemSelectionModel, QRect, QSize, Qt, QTimer
+from PySide6.QtGui import QBrush, QColor, QDrag, QFontMetrics, QIcon, QPalette
 from PySide6.QtWidgets import (
     QAbstractItemDelegate,
     QAbstractItemView,
@@ -267,6 +267,17 @@ class ConfigTable(QTableWidget):
         if self.state() == QAbstractItemView.State.EditingState:
             self.ensure_row_visible(self.currentIndex())
 
+    def startDrag(self, supported_actions):
+        item = self.currentItem()
+        if item is None:
+            return
+        selection = QItemSelectionModel.SelectionFlag
+        self.setCurrentItem(item, selection.ClearAndSelect | selection.Rows)
+        # dropEvent moves the row in place, so Qt must not remove source items after the drop.
+        drag = QDrag(self)
+        drag.setMimeData(self.mimeData(self.selectedItems()))
+        drag.exec(Qt.DropAction.MoveAction)
+
     def dropEvent(self, event):
         if event.source() is not self or self.currentRow() < 0:
             event.ignore()
@@ -372,7 +383,7 @@ class Rows(QWidget):
         header.setHighlightSections(False)
         self.table.verticalHeader().hide()
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
-        self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.setDragEnabled(True)
         self.table.setAcceptDrops(True)
         self.table.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
@@ -457,6 +468,18 @@ class Rows(QWidget):
         self.table.scrollToItem(self.table.item(row, column))
 
     def eventFilter(self, watched, event):
+        if (
+            watched is self.table
+            and event.type() == QEvent.Type.KeyPress
+            and self.table.isEnabled()
+            and self.table.state() != QAbstractItemView.State.EditingState
+        ):
+            if event.key() == Qt.Key.Key_Delete and event.modifiers() == Qt.KeyboardModifier.NoModifier:
+                self.remove()
+                return True
+            if event.key() == Qt.Key.Key_V and event.modifiers() == Qt.KeyboardModifier.ControlModifier:
+                self.paste(QApplication.clipboard().text())
+                return True
         if (
             watched is self.table
             and event.type() == QEvent.Type.KeyPress
@@ -560,8 +583,7 @@ class Rows(QWidget):
         begin_edit = not isinstance(values_row, (tuple, list))
         if begin_edit:
             values_row = []
-        selected = self.table.selectedItems() if begin_edit and not append else []
-        index = selected[0].row() + 1 if selected else self.table.rowCount()
+        index = self.insertion_row() if begin_edit and not append else self.table.rowCount()
         blocked = self.table.blockSignals(True)
         self.table.insertRow(index)
         self.set_row_items(index, values_row)
@@ -581,12 +603,38 @@ class Rows(QWidget):
             value = str(values[column]) if column < len(values) else ""
             self.table.setItem(row, column, QTableWidgetItem(value))
 
-    def remove(self):
+    def insertion_row(self):
         selected = self.table.selectedItems()
+        if not selected:
+            return self.table.rowCount()
+        current = self.table.currentItem()
+        return (current if current is not None and current.isSelected() else selected[0]).row() + 1
+
+    def paste(self, text):
+        lines = text.splitlines()
+        if not lines:
+            return
+        current = self.table.currentItem()
+        if len(lines) == 1 and "\t" not in lines[0] and current is not None:
+            current.setText(lines[0])
+            return
+        start = self.insertion_row()
+        blocked = self.table.blockSignals(True)
+        for index, line in enumerate(lines, start):
+            self.table.insertRow(index)
+            self.set_row_items(index, line.split("\t"))
+        self.table.blockSignals(blocked)
+        self.rows_changed()
+
+    def remove(self):
+        selected = {item.row() for item in self.table.selectedItems()}
         if selected:
-            self.table.removeRow(selected[0].row())
-            self.changed()
-            self.update_search()
+            blocked = self.table.blockSignals(True)
+            for index in sorted(selected, reverse=True):
+                self.table.removeRow(index)
+            self.table.blockSignals(blocked)
+            self.update_remove_button()
+            self.rows_changed()
 
 
 class ConfigEditor(QWidget):
