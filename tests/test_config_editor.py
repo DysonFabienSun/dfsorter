@@ -444,6 +444,25 @@ def test_reserved_field_details_explain_syntax_and_remain_read_only(editor_windo
         assert not editor.links.isVisible()
 
 
+def test_matching_help_explains_case_rules(editor_window, monkeypatch):
+    editor = open_weapon_field(editor_window)
+    messages = []
+    monkeypatch.setattr(QMessageBox, "information", lambda _parent, title, text: messages.append((title, text)))
+    assert editor.matching_help.accessibleName() == "How matching works"
+    for kind in ("enum", "freeform"):
+        editor.field_type.setCurrentText(kind)
+        assert editor.matching_help.isVisible() and editor.matching_help.isEnabled()
+        editor.matching_help.click()
+        title, text = messages[-1]
+        assert title == "How matching works"
+        assert text == editor.matching_help.toolTip()
+        assert "ignores case" in text
+        assert "Lowercase working titles and generated filenames" in text
+    for field in ("kill", "clutch"):
+        editor.fields.setCurrentItem(editor.fields.findItems(field, Qt.MatchFlag.MatchExactly)[0])
+        assert not editor.matching_help.isVisible()
+
+
 def test_inference_link_note_has_no_blank_row_below_it(editor_window):
     application = QApplication.instance()
     editor_window.panel("Config")
@@ -635,7 +654,7 @@ def test_table_selected_click_and_shared_selection(editor_window):
     assert len(editor.values.table.selectedItems()) == 1
     assert not editor.prefixes.table.selectedItems()
 
-    QTest.mouseClick(editor.table_edit_hint, Qt.MouseButton.LeftButton)
+    QTest.mouseClick(editor.multiple, Qt.MouseButton.LeftButton)
     assert all(not rows.table.selectedItems() and rows.table.currentRow() == -1
                for rows in editor.findChildren(Rows))
 

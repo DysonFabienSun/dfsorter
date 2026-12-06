@@ -40,11 +40,21 @@ from .config_store import GameFile, new_game_path, validate_candidate, yaml_pars
 from .field_presentation import FieldPresentation
 from .history import EditHistory
 from .theme import COLORS, font, role, symbol_text, title_styles
-from .widgets import heading, success_check_icon, tool
+from .widgets import heading, set_icon, success_check_icon, tool
 
 GAME_SUMMARY_ROLE = Qt.ItemDataRole.UserRole + 1
 GAME_SIZE_ROLE = Qt.ItemDataRole.UserRole + 2
 GAME_ADDITIONS_ROLE = Qt.ItemDataRole.UserRole + 3
+MATCHING_HELP_TITLE = "How matching works"
+MATCHING_HELP = (
+    "Matching ignores case: JETT, jett and Jett all match the value Jett.\n"
+    "Values are saved and shown with the spelling in this list.\n"
+    "Working titles and generated filenames are lowercased only when Settings → "
+    "Lowercase working titles and generated filenames is on.\n"
+    "The field name works as a prefix (weapon:vandal); prefix aliases add shorter forms.\n"
+    "Aliases are other spellings of a value; they cannot repeat a value, another alias, "
+    "a field name or a prefix."
+)
 
 
 def yaml_size_text(size):
@@ -440,9 +450,8 @@ class Rows(QWidget):
         self.table.model().rowsRemoved.connect(self.table.fit_height)
         header.geometriesChanged.connect(self.table.fit_height)
         self.table.setToolTip(
-            "Add row or double-click empty table space to start a new entry; "
-            "click a selected cell or double-click a cell to edit it. "
-            "Enter on the last row adds another row."
+            "Double-click or type to edit · Enter on the last row adds a row · "
+            "Ctrl+V pastes lines as rows · Delete removes selected rows"
         )
         self.table.viewport().installEventFilter(self)
         self.table.installEventFilter(self)
@@ -842,26 +851,27 @@ class ConfigEditor(QWidget):
         self.reserved_note.setWordWrap(True)
         role(self.reserved_note, "secondary")
         form.addRow("", self.reserved_note)
-        form.addRow("Type", self.field_type)
-        form.addRow("", self.multiple)
-        self.table_edit_hint = QLabel(
-            "Add row or double-click empty table space to start a new entry; "
-            "click a selected cell or double-click a cell to edit it. "
-            "Tab moves to the next cell; Enter on the last row adds another row. "
-            "Click outside the tables to clear the selection."
+        self.matching_help = tool(
+            "circle-help", MATCHING_HELP,
+            lambda: QMessageBox.information(self, MATCHING_HELP_TITLE, MATCHING_HELP),
         )
-        self.table_edit_hint.setWordWrap(True)
-        role(self.table_edit_hint, "secondary")
-        form.addRow("", self.table_edit_hint)
+        self.matching_help.setAccessibleName(MATCHING_HELP_TITLE)
+        set_icon(self.matching_help, "circle-help", "text_secondary")
+        self.type_row = QHBoxLayout()
+        self.type_row.addWidget(self.field_type, 1)
+        self.type_row.addWidget(self.matching_help)
+        type_label = QLabel("Type")
+        type_label.setBuddy(self.field_type)
+        form.addRow(type_label, self.type_row)
+        form.addRow("", self.multiple)
         self.prefixes = Rows(
             ["Input prefix"], self.mark_dirty,
-            hint="Field names already work as prefixes. Add abbreviations here, such as wpn for weapon.",
+            hint="The field name already works as a prefix. Add shorter prefixes, such as wpn.",
         )
         self.values = Rows(["Value", "Aliases"], self.mark_dirty)
         self.links = Rows(
             ["Source value", "Target field", "Target value"], self.mark_dirty,
-            hint="A source value can fill another field automatically. Use one link row per target value. "
-            "Repeated target fields build a multiple-value link; explicit or existing values take priority.",
+            hint="A source value fills another field when it is empty; explicit values take priority.",
         )
         form.addRow("Prefix aliases", self.prefixes)
         form.addRow("Enum values", self.values)
@@ -1483,12 +1493,12 @@ class ConfigEditor(QWidget):
                 "Its format and aliases cannot be edited."
             )
         self.field_form.setRowVisible(self.reserved_note, reserved)
-        self.field_form.setRowVisible(self.field_type, not reserved)
+        self.field_form.setRowVisible(self.type_row, not reserved)
         self.field_form.setRowVisible(self.multiple, not reserved)
-        self.field_form.setRowVisible(self.table_edit_hint, not reserved)
         self.field_type.setCurrentText(definition.get("type", "enum"))
         self.multiple.setChecked(bool(definition.get("multiple", False)))
         self.field_type.setEnabled(not reserved and bool(item))
+        self.matching_help.setEnabled(not reserved and bool(item))
         self.multiple.setEnabled(not reserved and bool(item))
         self.prefixes.setEnabled(not reserved and bool(item))
         self.values.setEnabled(not reserved and bool(item))
@@ -1520,18 +1530,9 @@ class ConfigEditor(QWidget):
         self.field_form.labelForField(self.values).setText(
             "Named values" if freeform else "Enum values"
         )
-        self.values.setToolTip(
-            "Optional named values accepted without a field prefix. "
-            "Other text remains accepted with a field prefix."
-            if freeform else "Canonical values accepted for this field."
-        )
         self.values.hint.setText(
-            "Optional shortcuts: Add mp5 to accept mp5 without a prefix. "
-            "Other weapons still accept weapon:othergun."
-            if freeform and self.field_key == "weapon" else
-            "Optional named values work without a prefix. Other text remains accepted with a prefix."
-            if freeform else
-            "List accepted values in their stored spelling. Commands accept these values without a prefix."
+            "Optional shortcuts accepted without a prefix. Any other text still works with the field prefix."
+            if freeform else "Accepted values, stored with this spelling. Aliases are extra spellings for the same value."
         )
         self.values.hint.show()
         self.field_form.setRowVisible(self.links, not reserved)
