@@ -14,8 +14,8 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QFormLayout,
-    QHeaderView,
     QHBoxLayout,
+    QHeaderView,
     QLabel,
     QLineEdit,
     QListWidget,
@@ -46,6 +46,10 @@ GAME_SUMMARY_ROLE = Qt.ItemDataRole.UserRole + 1
 GAME_SIZE_ROLE = Qt.ItemDataRole.UserRole + 2
 GAME_ADDITIONS_ROLE = Qt.ItemDataRole.UserRole + 3
 MATCHING_HELP_TITLE = "How matching works"
+EXTERNAL_CHANGE_NOTICE = (
+    "Game configuration files changed on disk. Reload applies them; "
+    "unsaved edits must be saved or discarded first."
+)
 MATCHING_HELP = (
     "Matching ignores case: JETT, jett and Jett all match the value Jett.\n"
     "Values are saved and shown with the spelling in this list.\n"
@@ -801,7 +805,7 @@ class ConfigEditor(QWidget):
         if self.files_loaded:
             self.refresh_named_value_rows()
         else:
-            self.refresh_files()
+            self.refresh_after_external_reload()
         self.game_search.setFocus()
         self.game_search.selectAll()
 
@@ -1013,7 +1017,10 @@ class ConfigEditor(QWidget):
             return
         name = self.source.path.name
         content = self.state_content(self.last_state)
+        was_dirty = self.dirty
         self.dirty = self.source.digest is None or content != self.state_content(self.saved_states[name])
+        if was_dirty and not self.dirty and self.window.external_game_configs_pending:
+            self.window.game_config_watcher.schedule()
         if self.source.digest is None:
             for index in range(self.games.count()):
                 item = self.games.item(index)
@@ -1221,6 +1228,10 @@ class ConfigEditor(QWidget):
         self.games.blockSignals(True)
         self.games.clear()
         for path in sorted(self.directory.glob("*.yaml"), key=lambda value: value.name.casefold()):
+            try:
+                size = path.stat().st_size
+            except FileNotFoundError:
+                continue
             errors = [error for error in self.window.registry.errors if error.startswith(path.name + ":")]
             game = None
             if not errors:
@@ -1234,7 +1245,7 @@ class ConfigEditor(QWidget):
                 f"{game.code} · {len(game.fields)} {'field' if len(game.fields) == 1 else 'fields'}"
                 if game else "Invalid configuration",
             )
-            item.setData(GAME_SIZE_ROLE, yaml_size_text(path.stat().st_size))
+            item.setData(GAME_SIZE_ROLE, yaml_size_text(size))
             item.setData(Qt.ItemDataRole.UserRole, path.name)
             self.set_named_value_row(item, game.name if game else None)
             self.games.addItem(item)
@@ -1248,10 +1259,30 @@ class ConfigEditor(QWidget):
             self.load_game(self.games.currentItem().data(Qt.ItemDataRole.UserRole))
         else:
             self.source = None
+            self.dirty = False
+            self.message("")
             self.tabs.setEnabled(False)
             self.save_button.setEnabled(False)
             self.revert_button.setEnabled(False)
         self.files_loaded = True
+
+    def refresh_after_external_reload(self):
+        selected = self.source.path.name if self.source and self.source.digest is not None else None
+        tab = self.tabs.currentIndex()
+        field_key = self.field_key
+        self.refresh_files(select=selected)
+        if self.source and self.source.path.name == selected and self.tabs.isTabEnabled(tab):
+            if field_key is not None:
+                fields = self.fields.findItems(field_key, Qt.MatchFlag.MatchExactly)
+                if fields:
+                    self.fields.setCurrentItem(fields[0])
+            self.tabs.setCurrentIndex(tab)
+
+    def show_external_change_notice(self, visible):
+        if visible:
+            self.message(EXTERNAL_CHANGE_NOTICE)
+        elif self.status.text() == EXTERNAL_CHANGE_NOTICE:
+            self.message("")
 
     def set_named_value_row(self, item, game_name):
         count = self.window.named_value_additions[game_name]
@@ -1782,16 +1813,24 @@ class ConfigEditor(QWidget):
             return
         filename = self.source.path.name
         self.histories[filename] = deepcopy(self.saved_histories.get(filename, EditHistory()))
-        if self.source.digest is None:
+        new_draft = self.source.digest is None
+        if new_draft:
             for states in (self.histories, self.saved_histories, self.initial_states, self.saved_states):
                 states.pop(filename, None)
+        self.dirty = False
+        if self.window.check_external_game_configs():
+            return
+        if new_draft:
             self.refresh_files()
         else:
             self.load_game(self.source.path.name)
 
     def reload(self):
+        registry = self.window.registry
         if not self.confirm_discard():
             return
+        if registry is not self.window.registry:
+            return  # Discard already picked up the external change.
         selected = self.source.path.name if self.source and self.source.digest is not None else None
         self.window.reload_configs()
         self.refresh_files(select=selected)

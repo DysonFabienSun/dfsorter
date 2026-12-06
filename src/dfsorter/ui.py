@@ -60,6 +60,7 @@ from .clip_library import ClipLibrary
 from .config import Registry
 from .config_editor import ConfigEditor
 from .config_report import write_validation_report
+from .config_watch import GameConfigWatcher, game_file_snapshot
 from .editing import AtomicEditState as AtomicEditState
 from .editing import EditingPage, editing_action
 from .editing import FieldReminder as FieldReminder
@@ -199,6 +200,7 @@ class Window(QMainWindow):
         self.close_requested = False
         self.deferred_close_requested = False
         self.root = Path(root)
+        self.external_game_configs_pending = False
         self.load_game_registry()
         self.tips = TipLibrary(self.root / "configs/tips")
         self.registry.errors.extend(self.tips.errors)
@@ -360,6 +362,8 @@ class Window(QMainWindow):
         self.splitter.addWidget(self.center_column)
         self.pages = {}
         self.build_pages()
+        self.game_config_watcher = GameConfigWatcher(self.root / "configs/games", self)
+        self.game_config_watcher.checked.connect(self.check_external_game_configs)
         self.playback_keys = PlaybackKeys(self)
         self.page_lifecycle = {
             "Browse": self.browse, "Editing": self.editing_page,
@@ -1673,8 +1677,31 @@ class Window(QMainWindow):
 
     def load_game_registry(self):
         directory = self.root / "configs/games"
+        # Changes made during loading must still differ from the loaded snapshot on the next check.
+        self.game_config_snapshot = game_file_snapshot(directory)
         self.registry = Registry(directory)
         write_validation_report(self.registry, directory, directory.parent / "validation-report.txt")
+        self.external_game_configs_pending = False
+
+    def check_external_game_configs(self, snapshot=None):
+        editor = self.config_editor
+        if snapshot is None:
+            snapshot = game_file_snapshot(editor.directory)
+        if snapshot == self.game_config_snapshot:
+            if self.external_game_configs_pending:
+                self.external_game_configs_pending = False
+                editor.show_external_change_notice(False)
+            return False
+        if editor.dirty:
+            self.external_game_configs_pending = True
+            editor.show_external_change_notice(True)
+            return False
+        self.reload_configs()
+        if self.current_panel == "Config":
+            editor.refresh_after_external_reload()
+        else:
+            editor.files_loaded = False
+        return True
 
     def reload_configs(self):
         return self.clip_actions.reload_configs()
@@ -1758,6 +1785,7 @@ class Window(QMainWindow):
             event.ignore()
             return
         self.cancel_pending_navigation()
+        self.game_config_watcher.timer.stop()
         self.atomic_edit = None
         if getattr(self, "settings_dialog", None) is not None:
             self.save_settings()

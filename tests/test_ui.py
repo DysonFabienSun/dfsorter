@@ -139,6 +139,23 @@ def test_named_value_registration_saves_without_submitting(registration_window, 
     assert "(+1 named value)" in item.toolTip()
 
 
+def test_external_config_reload_preserves_editing_command(registration_window, application):
+    from dfsorter.config_store import GameFile
+
+    window = registration_window
+    window.set_theme("dark", persist=False)
+    window.command.setText("wpn:m16a1 ")
+    window.command.setCursorPosition(4)
+    directory = window.root / "configs/games"
+    source = GameFile(directory / "Escape from Tarkov.yaml")
+    draft = source.draft()
+    draft["fields"]["weapon"].setdefault("values", []).append("Practice Rifle")
+    source.save(draft, directory)
+    assert wait_for(application, lambda: "practice rifle" in window.registry.game("Escape from Tarkov").values, 2)
+    assert window.command.text() == "wpn:m16a1 "
+    assert window.command.cursorPosition() == 4
+
+
 @pytest.mark.parametrize("text,cursor,offered", [
     ("wpn:m16a1", None, False),
     ("wpn:m16a1 ", None, True),

@@ -1,4 +1,5 @@
 import shutil
+import time
 from pathlib import Path
 
 import PySide6
@@ -15,7 +16,7 @@ from dfsorter.config_editor import (
     Rows,
     yaml_size_text,
 )
-from dfsorter.config_store import GameFile
+from dfsorter.config_store import GameFile, yaml_parser
 from dfsorter.parsing import parse_command
 from dfsorter.ui import ROOT, Window, style_application
 
@@ -331,13 +332,135 @@ def test_table_search_highlights_and_wraps_matches(editor_window):
 def open_weapon_field(window, filename="VALORANT.yaml"):
     window.panel("Config")
     editor = window.config_editor
-    editor.load_game(filename)
+    select_game(editor, filename)
     editor.tabs.setCurrentIndex(1)
     editor.fields.setCurrentRow(next(
         index for index in range(editor.fields.count()) if editor.fields.item(index).text() == "weapon"
     ))
     QApplication.processEvents()
     return editor
+
+
+def wait_for_config_change(predicate):
+    from PySide6.QtTest import QTest
+
+    deadline = time.monotonic() + 2
+    while not predicate():
+        assert time.monotonic() < deadline, "Game configuration did not update within two seconds"
+        QTest.qWait(20)
+
+
+def add_external_weapon(path, weapon, atomic=False):
+    config = GameFile(path)
+    draft = config.draft()
+    draft["fields"]["weapon"].setdefault("values", []).append(weapon)
+    if atomic:
+        config.save(draft, path.parent)
+    else:
+        with path.open("w", encoding="utf-8") as output:
+            yaml_parser().dump(draft, output)
+
+
+def test_external_edit_reloads_and_keeps_game_tab_and_field(editor_window):
+    window = editor_window
+    editor = open_weapon_field(window)
+    selected = editor.games.currentItem().data(Qt.ItemDataRole.UserRole)
+    report = window.root / "configs/validation-report.txt"
+    assert "Result: no problems" in report.read_text(encoding="utf-8")
+    path = editor.source.path
+    for weapon, atomic in (("Spectre2", True), ("Spectre3", False)):
+        add_external_weapon(path, weapon, atomic)
+        wait_for_config_change(lambda: weapon.casefold() in window.registry.game("VALORANT").values)
+        assert editor.games.currentItem().data(Qt.ItemDataRole.UserRole) == selected
+        assert editor.tabs.currentIndex() == 1
+        assert editor.field_key == "weapon"
+        assert [weapon, ""] in editor.values.values()
+
+
+def test_external_edit_adds_and_removes_games_while_config_is_hidden(editor_window):
+    window = editor_window
+    editor = open_weapon_field(window)
+    window.panel("Home")
+    target = editor.directory / "New Game.yaml"
+    target.write_text("name: New Game\ncode: NEW\nfields: {}\ndisplay_order: [mainline]\n", encoding="utf-8")
+    wait_for_config_change(lambda: window.registry.game("New Game") is not None)
+    window.panel("Config")
+    assert editor.games.findItems("New Game", Qt.MatchFlag.MatchExactly)
+    assert editor.field_key == "weapon"
+    assert editor.tabs.currentIndex() == 1
+    select_game(editor, target.name)
+    target.unlink()
+    wait_for_config_change(lambda: window.registry.game("New Game") is None)
+    assert not editor.games.findItems("New Game", Qt.MatchFlag.MatchExactly)
+    assert not editor.dirty
+
+
+def test_own_save_no_reload_from_watcher(editor_window, monkeypatch):
+    from PySide6.QtTest import QTest
+
+    window = editor_window
+    editor = open_weapon_field(window)
+    reload_configs = window.reload_configs
+    calls = []
+
+    def record_reload():
+        calls.append(None)
+        reload_configs()
+
+    monkeypatch.setattr(window, "reload_configs", record_reload)
+    editor.values.add(["Practice Rifle"])
+    assert editor.save(), editor.status.text()
+    assert len(calls) == 1
+    QTest.qWait(850)
+    assert len(calls) == 1
+    assert editor.save_button.text() == "Saved"
+
+
+@pytest.mark.parametrize("new_draft", [False, True])
+def test_dirty_draft_external_edit_waits_for_discard(editor_window, monkeypatch, new_draft):
+    window = editor_window
+    editor = open_weapon_field(window)
+    target = editor.source.path
+    if new_draft:
+        def create(dialog):
+            dialog.name.setText("Draft Game")
+            dialog.code.setText("DRFT")
+            return QDialog.DialogCode.Accepted
+
+        monkeypatch.setattr(NewGameDialog, "exec", create)
+        editor.new_game()
+    editor.example.setText("Unsaved command example")
+    previous_registry = window.registry
+    add_external_weapon(target, "Spectre2")
+    wait_for_config_change(lambda: window.external_game_configs_pending)
+    assert editor.example.text() == "Unsaved command example"
+    assert editor.status.text().startswith("Game configuration files changed on disk.")
+    assert window.registry is previous_registry
+    if not new_draft:
+        assert not editor.save()
+        assert "changed outside DFSorter" in editor.status.text()
+
+    monkeypatch.setattr(QMessageBox, "exec", lambda _dialog: QMessageBox.StandardButton.Discard)
+    assert editor.confirm_discard()
+    assert "spectre2" in window.registry.game("VALORANT").values
+    assert not window.external_game_configs_pending
+    assert not editor.dirty
+    assert editor.example.text() != "Unsaved command example"
+    assert not editor.games.findItems("Draft Game", Qt.MatchFlag.MatchExactly)
+
+
+def test_dirty_draft_external_edit_applies_when_another_game_is_saved(editor_window):
+    window = editor_window
+    editor = open_weapon_field(window, "Escape from Tarkov.yaml")
+    editor.example.setText("Saved command example")
+    add_external_weapon(editor.directory / "VALORANT.yaml", "Spectre2", atomic=True)
+    wait_for_config_change(lambda: window.external_game_configs_pending)
+    assert editor.save(), editor.status.text()
+    assert "spectre2" in window.registry.game("VALORANT").values
+    assert editor.example.text() == "Saved command example"
+    assert editor.tabs.currentIndex() == 1
+    assert editor.field_key == "weapon"
+    assert not window.external_game_configs_pending
 
 
 def test_paste_multiline_inserts_rows(editor_window):
