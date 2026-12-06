@@ -271,9 +271,8 @@ class ClipActions:
         except (ValueError, OSError) as error:
             window.error(error)
 
-    def reload_configs(self):
+    def refresh_after_config_reload(self):
         window = self.window
-        window.load_game_registry()
         window.refresh_references()
         window.refresh_library()
         if window.current_panel == "Editing" and window.current_id:

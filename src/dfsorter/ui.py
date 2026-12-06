@@ -1703,8 +1703,17 @@ class Window(QMainWindow):
             editor.files_loaded = False
         return True
 
-    def reload_configs(self):
-        return self.clip_actions.reload_configs()
+    def reload_configs(self, *, saved_source=None):
+        previous = self.game_config_snapshot
+        if saved_source is not None:
+            # A successful in-app write already belongs to this file's history.
+            previous = previous | {saved_source.path.name: saved_source.digest}
+        self.load_game_registry()
+        changed = {name for name, _ in previous.items() ^ self.game_config_snapshot.items()}
+        self.config_editor.reset_game_histories(changed)
+        self.clip_actions.refresh_after_config_reload()
+        if changed and self.current_panel == "Config":
+            self.update_history_controls()
 
     def reset_layout(self):
         self.showNormal()

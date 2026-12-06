@@ -1026,6 +1026,11 @@ class ConfigEditor(QWidget):
             return None
         return self.histories.setdefault(self.source.path.name, EditHistory())
 
+    def reset_game_histories(self, filenames):
+        for filename in filenames:
+            self.histories.pop(filename, None)
+            self.saved_histories.pop(filename, None)
+
     def break_history_group(self):
         history = self.edit_history()
         if history:
@@ -1839,10 +1844,8 @@ class ConfigEditor(QWidget):
                         return False
                 self.source.save(draft, self.directory)
             filename = self.source.path.name
-            history = self.edit_history()
-            operation = history.pending()
             self.dirty = False
-            self.window.reload_configs()
+            self.window.reload_configs(saved_source=self.source)
             self.refresh_files(select=filename)
             if tab != 3:
                 if field_key is not None:
@@ -1851,9 +1854,11 @@ class ConfigEditor(QWidget):
                         self.fields.setCurrentItem(items[0])
                 self.tabs.setCurrentIndex(tab)
                 self.last_state = self.history_state()
-            if operation:
-                operation.after = deepcopy(self.last_state)
-            self.saved_histories[filename] = deepcopy(history)
+            history = self.histories.get(filename)
+            if history is not None:
+                if operation := history.pending():
+                    operation.after = deepcopy(self.last_state)
+                self.saved_histories[filename] = deepcopy(history)
             self.save_button.setText("Saved")
             self.save_button.setIcon(success_check_icon(16))
             role(self.save_button, "completed")

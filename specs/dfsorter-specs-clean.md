@@ -1112,6 +1112,8 @@ game, tab and field where they are still available. Editing retains the current 
 text. A dirty Config draft, including a new game, defers the reload and shows a status
 notice. Saving a file that changed on disk is blocked. Once the draft is saved or
 discarded, apply outstanding disk changes, including changes to other game files.
+Applying an external change clears Config Undo and Redo for the affected files. Revert
+still restores the configuration first loaded in the current run as a draft.
 Each startup or reload replaces the UTF-8 report atomically. It lists the checked time,
 folder, result and `OK` or `INVALID` for each YAML file. Folder-wide problems appear as
 `ERROR`. The report and agent guide are outside the watched game folder.

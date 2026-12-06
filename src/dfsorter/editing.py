@@ -456,7 +456,7 @@ class EditingPage:
                 window.named_value_error = ""
                 window.named_value_additions[registration["game"]] += 1
                 window.config_editor.rebase_named_value(source.path.name, candidate)
-                window.reload_configs()
+                window.reload_configs(saved_source=source)
                 text = window.command.text()
                 cursor = window.command.cursorPosition()
                 start = candidate.start

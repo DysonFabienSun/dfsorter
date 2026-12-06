@@ -380,6 +380,45 @@ def test_external_edit_reloads_and_keeps_game_tab_and_field(editor_window):
         assert [weapon, ""] in editor.values.values()
 
 
+@pytest.mark.parametrize("reload_path", ["watcher", "manual", "hidden"])
+def test_external_edit_resets_only_changed_game_undo_history(editor_window, reload_path):
+    window = editor_window
+    editor = open_weapon_field(window, "Escape from Tarkov.yaml")
+    editor.example.setText("Other game's saved example")
+    assert editor.save(), editor.status.text()
+    editor = open_weapon_field(window)
+    initial_example = editor.example.text()
+    editor.example.setText("Saved VALORANT example")
+    assert editor.save(), editor.status.text()
+    editor.example.setText("Unsaved VALORANT example")
+    window.undo()
+    assert window.undo_button.isEnabled() and window.redo_button.isEnabled()
+    assert not editor.dirty
+
+    if reload_path == "hidden":
+        window.panel("Home")
+    add_external_weapon(editor.source.path, "AgentRifle", atomic=True)
+    if reload_path == "manual":
+        editor.reload()
+    wait_for_config_change(lambda: "agentrifle" in window.registry.game("VALORANT").values)
+    if reload_path == "hidden":
+        window.panel("Config")
+
+    assert not window.undo_button.isEnabled()
+    assert not window.redo_button.isEnabled()
+    window.undo()
+    assert not editor.dirty
+    assert "AgentRifle" in editor.collect()["fields"]["weapon"]["values"]
+    editor.revert()
+    editor.revert()
+    assert editor.example.text() == initial_example
+    window.undo()
+    assert not editor.dirty
+    assert "AgentRifle" in editor.collect()["fields"]["weapon"]["values"]
+    select_game(editor, "Escape from Tarkov.yaml")
+    assert window.undo_button.isEnabled()
+
+
 def test_external_edit_adds_and_removes_games_while_config_is_hidden(editor_window):
     window = editor_window
     editor = open_weapon_field(window)
@@ -406,9 +445,9 @@ def test_own_save_no_reload_from_watcher(editor_window, monkeypatch):
     reload_configs = window.reload_configs
     calls = []
 
-    def record_reload():
+    def record_reload(**kwargs):
         calls.append(None)
-        reload_configs()
+        reload_configs(**kwargs)
 
     monkeypatch.setattr(window, "reload_configs", record_reload)
     editor.values.add(["Practice Rifle"])
@@ -454,7 +493,11 @@ def test_dirty_draft_external_edit_waits_for_discard(editor_window, monkeypatch,
 
 def test_dirty_draft_external_edit_applies_when_another_game_is_saved(editor_window):
     window = editor_window
-    editor = open_weapon_field(window, "Escape from Tarkov.yaml")
+    editor = open_weapon_field(window)
+    editor.example.setText("Saved VALORANT example")
+    assert editor.save(), editor.status.text()
+    assert window.undo_button.isEnabled()
+    open_weapon_field(window, "Escape from Tarkov.yaml")
     editor.example.setText("Saved command example")
     add_external_weapon(editor.directory / "VALORANT.yaml", "Spectre2", atomic=True)
     wait_for_config_change(lambda: window.external_game_configs_pending)
@@ -464,6 +507,9 @@ def test_dirty_draft_external_edit_applies_when_another_game_is_saved(editor_win
     assert editor.tabs.currentIndex() == 1
     assert editor.field_key == "weapon"
     assert not window.external_game_configs_pending
+    assert window.undo_button.isEnabled()
+    select_game(editor, "VALORANT.yaml")
+    assert not window.undo_button.isEnabled()
 
 
 def test_yaml_menu_opens_folder_guide_and_selected_file(editor_window, monkeypatch):
