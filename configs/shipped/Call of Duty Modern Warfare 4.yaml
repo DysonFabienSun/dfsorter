@@ -16,7 +16,7 @@ fields:
       Kill Block, 'Kill Block: Crash', Imjin Farmlands, Wolves Stadium, Forest, Cafe, Library, NYC, Smuggler,
       Zodiac, Hajin, X01]
     aliases: {transit213: Transit 213, transit: Transit 213, imjin: Imjin Farmlands,
-      Imjin Farmland: Imjin Farmlands, wolves: Wolves Stadium}
+      Imjin Farmland: Imjin Farmlands, wolves: Wolves Stadium, shoothouse: Shoot House}
     links:
       Cachette: {gamemode: Multiplayer}
       Coal: {gamemode: Multiplayer}
@@ -62,6 +62,9 @@ fields:
       ppsh: PPSh-41, nyx: X-58Nyx, striga: Wz.55Striga, rezi: Rezi12, finn: FiNNLMG, mar9: MAR-9,
       oris: Oris8.6, vulcan: KG-7Vulcan, signal: Signal.50, krait: KraitP68, gs: .50GS,
       sang: Sang9mm, knife: CombatKnife,
+      squall: Cronen Squall, osprey: Cronen Osprey, vel46: VEL 46, mp7: VEL 46, csg35: CSG-35,
+      jak12: JAK 12, apoc338: APOC-338, mosin: Mosin-Nagant, astaroth: Astaroth .57,
+      mojave: Mojave .357, rpg: RPG-8, rpg8: RPG-8, javelin: JOKR, pm40: PM-40 Anvil, axe: ZLR Talonhawk,
       Han 86: Han86, Hyeon Burst: HyeonBurst, Kastov 762: Kastov762, Patriot XMR: PatriotXMR,
       ISO Nightshade: ISONightshade, X-58 Nyx: X-58Nyx, Wz.55 Striga: Wz.55Striga, Rezi 12: Rezi12,
       Finn LMG: FiNNLMG, Type 73: Type73, Oris 8.6: Oris8.6, KG-7 Vulcan: KG-7Vulcan,
@@ -71,9 +74,9 @@ fields:
     type: enum
     multiple: true
     prefixes: [ks]
-    values: [UAV, Bomb Glider, Care Package, Impact Warhead, Artillery Beacon, Crossfire, Combat Drone,
-      Counter UAV, Wheelson, Missile Salvo, Railgun Sentry, Attack Helicopter, Deathstalker, Advanced UAV,
-      Argonaut, Gunship, Air Lockdown, Tactical Nuke]
+    values: [Bomb Glider, Care Package, Impact Warhead, Artillery Beacon, Crossfire, Combat Drone,
+      Wheelson, Missile Salvo, Railgun Sentry, Attack Helicopter, Deathstalker, Argonaut, Gunship, Air Lockdown,
+      Tactical Nuke]
     aliases: {glider: Bomb Glider, warhead: Impact Warhead, artillery: Artillery Beacon, drone: Combat Drone,
       salvo: Missile Salvo, heli: Attack Helicopter, nuke: Tactical Nuke}
 display_order: [kill, gamemode, map, weapon, killstreak, mainline]
