@@ -5,7 +5,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | ID | Plan | Status | Updated | Note |
 |---|---|---|---|---|
 | P1 | [Split the main Window class](001-window-split.md) | done | 2026-12-06 | R1 pass, owner accepted; Window at 1,591 lines with the compatibility facade intact |
-| P2 | [Renovate the Config editor tables and helper text](002-config-editor-renovation.md) | ready | 2026-12-06 | Auto-height tables, Value \| Aliases grid, paste/Delete, matching help |
+| P2 | [Renovate the Config editor tables and helper text](002-config-editor-renovation.md) | in progress | 2026-12-06 | Auto-height tables, Value \| Aliases grid, paste/Delete, matching help |
 | P3 | [Let agents update game configs](003-agent-config-updates.md) | ready | 2026-12-06 | Shipped agent skill, copy-prompt menu, file watcher, validation report; independent of P2 |
 
 ## Ideas

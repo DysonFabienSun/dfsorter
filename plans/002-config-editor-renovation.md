@@ -1,7 +1,7 @@
 # P2 — Renovate the Config editor tables and helper text
 <!-- File plans/002-config-editor-renovation.md; ID P2. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: in progress
 Base: 74867e2
 Created: 2026-12-06 · Approved: 2026-12-06
 > **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
@@ -82,5 +82,9 @@ Verified at Base `74867e2`. Evidence screenshots (Dark, 1400×918, VALORANT): `.
 - Splitting `config_editor.py` (track separately if it grows past about 1,900 lines).
 
 ## Execution notes
+
+Baseline: `a9ad690`, 2026-12-06. Application code matches `74867e2`. The eight existing active-row, Enter, row-action and search cases passed. `test_config_sidebar_uses_continuous_surfaces[dark]` reproduced the known baseline failure at the sidebar color assertion.
+
+S3 clarification: The existing YAML loader accepts alias keys containing commas. The owner approved splitting these into separate aliases on structured save, subject to normal validation.
 
 ## Review

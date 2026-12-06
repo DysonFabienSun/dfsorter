@@ -68,6 +68,48 @@ def editor_window(tmp_path, close_window):
     close_window(window, application)
 
 
+@pytest.mark.parametrize("count,visible", [(0, 3), (3, 3), (8, 8), (20, 12)])
+def test_rows_height_tracks_row_count(editor_window, count, visible):
+    rows = Rows(["Value"], lambda: None)
+    rows.show()
+    try:
+        rows.set_values([[f"value-{index}"] for index in range(count)])
+        QApplication.processEvents()
+        table = rows.table
+        assert table.viewport().height() == visible * table.verticalHeader().defaultSectionSize()
+        assert table.verticalScrollBar().isVisible() == (count > visible)
+        if count == 3:
+            table.setCurrentCell(1, 0)
+            rows.add()
+            QApplication.processEvents()
+            assert table.viewport().height() == 4 * table.verticalHeader().defaultSectionSize()
+            rows.remove()
+            QApplication.processEvents()
+            assert table.viewport().height() == 3 * table.verticalHeader().defaultSectionSize()
+    finally:
+        rows.close()
+
+
+def test_alias_columns_fit_content(editor_window):
+    rows = Rows(["Alias", "Canonical value"], lambda: None)
+    table = rows.table
+    header = table.horizontalHeader()
+    rows.resize(500, 150)
+    rows.show()
+    try:
+        rows.set_values([["x", "Target"]])
+        QApplication.processEvents()
+        short_width = table.columnWidth(0)
+        assert short_width >= header.sectionSizeHint(0)
+        rows.set_values([["a substantially longer alias", "Target"]])
+        QApplication.processEvents()
+        assert table.columnWidth(0) > short_width
+        assert table.columnWidth(0) >= table.sizeHintForColumn(0)
+        assert table.columnWidth(1) == table.viewport().width() - table.columnWidth(0)
+    finally:
+        rows.close()
+
+
 @pytest.mark.parametrize("start", ["add", "type", "resume"])
 def test_active_table_row_is_visible_in_table_and_fields_scroll_area(editor_window, start):
     from PySide6.QtTest import QTest

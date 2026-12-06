@@ -4,7 +4,7 @@ import re
 from copy import deepcopy
 from types import SimpleNamespace
 
-from PySide6.QtCore import QEvent, QRect, QSize, Qt
+from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer
 from PySide6.QtGui import QBrush, QColor, QFontMetrics, QIcon, QPalette
 from PySide6.QtWidgets import (
     QAbstractItemDelegate,
@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QFormLayout,
+    QHeaderView,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -227,6 +228,19 @@ class ConfigTable(QTableWidget):
         self.changed = changed
         self.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
 
+    def fit_height(self):
+        visible_rows = min(self.rowCount(), 12)
+        rows_height = sum(self.rowHeight(row) for row in range(visible_rows))
+        rows_height += max(0, 3 - visible_rows) * self.verticalHeader().defaultSectionSize()
+        header_height = self.horizontalHeader().sizeHint().height()
+        self.setFixedHeight(rows_height + header_height + 2 * self.frameWidth())
+
+    def fit_columns(self):
+        header = self.horizontalHeader()
+        for column in range(self.columnCount() - 1):
+            self.resizeColumnToContents(column)
+            header.resizeSection(column, max(header.sectionSize(column), header.sectionSizeHint(column)))
+
     def ensure_row_visible(self, index):
         if not index.isValid():
             return
@@ -245,7 +259,13 @@ class ConfigTable(QTableWidget):
         started = super().edit(index, trigger, event)
         if started:
             self.ensure_row_visible(index)
+            # Table growth and editor focus can adjust the enclosing scroll area again.
+            QTimer.singleShot(0, self, self.reveal_active_editor)
         return started
+
+    def reveal_active_editor(self):
+        if self.state() == QAbstractItemView.State.EditingState:
+            self.ensure_row_visible(self.currentIndex())
 
     def dropEvent(self, event):
         if event.source() is not self or self.currentRow() < 0:
@@ -346,8 +366,10 @@ class Rows(QWidget):
             TableEditDelegate(changed, self.add, lambda: self.search.text(), self.table)
         )
         self.table.setHorizontalHeaderLabels(headings)
-        self.table.horizontalHeader().setStretchLastSection(True)
-        self.table.horizontalHeader().setHighlightSections(False)
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        header.setStretchLastSection(True)
+        header.setHighlightSections(False)
         self.table.verticalHeader().hide()
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
@@ -362,7 +384,11 @@ class Rows(QWidget):
             | QAbstractItemView.EditTrigger.EditKeyPressed
             | QAbstractItemView.EditTrigger.AnyKeyPressed
         )
-        self.table.setFixedHeight(128)
+        self.table.fit_height()
+        self.table.fit_columns()
+        self.table.model().rowsInserted.connect(self.table.fit_height)
+        self.table.model().rowsRemoved.connect(self.table.fit_height)
+        header.geometriesChanged.connect(self.table.fit_height)
         self.table.setToolTip(
             "Add row or double-click empty table space to start a new entry; "
             "click a selected cell or double-click a cell to edit it. "
@@ -513,12 +539,14 @@ class Rows(QWidget):
         return result
 
     def set_values(self, values):
-        self.table.blockSignals(True)
-        self.table.setRowCount(0)
-        for values_row in values:
-            self.add(values_row)
-        self.table.blockSignals(False)
+        blocked = self.table.blockSignals(True)
+        self.table.setRowCount(len(values))
+        for row, values_row in enumerate(values):
+            self.set_row_items(row, values_row)
+        self.table.fit_columns()
+        self.table.blockSignals(blocked)
         self.clear_selection()
+        self.changed()
         self.update_search()
 
     def clear_selection(self):
@@ -536,12 +564,7 @@ class Rows(QWidget):
         index = selected[0].row() + 1 if selected else self.table.rowCount()
         blocked = self.table.blockSignals(True)
         self.table.insertRow(index)
-        for column in range(self.table.columnCount()):
-            self.table.setItem(
-                index,
-                column,
-                QTableWidgetItem(str(values_row[column]) if column < len(values_row) else ""),
-            )
+        self.set_row_items(index, values_row)
         if begin_edit:
             self.table.setCurrentCell(index, 0)
         self.table.blockSignals(blocked)
@@ -552,6 +575,11 @@ class Rows(QWidget):
         if begin_edit:
             self.table.setFocus()
             self.table.editItem(self.table.item(index, 0))
+
+    def set_row_items(self, row, values):
+        for column in range(self.table.columnCount()):
+            value = str(values[column]) if column < len(values) else ""
+            self.table.setItem(row, column, QTableWidgetItem(value))
 
     def remove(self):
         selected = self.table.selectedItems()
@@ -700,7 +728,9 @@ class ConfigEditor(QWidget):
     def build_fields(self):
         page = QWidget()
         outer = QVBoxLayout(page)
-        split = QSplitter()
+        split = self.fields_split = QSplitter()
+        split.installEventFilter(self)
+        self.fields_split_sized = False
         self.fields = QListWidget()
         self.fields.currentItemChanged.connect(self.select_field)
         left = QWidget()
@@ -709,6 +739,7 @@ class ConfigEditor(QWidget):
         left_layout.addWidget(self.fields, 1)
         self.remove_field_button = action("Remove field", self.remove_field)
         left_layout.addLayout(row(action("Add field", self.add_field), self.remove_field_button))
+        left.setMinimumWidth(140)
         split.addWidget(left)
         detail = QWidget()
         form = QFormLayout(detail)
@@ -758,6 +789,7 @@ class ConfigEditor(QWidget):
         scroll.setWidgetResizable(True)
         scroll.setWidget(detail)
         split.addWidget(scroll)
+        split.setStretchFactor(0, 0)
         split.setStretchFactor(1, 1)
         outer.addWidget(split)
         self.tabs.addTab(page, "Fields")
@@ -1059,6 +1091,9 @@ class ConfigEditor(QWidget):
                 rows.clear_selection()
 
     def eventFilter(self, watched, event):
+        if event.type() == QEvent.Type.Show and watched is self.fields_split and not self.fields_split_sized:
+            self.fields_split_sized = True
+            watched.setSizes([180, watched.width() - watched.handleWidth() - 180])
         if (
             self.isVisible()
             and event.type() == QEvent.Type.MouseButtonPress
