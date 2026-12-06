@@ -1,7 +1,7 @@
 # P3 — Let agents update game configs alongside the in-app editor
 <!-- File plans/003-agent-config-updates.md; ID P3. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 74867e2
 Created: 2026-12-06 · Approved: 2026-12-06
 > **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
@@ -77,15 +77,15 @@ Verified at Base `74867e2`.
 - [x] S2 `config_report.write_validation_report`; call it after startup load and in `reload_configs`. — check: new tests in `tests/test_config_report.py`: clean folder → `Result: no problems` and one `OK` line per file; one broken file → `Result: 1 problem` and `INVALID <name>: …`; empty folder → `ERROR` line.
 - [x] S3 `config_watch` watcher, snapshot, debounce, clean auto-reload and dirty-draft notice with pending reload. — check: new offscreen tests in `tests/test_config_editor.py`: external edit adds a VALORANT weapon value → within 2 s `window.registry` resolves it and the Config list is unchanged in selection; a DFSorter Save does not cause a second reload (count `reload_configs` calls); with a dirty draft, an external edit leaves the draft text intact, shows the notice, and Discard then applies the reload.
 - [x] S4 Split button and menu (Show game file in Explorer, Open agent guide, Copy agent prompt), theme rule. — check: tests: menu has the three actions; Show is disabled for a new unsaved game; Copy puts text containing the guide path, the folder path and `validation-report.txt` on the clipboard and shows "Agent prompt copied."; Explorer launch is monkeypatched, asserting the `/select,` argument.
-- [ ] S5 Specs: `specs/dfsorter-specs-clean.md` §17 (split button, prompt, watcher behavior, report) and the packaging paragraph (around line 42: `defaults/agent-skill`, `configs/agent-skill` overwritten at start, `configs/validation-report.txt`); `specs/ui-layout-guide.md` Config section (split button placement and styling). — check: diff review only.
+- [x] S5 Specs: `specs/dfsorter-specs-clean.md` §17 (split button, prompt, watcher behavior, report) and the packaging paragraph (around line 42: `defaults/agent-skill`, `configs/agent-skill` overwritten at start, `configs/validation-report.txt`); `specs/ui-layout-guide.md` Config section (split button placement and styling). — check: diff review only.
 
 ## Acceptance checks
-- [ ] `uv run pytest tests/test_agent_guide.py tests/test_config_report.py` → pass.
-- [ ] `uv run pytest tests/test_config_editor.py -k "external_edit or dirty_draft_external or own_save_no_reload or yaml_menu or agent_prompt"` → pass.
-- [ ] Manual, dev run (`uv run dfsorter`), Dark: open Config → VALORANT; in a text editor add `Spectre2` to weapon values and save → within about a second, the Fields tab shows it without pressing Reload, and `configs/validation-report.txt` reads `Result: no problems`. Make the file invalid (duplicate value) → the row shows Invalid configuration and the report lists `INVALID  VALORANT.yaml: …`. Restore the file afterwards.
-- [ ] Config bottom row, Dark, 1400×918: Open YAML folder split button aligned with Revert, same height and neutral styling as other secondary buttons, menu arrow visible, hover/pressed/focus states consistent with `specs/ui-layout-guide.md` buttons rule. Capture to `.scratch/YYYY-MM-DD-003/`.
+- [x] `uv run pytest tests/test_agent_guide.py tests/test_config_report.py` → pass.
+- [x] `uv run pytest tests/test_config_editor.py -k "external_edit or dirty_draft_external or own_save_no_reload or yaml_menu or agent_prompt"` → pass.
+- [x] Manual, dev run (`uv run dfsorter`), Dark: open Config → VALORANT; in a text editor add `Spectre2` to weapon values and save → within about a second, the Fields tab shows it without pressing Reload, and `configs/validation-report.txt` reads `Result: no problems`. Make the file invalid (duplicate value) → the row shows Invalid configuration and the report lists `INVALID  VALORANT.yaml: …`. Restore the file afterwards.
+- [x] Config bottom row, Dark, 1400×918: Open YAML folder split button aligned with Revert, same height and neutral styling as other secondary buttons, menu arrow visible, hover/pressed/focus states consistent with `specs/ui-layout-guide.md` buttons rule. Capture to `.scratch/YYYY-MM-DD-003/`.
 - [ ] Paste the copied prompt into an agent session with a request ("add Vandal alias 'vd' in VALORANT") → the agent edits `configs/games/VALORANT.yaml` and the report stays clean. Optional owner check; record the outcome in Execution notes.
-- [ ] `packaging/build-release.ps1` diff copies `resources/agent-skill` into `defaults/agent-skill` (read only; no local ZIP build).
+- [x] `packaging/build-release.ps1` diff copies `resources/agent-skill` into `defaults/agent-skill` (read only; no local ZIP build).
 
 ## Out of scope
 - Config editor table and helper-text work (P2).
@@ -101,5 +101,14 @@ Baseline: `add886a`, 2026-12-06. P2 is in review and its merged Config grid is p
 - S2 `a073fbd`. Clean, invalid and empty reports passed, together with Config's save/selection test (4 cases). Ruff passed on the affected Python files.
 - S3 `b9b1516`. External replacement and subsequent in-place edit, added/deleted YAML, single reload on Save, deferred drafts, stale-save protection, discard history and Editing command retention passed (9 cases). Saving a draft for another game applied the pending external edit in the same reload (1 case). Ruff passed.
 - S4 `3d49b65`. Menu actions, paths, disabled states and prompt confirmation passed (2 cases). Native Dark checks confirmed aligned heights, arrow, menu, hover, pressed and focus states.
+- S5 `006d5e0`. Reviewed the storage, Config behavior and layout changes. `git diff --check a9ad690 HEAD` passed.
+
+Acceptance: The guide/report command passed (6 cases), and the Config acceptance selection passed (8 cases). Ruff passed on all changed Python files. Reviewed the packaging copy in `git diff add886a HEAD -- packaging/build-release.ps1`.
+
+The native check ran as `uv run python .scratch/2026-12-06-003/verify.py`. It launched the development window in Dark mode at 1400×918 with an isolated copy of shipped configs. It wrote the valid and duplicate values directly to the fixture YAML, captured the menu states, and restored the original fixture. Both reloads and the restored clean report passed. The optional owner check using a separate agent session remains open.
+
+Evidence: `.scratch/2026-12-06-003/split-button.png`, `.scratch/2026-12-06-003/split-button-focus.png`, `.scratch/2026-12-06-003/split-button-menu.png`.
+
+Summary: The portable release includes the game-config guide. Config offers the guide, a copyable agent prompt and an Explorer shortcut. Game YAML reloads after external changes, defers while a draft is dirty and writes a validation report on startup and reload. Personal and shipped game files were untouched.
 
 ## Review
