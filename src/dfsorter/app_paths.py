@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import logging
 import shutil
 import sys
 from pathlib import Path
@@ -19,6 +20,7 @@ def root() -> Path:
 
 
 ROOT = root()
+AGENT_GUIDE = Path("dfsorter-game-config/SKILL.md")
 
 
 def tool(name: str) -> str | None:
@@ -26,6 +28,24 @@ def tool(name: str) -> str | None:
     if getattr(sys, "frozen", False) and bundled.is_file():
         return str(bundled)
     return shutil.which(name)
+
+
+def agent_guide_path() -> Path:
+    base = "configs" if getattr(sys, "frozen", False) else "resources"
+    return ROOT / base / "agent-skill" / AGENT_GUIDE
+
+
+def install_agent_guide(source: Path, target: Path) -> None:
+    shutil.copytree(source, target, dirs_exist_ok=True)
+
+
+def prepare_agent_guide() -> None:
+    if not getattr(sys, "frozen", False):
+        return
+    try:
+        install_agent_guide(ROOT / "defaults/agent-skill", ROOT / "configs/agent-skill")
+    except OSError as error:
+        logging.warning("Could not install the game configuration agent guide: %s", error)
 
 
 def _sha256(path: Path) -> str:

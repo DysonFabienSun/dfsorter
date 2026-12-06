@@ -52,7 +52,7 @@ from PySide6.QtWidgets import (
 )
 
 from .activities import Activities
-from .app_paths import ROOT, prepare_game_configs, prepare_tip_configs
+from .app_paths import ROOT, prepare_agent_guide, prepare_game_configs, prepare_tip_configs
 from .browse import BrowsePage
 from .catalogue import Catalogue
 from .clip_actions import ClipActions
@@ -1790,8 +1790,6 @@ def main():
     instance_lock.setStaleLockTime(0)
     if not instance_lock.tryLock(0):
         return 0
-    config_notices = prepare_game_configs()
-    prepare_tip_configs()
     logging.basicConfig(
         level=logging.INFO,
         handlers=[
@@ -1800,6 +1798,9 @@ def main():
             )
         ],
     )
+    config_notices = prepare_game_configs()
+    prepare_tip_configs()
+    prepare_agent_guide()
     QCoreApplication.addLibraryPath(str(Path(PySide6.__file__).parent / "plugins"))
     if sys.platform == "win32":
         import ctypes

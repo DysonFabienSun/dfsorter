@@ -1,7 +1,7 @@
 # P3 — Let agents update game configs alongside the in-app editor
 <!-- File plans/003-agent-config-updates.md; ID P3. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: in progress
 Base: 74867e2
 Created: 2026-12-06 · Approved: 2026-12-06
 > **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
@@ -94,5 +94,7 @@ Verified at Base `74867e2`.
 - Installing the skill into any agent's skills folder automatically.
 
 ## Execution notes
+
+Baseline: `add886a`, 2026-12-06. P2 is in review and its merged Config grid is present. The planned paths for loading games, opening the YAML folder and packaging still apply. Existing stale-save protection and Config save selection checks passed (2 cases).
 
 ## Review
