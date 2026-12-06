@@ -41,6 +41,11 @@ Only one DFSorter process may run from a given application directory. Acquire a 
 
 Windows distribution uses a portable release ZIP. The extracted directory contains the executable, bundled playback and media tools, resources, default game definitions, active `configs/games/`, `data/`, `cache/`, and update backups. A packaged copy requires no separately installed Python, Git, FFmpeg, or 7-Zip. Updates preserve `data/`, `configs/`, and `cache/`. At startup, game definitions merge against the previous shipped defaults kept in `data/default-games/`. Distinct local and incoming changes are combined; when both change the same setting, the local value is kept and a conflict is reported. An older install without previous default files preserves edited definitions on its first update and offers incoming copies under `configs/default-updates/`. Skipped conflicts appear in a startup dialog and in `configs/default-updates/merge-conflicts.txt`.
 
+The ZIP includes the game configuration agent guide in `defaults/agent-skill/`. Each
+portable startup copies it into `configs/agent-skill/` and overwrites the installed
+guide. The source checkout opens the guide from `resources/agent-skill/`. Startup and
+each game configuration reload write the current results to `configs/validation-report.txt`.
+
 Native build inputs (libmpv and FFmpeg) are retained as checksum-pinned assets in a dedicated DFSorter GitHub dependency release, with versions, required file hashes, licences and provenance recorded in `packaging/dependencies.json`. Setup and release CI share the verified downloader/cache and do not depend on upstream daily archives, live licence downloads or earlier application ZIPs. Keep binaries outside ordinary Git history. Dependency releases use non-application tags, are prereleases and are excluded from latest-release selection so they cannot appear as application updates. Retain old dependency assets unchanged for older source tags. Fresh builds still need GitHub and existing Python/package sources; this does not promise fully offline builds. No application runtime behavior or native library version changes are implied.
 
 
@@ -1092,6 +1097,24 @@ The Save/Discard/Cancel prompt on leaving Config, switching configurations, or e
 Edits remain drafts until Save. Validate the prospective YAML and registry on every edit, including raw-YAML repair. Invalid drafts disable Save and show a red diagnostic left of Save. Leaving a dirty draft offers Save, Discard or Cancel; when invalid, Save is disabled and the dialog shows the diagnostic while Discard and Cancel remain available. Discard restores the latest saved configuration and drops the unsaved history branch while retaining saved history. Save validates the prospective registry before atomically replacing the YAML file, preserves comments and unrecognized keys where possible, reloads configurations and refreshes affected views. A file changed outside DFSorter cannot be overwritten from a stale draft. Invalid files open in a raw-YAML repair view; a valid repair returns to structured editing.
 
 Saving from the structured editor keeps the current Config tab and selected field. After a successful save, the disabled Save button reads **Saved** with a green checkmark. Editing the draft, switching tabs or games, or leaving Config clears the confirmation.
+
+**Open YAML folder** opens `configs/games/`. Its split menu offers **Show game file in
+Explorer**, **Open agent guide**, and **Copy agent prompt**. Showing a file requires a
+saved selection. Opening the guide requires the installed or source guide to exist. The
+copied prompt identifies the absolute paths to the guide, editable YAML folder and report,
+and ends with a placeholder for the requested change. The confirmation clears on an edit,
+game switch or tab switch.
+
+DFSorter watches for game YAML edits, additions and deletions, including saves made by
+replacing files. It waits 400 ms after file activity settles and reloads only when file
+contents or membership changed. With a clean Config editor, the reload keeps the selected
+game, tab and field where they are still available. Editing retains the current command
+text. A dirty Config draft, including a new game, defers the reload and shows a status
+notice. Saving a file that changed on disk is blocked. Once the draft is saved or
+discarded, apply outstanding disk changes, including changes to other game files.
+Each startup or reload replaces the UTF-8 report atomically. It lists the checked time,
+folder, result and `OK` or `INVALID` for each YAML file. Folder-wide problems appear as
+`ERROR`. The report and agent guide are outside the watched game folder.
 
 Fields uses a shared **Value | Aliases** grid labelled **Enum values** or **Named values**
 according to field type. Freeform accepts arbitrary prefixed input alongside optional

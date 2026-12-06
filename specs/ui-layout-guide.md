@@ -551,6 +551,10 @@ in the left pane and compact Identity, Fields, and Title & review tabs in the ce
 single Save action is primary; Revert, Reload and row actions remain secondary. Keep structured
 tables legible in Light and Dark without adding decorative cards merely to occupy space.
 After a successful save, the action shows **Saved** with a leading checkmark and uses the shared success colors while disabled.
+Place the **Open YAML folder** split button immediately before Revert in the footer.
+Match Revert's neutral styling, height, text alignment and interaction states. Use a
+trailing chevron and divider for the menu section. Show prompt confirmations and pending
+external changes in the existing secondary status line above the footer.
 Config's Game configurations heading uses the shared 22 px section-heading row with a
 24 px file-cog icon, aligned to the Home and Session workspace heading inset.
 The Config game navigator places Existing game configs, New game, Reload and Search games in one flat
