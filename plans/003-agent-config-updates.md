@@ -1,7 +1,7 @@
 # P3 — Let agents update game configs alongside the in-app editor
 <!-- File plans/003-agent-config-updates.md; ID P3. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 74867e2
 Created: 2026-12-06 · Approved: 2026-12-06
 > **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
@@ -110,6 +110,16 @@ The native check ran as `uv run python .scratch/2026-12-06-003/verify.py`. It la
 Evidence: `.scratch/2026-12-06-003/split-button.png`, `.scratch/2026-12-06-003/split-button-focus.png`, `.scratch/2026-12-06-003/split-button-menu.png`.
 
 Summary: The portable release includes the game-config guide. Config offers the guide, a copyable agent prompt and an Explorer shortcut. Game YAML reloads after external changes, defers while a draft is dirty and writes a validation report on startup and reload. Personal and shipped game files were untouched.
+
+### Response to R1 — 2026-12-06
+
+- R1-A [should], fixed in `50907d8` per the owner's decision. Applying external YAML changes clears the affected files' current and saved Undo/Redo histories. The run-start Revert baseline and other games' history are preserved. The check applies to manual reload, the watcher, and external changes picked up during an in-app save.
+- R1-B [note]. The optional separate-agent trial remains open.
+- R1-C [note]. The reusable workflow remains tracked as F7.
+
+Checks: The watcher regression reproduced the fault at `caf8a07`. After the fix, `uv run pytest tests/test_config_editor.py -k 'external_edit or dirty_draft_external or own_save_no_reload or undo_crosses_save or revert_confirmation or discard_keeps_saved_history'` passed 12 cases. The Revert case encountered Windows access denied during atomic file replacement and passed when retried individually. The two focused Editing cases (`external_config_reload_preserves_editing_command` and `named_value_blocks_config_draft_and_retains_history`) passed. Ruff and `git diff --check` passed.
+
+Evidence: Re-ran the reviewer's native Dark probe using an isolated fixture. `AgentMap` stayed in the draft after Undo, the draft stayed clean, and Undo and Redo were disabled. See `.scratch/2026-12-06-003-r1/p3-r1-after-reload-and-undo.png`.
 
 ## Review
 
