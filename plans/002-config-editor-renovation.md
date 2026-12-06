@@ -62,7 +62,7 @@ Verified at Base `74867e2`. Evidence screenshots (Dark, 1400×918, VALORANT): `.
 
 ## Steps
 - [x] S1 Auto-height tables and column sizing in `Rows`/`ConfigTable`; Fields splitter sizing. Remove the fixed 128 px height. — check: new test `test_rows_height_tracks_row_count` (0, 3, 8 and 20 rows → heights match 3, 3, 8, 12 visible rows, scrollbar only at 20) and `test_alias_columns_fit_content`; plus existing `-k "active_table_row_is_visible or enter_in_last_row"` pass.
-- [ ] S2 Spreadsheet behavior: extended selection within one table, multi-row Remove row / Delete, Ctrl+V paste as described in Q3, drag collapses selection. — check: new tests `test_paste_multiline_inserts_rows`, `test_paste_tab_separated_fills_columns`, `test_delete_removes_selected_rows_as_one_undo`, plus existing `-k "row_actions_use_selected_cell or table_search"` pass.
+- [x] S2 Spreadsheet behavior: extended selection within one table, multi-row Remove row / Delete, Ctrl+V paste as described in Q3, drag collapses selection. — check: new tests `test_paste_multiline_inserts_rows`, `test_paste_tab_separated_fills_columns`, `test_delete_removes_selected_rows_as_one_undo`, plus existing `-k "row_actions_use_selected_cell or table_search"` pass.
 - [ ] S3 Merge Values and Value aliases into the Value | Aliases grid (load in `select_field`, save in `capture_field`, per-cell errors in `validate_draft`, labels in `update_field_rows`). Migrate the 58 test references to the merged table; keep each test's intent. — check: `uv run pytest tests/test_config_editor.py -k "not desktop"` limited to the migrated tests; round-trip test: load VALORANT, save without edits, reload → same `values` list and same alias mapping (order aside).
 - [ ] S4 Helper text: remove duplicated instruction, new one-line hints and tooltip, "How matching works" help button. — check: new test `test_matching_help_explains_case_rules` (button visible for enum/freeform, hidden for kill/clutch; text contains "ignores case" and "Lowercase working titles and generated filenames"); grep confirms no "you"/"your" in changed strings.
 - [ ] S5 Update `specs/dfsorter-specs-clean.md` §17 (table sizing, merged grid, paste/Delete/multi-select, replace "Only one cell … is selected at a time" with the one-table rule, removal of aliases with their value) and `specs/ui-layout-guide.md` Config section (auto-height 3–12 rows, column sizing, help button placement). — check: diff review only.
@@ -88,5 +88,6 @@ Baseline: `a9ad690`, 2026-12-06. Application code matches `74867e2`. The eight e
 S3 clarification: The existing YAML loader accepts alias keys containing commas. The owner approved splitting these into separate aliases on structured save, subject to normal validation.
 
 - S1 `8830431`. Sizing, columns, active-row visibility and Enter checks passed (11 cases).
+- S2 `9feb833`. Paste and Delete/Remove row passed (4 cases), with row actions, search and active-row checks also passing (5 cases).
 
 ## Review

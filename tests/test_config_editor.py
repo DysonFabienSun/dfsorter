@@ -441,7 +441,6 @@ def test_reserved_field_details_explain_syntax_and_remain_read_only(editor_windo
         assert not editor.multiple.isVisible()
         assert not editor.prefixes.isVisible()
         assert not editor.values.isVisible()
-        assert not editor.aliases.isVisible()
         assert not editor.links.isVisible()
 
 
@@ -601,7 +600,7 @@ def test_table_selected_click_and_shared_selection(editor_window):
         index for index in range(editor.fields.count())
         if editor.fields.item(index).text() == "weapon"
     ))
-    editor.aliases.set_values([["mp5navy", "mp5"]])
+    editor.values.set_values([["mp5", "mp5navy"]])
     editor.prefixes.set_values([["wpn"]])
     application.processEvents()
 
@@ -612,10 +611,11 @@ def test_table_selected_click_and_shared_selection(editor_window):
 
     # Switching columns must highlight exactly the clicked cell, even in the same row.
     for column in (0, 1, 0):
-        click(editor.aliases, column)
-        assert editor.aliases.table.selectedItems() == [editor.aliases.table.item(0, column)]
-        assert editor.aliases.table.currentColumn() == column
-    click(editor.aliases)
+        click(editor.values, column)
+        assert editor.values.table.selectedItems() == [editor.values.table.item(0, column)]
+        assert editor.values.table.currentColumn() == column
+    click(editor.values, 1)
+    click(editor.values, 1)
     QTest.qWait(application.doubleClickInterval() + 50)
     assert isinstance(application.focusWidget(), QLineEdit)
     QTest.keyClick(application.focusWidget(), Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)
@@ -623,16 +623,16 @@ def test_table_selected_click_and_shared_selection(editor_window):
 
     # Crossing tables commits the active editor and removes both selection and current cell.
     click(editor.prefixes)
-    assert editor.aliases.values() == [["mp5k", "mp5"]]
-    assert not editor.aliases.table.selectedItems()
-    assert editor.aliases.table.currentRow() == -1
+    assert editor.values.values() == [["mp5", "mp5k"]]
+    assert not editor.values.table.selectedItems()
+    assert editor.values.table.currentRow() == -1
     assert len(editor.prefixes.table.selectedItems()) == 1
-    assert all(not rows.table.selectedItems() for rows in (editor.values, editor.links))
+    assert not editor.links.table.selectedItems()
 
-    editor.aliases.table.setFocus()
-    QTest.keyClick(editor.aliases.table, Qt.Key.Key_Down)
+    editor.values.table.setFocus()
+    QTest.keyClick(editor.values.table, Qt.Key.Key_Down)
     application.processEvents()
-    assert len(editor.aliases.table.selectedItems()) == 1
+    assert len(editor.values.table.selectedItems()) == 1
     assert not editor.prefixes.table.selectedItems()
 
     QTest.mouseClick(editor.table_edit_hint, Qt.MouseButton.LeftButton)
@@ -640,16 +640,16 @@ def test_table_selected_click_and_shared_selection(editor_window):
                for rows in editor.findChildren(Rows))
 
     # Empty viewport space also deselects, while Remove row retains its target.
-    click(editor.aliases)
-    QTest.mouseClick(editor.aliases.table.viewport(), Qt.MouseButton.LeftButton,
-                     pos=QPoint(10, editor.aliases.table.viewport().height() - 5))
-    assert not editor.aliases.table.selectedItems()
-    assert editor.aliases.table.currentRow() == -1
-    click(editor.aliases)
-    remove = next(button for button in editor.aliases.findChildren(QPushButton)
+    click(editor.values)
+    QTest.mouseClick(editor.values.table.viewport(), Qt.MouseButton.LeftButton,
+                     pos=QPoint(10, editor.values.table.viewport().height() - 5))
+    assert not editor.values.table.selectedItems()
+    assert editor.values.table.currentRow() == -1
+    click(editor.values)
+    remove = next(button for button in editor.values.findChildren(QPushButton)
                   if button.text() == "Remove row")
     QTest.mouseClick(remove, Qt.MouseButton.LeftButton)
-    assert editor.aliases.table.rowCount() == 0
+    assert editor.values.table.rowCount() == 0
 
 
 def test_config_page_edits_game_and_refreshes_registry(editor_window):
@@ -758,8 +758,7 @@ def test_structured_values_aliases_and_new_game(editor_window, monkeypatch):
         if editor.fields.item(index).text() == "weapon":
             editor.fields.setCurrentRow(index)
             break
-    editor.values.add(["Ion Blade"])
-    editor.aliases.add(["ion", "Ion Blade"])
+    editor.values.add(["Ion Blade", "ion"])
     assert editor.save(), editor.status.text()
     assert parse_command("ion", "VALORANT", window.registry)["metadata"] == {
         "weapon": ["Ion Blade"]
@@ -791,24 +790,20 @@ def test_freeform_named_values_and_aliases_round_trip(editor_window):
             break
     assert editor.field_type.currentText() == "freeform"
     assert editor.values.isEnabled() and not editor.values.isHidden()
-    assert editor.aliases.isEnabled() and not editor.aliases.isHidden()
     assert editor.field_form.labelForField(editor.values).text() == "Named values"
     editor.values.set_values([])
-    editor.aliases.set_values([])
-    editor.values.add(["MP5"])
-    editor.aliases.add(["mp5navy", "MP5"])
+    editor.values.add(["MP5", "mp5navy"])
     editor.field_type.setCurrentText("enum")
     assert editor.field_form.labelForField(editor.values).text() == "Enum values"
     editor.field_type.setCurrentText("freeform")
-    assert editor.values.values() == [["MP5"]]
-    assert editor.aliases.values() == [["mp5navy", "MP5"]]
+    assert editor.values.values() == [["MP5", "mp5navy"]]
     original = editor.source.path.read_bytes()
-    editor.aliases.add(["MAP", "MP5"])
+    alias_cell = editor.values.table.item(0, 1)
+    alias_cell.setText("mp5navy, MAP")
     assert not editor.save()
     assert "conflicts with a field name or prefix" in editor.status.text()
     assert editor.source.path.read_bytes() == original
-    editor.aliases.table.setCurrentCell(1, 0)
-    editor.aliases.remove()
+    alias_cell.setText("mp5navy")
     assert editor.save(), editor.status.text()
     assert parse_command("mp5 mp5navy customs", "Escape from Tarkov", window.registry) == {
         "metadata": {"weapon": ["MP5"], "map": "Customs"}
@@ -821,11 +816,34 @@ def test_freeform_named_values_and_aliases_round_trip(editor_window):
         if editor.fields.item(index).text() == "weapon":
             editor.fields.setCurrentRow(index)
             break
-    assert editor.values.values() == [["MP5"]]
-    assert editor.aliases.values() == [["mp5navy", "MP5"]]
+    assert editor.values.values() == [["MP5", "mp5navy"]]
     editor.example.setText("mp5 customs -- example")
     assert editor.save(), editor.status.text()
     assert window.registry.game("Escape from Tarkov").fields["weapon"]["values"] == ["MP5"]
+
+
+def test_valorant_values_and_aliases_round_trip(editor_window):
+    editor = open_weapon_field(editor_window)
+    before = GameFile(editor.source.path).draft()["fields"]
+    assert editor.save(), editor.status.text()
+    after = GameFile(editor.source.path).draft()["fields"]
+    for field, definition in before.items():
+        assert after[field].get("values") == definition.get("values")
+        assert after[field].get("aliases") == definition.get("aliases")
+
+
+def test_legacy_comma_aliases_split_on_structured_save(editor_window):
+    editor = open_weapon_field(editor_window)
+    source = GameFile(editor.source.path)
+    draft = source.draft()
+    draft["fields"]["agent"]["aliases"]["joy,  kjalt"] = "Killjoy"
+    source.save(draft, editor.directory)
+    editor.reload()
+    editor.fields.setCurrentItem(editor.fields.findItems("weapon", Qt.MatchFlag.MatchExactly)[0])
+    assert editor.save(), editor.status.text()
+    aliases = GameFile(editor.source.path).draft()["fields"]["agent"]["aliases"]
+    assert "joy,  kjalt" not in aliases
+    assert aliases["joy"] == aliases["kjalt"] == "Killjoy"
 
 
 def test_invalid_alias_marks_cell_and_disables_save(editor_window, monkeypatch):
@@ -838,14 +856,14 @@ def test_invalid_alias_marks_cell_and_disables_save(editor_window, monkeypatch):
         if editor.fields.item(index).text() == "weapon"
     ))
     editor.tabs.setCurrentIndex(1)
-    editor.aliases.add(["invalid_alias", "Missing value"])
-    item = editor.aliases.table.item(editor.aliases.table.rowCount() - 1, 1)
+    editor.values.add(["", "invalid_alias"])
+    item = editor.values.table.item(editor.values.table.rowCount() - 1, 0)
 
     assert item.font().underline()
     assert item.foreground().color().isValid()
-    assert "Missing value" in item.toolTip()
+    assert "Value is required" in item.toolTip()
     assert not editor.save_button.isEnabled()
-    assert "Missing value" in editor.validation_message.text()
+    assert "Value is required" in editor.validation_message.text()
 
     prompts = []
 
@@ -858,22 +876,24 @@ def test_invalid_alias_marks_cell_and_disables_save(editor_window, monkeypatch):
     window.panel("Home")
     assert window.current_panel == "Config"
     assert prompts and not prompts[0][0]
-    assert "Missing value" in prompts[0][1]
+    assert "Value is required" in prompts[0][1]
 
-    editor.aliases.table.setCurrentCell(item.row(), 1)
-    item.setText(editor.values.values()[0][0])
+    editor.values.table.setCurrentCell(item.row(), 0)
+    item.setText("Practice Rifle")
     assert not item.font().underline()
     assert editor.save_button.isEnabled()
     assert not editor.validation_message.isVisible()
 
 
-@pytest.mark.parametrize("table_name,duplicate,existing", [
-    ("values", "vandal", "Vandal"),
-    ("prefixes", "WPN", "wpn"),
-    ("aliases", "HH", "hh"),
+@pytest.mark.parametrize("table_name,entry,column", [
+    ("values", ["vandal"], 0),
+    ("prefixes", ["WPN"], 0),
+    ("values", ["Practice Rifle", "pr, HH"], 1),
+    ("values", ["Practice Rifle", "VaNdAl"], 1),
+    ("values", ["Practice Rifle", "pr, PR"], 1),
 ])
 def test_duplicate_config_entry_marks_cell_and_blocks_save(
-    editor_window, table_name, duplicate, existing
+    editor_window, table_name, entry, column
 ):
     window = editor_window
     window.panel("Config")
@@ -885,10 +905,8 @@ def test_duplicate_config_entry_marks_cell_and_blocks_save(
     ))
     editor.tabs.setCurrentIndex(1)
     rows = getattr(editor, table_name)
-    assert any(entry[0] == existing for entry in rows.values())
-    entry = [duplicate, "Headhunter"] if table_name == "aliases" else [duplicate]
     rows.add(entry)
-    item = rows.table.item(rows.table.rowCount() - 1, 0)
+    item = rows.table.item(rows.table.rowCount() - 1, column)
 
     assert item.font().underline()
     assert "Duplicate" in item.toolTip()
@@ -1075,15 +1093,15 @@ def test_active_cell_validation_updates_while_typing(editor_window):
         if editor.fields.item(index).text() == "weapon"
     ))
     editor.tabs.setCurrentIndex(1)
-    table = editor.aliases.table
+    table = editor.values.table
     table.setCurrentCell(0, 1)
     table.editItem(table.item(0, 1))
     QApplication.instance().processEvents()
     field = QApplication.focusWidget()
     assert isinstance(field, QLineEdit)
     QTest.keyClick(field, Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)
-    QTest.keyClicks(field, "Invalid")
-    assert "Invalid" in editor.validation_message.text()
+    QTest.keyClicks(field, "Vandal")
+    assert "Duplicate value alias: Vandal" in editor.validation_message.text()
     assert not editor.save_button.isEnabled()
     assert field.font().underline()
     editor.commit_table_edit()
@@ -1118,8 +1136,13 @@ def test_config_save_stays_on_selected_field_and_clears_confirmation(editor_wind
     editor.tabs.setCurrentIndex(1)
     editor.fields.setCurrentItem(editor.fields.findItems("weapon", Qt.MatchFlag.MatchExactly)[0])
 
+    def add_alias(alias):
+        row = next(index for index, values in enumerate(editor.values.values()) if values[0] == "Vandal")
+        item = editor.values.table.item(row, 1)
+        item.setText(", ".join(filter(None, [item.text(), alias])))
+
     def save_alias(alias):
-        editor.aliases.add([alias, "Vandal"])
+        add_alias(alias)
         assert editor.save_button.isEnabled()
         editor.save_button.click()
         assert window.current_panel == "Config"
@@ -1132,7 +1155,7 @@ def test_config_save_stays_on_selected_field_and_clears_confirmation(editor_wind
         assert window.registry.game("VALORANT").values[alias] == ("weapon", "Vandal")
 
     save_alias("vandal_alias")
-    editor.aliases.add(["unsaved_alias", "Vandal"])
+    add_alias("unsaved_alias")
     assert editor.save_button.text() == "Save"
     assert editor.save_button.icon().isNull()
     assert editor.save_button.isEnabled()
@@ -1227,13 +1250,13 @@ def test_config_undo_retains_incomplete_table_entries(editor_window):
     QTest.mouseClick(add, Qt.MouseButton.LeftButton)
     QTest.keyClicks(QApplication.focusWidget(), "mp5")
     window.undo()
-    assert editor.values.values() == [[""]]
+    assert editor.values.values() == [["", ""]]
     window.undo()
     assert editor.values.values() == []
     window.undo(True)
-    assert editor.values.values() == [[""]]
+    assert editor.values.values() == [["", ""]]
     window.undo(True)
-    assert editor.values.values() == [["mp5"]]
+    assert editor.values.values() == [["mp5", ""]]
 
 
 def test_config_discard_keeps_saved_history_and_removes_unsaved_branch(editor_window, monkeypatch):
@@ -1412,7 +1435,7 @@ def test_used_field_removal_preserves_clip_metadata(editor_window, monkeypatch, 
     assert "agent" not in window.registry.game("VALORANT").fields
 
 
-def test_removed_enum_value_requires_dependent_alias_and_link_cleanup(editor_window):
+def test_removed_enum_value_removes_aliases_and_requires_link_cleanup(editor_window):
     window = editor_window
     window.panel("Config")
     editor = window.config_editor
@@ -1428,11 +1451,7 @@ def test_removed_enum_value_requires_dependent_alias_and_link_cleanup(editor_win
             break
     assert not editor.save_button.isEnabled()
     assert "Headhunter" in editor.validation_message.text()
-    for index, values in enumerate(editor.aliases.values()):
-        if values[1] == "Headhunter":
-            editor.aliases.table.setCurrentCell(index, 0)
-            editor.aliases.remove()
-            break
+    assert not any("hh" in aliases.split(", ") for _, aliases in editor.values.values())
     for index, values in enumerate(editor.links.values()):
         if values[0] == "Headhunter":
             editor.links.table.setCurrentCell(index, 0)

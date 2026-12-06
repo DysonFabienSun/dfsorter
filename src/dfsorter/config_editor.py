@@ -58,6 +58,45 @@ def initial_game_draft(name, code):
     }
 
 
+def split_aliases(text):
+    return [alias for part in text.split(",") if (alias := part.strip())]
+
+
+def value_rows(definition):
+    by_value = {}
+    for alias, value in definition.get("aliases", {}).items():
+        by_value.setdefault(value, []).extend(split_aliases(alias))
+    return [[value, ", ".join(by_value.get(value, []))] for value in definition.get("values", [])]
+
+
+def parse_value_rows(rows):
+    values = []
+    aliases = {}
+    errors = {}
+    seen_values = set()
+    for row, (value, _) in enumerate(rows):
+        if value:
+            folded = value.casefold()
+            if folded in seen_values:
+                errors[row, 0] = f"Duplicate named value: {value}"
+            seen_values.add(folded)
+            values.append(value)
+
+    seen_aliases = set(seen_values)
+    for row, (value, text) in enumerate(rows):
+        entries = split_aliases(text)
+        if entries and not value:
+            errors[row, 0] = "Value is required for these aliases"
+            continue
+        for alias in entries:
+            folded = alias.casefold()
+            if folded in seen_aliases:
+                errors.setdefault((row, 1), f"Duplicate value alias: {alias}")
+            seen_aliases.add(folded)
+            aliases[alias] = value
+    return values, aliases, errors
+
+
 class AddFieldDialog(QDialog):
     def __init__(self, fields, parent=None):
         super().__init__(parent)
@@ -818,12 +857,7 @@ class ConfigEditor(QWidget):
             ["Input prefix"], self.mark_dirty,
             hint="Field names already work as prefixes. Add abbreviations here, such as wpn for weapon.",
         )
-        self.values = Rows(["Canonical value"], self.mark_dirty)
-        self.aliases = Rows(
-            ["Alias", "Canonical value"], self.mark_dirty,
-            hint="Map shorthand to a value listed above, such as mp5navy → mp5. "
-            "Values and aliases are case-insensitive and cannot match field names or prefixes.",
-        )
+        self.values = Rows(["Value", "Aliases"], self.mark_dirty)
         self.links = Rows(
             ["Source value", "Target field", "Target value"], self.mark_dirty,
             hint="A source value can fill another field automatically. Use one link row per target value. "
@@ -831,7 +865,6 @@ class ConfigEditor(QWidget):
         )
         form.addRow("Prefix aliases", self.prefixes)
         form.addRow("Enum values", self.values)
-        form.addRow("Value aliases", self.aliases)
         form.addRow("Inference links", self.links)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -932,8 +965,7 @@ class ConfigEditor(QWidget):
             "type": definition.get("type", "enum"),
             "multiple": bool(definition.get("multiple", False)),
             "prefixes": [[value] for value in definition.get("prefixes", [])],
-            "values": [[value] for value in definition.get("values", [])],
-            "aliases": [[key, value] for key, value in definition.get("aliases", {}).items()],
+            "values": value_rows(definition),
             "links": links,
         }
 
@@ -944,7 +976,7 @@ class ConfigEditor(QWidget):
         field.update({
             "type": self.field_type.currentText(), "multiple": self.multiple.isChecked(),
             **{key: getattr(self, key).raw_values()
-               for key in ("prefixes", "values", "aliases", "links")},
+               for key in ("prefixes", "values", "links")},
         })
         return deepcopy({
             "draft": self.draft, "field_key": self.field_key, "field": field,
@@ -990,10 +1022,11 @@ class ConfigEditor(QWidget):
         self.window.update_history_controls()
 
     def validate_draft(self):
-        errors = {self.prefixes: {}, self.values: {}, self.aliases: {}, self.links: {}}
+        errors = {self.prefixes: {}, self.values: {}, self.links: {}}
         if self.tabs.currentIndex() != 3 and self.field_key in self.draft.get("fields", {}):
             fields = self.draft["fields"]
-            canonical = {entry[0] for entry in self.values.values() if entry[0]}
+            values, _, errors[self.values] = parse_value_rows(self.values.values())
+            canonical = set(values)
             seen_prefixes = {self.field_key.casefold()}
             for row, (prefix,) in enumerate(self.prefixes.values()):
                 if prefix:
@@ -1001,22 +1034,6 @@ class ConfigEditor(QWidget):
                     if folded in seen_prefixes:
                         errors[self.prefixes][(row, 0)] = f"Duplicate prefix alias: {prefix}"
                     seen_prefixes.add(folded)
-            seen_values = set()
-            for row, (value,) in enumerate(self.values.values()):
-                if value:
-                    folded = value.casefold()
-                    if folded in seen_values:
-                        errors[self.values][(row, 0)] = f"Duplicate named value: {value}"
-                    seen_values.add(folded)
-            seen_aliases = set(seen_values)
-            for row, (alias, value) in enumerate(self.aliases.values()):
-                if alias:
-                    folded = alias.casefold()
-                    if folded in seen_aliases:
-                        errors[self.aliases][(row, 0)] = f"Duplicate value alias: {alias}"
-                    seen_aliases.add(folded)
-                if alias and value and value not in canonical:
-                    errors[self.aliases][(row, 1)] = f"Unknown canonical value: {value}"
             for row, (source, target, value) in enumerate(self.links.values()):
                 if not (source or target or value):
                     continue
@@ -1039,8 +1056,7 @@ class ConfigEditor(QWidget):
                         errors[self.links][(row, 2)] = f"Invalid {target} link value: {value}"
                 elif target in fields and fields[target].get("type") == "enum":
                     target_values = (
-                        {entry[0] for entry in self.values.values() if entry[0]}
-                        if target == self.field_key else set(fields[target].get("values", []))
+                        canonical if target == self.field_key else set(fields[target].get("values", []))
                     )
                     if value not in target_values:
                         errors[self.links][(row, 2)] = f"Unknown {target} value: {value}"
@@ -1092,7 +1108,7 @@ class ConfigEditor(QWidget):
                 break
         self.field_type.setCurrentText(state["field"]["type"])
         self.multiple.setChecked(state["field"]["multiple"])
-        for key in ("prefixes", "values", "aliases", "links"):
+        for key in ("prefixes", "values", "links"):
             getattr(self, key).set_values(state["field"][key])
         self.name.setText(state["name"])
         self.code.setText(state["code"])
@@ -1257,7 +1273,7 @@ class ConfigEditor(QWidget):
             if state["field_key"] == candidate.field and state["field"]["type"] == "freeform":
                 rows = state["field"]["values"]
                 if candidate.value.casefold() not in {row[0].casefold() for row in rows if row}:
-                    rows.append([candidate.value])
+                    rows.append([candidate.value, ""])
 
         for states in (self.initial_states, self.saved_states):
             if filename in states:
@@ -1476,13 +1492,9 @@ class ConfigEditor(QWidget):
         self.multiple.setEnabled(not reserved and bool(item))
         self.prefixes.setEnabled(not reserved and bool(item))
         self.values.setEnabled(not reserved and bool(item))
-        self.aliases.setEnabled(not reserved and bool(item))
         self.links.setEnabled(not reserved and bool(item))
         self.prefixes.set_values([[value] for value in definition.get("prefixes", [])])
-        self.values.set_values([[value] for value in definition.get("values", [])])
-        self.aliases.set_values(
-            [[alias, value] for alias, value in definition.get("aliases", {}).items()]
-        )
+        self.values.set_values(value_rows(definition))
         link_rows = []
         for source, targets in definition.get("links", {}).items():
             for target, value in targets.items():
@@ -1504,7 +1516,6 @@ class ConfigEditor(QWidget):
         reserved = self.field_key in {"kill", "clutch"}
         self.field_form.setRowVisible(self.prefixes, not reserved)
         self.field_form.setRowVisible(self.values, not reserved)
-        self.field_form.setRowVisible(self.aliases, not reserved)
         freeform = self.field_type.currentText() == "freeform"
         self.field_form.labelForField(self.values).setText(
             "Named values" if freeform else "Enum values"
@@ -1523,7 +1534,6 @@ class ConfigEditor(QWidget):
             "List accepted values in their stored spelling. Commands accept these values without a prefix."
         )
         self.values.hint.show()
-        self.aliases.setToolTip("Accepted shorthand mapped to a configured canonical value.")
         self.field_form.setRowVisible(self.links, not reserved)
 
     def capture_field(self, draft=None):
@@ -1550,10 +1560,11 @@ class ConfigEditor(QWidget):
             prefixes = [entry[0] for entry in self.prefixes.values() if entry[0]]
             if prefixes:
                 definition["prefixes"] = prefixes
-            values = [entry[0] for entry in self.values.values() if entry[0]]
+            values, aliases, errors = parse_value_rows(self.values.values())
+            if errors:
+                raise ValueError(next(iter(errors.values())))
             if values or self.field_type.currentText() == "enum":
                 definition["values"] = values
-            aliases = {key: value for key, value in self.aliases.values() if key}
             if aliases:
                 definition["aliases"] = aliases
         links = {}
@@ -1638,6 +1649,16 @@ class ConfigEditor(QWidget):
     def collect(self):
         draft = deepcopy(self.draft)
         self.capture_field(draft)
+        for field, definition in draft["fields"].items():
+            if field == self.field_key or field in {"kill", "clutch"} or "aliases" not in definition:
+                continue
+            _, aliases, errors = parse_value_rows(value_rows(definition))
+            if errors:
+                raise ValueError(f"{field}: {next(iter(errors.values()))}")
+            if aliases:
+                definition["aliases"] = aliases
+            else:
+                del definition["aliases"]
         draft["name"] = self.name.text().strip()
         draft["code"] = self.code.text().strip()
         draft["command_example"] = self.example.text()
