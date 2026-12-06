@@ -1,7 +1,7 @@
 # P3 — Let agents update game configs alongside the in-app editor
 <!-- File plans/003-agent-config-updates.md; ID P3. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: in progress
 Base: 74867e2
 Created: 2026-12-06 · Approved: 2026-12-06
 > **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
@@ -112,3 +112,19 @@ Evidence: `.scratch/2026-12-06-003/split-button.png`, `.scratch/2026-12-06-003/s
 Summary: The portable release includes the game-config guide. Config offers the guide, a copyable agent prompt and an Explorer shortcut. Game YAML reloads after external changes, defers while a draft is dirty and writes a validation report on startup and reload. Personal and shipped game files were untouched.
 
 ## Review
+
+### R1 — 2026-12-06
+Verdict: pass
+Reviewed: a9ad690..2dfb75d (P3 commits 1273bfd..2dfb75d)
+Checks run:
+- `uv run pytest tests/test_agent_guide.py tests/test_config_report.py` → 6 passed
+- `uv run pytest tests/test_config_editor.py -k "… external_edit or dirty_draft_external or own_save_no_reload or yaml_menu or agent_prompt"` → passed (21 together with the P2 selection)
+- `uv run pytest tests/test_ui.py -k external_config_reload_preserves_editing_command` → 1 passed
+- `uv run ruff check` on changed modules → all checks passed
+- Diff review: guide content matches Q6 and the loader rules; `install_agent_guide`/`prepare_agent_guide`/`agent_guide_path` as decided; the release script copies `resources/agent-skill` to `defaults/agent-skill`; report format and atomic write as decided; snapshot is taken before `Registry` loads, so DFSorter's own saves don't trigger a second reload; dirty drafts defer with the notice; split button and menu as decided. Moving `prepare_*` after `logging.basicConfig` is a harmless improvement (warnings now reach the log).
+- Native Dark probe (`.scratch/2026-12-06-002-003-review/probe.py`): external edit adding `AgentMap` to VALORANT → registry reloaded within 2 s, report `Result: no problems`. Split button aligned with Revert at equal height (`p2-fields-weapon.png` footer).
+Findings:
+- **R1-A** [should] Undo after an automatic reload can silently revert an agent's edit. Reproduced: save a Config edit to VALORANT, then an external edit adds `AgentMap`, DFSorter auto-reloads, Config Undo → the draft no longer contains `AgentMap`, and Save would write it back without warning. Cause: `load_game` keeps the per-file `histories` across reloads (`config_editor.py`, `load_game`/`refresh_after_external_reload`); manual Reload behaved the same, but P3 makes external reloads routine. Recommended: when `check_external_game_configs` reloads a changed file, reset that file's history and saved history to the reloaded state (as Discard does). Leave Revert's run-start baseline as specified, or show the same "changed on disk" warning before an Undo or Revert crosses an external reload. Owner's call.
+- **R1-B** [note] The optional owner check (paste the copied prompt into a real agent session) is still open. Run it once before accepting, if wanted.
+- **R1-C** [note] Reusable pattern: shipped agent skill + copy-prompt action + file watcher with snapshot + plain-text validation report, for apps whose configs users may hand to their own agents. Suggest a row in DFDesign `standards/patterns.md` pointing to dfsorter `resources/agent-skill/`, `src/dfsorter/config_watch.py`, `src/dfsorter/config_report.py`. → F7.
+Owner decision 2026-12-06: fix R1-A as recommended (reset the reloaded file's history and saved history to the reloaded state when an external change is applied; Revert's run-start baseline unchanged).

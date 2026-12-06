@@ -102,3 +102,16 @@ Follow-up: The pre-existing Dark Config sidebar color assertion remains tracked 
 Summary: The Config editor now sizes tables to their contents and supports cell selection, tab-separated paste and grouped row removal. The merged grid retains the YAML schema and saved spellings. Matching help and both Config specifications reflect the editor controls.
 
 ## Review
+
+### R1 — 2026-12-06
+Verdict: pass
+Reviewed: a9ad690..2dfb75d (P2 commits 8830431..add886a)
+Checks run:
+- `uv run pytest tests/test_config_editor.py -k "rows_height or alias_columns or paste or delete_removes or matching_help or round_trip or external_edit or dirty_draft_external or own_save_no_reload or yaml_menu or agent_prompt"` → 21 passed (P2 and P3 selections together)
+- `uv run ruff check` on changed modules → all checks passed
+- Diff review of S1–S5 against Q1–Q5: auto-height (3–12 rows), interactive and fit-to-content columns, 180 px field list, ExtendedSelection within one table, Delete/Remove row on all selected rows, Ctrl+V paste (single cell, multi-line, tab columns), drag collapses to one row, Value | Aliases grid with commas as separators, per-cell errors, short hints, matching help with the exact Settings label. Owner-approved deviation (comma alias keys split on save) is recorded.
+- Native Dark, 1400×918, `.scratch/2026-12-06-002-003-review/probe.py`: VALORANT → weapon shows 12 value rows with their own scrollbar and no nested table scrollbar; Prefix aliases 3 rows tall; field list about 180 px; agent shows `brim`/`ch` aliases on their rows; help button right of Type; Identity aliases table 3 rows. Captures: `.scratch/2026-12-06-002-003-review/p2-fields-weapon.png`, `p2-fields-agent.png`, `p2-fields-kill.png`, `p2-identity.png`, `p2-fields-weapon-narrow.png`.
+- Not rerun: the remaining 59 cases in `tests/test_config_editor.py`; the executor's per-step runs cover the migrated ones.
+Findings:
+- **R1-A** [note] At 1000×700 the Fields detail pane scrolls horizontally: section hints are clipped mid-sentence and the matching-help button is off-screen (`p2-fields-weapon-narrow.png`). The row-actions line (Add row, Remove row, search, arrows) sets the minimum width. The cramped narrow layout predates P2 (the old field list was wider), so this is a follow-up. → F5.
+- **R1-B** [note] `src/dfsorter/config_editor.py` is now 1,953 lines, past the plan's "about 1,900" marker. Split `Rows`/`ConfigTable` and the YAML menu into their own modules in a later plan. → F6.
