@@ -10,7 +10,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from .config import Registry
 from .deletion import delete_reviewed, preview
 from .deletion_dialog import DeletionDialog
 from .unavailable_dialog import UnavailableClipsDialog
@@ -274,7 +273,7 @@ class ClipActions:
 
     def reload_configs(self):
         window = self.window
-        window.registry = Registry(window.root / "configs/games")
+        window.load_game_registry()
         window.refresh_references()
         window.refresh_library()
         if window.current_panel == "Editing" and window.current_id:

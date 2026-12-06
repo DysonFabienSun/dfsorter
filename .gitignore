@@ -13,4 +13,5 @@ DFSorter.lnk
 /configs/games/*
 !/configs/games/.gitkeep
 !/configs/games/README.txt
+/configs/validation-report.txt
 .scratch/

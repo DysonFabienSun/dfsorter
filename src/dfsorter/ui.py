@@ -59,6 +59,7 @@ from .clip_actions import ClipActions
 from .clip_library import ClipLibrary
 from .config import Registry
 from .config_editor import ConfigEditor
+from .config_report import write_validation_report
 from .editing import AtomicEditState as AtomicEditState
 from .editing import EditingPage, editing_action
 from .editing import FieldReminder as FieldReminder
@@ -198,7 +199,7 @@ class Window(QMainWindow):
         self.close_requested = False
         self.deferred_close_requested = False
         self.root = Path(root)
-        self.registry = Registry(self.root / "configs/games")
+        self.load_game_registry()
         self.tips = TipLibrary(self.root / "configs/tips")
         self.registry.errors.extend(self.tips.errors)
         self.catalogue = Catalogue(self.root / "data/dfsorter.db")
@@ -1669,6 +1670,11 @@ class Window(QMainWindow):
 
     def open_configs(self):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.root / "configs/games")))
+
+    def load_game_registry(self):
+        directory = self.root / "configs/games"
+        self.registry = Registry(directory)
+        write_validation_report(self.registry, directory, directory.parent / "validation-report.txt")
 
     def reload_configs(self):
         return self.clip_actions.reload_configs()

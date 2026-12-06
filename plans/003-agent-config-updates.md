@@ -73,7 +73,7 @@ Verified at Base `74867e2`.
 - Do not generate the release ZIP locally (AGENTS.md); verify packaging by reading the script diff.
 
 ## Steps
-- [ ] S1 Write `resources/agent-skill/dfsorter-game-config/SKILL.md` per Q6, plus `install_agent_guide`, `prepare_agent_guide` (wired next to `prepare_tip_configs` at `ui.py:1794`), `agent_guide_path`, and the `build-release.ps1` copy line. — check: new `tests/test_agent_guide.py`: (a) every `# example: complete game` block loads with `Registry` into a temp folder with no errors; (b) frontmatter parses as YAML with `name` and `description`; (c) `install_agent_guide` overwrites an edited target copy.
+- [x] S1 Write `resources/agent-skill/dfsorter-game-config/SKILL.md` per Q6, plus `install_agent_guide`, `prepare_agent_guide` (wired next to `prepare_tip_configs` at `ui.py:1794`), `agent_guide_path`, and the `build-release.ps1` copy line. — check: new `tests/test_agent_guide.py`: (a) every `# example: complete game` block loads with `Registry` into a temp folder with no errors; (b) frontmatter parses as YAML with `name` and `description`; (c) `install_agent_guide` overwrites an edited target copy.
 - [ ] S2 `config_report.write_validation_report`; call it after startup load and in `reload_configs`. — check: new tests in `tests/test_config_report.py`: clean folder → `Result: no problems` and one `OK` line per file; one broken file → `Result: 1 problem` and `INVALID <name>: …`; empty folder → `ERROR` line.
 - [ ] S3 `config_watch` watcher, snapshot, debounce, clean auto-reload and dirty-draft notice with pending reload. — check: new offscreen tests in `tests/test_config_editor.py`: external edit adds a VALORANT weapon value → within 2 s `window.registry` resolves it and the Config list is unchanged in selection; a DFSorter Save does not cause a second reload (count `reload_configs` calls); with a dirty draft, an external edit leaves the draft text intact, shows the notice, and Discard then applies the reload.
 - [ ] S4 Split button and menu (Show game file in Explorer, Open agent guide, Copy agent prompt), theme rule. — check: tests: menu has the three actions; Show is disabled for a new unsaved game; Copy puts text containing the guide path, the folder path and `validation-report.txt` on the clipboard and shows "Agent prompt copied."; Explorer launch is monkeypatched, asserting the `/select,` argument.
@@ -96,5 +96,7 @@ Verified at Base `74867e2`.
 ## Execution notes
 
 Baseline: `add886a`, 2026-12-06. P2 is in review and its merged Config grid is present. The planned paths for loading games, opening the YAML folder and packaging still apply. Existing stale-save protection and Config save selection checks passed (2 cases).
+
+- S1 `1273bfd`. Guide examples, frontmatter and overwrite tests passed (3 cases). Skill Creator validation passed. Reviewed the packaging copy by diff.
 
 ## Review
