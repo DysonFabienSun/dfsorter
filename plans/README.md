@@ -5,8 +5,8 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | ID | Plan | Status | Updated | Note |
 |---|---|---|---|---|
 | P1 | [Split the main Window class](001-window-split.md) | done | 2026-12-06 | R1 pass, owner accepted; Window at 1,591 lines with the compatibility facade intact |
-| P2 | [Renovate the Config editor tables and helper text](002-config-editor-renovation.md) | review | 2026-12-06 | R1 pass; notes R1-A (narrow width, F5), R1-B (file size, F6); awaiting owner acceptance |
-| P3 | [Let agents update game configs](003-agent-config-updates.md) | review | 2026-12-06 | R1-A fixed; affected files start a new Undo/Redo history after external reload |
+| P2 | [Renovate the Config editor tables and helper text](002-config-editor-renovation.md) | done | 2026-12-06 | R1 pass, owner accepted; notes tracked as F5 (narrow width) and F6 (split config_editor.py) |
+| P3 | [Let agents update game configs](003-agent-config-updates.md) | done | 2026-12-06 | R2 pass (R1-A fixed in 50907d8), owner accepted; pattern row tracked as F7 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

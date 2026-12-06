@@ -1,7 +1,7 @@
 # P3 — Let agents update game configs alongside the in-app editor
 <!-- File plans/003-agent-config-updates.md; ID P3. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 74867e2
 Created: 2026-12-06 · Approved: 2026-12-06
 > **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
@@ -138,3 +138,19 @@ Findings:
 - **R1-B** [note] The optional owner check (paste the copied prompt into a real agent session) is still open. Run it once before accepting, if wanted.
 - **R1-C** [note] Reusable pattern: shipped agent skill + copy-prompt action + file watcher with snapshot + plain-text validation report, for apps whose configs users may hand to their own agents. Suggest a row in DFDesign `standards/patterns.md` pointing to dfsorter `resources/agent-skill/`, `src/dfsorter/config_watch.py`, `src/dfsorter/config_report.py`. → F7.
 Owner decision 2026-12-06: fix R1-A as recommended (reset the reloaded file's history and saved history to the reloaded state when an external change is applied; Revert's run-start baseline unchanged).
+
+### R2 — 2026-12-06
+Verdict: pass
+Reviewed: caf8a07..ceb2218
+Checks run:
+- `uv run pytest tests/test_config_editor.py -k "external_edit or dirty_draft_external or own_save_no_reload or undo_crosses_save or revert_confirmation or discard_keeps_saved_history"` → 13 passed
+- `uv run pytest tests/test_ui.py tests/test_config_editor.py -k "external_config_reload_preserves_editing_command or named_value_blocks_config_draft_and_retains_history"` → 2 passed
+- `uv run ruff check` on changed modules → all checks passed
+- Native Dark probe `.scratch/2026-12-06-002-003-review/probe.py` (the R1-A reproduction) → after the auto-reload, Undo leaves the draft clean and `AgentMap` stays in it
+Earlier findings:
+- R1-A [should] fixed (`50907d8`). `Window.reload_configs` compares the file snapshot before and after loading, treating an in-app save's own digest (`saved_source`, refreshed by `GameFile.save`) as already known. It clears current and saved history only for files changed outside DFSorter. Revert's run-start baseline and other games' histories are kept. This covers the watcher, manual Reload and changes picked up during a save. Verified by `test_external_edit_resets_only_changed_game_undo_history[watcher|manual|hidden]` and the probe.
+- R1-B [note] closed by owner acceptance; the optional separate-agent trial was not run.
+- R1-C [note] tracked as F7.
+Findings: none.
+
+Owner accepted 2026-12-06.

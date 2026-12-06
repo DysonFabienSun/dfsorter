@@ -1,7 +1,7 @@
 # P2 — Renovate the Config editor tables and helper text
 <!-- File plans/002-config-editor-renovation.md; ID P2. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 74867e2
 Created: 2026-12-06 · Approved: 2026-12-06
 > **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
@@ -115,3 +115,5 @@ Checks run:
 Findings:
 - **R1-A** [note] At 1000×700 the Fields detail pane scrolls horizontally: section hints are clipped mid-sentence and the matching-help button is off-screen (`p2-fields-weapon-narrow.png`). The row-actions line (Add row, Remove row, search, arrows) sets the minimum width. The cramped narrow layout predates P2 (the old field list was wider), so this is a follow-up. → F5.
 - **R1-B** [note] `src/dfsorter/config_editor.py` is now 1,953 lines, past the plan's "about 1,900" marker. Split `Rows`/`ConfigTable` and the YAML menu into their own modules in a later plan. → F6.
+
+Owner accepted 2026-12-06.
