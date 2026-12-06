@@ -1,7 +1,7 @@
 # P2 — Renovate the Config editor tables and helper text
 <!-- File plans/002-config-editor-renovation.md; ID P2. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 74867e2
 Created: 2026-12-06 · Approved: 2026-12-06
 > **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
@@ -65,14 +65,14 @@ Verified at Base `74867e2`. Evidence screenshots (Dark, 1400×918, VALORANT): `.
 - [x] S2 Spreadsheet behavior: extended selection within one table, multi-row Remove row / Delete, Ctrl+V paste as described in Q3, drag collapses selection. — check: new tests `test_paste_multiline_inserts_rows`, `test_paste_tab_separated_fills_columns`, `test_delete_removes_selected_rows_as_one_undo`, plus existing `-k "row_actions_use_selected_cell or table_search"` pass.
 - [x] S3 Merge Values and Value aliases into the Value | Aliases grid (load in `select_field`, save in `capture_field`, per-cell errors in `validate_draft`, labels in `update_field_rows`). Migrate the 58 test references to the merged table; keep each test's intent. — check: `uv run pytest tests/test_config_editor.py -k "not desktop"` limited to the migrated tests; round-trip test: load VALORANT, save without edits, reload → same `values` list and same alias mapping (order aside).
 - [x] S4 Helper text: remove duplicated instruction, new one-line hints and tooltip, "How matching works" help button. — check: new test `test_matching_help_explains_case_rules` (button visible for enum/freeform, hidden for kill/clutch; text contains "ignores case" and "Lowercase working titles and generated filenames"); grep confirms no "you"/"your" in changed strings.
-- [ ] S5 Update `specs/dfsorter-specs-clean.md` §17 (table sizing, merged grid, paste/Delete/multi-select, replace "Only one cell … is selected at a time" with the one-table rule, removal of aliases with their value) and `specs/ui-layout-guide.md` Config section (auto-height 3–12 rows, column sizing, help button placement). — check: diff review only.
+- [x] S5 Update `specs/dfsorter-specs-clean.md` §17 (table sizing, merged grid, paste/Delete/multi-select, replace "Only one cell … is selected at a time" with the one-table rule, removal of aliases with their value) and `specs/ui-layout-guide.md` Config section (auto-height 3–12 rows, column sizing, help button placement). — check: diff review only.
 
 ## Acceptance checks
-- [ ] `uv run pytest tests/test_config_editor.py -k "rows_height or alias_columns or paste or delete_removes or matching_help or round_trip"` → all pass.
-- [ ] Previously passing cases in `tests/test_config_editor.py` that touched values/aliases still pass after migration (run only those, by `-k`).
-- [ ] Config → VALORANT → Fields → weapon, Dark, 1400×918: Prefix aliases table about 3 rows tall; Values grid shows 12 rows with its own scrollbar; aliases visible on the Operator/Headhunter rows; no two scrollbars inside one table area; field list about 180 px wide. Compare with `fields-weapon.png` and `specs/ui-layout-guide.md` "Export and Config". Capture to `.scratch/YYYY-MM-DD-002/`.
-- [ ] Same screen, freeform field (Counter-strike 2 → weapon): label reads Named values, hint is the Named values line.
-- [ ] Copy three lines from a text editor, select a Values cell, Ctrl+V → three new rows below it; Ctrl+Z restores in one step.
+- [x] `uv run pytest tests/test_config_editor.py -k "rows_height or alias_columns or paste or delete_removes or matching_help or round_trip"` → all pass.
+- [x] Previously passing cases in `tests/test_config_editor.py` that touched values/aliases still pass after migration (run only those, by `-k`).
+- [x] Config → VALORANT → Fields → weapon, Dark, 1400×918: Prefix aliases table about 3 rows tall; Values grid shows 12 rows with its own scrollbar; aliases visible on the Operator/Headhunter rows; no two scrollbars inside one table area; field list about 180 px wide. Compare with `fields-weapon.png` and `specs/ui-layout-guide.md` "Export and Config". Capture to `.scratch/YYYY-MM-DD-002/`.
+- [x] Same screen, freeform field (Counter-strike 2 → weapon): label reads Named values, hint is the Named values line.
+- [x] Copy three lines from a text editor, select a Values cell, Ctrl+V → three new rows below it; Ctrl+Z restores in one step.
 
 ## Out of scope
 - Agent guide, Open YAML folder menu, file watching, validation report (P3).
@@ -91,5 +91,14 @@ S3 clarification: The existing YAML loader accepts alias keys containing commas.
 - S2 `9feb833`. Paste and Delete/Remove row passed (4 cases), with row actions, search and active-row checks also passing (5 cases).
 - S3 `238507c`. Migrated grid, validation, history and round-trip checks passed (22 cases). Editing-side named-value registration and history passed separately (1 case).
 - S4 `d1eb8b4`. Matching help, shared selection, inference note, reserved fields and type popup passed (5 cases). A diff search found no second-person pronouns in the new strings.
+- S5 `99a6870`. Reviewed Config Panel and Config layout guide changes with `git diff --check`.
+
+Acceptance: The specified `pytest -k` selection passed (13 cases). The migrated cases and Editing registration test passed in S3. `uv run python .scratch/2026-12-06-002/verify.py` passed with native Windows Qt in Dark mode at 1400×918. The freeform check used Escape from Tarkov → weapon because Counter-strike 2 → weapon is an enum in the shipped fixture. Copied three rows from a text editor and verified Ctrl+Z restored the table in one step.
+
+Evidence: `.scratch/2026-12-06-002/fields-weapon.png`, `.scratch/2026-12-06-002/fields-weapon-aliases.png`, `.scratch/2026-12-06-002/fields-named-values.png`.
+
+Follow-up: The pre-existing Dark Config sidebar color assertion remains tracked as F2.
+
+Summary: The Config editor now sizes tables to their contents and supports cell selection, tab-separated paste and grouped row removal. The merged grid retains the YAML schema and saved spellings. Matching help and both Config specifications reflect the editor controls.
 
 ## Review
