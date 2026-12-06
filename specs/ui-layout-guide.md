@@ -550,6 +550,7 @@ Config uses a game list
 in the left pane and compact Identity, Fields, and Title & review tabs in the center. Its
 single Save action is primary; Revert, Reload and row actions remain secondary. Keep structured
 tables legible in Light and Dark without adding decorative cards merely to occupy space.
+After a successful save, the action shows **Saved** with a leading checkmark and uses the shared success colors while disabled.
 Config's Game configurations heading uses the shared 22 px section-heading row with a
 24 px file-cog icon, aligned to the Home and Session workspace heading inset.
 The Config game navigator places Existing game configs, New game, Reload and Search games in one flat

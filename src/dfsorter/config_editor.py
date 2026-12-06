@@ -5,7 +5,7 @@ from copy import deepcopy
 from types import SimpleNamespace
 
 from PySide6.QtCore import QEvent, QRect, QSize, Qt
-from PySide6.QtGui import QBrush, QColor, QFontMetrics, QPalette
+from PySide6.QtGui import QBrush, QColor, QFontMetrics, QIcon, QPalette
 from PySide6.QtWidgets import (
     QAbstractItemDelegate,
     QAbstractItemView,
@@ -39,7 +39,7 @@ from .config_store import GameFile, new_game_path, validate_candidate, yaml_pars
 from .field_presentation import FieldPresentation
 from .history import EditHistory
 from .theme import COLORS, font, role, symbol_text, title_styles
-from .widgets import heading, tool
+from .widgets import heading, success_check_icon, tool
 
 GAME_SUMMARY_ROLE = Qt.ItemDataRole.UserRole + 1
 GAME_SIZE_ROLE = Qt.ItemDataRole.UserRole + 2
@@ -643,6 +643,7 @@ class ConfigEditor(QWidget):
         actions.addWidget(self.validation_message, 1)
         self.save_button = action("Save", self.save)
         role(self.save_button, "primary")
+        self.tabs.currentChanged.connect(self.clear_save_confirmation)
         actions.addWidget(self.save_button)
         body.addLayout(actions)
         QApplication.instance().installEventFilter(self)
@@ -656,6 +657,21 @@ class ConfigEditor(QWidget):
 
     def enter(self, previous, *, export_entry=False):
         self.enter_panel()
+
+    def leave(self, target):
+        self.clear_save_confirmation()
+
+    def clear_save_confirmation(self):
+        if self.save_button.property("role") == "completed":
+            self.save_button.setText("Save")
+            self.save_button.setIcon(QIcon())
+            role(self.save_button, "primary")
+
+    def refresh_theme(self):
+        if self.save_button.property("role") == "completed":
+            self.save_button.setIcon(success_check_icon(16))
+        if self.source is not None and self.tabs.currentWidget() is not self.recovery:
+            self.refresh_presentation_previews()
 
     def enter_panel(self):
         if self.files_loaded:
@@ -887,6 +903,8 @@ class ConfigEditor(QWidget):
                     item.setData(GAME_SIZE_ROLE, "Unsaved")
                     item.setToolTip(f"{self.name.text()}\n{summary} · Unsaved")
         self.validate_draft()
+        if self.dirty:
+            self.clear_save_confirmation()
         self.save_button.setEnabled(self.dirty and not self.validation_message.text())
         self.revert_button.setEnabled(content != self.state_content(self.initial_states[name]))
         self.window.update_history_controls()
@@ -1078,7 +1096,8 @@ class ConfigEditor(QWidget):
 
     def mark_dirty(self, *_):
         if not self.loading and self.source is not None:
-            self.refresh_presentation_previews()
+            if self.tabs.currentWidget() is not self.recovery:
+                self.refresh_presentation_previews()
             self.cancel_revert()
             state = self.history_state()
             if self.last_state and self.state_content(state) != self.state_content(self.last_state):
@@ -1089,6 +1108,7 @@ class ConfigEditor(QWidget):
             self.update_dirty()
 
     def refresh_files(self, select=None):
+        self.clear_save_confirmation()
         self.games.blockSignals(True)
         self.games.clear()
         for path in sorted(self.directory.glob("*.yaml"), key=lambda value: value.name.casefold()):
@@ -1248,6 +1268,7 @@ class ConfigEditor(QWidget):
         self.load_game(filename)
 
     def load_game(self, filename):
+        self.clear_save_confirmation()
         self.cancel_revert()
         self.loading = True
         self.message("")
@@ -1587,7 +1608,9 @@ class ConfigEditor(QWidget):
             self.validate_draft()
             if self.validation_message.text():
                 raise ValueError(self.validation_message.text())
-            if self.tabs.currentIndex() == 3:
+            tab = self.tabs.currentIndex()
+            field_key = self.field_key
+            if tab == 3:
                 self.source.save(None, self.directory, raw_text=self.recovery.toPlainText())
             else:
                 draft = self.collect()
@@ -1615,10 +1638,19 @@ class ConfigEditor(QWidget):
             self.dirty = False
             self.window.reload_configs()
             self.refresh_files(select=filename)
+            if tab != 3:
+                if field_key is not None:
+                    items = self.fields.findItems(field_key, Qt.MatchFlag.MatchExactly)
+                    if items:
+                        self.fields.setCurrentItem(items[0])
+                self.tabs.setCurrentIndex(tab)
+                self.last_state = self.history_state()
             if operation:
                 operation.after = deepcopy(self.last_state)
             self.saved_histories[filename] = deepcopy(history)
-            self.message("Configuration saved.")
+            self.save_button.setText("Saved")
+            self.save_button.setIcon(success_check_icon(16))
+            role(self.save_button, "completed")
             return True
         except Exception as error:
             self.message(str(error), True)

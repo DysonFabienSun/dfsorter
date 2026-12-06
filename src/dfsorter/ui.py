@@ -593,8 +593,7 @@ class Window(QMainWindow):
         self.update_theme_button()
         self.refresh_references()
         self.refresh_title_presentation()
-        if self.config_editor.source is not None:
-            self.config_editor.refresh_presentation_previews()
+        self.config_editor.refresh_theme()
         self.refresh_shortcut_hint()
         self.update_command_state()
         self.command.update()

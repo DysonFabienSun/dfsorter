@@ -1000,6 +1000,46 @@ def test_repair_yaml_validation_disables_save_until_valid(editor_window):
     assert not editor.validation_message.text()
 
 
+def test_config_save_stays_on_selected_field_and_clears_confirmation(editor_window):
+    window = editor_window
+    window.panel("Config")
+    editor = window.config_editor
+    select_game(editor, "VALORANT.yaml")
+    editor.tabs.setCurrentIndex(1)
+    editor.fields.setCurrentItem(editor.fields.findItems("weapon", Qt.MatchFlag.MatchExactly)[0])
+
+    def save_alias(alias):
+        editor.aliases.add([alias, "Vandal"])
+        assert editor.save_button.isEnabled()
+        editor.save_button.click()
+        assert window.current_panel == "Config"
+        assert editor.tabs.currentIndex() == 1
+        assert editor.field_key == "weapon"
+        assert editor.save_button.text() == "Saved"
+        assert not editor.save_button.icon().isNull()
+        assert editor.save_button.property("role") == "completed"
+        assert not editor.save_button.isEnabled()
+        assert window.registry.game("VALORANT").values[alias] == ("weapon", "Vandal")
+
+    save_alias("vandal_alias")
+    editor.aliases.add(["unsaved_alias", "Vandal"])
+    assert editor.save_button.text() == "Save"
+    assert editor.save_button.icon().isNull()
+    assert editor.save_button.isEnabled()
+    window.undo()
+    assert editor.save_button.text() == "Save"
+    assert not editor.save_button.isEnabled()
+
+    save_alias("second_alias")
+    editor.tabs.setCurrentIndex(2)
+    assert editor.save_button.text() == "Save"
+    editor.tabs.setCurrentIndex(1)
+    save_alias("third_alias")
+    window.panel("Home")
+    window.panel("Config")
+    assert editor.save_button.text() == "Save"
+
+
 def test_config_undo_crosses_save_without_writing_yaml(editor_window):
     window = editor_window
     window.panel("Config")

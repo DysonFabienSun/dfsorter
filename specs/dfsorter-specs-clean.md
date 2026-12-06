@@ -1091,6 +1091,8 @@ The Save/Discard/Cancel prompt on leaving Config, switching configurations, or e
 
 Edits remain drafts until Save. Validate the prospective YAML and registry on every edit, including raw-YAML repair. Invalid drafts disable Save and show a red diagnostic left of Save. Leaving a dirty draft offers Save, Discard or Cancel; when invalid, Save is disabled and the dialog shows the diagnostic while Discard and Cancel remain available. Discard restores the latest saved configuration and drops the unsaved history branch while retaining saved history. Save validates the prospective registry before atomically replacing the YAML file, preserves comments and unrecognized keys where possible, reloads configurations and refreshes affected views. A file changed outside DFSorter cannot be overwritten from a stale draft. Invalid files open in a raw-YAML repair view; a valid repair returns to structured editing.
 
+Saving from the structured editor keeps the current Config tab and selected field. After a successful save, the disabled Save button reads **Saved** with a green checkmark. Editing the draft, switching tabs or games, or leaving Config clears the confirmation.
+
 Fields exposes values and value aliases for both ordinary field types. The values row
 is labelled **Enum values** for enum fields and **Named values** for freeform fields.
 Freeform named values are optional shortcuts; arbitrary prefixed input remains accepted.
