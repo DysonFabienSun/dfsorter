@@ -198,7 +198,7 @@ Ordinary controls and menus use 13 px regular; secondary metadata uses 12 px; ca
 
 Use 12 px panel padding, 4–8 px gaps within groups, 12–16 px between groups, and 24 px between large sections. Prefer 32 px ordinary actions, 36 px prominent commit actions, and 28 px icon toolbar controls. Button/input radius is 4 px; structural panels and grouped containers use at most 2 px. Avoid simultaneously visible nested rounded container contours within 16 logical pixels: remove redundant framing or square the inner container. This rule excludes ordinary controls, menus, tooltips and transient row highlights. Font metrics take precedence over dimensions where necessary to avoid clipping. Empty space may remain when a screen has little content; deliberate alignment and constrained group widths should keep content from appearing stranded.
 
-Combo boxes use a shared list-style popup. Show every item when the list fits within the combo's visible-item limit, with no scroll arrows or clipped rows; longer lists scroll only after that limit. Give popup entries 4 px vertical and 8 px horizontal padding, including the Config field Type choices `enum` and `freeform`. Keep the closed combo at its ordinary compact control height. Use shared styling and Qt's item-based popup sizing for all combo boxes rather than fixing individual popup heights.
+Combo boxes use a shared list-style popup. Show every item when the list fits within the combo's visible-item limit, with no scroll arrows or clipped rows; longer lists scroll only after that limit. Give popup entries 4 px vertical and 8 px horizontal padding, including the game fields Type choices `enum` and `freeform`. Keep the closed combo at its ordinary compact control height. Use shared styling and Qt's item-based popup sizing for all combo boxes rather than fixing individual popup heights.
 
 Indent subordinate checkboxes by 12 logical pixels relative to the parent control or row.
 
@@ -210,7 +210,7 @@ Editing freeform registration offers use the existing command feedback font size
 and muted color, with bold offer text and an underlined value. Confirmation keeps
 the same hint styling, with an underlined value and regular surrounding text. Neither
 state adds an icon, background or border. Separate feedback actions with ` · `.
-Config game rows show the run's Editing registration count as `(+1 named value)` or
+YAML-backed game rows show the run's Editing registration count as `(+1 named value)` or
 `(+N named values)` in `accent.default` cyan, on the same secondary metadata line
 after YAML size. Use the shared secondary metadata font and preserve row alignment
 and selection/hover states; elide long summaries and retain a complete tooltip.
@@ -236,10 +236,11 @@ warnings when present.
 
 Below the path row and above results, show Game assignment with Detect from folder names,
 Assign one game, and Leave unclassified. Default to detection. Only Assign one game shows a
-game selector, initially Select a game…. Disable Add until a configured game is selected.
+game selector, initially Select a game…. Disable Add until a registered game is selected.
 Keep the assignment group available for empty or fully classified folders. Explain the recursive,
-persistent scope and preservation of existing assigned games in muted text; keep Game configs…
+persistent scope and preservation of existing assigned games in muted text; keep Games…
 guidance nearby. Report the count of conflicting folder detections when assigning one game.
+In an NVIDIA folder dialog, show the disabled Detect from folder names selector with a muted explanation.
 Reuse this dialog for **Manage capture folder**, replacing Edit folder… with **Relink folder…** and Add folder with **Save**. Show current scanning status in secondary text beneath the path and label the saved summary **Catalogue**. Counts describe saved entries and do not recompute when the assignment draft changes. Open without inspection, including unavailable/paused roots. Stage the selected destination without closing; validation, declined confirmation and write failures retain the open draft. Keep **Remove folder…** at the left of the footer in the shared danger style, separated by a stretch from right-aligned Save / Cancel. Removal applies to the saved root. Add no HDR controls. An unavailable saved game remains visible with a configuration-unavailable suffix; require a valid choice before Save.
 
 Show the existing parent-folder tip only in automatic mode when the selected folder name resolves to a known game.
@@ -300,7 +301,7 @@ design checks rather than a claim of formal application-wide WCAG conformance.
 ### Navigation and workspace
 
 ```text
-Home  Browse  Session  Editing  Export  Config   [stretch]   Undo Redo   Output Jobs Theme Settings
+Home  Browse  Session  Editing  Export  Games   [stretch]   Undo Redo   Output Jobs Theme Settings
 ------------------------------------------------------------------------------------------------------
 Left pane: shared list and filters | Main content: page/player and information
 ```
@@ -321,7 +322,7 @@ Keep lists tall; command area belongs below center, not across entire window. Hi
 
 When the final-clip pending reminder is active, outline Next pending clip in `status.danger` with a 2 px stroke inset by 1 px, the shared control radius and a smooth three-second opacity pulse from full to 25% and back. Preserve its normal icon, hover, pressed and focus styling. Append ` · N still pending` to the footer, using danger color only for the pending text and retaining the existing secondary font. Stop the animation while the button is hidden; atomic Editing has neither reminder nor footer.
 
-Config's Existing game configs heading uses the same full-width flat toolbar surface and compact pane-heading role as Session clips, with a 14 px title inset, separated from the list by a subtle bottom divider. Put compact New game and Reload icon actions at its right edge, with accessible labels and tooltips; leave the bottom of the pane empty. The game list sits directly beneath the header on the continuous sidebar surface, flush with both side edges of the pane. The first row's painted surface meets the header edge without a top gap, and adjacent row surfaces have no vertical gap. Each row shows the canonical game name in primary text above a muted display code and total configured field count, including reserved fields. Invalid YAML uses its filename and an **Invalid configuration** secondary line. Center the two-line text block vertically with roughly 8 px of space above and below it. Follow the shared library-list treatment for a subtle selected surface spanning the list width, a 3 px cyan left accent flush with the list background's left edge, a quiet hover surface, and keyboard focus; size rows to contain all painted content without overlap.
+The Games sidebar heading uses the same full-width flat toolbar surface and compact pane-heading role as Session clips, with a 14 px title inset, separated from the list by a subtle bottom divider. Put compact New game and Reload icon actions at its right edge, with accessible labels and tooltips; leave the bottom of the pane empty. The game list sits directly beneath the header on the continuous sidebar surface, flush with both side edges of the pane. The first row's painted surface meets the header edge without a top gap, and adjacent row surfaces have no vertical gap. Each row shows the canonical game name in primary text above a muted display code and total configured field count, including reserved fields. Invalid YAML uses its filename and an **Invalid configuration** secondary line. Center the two-line text block vertically with roughly 8 px of space above and below it. Follow the shared library-list treatment for a subtle selected surface spanning the list width, a 3 px cyan left accent flush with the list background's left edge, a quiet hover surface, and keyboard focus; size rows to contain all painted content without overlap.
 
 Search is the primary filter entry. The three filter menu buttons beneath it share height,
 radius, padding, border treatment and arrow placement. Menus use persistent checkboxes for
@@ -348,7 +349,7 @@ Browse uses a 64 px row with an 84 × 48 px letterboxed thumbnail before the two
 
 ### Project controls
 
-Export owns project management. Put its project selector, More menu (Rename and Delete), with New project… as the final action in the selector, and shared circle-help icon above a compact project-wide readiness strip and the video. The left pane keeps Assigned / Available, availability, search and primary filters above the list; Dates reveals the date grid, and Clear filters belongs beside filter utilities. Place contextual selected-clip actions and a Bulk actions menu below the list. The detailed composition is defined in §6, Export and Config. Use shared catalogue-confirmation styling for large matching removals. Without a selected project, creation and help remain available while membership/export actions are disabled.
+Export owns project management. Put its project selector, More menu (Rename and Delete), with New project… as the final action in the selector, and shared circle-help icon above a compact project-wide readiness strip and the video. The left pane keeps Assigned / Available, availability, search and primary filters above the list; Dates reveals the date grid, and Clear filters belongs beside filter utilities. Place contextual selected-clip actions and a Bulk actions menu below the list. The detailed composition is defined in §6, Export and Games. Use shared catalogue-confirmation styling for large matching removals. Without a selected project, creation and help remain available while membership/export actions are disabled.
 
 
 Clips, Games and Projects filter menus share the Editing Projects menu's checkmark renderer: a 16 px Lucide check centered in a 24 px leading column, with 4 px on either side, the same 2 px optical downward offset, and labels beginning 8 px after the column. Keep an 8 px trailing text inset and the shared 6 px vertical item padding. Reserve the columns through shared menu styling and suppress Qt's default checkmark gutter. Filter menus have no vertical divider or trailing collection-icon column; retain those Editing-specific decorations. Checked, unchecked, hovered and disabled rows use shared theme colors and typography.
@@ -378,14 +379,15 @@ values consistently and use spacing before introducing containers.
 Show per-game removed-entry counts since launch in `status.danger`, separate from cyan new counts.
 A quiet surface group is acceptable when multiple folders need stronger separation, but do not
 turn every statistic into a card. The explanatory sentence remains tertiary and wraps.
-Place Game configs… immediately after Add folder… in the capture-folder control row. Give all
+Place Games… immediately after Add folder… in the capture-folder control row. Give all
 four controls the same outer height and padding. Add folder… has a slightly brighter neutral
 surface (`surface.prominentNeutral`), a 1 px `border.default` outline, semibold primary text,
 and an `accent.default` folder-plus icon. Its hover uses a soft accent fill and cyan border;
 keyboard focus uses the focus-colored border. At rest it must not resemble a selected control.
-Game configs… and Rescan retain the ordinary neutral button treatment. More… is a text-only
+Games… and Rescan retain the ordinary neutral button treatment. More… is a text-only
 ghost action with secondary text, a transparent resting border, and a quiet neutral hover.
 Keep its menu indicator hidden and its accessible tooltip describing folder actions.
+Place the NVIDIA suggestion above the folder list with its left text aligned to folder-row text. Use the folder rows' semibold primary role for the announcement and their smaller secondary role for the elided path. Place Add and × at the right using ordinary neutral controls.
 
 ### Session
 
@@ -534,7 +536,7 @@ Atomic single-clip Editing preserves this composition. Put compact **Save and re
 
 Editing already has enough rows, and every existing row serves a specific purpose. This applies to both Session and atomic single-clip Editing. Do not add rows for formatting, grouping, spacing or relocating controls: additional rows reduce the video player's height. Reuse the existing rows, compact spacing and inline controls while retaining their semantic purpose. New functional requirements that cannot fit the established composition require an explicit layout decision before introducing another row.
 
-### Export and Config
+### Export and Games
 
 Export retains the shared two-pane workspace and dominant player. Its controls must not impose a wider sidebar minimum than Home/Browse/Editing; preserve the shared splitter width during navigation, including with inline dates visible. Its navigation toolbar puts the **Assigned / Available** selector and icon-only unavailable-source toggle together, then search and game/verdict/sort filters. Keep existing selector count labels, middle elision and full-label tooltips. Place **Clear filters** and the optional active readiness scope beside search. Below the primary filters, **Dates** expands the From/Through fields directly to its right in the same row, preserving toolbar height. The Dates control indicates active bounds even while collapsed. Add a trailing 14 px chevron, right when collapsed and left when expanded. Use the shared compact-disclosure style (4 px vertical / 7 px horizontal padding, 18 px content minimum). Keep the expanded date container transparent to the navigation toolbar. Center the label/icon group together with a 2 px gap and balanced edge space; changing direction or keyboard/mouse focus must not change button width or row height. Keep the same 1 px border thickness for focus. Once opened, the drawer stays open through view changes, filter clearing and control reloads until explicitly collapsed. Keep the shared icon-toggle dimensions, hover/focus states and checked outline.
 
@@ -546,30 +548,32 @@ The export dialog uses three unboxed sections: **Destination**, **Filename forma
 
 The dialog footer shows an amber inset notice headed **Export unavailable** for Pending/Blocked members, naming their counts and required resolution; ready projects omit this notice. Other submission errors appear immediately above the summary. Then show Ready file count and estimated original size, nonzero Discard exclusions, the whole-file-copy helper, and right-aligned Cancel / Export actions in that order. Empty error/exclusion rows collapse. Use existing theme roles and shared styles; no Export-only palette or bespoke font scale. Keep long labels and warnings readable at narrow widths and display scaling.
 
-Config uses a game list
-in the left pane and compact Identity, Fields, and Title & review tabs in the center. Its
+Games uses a game list in the left pane. Each saved row shows a muted source marker at the right of the code line. Only YAML-backed games show field counts and YAML file sizes.
+
+YAML-backed games use compact Identity, Fields, and Title & review tabs in the center. The
 single Save action is primary; Revert, Reload and row actions remain secondary. Keep structured
 tables legible in Light and Dark without adding decorative cards merely to occupy space.
+Learned games use an unboxed form with the same input and label typography and compact row spacing. Keep aliases in a read-only list and place Merge into… and Add fields… together under the form.
 After a successful save, the action shows **Saved** with a leading checkmark and uses the shared success colors while disabled.
 Place the **Open YAML folder** split button immediately before Revert in the footer.
 Match Revert's neutral styling, height, text alignment and interaction states. Use a
 trailing chevron and divider for the menu section. Show prompt confirmations and pending
 external changes in the existing secondary status line above the footer.
-Config's Game configurations heading uses the shared 22 px section-heading row with a
+The Games workspace heading uses the shared 22 px section-heading row with a
 24 px file-cog icon, aligned to the Home and Session workspace heading inset.
-The Config game navigator places Existing game configs, New game, Reload and Search games in one flat
+The Games navigator places the Games heading, New game, Reload and Search games in one flat
 toolbar surface above the list. Use the shared 8 px search inset on both sides and
 6 px top inset, an
 8 px gap between the heading row and search, and a subtle bottom divider. Align the
 search with game-row content and keep the list rows and selection styling unchanged.
 New game uses a compact application-owned modal dialog with Canonical game name and Display code inputs, concise muted requirements, an inline error, and right-aligned Cancel / Create draft actions. Reuse shared form typography, 16 px outer padding, 8 px spacing, and the primary action role. Temporary game rows reuse the existing list delegate, displaying the name above code · field count · Unsaved; update the count as fields change, and select and reveal the new row immediately. Discard removes it; Save replaces Unsaved with YAML size.
 
-Config Revert changes in place to a red Confirm revert button while confirmation is armed, using the shared danger role. Outside interaction restores its secondary appearance.
+Game fields Revert changes in place to a red Confirm revert button while confirmation is armed, using the shared danger role. Outside interaction restores its secondary appearance.
 
 Title & review uses a single expanding field table with numbered drag grips, field labels, title checkboxes, and shared Review combo boxes (Hidden / Shown / Suggested). Keep equivalent controls aligned, show a drop indicator, and support Alt+Up/Down reordering. Mainline, rating and tag offer only Hidden / Shown; rating/tag title controls are disabled. Place labelled sample-title and empty-checklist previews beneath the table, using the same typography, colors, title formatting and markers as Editing. Explain drag and keyboard gestures and non-blocking suggestions in wrapping secondary text. Add field follows the New game dialog's shared spacing and typography; built-in choices already present are disabled and greyed out, and custom Type offers freeform/enum.
 
 MAINLINE ONLY Editing uses a persistent secondary label explaining whether the game is unassigned or fieldless, alongside the description syntax guidance. The command background uses `component.commandMainline`: `#F0EAF8` in Light and `#30263F` in Dark, including valid drafts. Preserve the shared focus outline and incomplete/invalid/saved borders. Other command modes retain their existing colors. This mode applies equally to session and single-clip Editing.
-Config tables use consistent header typography regardless of column selection. Brief
+Game fields tables use consistent header typography regardless of column selection. Brief
 wrapping notes beneath tables use the shared secondary-text role to explain command syntax.
 Give structured tables space for at least three rows and at most 12 rows before they
 scroll. Size leading columns to their contents on load with the header width as a

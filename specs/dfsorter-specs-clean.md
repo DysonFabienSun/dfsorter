@@ -27,7 +27,9 @@ A **Session** is a temporary-but-persisted, fixed review queue. It freezes the m
 - Matching, parsing, aliases, filtering, and text sorting are case-insensitive.
 - Case-insensitive matching must not destroy the canonical capitalization of stored structured metadata.
 - Parsed field values have leading and trailing whitespace removed. Free-form human text such as `mainline` and `description` preserves the user's original capitalization, punctuation, and internal spacing.
-- Game-specific YAML files define the canonical game name and a unique display code of 2–6 uppercase letters or digits, such as `DF`, `VAL`, or `BF6`.
+- Each registered game has a canonical name, a registry ID and a unique display code of 2–6 uppercase ASCII letters or digits. Clips store the canonical name. The registry also resolves previous names and aliases.
+- A registry ID is the game's name casefolded with each run of non-letter and non-digit characters replaced by one underscore and leading and trailing underscores removed. For NVIDIA games, use the tracker short name when available and otherwise derive the ID from the original folder label. If the resulting ID would be empty, use `game_` followed by the first eight hexadecimal digits of the label's SHA-1.
+- For newly learned games, generate a display code from the first character of each alphanumeric word, preserving all-digit words. For a single word, take the first three characters. Retain uppercase ASCII letters and digits up to six characters. Use `GM` when fewer than two characters remain. Replace the final character with the next available suffix from 2 through 9, then two digits, shortening the prefix as needed to keep the total at six characters or fewer.
 
 ---
 
@@ -73,6 +75,8 @@ Reserved engine behavior such as kill parsing, clutch parsing, ratings, sessions
 ## 4. SQLite Backend and Clip Identity
 
 DFSorter uses one SQLite database file as the persistent catalogue.
+
+Catalogue version 11 stores learned games in `games`, supplemental aliases and NVIDIA CMS IDs for YAML-backed games in `game_overlays`, and capture-folder source in `folders.kind`. Existing folders start as manual before the NVIDIA startup conversion. Older builds reject a version 11 catalogue.
 
 Each clip has a stable internal ID used by projects, sessions, and other relationships.
 
@@ -120,6 +124,8 @@ Discarded clips are hidden from ordinary library/source views by default, but ma
 
 ## 6. Game-Specific Metadata
 
+The registry combines YAML-backed games with learned games stored in the catalogue. Every registered game is available in game filters, single-game folder assignments, Editing, Share and Project Export. Learned games have no structured fields. They use the existing mainline-only Editing mode, support rating and tag, and display their game code in working titles and output names.
+
 ### VALORANT
 
 Typical fields include:
@@ -161,9 +167,9 @@ These examples are defaults rather than a hard-coded universal schema. Game-spec
 
 ---
 
-## 7. Game-Specific YAML Configurations
+## 7. Game Fields in YAML
 
-One YAML file is stored per supported game under `configs/games/`.
+Optional game fields are stored in one YAML file per game under `configs/games/`. YAML retains the same schema.
 
 Each config should define at least:
 
@@ -178,7 +184,9 @@ Each config should define at least:
 
 An optional `command_example` string supplies the command bar's muted placeholder for that game when the input is empty. Update it when switching clips, reassigning games or reloading configurations; never insert it as command text. Unknown games or configurations without an example use a generic metadata hint.
 
-The canonical game name is the authoritative identity. The filename should normally match it for readability but is not the sole source of truth.
+The name in the YAML supplies the canonical display name and determines the configured registry ID. The filename normally matches the name for readability. Two YAML files deriving the same game ID produce a validation error.
+
+When a learned game and a YAML-backed game share a registry ID or the learned name or one of its aliases resolves to the YAML-backed game, the YAML name and code win. In one catalogue transaction, move the learned game's clips to the YAML name, preserve the learned name, aliases and NVIDIA CMS ID in a catalogue overlay keyed by the configured ID, and remove the learned row. YAML aliases take precedence over overlay aliases. The fold leaves the YAML file untouched.
 
 ### 7.1 Field Types
 
@@ -300,11 +308,11 @@ suggested_fields:
   - weapon
 ```
 
-Keep + Next and Project Export require a configured game and at least one populated structured metadata field or `mainline`. Rating, tag and description do not meet this minimum. Older `required_for_export` keys are interpreted as suggestions for compatibility.
+Keep + Next and Project Export require a registered game and at least one populated structured metadata field or `mainline`. For a learned game, `mainline` meets the requirement. Rating, tag and description do not meet this minimum. Older `required_for_export` keys are interpreted as suggestions for compatibility.
 
 ### 7.7 Configuration Changes and Existing Data
 
-Optional `field_order` stores the shared title/checklist sequence, including every game field and `mainline`, `rating`, and `tag` exactly once. `display_order` selects title components from that sequence; rating and tag retain their separate presentation and cannot be included here. Optional `review_fields` selects visible checklist entries. Suggested fields must be visible game fields. Mainline, rating and tag may be Shown or Hidden but cannot be Suggested. Missing presentation keys preserve legacy behavior: title order, remaining game fields, then remaining globals, with every field visible. Existing `required_for_export` suggestions remain supported. Config saves these explicit presentation lists without rewriting other game files.
+Optional `field_order` stores the shared title/checklist sequence, including every game field and `mainline`, `rating`, and `tag` exactly once. `display_order` selects title components from that sequence; rating and tag retain their separate presentation and cannot be included here. Optional `review_fields` selects visible checklist entries. Suggested fields must be visible game fields. Mainline, rating and tag may be Shown or Hidden but cannot be Suggested. Missing presentation keys preserve legacy behavior: title order, remaining game fields, then remaining globals, with every field visible. Existing `required_for_export` suggestions remain supported. The game fields editor saves these explicit presentation lists without rewriting other game files.
 
 Removing a field from a YAML config stops that field from being shown or accepted for new input, but must not destroy values already stored for existing clips.
 
@@ -390,7 +398,7 @@ At the top of the window, provide a restrained six-destination navigation strip 
 3. Session
 4. Editing
 5. Export
-6. Config
+6. Games
 
 The panel-navigation row and settings cog are present on every panel except during Browse player fullscreen.
 
@@ -405,7 +413,7 @@ All pages use a two-column library-and-content composition. The library starts a
 | Session | Pending candidates with search/filter/sort | Session creation and status | Hidden |
 | Editing | Frozen Session queue or single clip | Video, metadata, compact project membership and review controls | Visible |
 | Export | Assigned / Available, independent filters and membership actions | Project management, readiness, preview and Export setup access | Hidden |
-| Config | Game list | Game-config editor and validation | Hidden |
+| Games | Game list | Game identity or game fields editor | Hidden |
 
 Home, Browse and Session share a compact filter row containing **Clips**, **Games**, and **Projects** menu buttons. Each menu supports checkbox multi-selection with an exclusive All option above a separator. Only All is checked in unrestricted mode; clicking an individual entry switches directly to that entry alone. Additional entries extend the whitelist. Selecting All clears individual checkboxes; clicking an already-selected All leaves it selected. Deselecting the last individual entry, or removing the last selected option from the available options, restores All. Selecting every individual entry retains the explicit whitelist. Changes apply immediately without Save/Discard controls, and mouse selection leaves the menu open. Unchanged option refreshes and checkbox changes preserve menu actions, geometry and hover state; actual option changes retain surviving actions. The Clips button shows the selected verdict names in menu order, or **Clips: all** in unrestricted mode, and grows to fit its label. Clips defaults to Pending + Keep so discarded clips are hidden. Games includes **Uncategorized**. The Games and Projects buttons show counts of selected options, including Uncategorized in the Games count. The Projects menu offers **All clips**, including clips without project memberships, as an exclusive alternative to one or more named projects. Selecting a named project clears All clips; selecting All clips clears named project checkboxes. Selecting every named project still filters to their combined memberships. Deselecting the last selected project, or removing the last selected project from the available options, automatically restores All clips. Projects remains clickable when no projects exist and shows **All clips** selected plus a disabled **No projects** message. Other clip filters still apply. Home and Session share dropdown filter selections. Browse maintains independent Clips, Games and Projects selections. Each scope retains manual selections across panel changes for the current run and resets them on restart to Pending + Keep, All games and All clips, including clips without project memberships. Ending a Session selects Pending only for Home/Session and never changes Browse filters. Export filters are independent, with separate current-run state per project and per view. Frozen Sessions and saved project memberships are never changed by filtering.
 
@@ -449,7 +457,9 @@ Rating remains an editorial reference and optional export-grouping value; rating
 
 Home owns capture-folder management. The settings cog retains its action menu: **Capture folders…** opens Home, while **Settings…** opens the General/Appearance dialog (General selected initially).
 
-Show a folder list with readable scanning state, clip/game counts, the total logical size in GB of all regular files recursively inside each capture folder, and the size in GB of newly discovered clips since application launch. Use the same since-launch baseline as the new clip counts. The controls are **Add folder…**, **Game configs…**, **Rescan**, and a text-only **More…** menu, in that order. Game configs… opens the Config panel. More contains selected-folder **Pause scanning / Resume scanning**, **Edit capture folder…**, and the advanced global **Rebuild media information…** action. Relinking and removal are available inside the capture-folder manager. Disable selected-folder actions without a valid selection. No capture-folder controls are duplicated in Settings. Hide the inactive command bar on Home.
+Show a folder list with readable scanning state, clip/game counts, the total logical size in GB of all regular files recursively inside each capture folder, and the size in GB of newly discovered clips since application launch. Use the same since-launch baseline as the new clip counts. The controls are **Add folder…**, **Games…**, **Rescan**, and a text-only **More…** menu, in that order. Games… opens the Games page. More contains selected-folder **Pause scanning / Resume scanning**, **Edit capture folder…**, and the advanced global **Rebuild media information…** action. Relinking and removal are available inside the capture-folder manager. Disable selected-folder actions without a valid selection. No capture-folder controls are duplicated in Settings. Hide the inactive command bar on Home.
+
+Show **NVIDIA recordings found** and the detected recording path above the folder list when that path exists and no registered root equals, contains or lies inside it. **Add** registers the root as NVIDIA and starts scanning it. **×** dismisses the suggestion for that normalized path in the catalogue. A different detected path can be offered again. When an NVIDIA folder is already registered, show **NVIDIA now saves to** and the new eligible path. Its clips are registered separately from the old folder's, and the old folder keeps its path. After removal, a previously registered root may be suggested again unless that path was dismissed.
 
 Legacy clips whose folders were previously unregistered appear as an **Unlinked catalogue clips** row with a count and source-directory tooltip. Its More menu offers **Remove saved entries…**, with the same explicit confirmation and backup as folder removal. Revalidate that reviewed clips are still unlinked before removing them.
 
@@ -510,7 +520,7 @@ Capture folders are persisted across application runs. Successful scheduled or f
 
 On each application startup, automatically rescan all enabled capture folders once, after the UI is initialized, using the existing cancellable background scan. Disabled folders remain excluded. Preserve existing clip identities, metadata, protected missing-source entries and surviving Session membership/order. Report folder errors without preventing other folders from being scanned. With no enabled folders, do nothing. Manual Refresh/Rescan remains available. Additionally, request quiet incremental scans every 30 seconds and when the application regains focus. Coalesce requests and defer while another background operation or modal dialog is active; retry after it finishes. Quiet scans use the same inspection cache and enabled-folder rules without modal progress or error dialogs. Report failures in the status bar. Preserve selection, viewport anchor, playback, temporary Browse fields and surviving Session membership/order when refreshing results.
 
-A Windows close request (taskbar Close, main-window X, or WM_CLOSE) blocked by an application modal popup is retained. Keep the popup open; after all blocking popups close, immediately resume normal application exit, including existing unsaved-Config and output-job confirmations and background cleanup. Repeated requests do not duplicate exit handling. Declining an exit confirmation clears the retained request. Settings retains its existing immediate-exit behavior.
+A Windows close request (taskbar Close, main-window X, or WM_CLOSE) blocked by an application modal popup is retained. Keep the popup open; after all blocking popups close, immediately resume normal application exit, including existing unsaved game fields and output-job confirmations and background cleanup. Repeated requests do not duplicate exit handling. Declining an exit confirmation clears the retained request. Settings retains its existing immediate-exit behavior.
 
 Closing the application during a background operation requests cancellation and closes the window automatically after the worker stops. When Share or Project Export jobs are queued or running, first confirm that exiting will cancel them; declining keeps the application open. Confirmed exit cancels queued jobs, waits for running jobs to clean up, then closes. Do not restart automatic scans or show scan results while closure is pending.
 
@@ -521,16 +531,23 @@ DFSorter supports ShadowPlay/Instant-Replay-style roots containing game-specific
 When recursively scanning a recorder-organized capture root:
 
 1. walk upward from a video's immediate parent toward the capture root;
-2. use the nearest ancestor whose folder name resolves to a known game using game-config aliases;
-3. if no recognized ancestor exists, leave the clip's game undefined.
+2. use the nearest ancestor whose name resolves to a registered game;
+3. when no ancestor resolves and the folder kind is NVIDIA, learn the root's immediate child containing the clip;
+4. leave unclassified any unmatched clip in a manual folder and any MP4 directly in the NVIDIA root.
 
 Game-name and game-alias matching trims leading and trailing whitespace and collapses internal whitespace runs (including Unicode whitespace) to one space, in addition to case-insensitive matching. Apply the same normalization when checking aliases for collisions between games. Preserve canonical names, source paths and filenames as stored.
 
 When removing a leading canonical game name or game code from an original-filename fallback, likewise accept leading whitespace and whitespace variations between name words. Retain the existing prefix boundaries and separators, and preserve the remainder's capitalization and internal spacing. Original-filename labels continue to show the complete source filename.
 
-Each capture folder persists one game-assignment mode: **Detect from folder names** (the default, using the rules above), **Assign one game** (a configured game overrides folder-name detection throughout the root), or **Leave unclassified** (disable automatic assignment). All modes recursively discover MP4s. Registered roots must not overlap; no recorder-specific or subtree rules are provided. Existing folders retain their behavior, including previously forced games. Relinking retains the assignment rule; newly registered reassociation destinations default to automatic detection, while reused destinations retain their rules.
+Only NVIDIA roots teach games. A learned game's name comes from the folder label after trimming and collapsing whitespace, with an optional display name supplied by NVIDIA's CMS catalogue. A name that already resolves to a registered game reuses that identity. Keep the original folder label as an alias when it differs. Near-duplicates remain separate until explicitly merged on Games.
 
-Scans preserve existing assigned games and may fill missing games. Leave unclassified never clears existing assignments. A missing configured game for a saved single-game rule reports a folder error and skips ingestion and cleanup for that folder; other folders continue scanning. No bulk reclassification is provided.
+The Windows NVIDIA reader checks `GallerySettings.json` under the NVIDIA Overlay directory first and falls back to the ShadowPlay `DefaultPathW` registry value. Check on startup and on Home **Rescan**. Optional game metadata comes from `UGCTracker.json` and `ApplicationStorage.json`, joined by CMS ID. With no usable display name, use the folder label. These sources are read-only. Log read failures once per source per launch.
+
+Each capture folder stores its kind and assignment mode. Manual folders offer **Detect from folder names**, **Assign one game** and **Leave unclassified**. NVIDIA folders always use **Detect from folder names**. All modes recursively discover MP4s. Registered roots must not overlap. Other recorder folders are added manually. Relinking retains the assignment rule and kind. Newly registered reassociation destinations are manual and default to automatic detection.
+
+On startup, convert a manual folder whose normalized path equals the NVIDIA root to kind NVIDIA and automatic assignment. Preserve its folder ID, path, clips, existing clip games and enabled or paused state. Log the conversion without an announcement. Parent and child folders remain manual.
+
+Scans preserve existing assigned games and may fill missing games. Leave unclassified never clears existing assignments. A missing registered game for a saved single-game rule reports a folder error and skips ingestion and cleanup for that folder. Other folders continue scanning. No bulk reclassification is provided.
 
 ### 11.2 Capture-Folder UI
 
@@ -546,11 +563,11 @@ Home shows:
 - Remove folder… from the folder context menu;
 - Edit capture folder… from More or the folder context menu, then Relink folder….
 
-After inspecting a selected folder, show a preview before confirmation with a persistent **Game assignment** selector above resulting game counts and media inspection warnings. Show a game selector only for Assign one game; require an explicit configured-game selection. Changing the rule recomputes assignment counts without repeating media inspection. Report conflicting automatic detections when assigning one game. Replace the former import-only assignment with these persistent rules, available even for empty folders. Explain that the rule includes all subfolders and future discoveries, preserves existing assigned games, and can fill missing games on later scans. Point to Game configs… on Home for adding games.
+After inspecting a manually selected folder, show a preview before confirmation with a persistent **Game assignment** selector above resulting game counts and media inspection warnings. Show a game selector only for Assign one game and require an explicit registered game. Changing the rule recomputes assignment counts without repeating media inspection. Report conflicting automatic detections when assigning one game. Rules are available even for empty folders. Explain that the rule includes all subfolders and future discoveries, preserves existing assigned games, and can fill missing games on later scans. Point to Games… on Home for adding games. In NVIDIA folder dialogs, disable the assignment control at **Detect from folder names** and show “NVIDIA folders detect games from NVIDIA's folder names.”
 The preview permits changing the selected folder with Edit folder…. A completed selection restarts inspection and the preview, including when the same folder is chosen, retaining the selected assignment rule. Cancelling leaves registration unchanged.
 Only in automatic mode, when the selected folder's name resolves to a game, show a highlighted tip suggesting the parent recordings folder for including sibling game folders.
 
-Home folder summaries include Automatic, Single game · <game>, or Unclassified, with complete text in the tooltip. Both More… and the folder context menu offer **Edit capture folder…**. Reuse the Add preview in Edit mode titled **Manage capture folder**, with the saved path, **Relink folder…**, the same assignment selectors, scanning status and a **Catalogue** summary. Open from catalogue data without scanning or requiring filesystem availability, including paused, offline and empty folders. Catalogue counts remain unchanged while assignment is edited; existing assigned games are not reassigned. Use **Save / Cancel**, plus visually separated **Remove folder…**. Disable the entry point during background/output operations and without a registered-folder selection. The next ordinary scan uses the saved rule. No folder HDR controls or color preferences are provided.
+Home folder summaries include NVIDIA · Automatic, Automatic, Single game · <game>, or Unclassified, with complete text in the tooltip. Both More… and the folder context menu offer **Edit capture folder…**. Reuse the Add preview in Edit mode titled **Manage capture folder**, with the saved path, **Relink folder…**, the same assignment selectors, scanning status and a **Catalogue** summary. Open from catalogue data without scanning or requiring filesystem availability, including paused, offline and empty folders. Catalogue counts remain unchanged while assignment is edited; existing assigned games are not reassigned. Use **Save / Cancel**, plus visually separated **Remove folder…**. Disable the entry point during background/output operations and without a registered-folder selection. The next ordinary scan uses the saved rule. No folder HDR controls or color preferences are provided.
 
 Relinking stages a destination only. On Save, validate the destination, root overlap and source-identity collisions, then show the existing relink confirmation with destination, affected clips, found files and unavailable files. Commit path and assignment changes together in one database transaction, retaining clip IDs, metadata, project/session references and scanning state. Cancel, declined confirmation or validation/write failure preserves saved state; rejected confirmation and failures keep the manager open with its draft. Successful relinking invalidates affected media caches and refreshes folder/library references without moving files. Remove folder… always targets the saved folder, including when another destination is staged, and uses the existing confirmation, database backup and cleanup. Cancelled removal retains the draft; successful removal closes the manager and discards unsaved changes.
 
@@ -729,15 +746,15 @@ receive no offer.
 Tab starts read-only confirmation: `New <field>: <value> · Tab to finalize · Enter to
 cancel`. Tab again atomically saves the named value to the current game's editable
 YAML immediately and reloads recognition, without submitting the command or adding
-a clip or Config undo step. After a successful save, remove only that occurrence's
+a clip or game fields undo step. After a successful save, remove only that occurrence's
 field prefix and colon from the command input. Preserve its value, quotes, surrounding
 text and whitespace, and adjust the caret by the removed prefix length when needed.
 The edit updates the command draft and supports native text undo. Registered named
 values also delimit preceding prefixed freeform values, retaining the command's
 field assignments after prefix removal. Cancellation and failed saves retain the
 original prefix. Preserve YAML comments and unrelated
-settings; shipped defaults are unaffected. Existing structured Config history and
-revert baselines retain the addition. Unsaved Config edits for that game block
+settings; shipped defaults are unaffected. Existing game fields history and
+revert baselines retain the addition. Unsaved game fields edits for that game block
 registration with inline feedback. A file changed after confirmation began cannot
 be overwritten. Validation or write failures keep confirmation open and show an
 inline error; no partial registration is saved.
@@ -753,7 +770,7 @@ command separately. Registrations persist independently of single-clip Save/Reve
 
 General syntax:
 
-In session and single-clip Editing, an unassigned/unresolved game or a configured game with no fields switches the command bar to **MAINLINE ONLY**. Bare text sets mainline, including literal rating/tag/field-like tokens. A leading `--` is optional for mainline, but descriptions require `-- mainline -- description`, with nothing before the first separator. Bare text followed by an unquoted separator warns and blocks submission; extra separators also reject the entire command. Bare-title quotes are literal, while separator detection remains quote-aware. Explicit separator syntax retains existing quote validation and empty-segment clearing. Whitespace-only input is a no-op. Preview and submission use identical rules and rejected input applies nothing. Ratings and tags remain editable through existing controls. Keep + Next and Project Export still require a configured game and populated metadata or mainline. Mode changes retain draft text and refresh its interpretation, placeholder and feedback.
+In session and single-clip Editing, an unassigned/unresolved game or a registered game with no fields switches the command bar to **MAINLINE ONLY**. Bare text sets mainline, including literal rating/tag/field-like tokens. A leading `--` is optional for mainline, but descriptions require `-- mainline -- description`, with nothing before the first separator. Bare text followed by an unquoted separator warns and blocks submission; extra separators also reject the entire command. Bare-title quotes are literal, while separator detection remains quote-aware. Explicit separator syntax retains existing quote validation and empty-segment clearing. Whitespace-only input is a no-op. Preview and submission use identical rules and rejected input applies nothing. Ratings and tags remain editable through existing controls. Keep + Next and Project Export still require a registered game and populated metadata or mainline. Mode changes retain draft text and refresh its interpretation, placeholder and feedback.
 
 ```text
 <structured metadata> [-- <mainline> [-- <description>]]
@@ -841,7 +858,7 @@ This command history exists only in memory and does not persist across applicati
 - `Shift+Enter` applies verdict-and-advance in review mode or command-input mode when the command bar is completely empty; it never submits a command. Ignore auto-repeat. Failed validation preserves input focus; a successful action enters review mode. Other text fields retain their normal editing behavior.
 - If the command bar contains any text, including whitespace or a retained draft, Shift+Enter in either mode refuses advancement and prompts the user to enter input mode and press Enter to submit existing commands first.
 - A successful metadata command by itself does **not** change triage.
-- For a non-discarded clip, Shift+Enter requires a configured game and at least one populated structured metadata field or `mainline`. Missing metadata leaves verdict and position unchanged and is explained inline. A legal action changes triage to `keep`, applies the normal explicitly enabled review auto-add rule and advances. Source availability remains an export requirement.
+- For a non-discarded clip, Shift+Enter requires a registered game and at least one populated structured metadata field or `mainline`. Missing metadata leaves verdict and position unchanged and is explained inline. A legal action changes triage to `keep`, applies the normal explicitly enabled review auto-add rule and advances. Source availability remains an export requirement.
 - An explicitly discarded clip advances while preserving Discard, even with missing fields, no game or an unavailable source. The empty-command-bar requirement still applies.
 - After applying the legal verdict, advance to the next clip with pending triage later in frozen Session order, skipping Keep and Discard clips. Do not wrap. If none remains ahead, stay on the current clip and report Session complete only if no Session clips remain pending; otherwise report that earlier clips remain pending. Do not delete or replace the Session. Ignore key auto-repeat for advancement.
 - Backspace in review mode marks the current clip `discard`; in every text field, including an empty command bar, it only edits text.
@@ -882,9 +899,9 @@ Auto-add applies only when Editing explicitly changes a non-Keep verdict to Keep
 
 ### 13.9 Atomic single-clip Editing
 
-The shared clip context menu also provides **Open file location** after **Edit clip…** on Home, Browse, Session and Export. It targets the right-clicked clip without changing selection, preview, playback or Session position. On Windows, reveal and select the original source file in Explorer. If the source file is missing, open its containing folder instead. Report an unavailable folder or launch failure without creating folders or changing catalogue state. Other platforms open the containing folder. Editing and Config retain no clip context menu.
+The shared clip context menu also provides **Open file location** after **Edit clip…** on Home, Browse, Session and Export. It targets the right-clicked clip without changing selection, preview, playback or Session position. On Windows, reveal and select the original source file in Explorer. If the source file is missing, open its containing folder instead. Report an unavailable folder or launch failure without creating folders or changing catalogue state. Other platforms open the containing folder. Editing and Games retain no clip context menu.
 
-Clip cards on Home, Browse, Session and Export expose **Edit clip…** in the shared pointer-targeted context menu. Right-click opens the clicked clip's menu without changing selection, current row, preview or Session position, including when the clicked clip is unselected. Empty list space, Config and Editing have no clip context menu. Home clip selection is visual only: left-click retains the targeted card's selected highlight without loading or otherwise acting on the clip. Double-clicking a Home or Session clip opens that clip in Browse. Atomic Editing retains the originating panel and displays exactly one clip. Its left header reads **Single clip**; Previous, Next and Next pending are disabled; **Add to project + Next** is hidden. Any active Session and its queue/index remain unchanged.
+Clip cards on Home, Browse, Session and Export expose **Edit clip…** in the shared pointer-targeted context menu. Right-click opens the clicked clip's menu without changing selection, current row, preview or Session position, including when the clicked clip is unselected. Empty list space, Games and Editing have no clip context menu. Home clip selection is visual only: left-click retains the targeted card's selected highlight without loading or otherwise acting on the clip. Double-clicking a Home or Session clip opens that clip in Browse. Atomic Editing retains the originating panel and displays exactly one clip. Its left header reads **Single clip**; Previous, Next and Next pending are disabled; **Add to project + Next** is hidden. Any active Session and its queue/index remain unchanged.
 
 Atomic Editing takes an immutable baseline snapshot of all editable clip fields and project memberships, then stages metadata commands, game, verdict, rating, tag, reset, In/Out range and membership Add/Remove operations in memory. Rendering, validation, title generation, markers, status, project membership and Share use that staged snapshot. Project creation, rename and deletion and permanent source deletion are unavailable. Undo/Redo reverses staged Editing actions in memory, including commands, individual I/O presses and membership changes. Native text-field undo remains available. Saving retains the staged action history for that clip; discarding drops the staged history.
 
@@ -1005,7 +1022,7 @@ One invalid clip prevents creating a new export job. The setup footer identifies
 
 ### 16.2 Export Filenames
 
-For each configured game with Keep clips in the Project, filename options choose which structured fields appear in generated filenames. Include blocked Keep games so their options remain configurable; omit games represented only by Pending or Discard clips. The compact game selector shows the complete game name and display code, with middle elision and a full-name tooltip. A separate inset, read-only live preview shows the generated export filename from the first Keep clip for that game in catalogue order, including its original extension. Each example uses current draft field/prefix choices, title casing, sanitization and fallback naming from the export engine, updating immediately when its checkboxes change. Underline the entire included mainline portion in the preview, excluding metadata, prefixes and extensions. Preserve that semantic span through sanitization, truncation and display elision; omit underlining when mainline is absent, unchecked or replaced by filename fallback. Underlining changes presentation only. Keep game selection keyed by game identity. Show the complete filename in the preview tooltip; numeric collision suffixes remain assigned during copying. With no configured Keep-game examples, omit per-game controls and explain the absent preview while retaining the project-wide filename-rating and tag choices.
+For each registered game with Keep clips in the Project, filename options choose which structured fields appear in generated filenames. Include blocked Keep games so their options remain configurable; omit games represented only by Pending or Discard clips. The compact game selector shows the complete game name and display code, with middle elision and a full-name tooltip. A separate inset, read-only live preview shows the generated export filename from the first Keep clip for that game in catalogue order, including its original extension. Each example uses current draft field/prefix choices, title casing, sanitization and fallback naming from the export engine, updating immediately when its checkboxes change. Underline the entire included mainline portion in the preview, excluding metadata, prefixes and extensions. Preserve that semantic span through sanitization, truncation and display elision; omit underlining when mainline is absent, unchecked or replaced by filename fallback. Underlining changes presentation only. Keep game selection keyed by game identity. Show the complete filename in the preview tooltip; numeric collision suffixes remain assigned during copying. With no registered Keep-game examples, omit per-game controls and explain the absent preview while retaining the project-wide filename-rating and tag choices.
 
 
 The user may independently choose whether to include:
@@ -1070,33 +1087,39 @@ Recovery verifies an output published before its manifest update once and credit
 
 ---
 
-## 17. Config Panel
+## 17. Games Page
 
-Config edits game definitions stored directly as YAML files under `configs/games/`; it does not create a second configuration model. The left pane lists games and invalid files. Opening Config focuses Search games and selects any existing query so typing immediately starts a new search. The center editor uses Identity, Fields, and Title & review tabs, with structured rows for values, aliases, prefixes and inference links. Identity includes canonical name, code, aliases and command example. Fields cover the ordinary enum/freeform model, multiplicity and optional links. New games start with no fields; existing canonical names and field keys are stable. Existing games cannot be deleted here.
+Games lists all registered games by name, with a muted Fields, NVIDIA or Folder source marker. The list also keeps invalid YAML files available for repair. Opening Games focuses Search games and selects any existing query so typing immediately starts a new search.
+
+Selecting a learned game opens its identity pane. It shows an editable name and code, read-only aliases, source and clip count. Validate unique names and codes inline. Codes must contain 2–6 uppercase ASCII letters or digits. Valid changes apply when editing finishes. Rename moves existing clips to the new name in the same transaction and keeps the previous name as an alias.
+
+**Merge into…** opens a picker of other games and a confirmation that names both games, shows the number of clips moving and explains that the source names become aliases. Cancel is the default. Confirmation moves clips and records the aliases in one transaction, removes the source row and reloads the registry. **Add fields…** opens the existing New game dialog prefilled with the learned name and code. Save creates the YAML and folds the learned row into it. Neither rename nor merge is an undo step. Existing history is retained. A game with zero clips stays listed.
+
+Selecting a YAML-backed game opens the field editor for the YAML in `configs/games/`. It uses Identity, Fields, and Title & review tabs, with structured rows for values, aliases, prefixes and inference links. Identity includes canonical name, code, aliases and command example. Fields cover the ordinary enum/freeform model, multiplicity and optional links. New games start with no fields. Existing YAML-backed canonical names and field keys are stable. Games cannot be deleted from this page.
 
 Add field opens a modal with built-in Kill/Clutch choices and a Custom field choice. Existing built-ins remain visible but disabled. Custom fields specify a stable key and Freeform/Enum type, defaulting to Freeform. Reserved names and duplicates block Add with inline feedback; cancellation changes nothing. Enum drafts require values before Save. Added fields start Shown with title inclusion off. Built-ins retain fixed syntax and cannot change type.
 
-Title & review uses one numbered, draggable field table. Each row controls title inclusion and Hidden/Shown/Suggested checklist state. The shared row order drives both outputs after filtering. Alt+Up/Down reorders the selected row. Mainline supports title inclusion; rating/tag do not. Live working-title and empty-checklist previews explain both outputs and checklist markers. All changes participate in existing Config history, Save, Revert, and conflict safeguards.
+Title & review uses one numbered, draggable field table. Each row controls title inclusion and Hidden/Shown/Suggested checklist state. The shared row order drives both outputs after filtering. Alt+Up/Down reorders the selected row. Mainline supports title inclusion; rating/tag do not. Live working-title and empty-checklist previews explain both outputs and checklist markers. All changes participate in existing game fields history, Save, Revert, and conflict safeguards.
 
 A search field above the left game list filters by displayed name, code, or YAML filename,
 case-insensitively. Filtering does not switch or discard the open game draft, even when
 its list item is hidden. Clearing search restores the full list.
 Game rows show the current YAML file size after code and field count on the second line,
 using B below 1,024 bytes and KB at or above 1,024 bytes (1 KB = 1,024 B).
-On opening Config, game rows also show a cyan `(+1 named value)` or
+On opening Games, YAML-backed game rows also show a cyan `(+1 named value)` or
 `(+N named values)` after the size for registrations made from Editing during the
 current application run. Counts accumulate per game until application close; this
-notice creates no Config undo step. Retain the complete summary in the row tooltip
+notice creates no game fields undo step. Retain the complete summary in the row tooltip
 when the sidebar is too narrow to display it.
 New weapon fields include `wpn` as a prefix alias by default.
 
 New game opens one dialog requesting the canonical game name and display code. Briefly explain that the name must be unique and suitable for a filename, and the code must be unique with 2–6 uppercase letters or digits, such as VAL or BF6. Validate both against filename rules and the prospective registry; disable Create draft for invalid input and show an inline diagnostic. Cancellation creates nothing. Creation immediately selects a temporary left-pane entry displaying the name above code · field count · Unsaved, clears any search hiding it, and opens the Identity tab. No YAML file or registry entry is created until Save. Identity and field edits update the draft row. Saving converts it to a normal saved entry; leaving with Discard removes the temporary entry and its draft history, while Cancel retains it.
 
-The Save/Discard/Cancel prompt on leaving Config, switching configurations, or exiting the application explicitly warns that discarded unsaved edits will be lost. For a new unsaved configuration, state that the entire draft will be lost and no configuration file will be created. Invalid-draft diagnostics appear alongside this warning, with Save disabled.
+The Save/Discard/Cancel prompt on leaving Games, switching configurations, or exiting the application explicitly warns that discarded unsaved edits will be lost. For a new unsaved configuration, state that the entire draft will be lost and no configuration file will be created. Invalid-draft diagnostics appear alongside this warning, with Save disabled.
 
 Edits remain drafts until Save. Validate the prospective YAML and registry on every edit, including raw-YAML repair. Invalid drafts disable Save and show a red diagnostic left of Save. Leaving a dirty draft offers Save, Discard or Cancel; when invalid, Save is disabled and the dialog shows the diagnostic while Discard and Cancel remain available. Discard restores the latest saved configuration and drops the unsaved history branch while retaining saved history. Save validates the prospective registry before atomically replacing the YAML file, preserves comments and unrecognized keys where possible, reloads configurations and refreshes affected views. A file changed outside DFSorter cannot be overwritten from a stale draft. Invalid files open in a raw-YAML repair view; a valid repair returns to structured editing.
 
-Saving from the structured editor keeps the current Config tab and selected field. After a successful save, the disabled Save button reads **Saved** with a green checkmark. Editing the draft, switching tabs or games, or leaving Config clears the confirmation.
+Saving from the structured editor keeps the current game fields tab and selected field. After a successful save, the disabled Save button reads **Saved** with a green checkmark. Editing the draft, switching tabs or games, or leaving Games clears the confirmation.
 
 **Open YAML folder** opens `configs/games/`. Its split menu offers **Show game file in
 Explorer**, **Open agent guide**, and **Copy agent prompt**. Showing a file requires a
@@ -1107,12 +1130,12 @@ game switch or tab switch.
 
 DFSorter watches for game YAML edits, additions and deletions, including saves made by
 replacing files. It waits 400 ms after file activity settles and reloads only when file
-contents or membership changed. With a clean Config editor, the reload keeps the selected
+contents or membership changed. With a clean game fields editor, the reload keeps the selected
 game, tab and field where they are still available. Editing retains the current command
-text. A dirty Config draft, including a new game, defers the reload and shows a status
+text. A dirty game fields draft, including a new game, defers the reload and shows a status
 notice. Saving a file that changed on disk is blocked. Once the draft is saved or
 discarded, apply outstanding disk changes, including changes to other game files.
-Applying an external change clears Config Undo and Redo for the affected files. Revert
+Applying an external change clears game fields Undo and Redo for the affected files. Revert
 still restores the configuration first loaded in the current run as a draft.
 Each startup or reload replaces the UTF-8 report atomically. It lists the checked time,
 folder, result and `OK` or `INVALID` for each YAML file. Folder-wide problems appear as
@@ -1155,22 +1178,22 @@ space or outside the tables clears the previous selection. Row action buttons re
 selection. With no cell editor open, Ctrl+V pastes one line without tabs into the
 current cell if there is one. Otherwise it inserts rows below the selected row or
 appends them when nothing is selected. Split columns at tabs, ignore extra columns,
-and leave missing columns empty. A paste takes one Config undo step. Inside an open
+and leave missing columns empty. A paste takes one game fields undo step. Inside an open
 cell editor, Ctrl+V pastes text normally.
 Fields shows brief notes below each table and a **How matching works** button on the
 Type row for ordinary fields. It explains case-insensitive matching, stored spelling,
 prefixes and aliases, and the setting for lowercasing working titles and generated filenames.
 Table typing marks the configuration as changed immediately. Navigation includes the
 active cell's uncommitted text in the Save / Discard / Cancel prompt; Save captures it,
-Discard restores the loaded configuration, and Cancel retains the draft in Config.
+Discard restores the loaded configuration, and Cancel retains the draft in Games.
 
-Removing a field or canonical enum value used by clips shows affected counts and requires confirmation. Stored clip metadata is retained, including values hidden by a removed field. Removing a field removes links targeting it. Removing a value row also removes its aliases. Dependent inference links remain visible and must be corrected before Save. Config history is separate from clip history and restores editor drafts without writing YAML files.
+Removing a field or canonical enum value used by clips shows affected counts and requires confirmation. Stored clip metadata is retained, including values hidden by a removed field. Removing a field removes links targeting it. Removing a value row also removes its aliases. Dependent inference links remain visible and must be corrected before Save. Game fields history is separate from clip history and restores editor drafts without writing YAML files.
 
 ---
 
 ## 18. Undo and Redo
 
-Toolbar Undo/Redo is available in Editing, Export and Config. Each button independently
+Toolbar Undo/Redo is available in Editing, Export and Games. Each button independently
 reflects the active clip, workspace project or game history; available actions use `text.secondary` and
 unavailable actions use `text.disabled`. Other pages cannot invoke these histories.
 Focused text inputs retain native typing undo/redo. Histories exist only for this
@@ -1189,14 +1212,14 @@ clip state outside its history invalidate stale actions rather than overwrite ne
 
 Export retains current-run typed membership and temporary-skip Undo/Redo per project in chronological order. Each changed batch is one step; no-ops create no step. Undo/Redo verifies expected membership or skip state before applying recorded changes, preserving metadata and other projects. Saved ranges stay outside this history. Stale history is rejected without partial changes. Editing membership writes invalidate affected workspace histories; workspace membership writes invalidate affected clip-edit histories. Destructive catalogue cleanup clears affected histories and prunes masks; project deletion clears its mask and history.
 
-Config uses a separate history per game, retained across Save and game switches.
+The game fields editor uses a separate history per game, retained across Save and game switches.
 Consecutive typing in one focused input is grouped into one step; row actions,
 field changes, checkboxes and reordering are individual steps. Incomplete table
 entries and YAML repair drafts are included. Save is not an undo step or a history
 boundary. Undo/Redo of previously saved changes modifies only the current draft;
 Save is required to update the YAML. Discard restores the saved history checkpoint.
 
-Config Revert restores the configuration first loaded for that game during this
+Revert in the game fields editor restores the configuration first loaded for that game during this
 application run as an unsaved draft, including changes already saved this run.
 For a new game its initial creation draft is the baseline. Revert is enabled only
 when the current contents differ from that baseline. Pressing Revert replaces it
