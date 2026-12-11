@@ -18,6 +18,7 @@ from PySide6.QtGui import (
     QColor,
     QFontMetrics,
     QIcon,
+    QIconEngine,
     QLinearGradient,
     QPainter,
     QPainterPath,
@@ -514,22 +515,87 @@ def _render_icon_pixmap(source, tint, fill, size, y_offset, right_padding, scale
     return pixmap
 
 
+class LazySvgIconEngine(QIconEngine):
+    def __init__(self, source, tints, fill, size, y_offset, right_padding, scales):
+        super().__init__()
+        self._source = source
+        self._tints = tints
+        self._fill = fill
+        self._size = size
+        self._y_offset = y_offset
+        self._right_padding = right_padding
+        self._scales = scales
+        self._icon = QIcon()
+        self._rendered_pairs = set()
+
+    def _ensure_pair(self, mode, state):
+        # Populate Normal as the source for Qt's own Selected styling.
+        render_mode = QIcon.Mode.Normal if mode == QIcon.Mode.Selected else mode
+        pair = (render_mode, state)
+        if pair in self._rendered_pairs:
+            return
+        tint = self._tints[pair]
+        for scale in self._scales:
+            pixmap = _render_icon_pixmap(
+                self._source,
+                tint,
+                self._fill,
+                self._size,
+                self._y_offset,
+                self._right_padding,
+                scale,
+            )
+            self._icon.addPixmap(pixmap, render_mode, state)
+        self._rendered_pairs.add(pair)
+
+    def pixmap(self, size, mode, state):
+        self._ensure_pair(mode, state)
+        return self._icon.pixmap(size, mode, state)
+
+    def scaledPixmap(self, size, mode, state, scale):
+        self._ensure_pair(mode, state)
+        return self._icon.pixmap(size, scale, mode, state)
+
+    def paint(self, painter, rect, mode, state):
+        self._ensure_pair(mode, state)
+        self._icon.paint(painter, rect, mode=mode, state=state)
+
+    def actualSize(self, size, mode, state):
+        self._ensure_pair(mode, state)
+        return self._icon.actualSize(size, mode, state)
+
+    def availableSizes(self, mode, state):
+        self._ensure_pair(mode, state)
+        return self._icon.availableSizes(mode, state)
+
+    def clone(self):
+        return LazySvgIconEngine(
+            self._source,
+            self._tints,
+            self._fill,
+            self._size,
+            self._y_offset,
+            self._right_padding,
+            self._scales,
+        )
+
+    def key(self):
+        return "dfsorter-lazy-svg"
+
+
 @lru_cache(maxsize=128)
 def icon(name, color=None, fill=False, size=24, y_offset=0, right_padding=0, dpr=None):
-    result = QIcon()
     source = (ICONS / f"{name}.svg").read_bytes()
-    for mode, state, tint in [
-        (QIcon.Mode.Normal, QIcon.State.Off, color or COLORS["text_secondary"]),
-        (QIcon.Mode.Active, QIcon.State.Off, color or COLORS["text_primary"]),
-        (QIcon.Mode.Normal, QIcon.State.On, color or COLORS["accent_default"]),
-        (QIcon.Mode.Active, QIcon.State.On, color or COLORS["accent_hover"]),
-        (QIcon.Mode.Disabled, QIcon.State.Off, COLORS["text_disabled"]),
-        (QIcon.Mode.Disabled, QIcon.State.On, COLORS["text_disabled"]),
-    ]:
-        for scale in (dpr,) if dpr is not None else (1, 2, 3):
-            pixmap = _render_icon_pixmap(source, tint, fill, size, y_offset, right_padding, scale)
-            result.addPixmap(pixmap, mode, state)
-    return result
+    tints = {
+        (QIcon.Mode.Normal, QIcon.State.Off): color or COLORS["text_secondary"],
+        (QIcon.Mode.Active, QIcon.State.Off): color or COLORS["text_primary"],
+        (QIcon.Mode.Normal, QIcon.State.On): color or COLORS["accent_default"],
+        (QIcon.Mode.Active, QIcon.State.On): color or COLORS["accent_hover"],
+        (QIcon.Mode.Disabled, QIcon.State.Off): COLORS["text_disabled"],
+        (QIcon.Mode.Disabled, QIcon.State.On): COLORS["text_disabled"],
+    }
+    scales = (dpr,) if dpr is not None else (1, 2, 3)
+    return QIcon(LazySvgIconEngine(source, tints, fill, size, y_offset, right_padding, scales))
 
 
 def success_check_icon(size=20):
