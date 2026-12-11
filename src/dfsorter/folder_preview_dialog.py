@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from .folder_assignment import MODES, assigned_game
+from .folder_mapping_table import FolderMappingTable
 from .theme import COLORS, font, role
 from .widgets import icon
 
@@ -47,7 +48,7 @@ class AssignmentControls(QWidget):
         layout.addWidget(self.game)
         note = QLabel(
             "Applies to this folder, all subfolders, and future discoveries. "
-            "Existing assigned games remain unchanged; missing games can be filled on later scans."
+            "Scans preserve existing assigned games and can fill missing games."
         )
         note.setWordWrap(True)
         role(note, "muted")
@@ -139,7 +140,7 @@ class ResultScrollArea(QScrollArea):
 class FolderPreviewDialog(QDialog):
     def __init__(self, directory, found, games, parent=None, *, game_folder=False,
                  assignment_mode="automatic", selected_game=None, folder=None,
-                 save_handler=None, remove_handler=None, kind="manual"):
+                 save_handler=None, remove_handler=None, kind="manual", registry=None, rules=None):
         super().__init__(parent)
         self.setWindowTitle("Manage capture folder" if folder else "Add capture folder")
         self.folder = folder
@@ -208,36 +209,31 @@ class FolderPreviewDialog(QDialog):
 
         counts = Counter(item["game"] or "Unclassified" for item in found)
         self.composition = QWidget()
-        composition_layout = QVBoxLayout(self.composition)
-        composition_layout.setContentsMargins(24, 0, 0, 0)
-        composition_layout.setSpacing(0)
+        self.composition_layout = QVBoxLayout(self.composition)
+        self.composition_layout.setContentsMargins(24, 0, 0, 0)
+        self.composition_layout.setSpacing(0)
         self.result_rows = []
-        for game, count in sorted(
-            counts.items(), key=lambda item: (item[0] == "Unclassified", item[0])
-        ):
-            entry = QWidget()
-            entry.setObjectName("folderPreviewResultRow")
-            entry_layout = QHBoxLayout(entry)
-            entry_layout.setContentsMargins(0, 5, 0, 5)
-            entry_layout.setSpacing(12)
-            name = QLabel(game)
-            name.setWordWrap(True)
-            role(name, "secondary")
-            amount = QLabel(str(count))
-            amount.setFont(font("md", "semibold"))
-            entry_layout.addWidget(name, 1)
-            entry_layout.addWidget(amount, 0, Qt.AlignmentFlag.AlignRight)
-            composition_layout.addWidget(entry)
-            self.result_rows.append((entry, name, amount))
         self.results_scroll = ResultScrollArea(len(counts))
         self.results_scroll.setWidget(self.composition)
         content_layout.addWidget(self.results_scroll)
 
-        explanation = QLabel("Automatic detection uses the nearest recognized folder name, including the selected folder.")
-        explanation.setWordWrap(True)
-        role(explanation, "muted")
+        self.mapping = None
+        if kind == "manual" and registry is not None:
+            self.mapping = FolderMappingTable(directory, found, registry, rules or {})
+        self.mapping_change_note = QLabel()
+        role(self.mapping_change_note, "muted")
+        content_layout.addWidget(self.mapping_change_note)
+
+        self.explanation = QLabel(
+            "Games come from the nearest folder name or the choice below. "
+            "Clips in folders set to No game stay unclassified."
+            if self.mapping is not None else
+            "Automatic detection uses the nearest recognized folder name, including the selected folder."
+        )
+        self.explanation.setWordWrap(True)
+        role(self.explanation, "muted")
         content_layout.addSpacing(6)
-        content_layout.addWidget(explanation)
+        content_layout.addWidget(self.explanation)
         if self.warnings:
             warning = QLabel(
                 f"{self.warnings} media inspection warning{'s' if self.warnings != 1 else ''}"
@@ -245,6 +241,10 @@ class FolderPreviewDialog(QDialog):
             role(warning, "muted")
             content_layout.addSpacing(4)
             content_layout.addWidget(warning)
+        if self.mapping is not None:
+            content_layout.addSpacing(12)
+            content_layout.addWidget(self.mapping)
+            self.mapping.changed.connect(self.update_assignment_note)
 
         self.parent_folder_tip = QWidget()
         self.parent_folder_tip.setObjectName("folderPreviewTip")
@@ -320,10 +320,29 @@ class FolderPreviewDialog(QDialog):
         return self.assignment.mode.currentData()
 
     def assigned_items(self):
+        if self.mapping is not None and self.assignment_mode == "automatic":
+            return self.mapping.resolved_items(editing=bool(self.folder))[0]
         return [
             {**item, "game": assigned_game(item["game"], self.assignment_mode, self.forced_game)}
             for item in self.found
         ]
+
+    def add_result_row(self):
+        entry = QWidget()
+        entry.setObjectName("folderPreviewResultRow")
+        entry_layout = QHBoxLayout(entry)
+        entry_layout.setContentsMargins(0, 5, 0, 5)
+        entry_layout.setSpacing(12)
+        name = QLabel()
+        name.setTextFormat(Qt.TextFormat.PlainText)
+        name.setWordWrap(True)
+        role(name, "secondary")
+        amount = QLabel()
+        amount.setFont(font("md", "semibold"))
+        entry_layout.addWidget(name, 1)
+        entry_layout.addWidget(amount, 0, Qt.AlignmentFlag.AlignRight)
+        self.composition_layout.addWidget(entry)
+        self.result_rows.append((entry, name, amount))
 
     def choose_folder(self):
         directory = QFileDialog.getExistingDirectory(self, "Capture folder", self.directory)
@@ -340,8 +359,24 @@ class FolderPreviewDialog(QDialog):
     def update_assignment_note(self):
         self.add_button.setEnabled(self.assignment.valid)
         self.parent_folder_tip.setVisible(not self.folder and self.game_folder and self.assignment_mode == "automatic")
-        counts = Counter(item["game"] or "Unclassified" for item in (self.found if self.folder else self.assigned_items()))
+        mapping_visible = self.mapping is not None and self.assignment_mode == "automatic"
+        if self.mapping is not None:
+            self.mapping.setVisible(mapping_visible and bool(self.mapping.rows))
+        self.explanation.setVisible(self.assignment_mode == "automatic")
+        change_count = 0
+        if mapping_visible:
+            items, reassignments = self.mapping.resolved_items(editing=bool(self.folder))
+            change_count = len(reassignments)
+        else:
+            items = self.found if self.folder else self.assigned_items()
+        self.mapping_change_note.setVisible(bool(change_count))
+        self.mapping_change_note.setText(
+            f"{change_count} {'clip' if change_count == 1 else 'clips'} will change game."
+        )
+        counts = Counter(item["game"] or "Unclassified" for item in items)
         entries = sorted(counts.items(), key=lambda item: (item[0] == "Unclassified", item[0]))
+        while len(self.result_rows) < len(entries):
+            self.add_result_row()
         for index, (entry, name, amount) in enumerate(self.result_rows):
             entry.setVisible(index < len(entries))
             if index < len(entries):

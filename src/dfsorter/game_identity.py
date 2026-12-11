@@ -9,6 +9,21 @@ def normalize_label(label: str) -> str:
     return " ".join(label.split())
 
 
+def identity_error(name, code, registry, *, own_id=None, pending=()):
+    match = registry.game(name)
+    if not name:
+        return "Enter a game name."
+    if ((match and match.game_id != own_id)
+            or any(game["name"].casefold() == name.casefold() for game in pending)):
+        return "This game name is already used."
+    if not re.fullmatch(GAME_CODE_PATTERN, code):
+        return "Enter a code with 2–6 uppercase letters or digits."
+    if (any(game.code == code and game.game_id != own_id for game in registry.games.values())
+            or any(game["code"] == code for game in pending)):
+        return "This game code is already used."
+    return ""
+
+
 def slug(label: str) -> str:
     value = "_".join(word for word in re.split(r"[\W_]+", label.casefold()) if word)
     return value or "game_" + hashlib.sha1(label.encode("utf-8")).hexdigest()[:8]

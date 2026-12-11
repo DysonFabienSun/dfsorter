@@ -1,4 +1,3 @@
-import re
 import sqlite3
 
 from PySide6.QtCore import Qt
@@ -7,7 +6,7 @@ from PySide6.QtWidgets import (
     QSizePolicy, QVBoxLayout, QWidget,
 )
 
-from .game_identity import GAME_CODE_PATTERN, normalize_label
+from .game_identity import identity_error, normalize_label
 from .theme import role
 from .widgets import button
 
@@ -95,17 +94,7 @@ class GameIdentityPane(QWidget):
             return False
         name, code = normalize_label(self.name.text()), self.code.text()
         registry = self.window.registry
-        own_id = self.identity["game_id"]
-        match = registry.game(name)
-        error = ""
-        if not name:
-            error = "Enter a game name."
-        elif match and match.game_id != own_id:
-            error = "This game name is already used."
-        elif not re.fullmatch(GAME_CODE_PATTERN, code):
-            error = "Enter a code with 2–6 uppercase letters or digits."
-        elif any(game.code == code and game.game_id != own_id for game in registry.games.values()):
-            error = "This game code is already used."
+        error = identity_error(name, code, registry, own_id=self.identity["game_id"])
         self.show_error(error)
         self.fields_button.setEnabled(not error)
         self.merge_button.setEnabled(not error and len(registry.games) > 1)

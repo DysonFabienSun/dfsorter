@@ -96,6 +96,76 @@ def wait_for(application, predicate, timeout=12):
     return False
 
 
+def choose_folder_mapping(combo, text):
+    index = combo.findText(text)
+    assert index >= 0
+    combo.setCurrentIndex(index)
+    combo.activated.emit(index)
+
+
+def test_folder_mapping_choices_and_new_game_validation_dark(window, application, tmp_path, monkeypatch):
+    from dfsorter.folder_mapping_table import NewFolderGameDialog
+    from dfsorter.folder_preview_dialog import FolderPreviewDialog
+    from dfsorter.media import discover_paths
+
+    window.set_theme("dark")
+    root = tmp_path / "MEDAL"
+    for relative in ("Clips/Counter-Strike 2/session/video.mp4", "Clips/Palworld/video.mp4",
+                     "Clips/temp/video.mp4", "Clips/VALORANT/video.mp4"):
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    registry = window.registry
+    found = discover_paths(root, registry)
+    dialog = FolderPreviewDialog(str(root), found, registry.games, window, registry=registry)
+    try:
+        dialog.show()
+        application.processEvents()
+        assert dialog.mapping.isVisible()
+        assert [row.relative_path for row in dialog.mapping.rows] == [
+            "Clips\\Palworld", "Clips\\temp", "Clips\\Counter-Strike 2", "Clips\\VALORANT",
+        ]
+        palworld, temp, *_ = dialog.mapping.combos
+        assert palworld.currentText() == "Detected: no game"
+
+        def cancel_new(new):
+            assert new.name.text() == "Palworld"
+            assert new.code.text() == "PAL"
+            new.name.setText("  VAL ")
+            assert new.error.text() == "This game name is already used."
+            assert not new.create.isEnabled()
+            new.name.setText("Palworld")
+            new.code.setText("invalid")
+            assert not new.create.isEnabled()
+            new.code.setText("VAL")
+            assert new.error.text() == "This game code is already used."
+            assert not new.create.isEnabled()
+            new.code.setText("PAL")
+            assert new.create.isEnabled()
+            return QDialog.DialogCode.Rejected
+
+        monkeypatch.setattr(NewFolderGameDialog, "exec", cancel_new)
+        choose_folder_mapping(palworld, "New game…")
+        assert palworld.currentText() == "Detected: no game"
+        monkeypatch.setattr(NewFolderGameDialog, "exec", lambda new: QDialog.DialogCode.Accepted)
+        choose_folder_mapping(palworld, "New game…")
+        assert palworld.currentText() == "Palworld (new)"
+        assert temp.findText("Palworld (new)") >= 0
+        assert window.catalogue.games() == []
+        assert "Palworld" in [name.text() for entry, name, _ in dialog.result_rows if not entry.isHidden()]
+        for mode in ("single_game", "unclassified"):
+            dialog.assignment.mode.setCurrentIndex(dialog.assignment.mode.findData(mode))
+            assert not dialog.mapping.isVisible()
+        dialog.assignment.mode.setCurrentIndex(0)
+        assert palworld.currentText() == "Palworld (new)"
+    finally:
+        dialog.close()
+
+    nvidia = FolderPreviewDialog(str(root), found, registry.games, window, kind="nvidia", registry=registry)
+    assert nvidia.mapping is None
+    nvidia.close()
+
+
 def test_nvidia_home_add_dark(window, application, tmp_path, monkeypatch):
     window.set_theme("dark")
     root = tmp_path / "NVIDIA"
