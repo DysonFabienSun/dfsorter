@@ -46,6 +46,27 @@ offline build environment. Released application ZIPs remain self-contained.
 Release CI builds the portable ZIP and creates a draft release when a version
 tag is pushed. Do not generate the portable ZIP on the development device.
 
+## Live and dev launches
+
+Run `pwsh -File packaging/build-live.ps1 -Tag vX.Y.Z` only at the owner's
+request. The script builds the exact local tag in a temporary Git worktree,
+using the checkout's existing environment and installed libmpv. The selected
+tag must support live builds and have the same `uv.lock` as the checkout.
+It installs under `D:\2. Library\.SYS\DFSorter\vX.Y.Z\`, repoints the
+Start menu **DFSorter** shortcut, and keeps the newest three builds plus any
+older builds still running. Replacing a tag folder requires `-Force` and
+the app must be closed.
+
+For verification, use
+`pwsh -File packaging/build-live.ps1 -Ref HEAD -OutDir .scratch/2026-12-11-005/live-HEAD -NoShortcut`.
+This builds the selected ref into a new directory, with no shortcut changes
+or pruning. Builds keep their own app resources and use the checkout's
+existing catalogue, settings and personal configs.
+
+Run `pwsh -File create-shortcut.ps1` to create the Start menu **DFSorter Dev**
+shortcut. It launches the source checkout with the dev icon. Close the
+running copy before switching between live and source launches.
+
 ## Draft release changelog
 
 Version tags must be annotated. The `push-version-tag` skill prepares the proposed
