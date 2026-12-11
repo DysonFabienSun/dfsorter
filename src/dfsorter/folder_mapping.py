@@ -15,15 +15,16 @@ def relative_folder(folder, root):
 
 def folder_decision(parent, root, registry, rules, profiles=None, *, nvidia=False):
     immediate_parent = parent
+    if nvidia and parent == root and not (profiles and profile_key(parent.name) in profiles):
+        return parent, None, None
     while parent.is_relative_to(root):
         if rules:
             key = rule_key(parent.relative_to(root))
             if key in rules:
                 return parent, rules[key], None
-        if not (nvidia and immediate_parent == root):
-            game = registry.resolve(parent.name)
-            if game is not None:
-                return parent, game, None
+        game = registry.resolve(parent.name)
+        if game is not None:
+            return parent, game, None
         if profiles and (name := profiles.get(profile_key(parent.name))) is not None:
             return parent, name, parent.name
         if parent == root:

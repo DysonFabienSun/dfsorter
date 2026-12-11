@@ -102,3 +102,14 @@ def test_profile_applies_at_each_folder_level_after_rules_and_registry(tmp_path,
     rules = {os.path.normcase("NieR Automata"): None}
     assert effective_game(root / "NieR Automata/blocked.mp4", root, registry, rules, profiles) is None
     assert effective_game(root / "NieR Automata/Palworld/palworld.mp4", root, registry, rules, profiles) == "Palworld"
+
+
+def test_nvidia_root_profile_uses_the_same_registry_precedence(tmp_path, registry):
+    root = make_capture(tmp_path / "Val", "clip.mp4")
+    item, = discover_paths(root, registry, kind="nvidia")
+    assert item["game"] is None
+    item, = discover_paths(root, registry, kind="nvidia", profiles=profile_index(["Val"]))
+    assert item["game"] == "VALORANT" and "learned_label" not in item
+    root = make_capture(tmp_path / "NieR Automata", "clip.mp4")
+    item, = discover_paths(root, registry, kind="nvidia", profiles=profile_index(["NieR:Automata"]))
+    assert (item["game"], item["learned_label"]) == ("NieR:Automata", "NieR Automata")
