@@ -42,7 +42,7 @@ class Catalogue:
         self.removed_clip_ids = set()
         with self.connection() as database:
             version = database.execute("PRAGMA user_version").fetchone()[0]
-            if version > 11:
+            if version > 12:
                 raise ValueError("This catalogue requires a newer DFSorter version")
             database.executescript("""
                 BEGIN IMMEDIATE;
@@ -64,6 +64,11 @@ class Catalogue:
                     folder_id TEXT REFERENCES folders ON DELETE CASCADE,
                     clip_id TEXT REFERENCES clips ON DELETE CASCADE,
                     PRIMARY KEY(folder_id, clip_id)
+                );
+                CREATE TABLE IF NOT EXISTS folder_rules (
+                    folder_id TEXT NOT NULL REFERENCES folders ON DELETE CASCADE,
+                    relative_path TEXT NOT NULL, game TEXT,
+                    PRIMARY KEY(folder_id, relative_path)
                 );
                 CREATE TABLE IF NOT EXISTS projects (
                     project_id TEXT PRIMARY KEY, name TEXT NOT NULL
@@ -168,7 +173,7 @@ class Catalogue:
                     "ALTER TABLE folders ADD COLUMN kind TEXT NOT NULL DEFAULT 'manual' "
                     "CHECK(kind IN ('manual','nvidia'))"
                 )
-            database.execute("PRAGMA user_version = 11")
+            database.execute("PRAGMA user_version = 12")
 
     def games(self, *, database=None):
         if database is not None:
@@ -190,12 +195,12 @@ class Catalogue:
         ]
 
     def learn_game(self, game_id, name, *, aliases=(), nvidia_cms_id=None, source="nvidia",
-                   taken=(), database=None):
+                   taken=(), code=None, database=None):
         if database is None:
             with self.connection() as transaction:
                 transaction.execute("BEGIN IMMEDIATE")
                 return self.learn_game(game_id, name, aliases=aliases, nvidia_cms_id=nvidia_cms_id,
-                                       source=source, taken=taken, database=transaction)
+                                       source=source, taken=taken, code=code, database=transaction)
         games = self._games(database, "SELECT * FROM games ORDER BY name")
         name_key = normalize_label(name).casefold()
         match = next(
@@ -209,6 +214,13 @@ class Catalogue:
                 }),
                 None,
             )
+        if code is not None:
+            if match:
+                raise ValueError("This game name is already used")
+            if not re.fullmatch(GAME_CODE_PATTERN, code):
+                raise ValueError("The code must contain 2–6 uppercase ASCII letters or digits")
+            if code in taken or any(game["code"] == code for game in games):
+                raise ValueError("This game code is already used")
         if match:
             updated = self._game_aliases(match["name"], match["aliases"], (name, *aliases))
             cms_id = match["nvidia_cms_id"] or nvidia_cms_id
@@ -218,7 +230,7 @@ class Catalogue:
             )
             return {**match, "aliases": updated, "nvidia_cms_id": cms_id}
         game = dict(
-            game_id=game_id, name=name, code=generate_code(name, {*taken, *(g["code"] for g in games)}),
+            game_id=game_id, name=name, code=code or generate_code(name, {*taken, *(g["code"] for g in games)}),
             aliases=self._game_aliases(name, aliases), nvidia_cms_id=nvidia_cms_id,
             source=source, created_at=now(),
         )
@@ -290,6 +302,7 @@ class Catalogue:
                 (target, now(), source["name"]),
             )
             database.execute("UPDATE folders SET forced_game=? WHERE forced_game=?", (target, source["name"]))
+            database.execute("UPDATE folder_rules SET game=? WHERE game=?", (target, source["name"]))
 
     def fold_into_config(self, learned_id, config_name, *, database=None):
         if database is None:
@@ -413,6 +426,37 @@ class Catalogue:
 
     def folders(self):
         return self.rows("SELECT * FROM folders ORDER BY path COLLATE NOCASE")
+
+    def folder_rules(self, folder_id):
+        return {
+            row["relative_path"]: row["game"] for row in self.rows(
+                "SELECT relative_path,game FROM folder_rules WHERE folder_id=?", (folder_id,),
+            )
+        }
+
+    def save_folder_mapping(self, folder_id, rules, reassignments, new_games, *, database=None):
+        """Replace a folder's rules and apply guarded (clip ID, old game, new game) edits."""
+        if database is None:
+            with self.connection() as transaction:
+                transaction.execute("BEGIN IMMEDIATE")
+                self.save_folder_mapping(folder_id, rules, reassignments, new_games, database=transaction)
+            return
+        folder = database.execute("SELECT kind FROM folders WHERE folder_id=?", (folder_id,)).fetchone()
+        if folder is None or folder["kind"] != "manual":
+            raise ValueError("Game mappings require a manual capture folder")
+        for game in new_games:
+            self.learn_game(**game, source="folder", database=database)
+        database.execute("DELETE FROM folder_rules WHERE folder_id=?", (folder_id,))
+        database.executemany(
+            "INSERT INTO folder_rules VALUES (?,?,?)",
+            [(folder_id, os.path.normcase(path.replace("/", "\\")), game) for path, game in rules.items()],
+        )
+        database.executemany(
+            "UPDATE clips SET game=?,catalogue_modified_at=? WHERE clip_id=? "
+            "AND (game IS NULL OR game=?) AND game IS NOT ? "
+            "AND EXISTS (SELECT 1 FROM sources WHERE folder_id=? AND sources.clip_id=clips.clip_id)",
+            [(new, now(), clip_id, old, new, folder_id) for clip_id, old, new in reassignments if old != new],
+        )
 
     def clip_folder_names(self):
         return {

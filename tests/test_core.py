@@ -1,3 +1,5 @@
+import os
+import sqlite3
 from copy import deepcopy
 from pathlib import Path
 
@@ -381,7 +383,7 @@ def test_tag_column_migration_preserves_catalogue(catalogue, clips, version):
     assert migrated.clips() == before
     assert migrated.state("session") == session
     assert migrated.member_ids(project) == {clip_id}
-    assert migrated.rows("PRAGMA user_version")[0]["user_version"] == 11
+    assert migrated.rows("PRAGMA user_version")[0]["user_version"] == 12
     assert Catalogue(catalogue.path).clips() == before
     migrated.patch(clip_id, {"tag": "Highlight"})
     migrated.undo()
@@ -401,11 +403,61 @@ def test_v11_keeps_clips_folders_and_projects(catalogue, clips):
         database.execute("DROP TABLE game_overlays")
         database.execute("PRAGMA user_version=10")
     migrated = Catalogue(catalogue.path)
-    assert migrated.rows("PRAGMA user_version") == [{"user_version": 11}]
+    assert migrated.rows("PRAGMA user_version") == [{"user_version": 12}]
     assert migrated.clips() == clips
     assert migrated.projects() == projects
     assert migrated.folders() == folders
     assert migrated.games() == migrated.game_overlays() == []
+
+
+def test_v12_adds_folder_rules_to_v11_catalogue(catalogue, clips):
+    folders = catalogue.folders()
+    learned = catalogue.learn_game("saved", "Saved game")
+    with catalogue.connection() as database:
+        database.execute("DROP TABLE folder_rules")
+        database.execute("PRAGMA user_version=11")
+    migrated = Catalogue(catalogue.path)
+    assert migrated.rows("PRAGMA user_version") == [{"user_version": 12}]
+    assert migrated.folder_rules(folders[0]["folder_id"]) == {}
+    assert migrated.folders() == folders
+    assert migrated.clips() == clips
+    assert migrated.games() == [learned]
+
+
+def test_folder_rules_survive_relink_and_game_rewrites_and_cascade(catalogue, clips, tmp_path):
+    folder_id = catalogue.folders()[0]["folder_id"]
+    catalogue.save_folder_mapping(folder_id, {".": "First game", "Clips/Temp": None}, [], [
+        {"game_id": "first", "name": "First game", "code": "FIRST"},
+    ])
+    assert catalogue.games()[0]["code"] == "FIRST"
+    catalogue.rename_game("First game", "Renamed", "REN")
+    catalogue.learn_game("next", "Next game")
+    catalogue.merge_game("Renamed", "Next game")
+    catalogue.fold_into_config("next", "Configured")
+    destination = tmp_path / "destination"
+    destination.mkdir()
+    catalogue.migrate(folder_id, destination)
+    assert catalogue.folder_rules(folder_id) == {
+        ".": "Configured", os.path.normcase("Clips\\Temp"): None,
+    }
+    with catalogue.connection() as database:
+        database.execute("DELETE FROM folders WHERE folder_id=?", (folder_id,))
+    assert catalogue.folder_rules(folder_id) == {}
+
+
+def test_folder_rules_roll_back_pending_games_if_save_fails(catalogue, clips):
+    with catalogue.connection() as database:
+        database.execute(
+            "CREATE TRIGGER fail_rule BEFORE INSERT ON folder_rules "
+            "BEGIN SELECT RAISE(ABORT, 'rule write failed'); END"
+        )
+    folder_id = catalogue.folders()[0]["folder_id"]
+    with pytest.raises(sqlite3.IntegrityError, match="rule write failed"):
+        catalogue.save_folder_mapping(folder_id, {".": "New game"}, [], [
+            {"game_id": "new", "name": "New game", "code": "NEW"},
+        ])
+    assert catalogue.games() == []
+    assert catalogue.folder_rules(folder_id) == {}
 
 
 def test_games_table_reuses_id_or_name_and_reserves_codes(catalogue):
