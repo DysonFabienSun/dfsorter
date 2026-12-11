@@ -1,4 +1,4 @@
-"""Paths shared by source checkouts, dev builds and portable Windows releases."""
+"""Paths shared by source checkouts, live builds and portable Windows releases."""
 
 import hashlib
 import json
@@ -13,9 +13,9 @@ from .config_merge import apply_valid_changes, merge
 from .config_store import GameFile, validate_candidate
 
 
-def dev_build() -> dict[str, str] | None:
+def live_build() -> dict[str, str] | None:
     if getattr(sys, "frozen", False):
-        marker = Path(sys.executable).resolve().with_name("dev-build.json")
+        marker = Path(sys.executable).resolve().with_name("live-build.json")
         try:
             return json.loads(marker.read_text(encoding="utf-8"))
         except FileNotFoundError:
@@ -24,11 +24,11 @@ def dev_build() -> dict[str, str] | None:
 
 
 def portable_release() -> bool:
-    return getattr(sys, "frozen", False) and dev_build() is None
+    return getattr(sys, "frozen", False) and live_build() is None
 
 
 def root() -> Path:
-    build = dev_build()
+    build = live_build()
     if build is not None:
         return Path(build["root"])
     if portable_release():
@@ -43,11 +43,9 @@ AGENT_GUIDE = Path("dfsorter-game-config/SKILL.md")
 def app_identity() -> tuple[str, Path, str]:
     """Return the Windows app ID, icon path and window title."""
     mascot = ROOT / "resources/mascot"
-    if portable_release():
+    if getattr(sys, "frozen", False):
         return "DFSorter.Desktop", mascot / "dfsorter.ico", "DFSorter"
-    build = dev_build()
-    version = f"{build['version']}+{build['commit']}" if build is not None else "source"
-    return "DFSorter.Dev", mascot / "dfsorter-dev.ico", f"DFSorter dev {version}"
+    return "DFSorter.Dev", mascot / "dfsorter-dev.ico", "DFSorter dev source"
 
 
 def tool(name: str) -> str | None:

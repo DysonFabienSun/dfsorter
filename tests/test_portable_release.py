@@ -13,25 +13,25 @@ from dfsorter.config_merge import merge
 
 
 @pytest.fixture
-def dev_build(tmp_path, monkeypatch):
+def live_build(tmp_path, monkeypatch):
     checkout = tmp_path / "checkout"
     bundle = tmp_path / "bundle"
     bundle.mkdir()
     metadata = {
         "root": str(checkout),
-        "version": "0.2.2",
+        "tag": "v0.2.2",
         "commit": "abcdef1",
         "built": "2026-12-11T12:00:00Z",
     }
-    (bundle / "dev-build.json").write_text(json.dumps(metadata), encoding="utf-8")
+    (bundle / "live-build.json").write_text(json.dumps(metadata), encoding="utf-8")
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "executable", str(bundle / "DFSorter.exe"))
     monkeypatch.setattr(app_paths, "ROOT", app_paths.root())
     return checkout, bundle
 
 
-def test_dev_build_uses_checkout_without_portable_setup(dev_build, monkeypatch):
-    checkout, bundle = dev_build
+def test_live_build_uses_checkout_without_portable_setup(live_build, monkeypatch):
+    checkout, bundle = live_build
     games = checkout / "configs" / "games"
     games.mkdir(parents=True)
     game = games / "local.yaml"
@@ -63,12 +63,12 @@ def test_source_identity(monkeypatch):
     )
 
 
-def test_dev_build_identity(dev_build):
-    checkout, _ = dev_build
+def test_live_build_identity(live_build):
+    checkout, _ = live_build
     assert app_paths.app_identity() == (
-        "DFSorter.Dev",
-        checkout / "resources/mascot/dfsorter-dev.ico",
-        "DFSorter dev 0.2.2+abcdef1",
+        "DFSorter.Desktop",
+        checkout / "resources/mascot/dfsorter.ico",
+        "DFSorter",
     )
 
 
