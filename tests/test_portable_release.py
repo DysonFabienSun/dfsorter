@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -82,6 +83,43 @@ def test_live_build_returns_valid_marker(live_build):
     assert app_paths.live_build() == json.loads(
         (bundle / "live-build.json").read_text(encoding="utf-8")
     )
+
+
+def test_frozen_entry_reports_invalid_marker_and_exits(tmp_path):
+    marker = tmp_path / "live-build.json"
+    marker.write_bytes(b"{")
+    entry = Path(__file__).resolve().parents[1] / "packaging/app_entry.py"
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """
+import runpy
+import sys
+
+from dfsorter import startup_error
+
+startup_error.show_startup_error = print
+sys.frozen = True
+sys.executable = sys.argv[1]
+runpy.run_path(sys.argv[2], run_name="__main__")
+""",
+            str(tmp_path / "DFSorter.exe"),
+            str(entry),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+
+    assert result.returncode == 1, result.stderr
+    assert result.stdout == (
+        f"The live build marker is invalid.\n\n{marker}\n"
+        "The file is not valid JSON.\n\n"
+        "Rebuild the live build with packaging/build-live.ps1.\n"
+    )
+    assert list(tmp_path.iterdir()) == [marker]
 
 
 def test_live_build_uses_checkout_without_portable_setup(live_build, monkeypatch):
