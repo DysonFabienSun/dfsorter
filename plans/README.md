@@ -14,7 +14,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P8 | [Repair the failing offscreen tests and harden Windows file replacement](008-test-suite-repair.md) | done | 2026-12-11 | R1 pass, owner accepted: 38 failures resolved (root cause: no Windows fonts offscreen), 0 deleted, Windows replace retry; notes R1-A..C |
 | P9 | [Map subfolders of manual capture folders to games](009-folder-game-mapping.md) | done | 2026-12-11 | R2 pass, owner accepted; R1-A and F20 fixed (d1df03d). MEDAL 23 left without a game, VAL 1 row. Follow-ups F17 and F19. |
 | P10 | [Canonical game names from NVIDIA driver profiles, NVIDIA folder marker, consistent learned-game panel](010-nvidia-profiles-and-markers.md) | done | 2026-12-11 | R2 pass, owner accepted; profiles only at the immediate parent (ce6bbee), PB-style codes (1c6c1ad); MEDAL 16 of 34 filled |
-| P11 | [Restore orphaned games, "No game" Home counts, aligned game identity panels](011-games-cleanup.md) | review | 2026-12-12 | F17, F19, F20 remainder, F21 |
+| P11 | [Restore orphaned games, "No game" Home counts, aligned game identity panels](011-games-cleanup.md) | review | 2026-12-12 | R1 pass; orphaned names restored as learned games, No game last on Home, identity panes aligned; R1-A → F22 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -38,5 +38,5 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F18 Add a DFDesign `standards/patterns.md` row, "Find NVIDIA App recordings and game labels offline": dfsorter `src/dfsorter/nvidia.py` plus GP `2026-12-11 ShadowPlay Folder Naming` (P7 R1-E).
 - F19 Sync `specs/ui-layout-guide.md`'s capture-folder entry with the P9 mapping table and live Edit count list (P9 R1-C). → P11
 - F20 Resolved in P9 and P11. Use `No game` in capture-folder dialog and Home per-folder counts (P9 R1-B, P10 R1-C).
-- F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
 - F21 Share the label column width between the learned-game Identity tab and the fields editor's Identity tab, so inputs don't shift when switching games (P10 R1-D). → P11
+- F22 Rewrite clips, folder mappings and single-game folders when a YAML game's canonical name is renamed in the editor, or keep the old name as an alias, so no restored learned game splits off (P11 R1-A).

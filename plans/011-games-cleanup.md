@@ -149,3 +149,25 @@ Blocked: None.
 Summary: Home folder counts place No game last. Registry loading restores unresolved catalogue names as learned games, preserves folded aliases and NVIDIA identity, and defers restoration when game YAML is invalid. Both identity panes align in Dark. The layout guide now covers the mapping table and live Edit composition.
 
 ## Review
+
+### R1 — 2026-12-12
+Verdict: pass
+Reviewed: 49dc47a..d141d02
+Checks run:
+- Diff reviewed for S1–S5 against Q1–Q7. It matches:
+  - `None` key with "No game" last, including deleted-only entries;
+  - `restore_orphan_games` per Q2/Q3, overlay consumed in the same transaction;
+  - Q4 via `Registry.has_file_errors`, set only by per-file failures, not by an empty directory;
+  - shared label width measured with font metrics;
+  - the learned-pane description.
+  No schema change; YAML is never written. (reviewer)
+- `git grep -n '"Unknown"' -- src/dfsorter/folder_controller.py src/dfsorter/catalogue.py` → no matches (reviewer).
+- Screenshots `.scratch/2026-12-12-011-games-cleanup/identity-{learned,fields}-dark.png`, inspected by the reviewer:
+  - description, tab bar and inputs line up (inputs x≈592 in both);
+  - both descriptions use the same secondary style;
+  - the muted Source/Clips labels sit in the same column.
+- Home Dark 1 passed; game identity 21 passed; core fold/orphan/merge_game/v11/v12 15 passed; identity Dark 1 passed. Accepted from Execution notes at b058190; only plan-file commits follow.
+- Read-only probe: 0 names to restore, and the live DB SHA-256 was unchanged. Accepted from Execution notes.
+Findings:
+- **R1-A** [note] Renaming a YAML game's canonical name in the editor does not rewrite `clips.game`. This was true before P11; such clips showed "No configured game". The old name now becomes a restored learned game with a generated code, unless it was kept as an alias. Games → Merge into… recovers it. A later plan could rewrite clips, rules and forced games on a YAML rename, or keep the old name as an alias automatically.
+- **R1-B** [note] The labels in `add_identity_rows` are measured once at construction, so a later application font change would not resize them. This is acceptable while theme changes keep font metrics.
