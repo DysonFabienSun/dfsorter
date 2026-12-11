@@ -3964,6 +3964,7 @@ def test_field_checklist_previews_commands_without_saving(window, application, t
     assert "✓</span>&nbsp;tag" in window.field_reminder.text()
 
 
+@pytest.mark.desktop
 def test_checklist_symbols_use_font_with_glyph_coverage(application):
     from PySide6.QtGui import QFont, QRawFont
 

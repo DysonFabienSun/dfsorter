@@ -73,7 +73,7 @@ Verified at Base `22f1935`.
 - [x] S3 Group B: update the ten stale tests to current behaviour. Long-code: expect `0 fields`. Freeform: use the current `-- mainline -- description` syntax per spec §13.3. Legacy path-case: delete only the two stale trailing lines. Settings tabs: `['General', 'Appearance', 'Video']`. Browse mock: match the current call signature. Clip-card title: locate the widget the current UI uses. — check: those IDs → all pass.
 - [x] S4 Group C: apply Q2 to each of the 17 tests (delete, keep and update to the rule, or fix the UI), recording the justification per test — check: the kept group C IDs → all pass. Deleted ones no longer collect (`uv run pytest --collect-only -q` shows them absent).
 - [x] S5 Group D: diagnose and resolve each of the 7 per Q3, including the run-order isolation. Record the diagnosis per test — check: those IDs → pass or strict-xfail with an `F` reference; `test_nvidia_hdr_override_settings_persist_refresh_and_explain` passes both alone and when run right after `tests/test_ui.py -k "playback_preferences or browse_form"` (or whichever predecessor S5 identifies as leaking state; name it).
-- [ ] S6 Group E: mark the font test `desktop` — check: offscreen it is reported as skipped; `uv run pytest --desktop -m desktop -q tests/test_ui.py::test_checklist_symbols_use_font_with_glyph_coverage` → 1 passed (if a native window can't open in the executor's environment, record that instead).
+- [x] S6 Group E: mark the font test `desktop` — check: offscreen it is reported as skipped; `uv run pytest --desktop -m desktop -q tests/test_ui.py::test_checklist_symbols_use_font_with_glyph_coverage` → 1 passed (if a native window can't open in the executor's environment, record that instead).
 - [ ] S7 Bookkeeping in `plans/README.md`: mark F16 → P8. Note in F2, F8 and F9 how each was resolved (deleted pin, fixed, or new F). Add any new F items from Q3.
 
 ## Acceptance checks
@@ -130,5 +130,8 @@ Evidence: `.scratch/2026-12-11-008/layout_probe.py`, `.scratch/2026-12-11-008/wi
   - `test_home_and_session_cards_show_compact_time_without_rebuilding`: updated fixture. The current Home page does not refresh solely when reentered after `refresh_references()` has updated the catalogue stamp. Refresh the list explicitly after direct fixture writes, then verify spec §9.5's in-place relative-time updates.
   - `test_nvidia_hdr_override_settings_persist_refresh_and_explain`: isolated a pending preload timer. Opening Settings can dispatch the timer armed by `set_theme`, clearing the synthetic non-catalogued source. The probe verified an armed timer, Limited before the callback, then metadata with no loaded clip after it. No predecessor was found mutating the source. The timing failure reproduced in the font-enabled combined run.
 Additional evidence: `.scratch/2026-12-11-008/hdr_preload_probe.py`.
+
+- S5 commit: `a3dda83`.
+- S6 checks: `uv run pytest -q tests/test_ui.py::test_checklist_symbols_use_font_with_glyph_coverage` → 1 skipped. `uv run pytest --desktop -m desktop -q tests/test_ui.py::test_checklist_symbols_use_font_with_glyph_coverage` → 1 passed.
 
 ## Review
