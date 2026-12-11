@@ -1,7 +1,7 @@
 # P4 — Render toolbar icons on demand
 <!-- File plans/004-lazy-icon-rendering.md; ID P4. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: in progress
 Base: 390dacc
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -85,3 +85,22 @@ Proceed with the two UI acceptance exceptions if the Dark heading centerline rem
 The shared icon engine renders a mode/state pair only on demand and snapshots theme tints at creation. Selected renders the Normal source pair while Qt handles Selected fallback, as approved. The visual and render-count checks passed, and the existing UI checks reproduced exactly the approved baseline exceptions.
 
 ## Review
+
+### R1 — 2026-12-11
+Verdict: fix needed
+Reviewed: 390dacc..b69442c
+Checks run:
+- `uv run pytest tests/test_icons.py -q` → 31 passed, accepted from Execution notes at 6f27f58 (only plan-file changes since)
+- `uv run pytest tests/test_ui.py -q -k "tip_uses_widget_dpr or tip_icon_retains_punctuation or history_controls_availability or settings_cog_preserves_actions or (heading_icons and dark)"` → 6 passed, 2 failed, matching baseline; approved exceptions, accepted from Execution notes at 6f27f58
+- `render_count.py after` → 20 renders (baseline 768), `Window()` median 0.235 s (0.357 s), accepted from Execution notes at 6f27f58
+- `compare_screenshots.py` → 0 differing pixels in 18 full-window pairs, accepted from Execution notes at 6f27f58
+- `uv run ruff check src/dfsorter/widgets.py tests/test_icons.py` → clean, accepted from Execution notes at 6f27f58
+- Diff review against Q1–Q5 (run by the reviewer): matches. Tints are resolved at `icon()` time, the cache and `refresh_icons()` are unchanged, and the Selected handling follows the approved deviation. No scratch was committed and no tests were weakened.
+- `QT_QPA_PLATFORM=offscreen uv run --no-sync python .scratch/2026-12-11-004-review/clone_probe.py shared` (run by the reviewer) → prints "shared detach ok", then the process exits with 0xC0000374 (heap corruption). The `eager`, `clone`, `noshare` and `copyuse` cases exit 0.
+- `uv run --no-sync python -X faulthandler .scratch/2026-12-11-004-review/clone_lifetime.py` (run by the reviewer) → `Fatal Python error: Aborted` at the detaching `addPixmap` call, within the 200-cycle loop
+- `rg "\.(addPixmap|addFile|setIsMask|swap)\(|QIcon\(icon\(" src/dfsorter` (run by the reviewer) → no app code detaches an icon returned by `icon()` today (the two hits at `widgets.py:604–605` build a new `QIcon()`), so the crash is latent
+
+Findings:
+- **R1-A** [must] `src/dfsorter/widgets.py` `LazySvgIconEngine.clone`: detaching a shared lazy icon (copying the `QIcon`, then `addPixmap`, `addFile`, `setIsMask` and so on, which makes Qt call `clone()`) corrupts the heap. Qt takes ownership of and deletes the cloned engine, while the Python wrapper still owns it and frees it again. Before P4, the same calls on an `icon()` result were safe, so this breaks the Constraint "`icon()` keeps … behaviour for callers". Expected: ownership of the engine returned by `clone()` passes to C++ cleanly, for example via `shiboken6` ownership transfer or by keeping the Python wrapper alive so that only Qt frees it. Add a regression test to `tests/test_icons.py` that runs the copy-detach-use-collect sequence in a subprocess and asserts exit code 0, so heap corruption fails the test instead of passing silently.
+- **R1-B** [note] Executor follow-ups → Ideas: the pre-existing 3.5 px Dark heading centerline offset (`test_facelift_heading_icons_share_title_centerline[dark]`), and the order-dependent stale Dark tint in `test_history_controls_availability` during combined runs.
+- **R1-C** [note] DFDesign `standards/patterns.md` row "On-demand Lucide icons with the licence kept": add that `icon()` returns a lazy `QIconEngine` (`LazySvgIconEngine`), which renders each mode/state on first request. Owner's call.

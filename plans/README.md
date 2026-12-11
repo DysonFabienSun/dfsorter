@@ -7,7 +7,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P1 | [Split the main Window class](001-window-split.md) | done | 2026-12-06 | R1 pass, owner accepted; Window at 1,591 lines with the compatibility facade intact |
 | P2 | [Renovate the Config editor tables and helper text](002-config-editor-renovation.md) | done | 2026-12-06 | R1 pass, owner accepted; notes tracked as F5 (narrow width) and F6 (split config_editor.py) |
 | P3 | [Let agents update game configs](003-agent-config-updates.md) | done | 2026-12-06 | R2 pass (R1-A fixed in 50907d8), owner accepted; pattern row tracked as F7 |
-| P4 | [Render toolbar icons on demand](004-lazy-icon-rendering.md) | review | 2026-12-11 | Startup: 768 → 20 SVG renders; 18 pixel-identical screenshot pairs; 2 approved baseline UI exceptions |
+| P4 | [Render toolbar icons on demand](004-lazy-icon-rendering.md) | in progress | 2026-12-11 | R1 fix needed: R1-A clone() double free on detach; 768 → 20 renders, pixel-identical |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -17,4 +17,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F4 Profile the offscreen suite once (`--durations=25`). Mark the slowest tests `desktop` or shorten their waits, where that keeps coverage.
 - F5 Config Fields detail pane at narrow widths: hints clip and the matching-help button scrolls off-screen at 1000×700 (P2 R1-A).
 - F6 Split `config_editor.py` (1,953 lines): move `Rows`/`ConfigTable` and the YAML menu into their own modules (P2 R1-B).
+- F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
+- F8 Dark heading icon centerline is 3.5 px off against the 2 px limit in `test_facelift_heading_icons_share_title_centerline[dark]` (pre-existing; P4 R1-B).
+- F9 Make `test_history_controls_availability` independent of test order (stale Dark icon tint in combined runs; P4 R1-B).
 - F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
