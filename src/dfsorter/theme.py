@@ -5,7 +5,7 @@ from PySide6.QtCore import QLocale, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
 from PySide6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QProxyStyle, QStyle
 
-from .app_paths import ROOT
+from .app_paths import resource_path
 
 THEMES = {
     "light": {
@@ -233,12 +233,12 @@ def stylesheet():
         "check_menu_label_inset": SIZES["menu_check_column"] + SIZES["menu_gap"],
         "project_menu_trailing_inset": SIZES["icon_md"] + 2 * SIZES["menu_gap"],
         "combo_chevron": (
-            ROOT / "resources/icons/chevron-down.svg"
+            resource_path("resources/icons/chevron-down.svg")
         ).as_posix(),
         "spin_up_chevron": (
-            ROOT / "resources/icons/chevron-up.svg"
+            resource_path("resources/icons/chevron-up.svg")
         ).as_posix(),
-        "check_icon": (ROOT / "resources/icons/check.svg").as_posix(),
+        "check_icon": resource_path("resources/icons/check.svg").as_posix(),
     }
     return (
         """

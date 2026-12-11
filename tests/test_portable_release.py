@@ -27,6 +27,7 @@ def live_build(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "executable", str(bundle / "DFSorter.exe"))
     monkeypatch.setattr(app_paths, "ROOT", app_paths.root())
+    monkeypatch.setattr(app_paths, "RESOURCE_ROOT", app_paths._resource_root())
     return checkout, bundle
 
 
@@ -49,7 +50,7 @@ def test_live_build_uses_checkout_without_portable_setup(live_build, monkeypatch
     app_paths.prepare_tip_configs()
     app_paths.prepare_agent_guide()
     assert set((checkout / "configs").iterdir()) == {games}
-    assert app_paths.agent_guide_path() == checkout / "resources/agent-skill" / app_paths.AGENT_GUIDE
+    assert app_paths.agent_guide_path() == bundle / "resources/agent-skill" / app_paths.AGENT_GUIDE
     assert app_paths.tool("ffmpeg") == "from-path"
     assert release_update.installed_release(app_paths.root()) is None
 
@@ -61,26 +62,37 @@ def test_source_identity(monkeypatch):
         app_paths.ROOT / "resources/mascot/dfsorter-dev.ico",
         "DFSorter dev source",
     )
+    assert app_paths.resource_path("resources/icons") == app_paths.ROOT / "resources/icons"
 
 
 def test_live_build_identity(live_build):
-    checkout, _ = live_build
+    _, bundle = live_build
     assert app_paths.app_identity() == (
         "DFSorter.Desktop",
-        checkout / "resources/mascot/dfsorter.ico",
+        bundle / "resources/mascot/dfsorter.ico",
         "DFSorter",
     )
+
+
+def test_live_build_resource_and_data_paths(live_build):
+    checkout, bundle = live_build
+    assert app_paths.ROOT == checkout
+    assert app_paths.RESOURCE_ROOT == bundle
+    assert app_paths.resource_path("resources/icons") == bundle / "resources/icons"
+    assert app_paths.resource_path("runtime/mpv") == bundle / "runtime/mpv"
 
 
 def test_portable_release_identity(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "executable", str(tmp_path / "DFSorter.exe"))
     monkeypatch.setattr(app_paths, "ROOT", app_paths.root())
+    monkeypatch.setattr(app_paths, "RESOURCE_ROOT", app_paths._resource_root())
     assert app_paths.app_identity() == (
         "DFSorter.Desktop",
         tmp_path / "resources/mascot/dfsorter.ico",
         "DFSorter",
     )
+    assert app_paths.resource_path("resources/icons") == tmp_path / "resources/icons"
 
 
 def test_latest_release_selects_asset_matching_tag(monkeypatch):

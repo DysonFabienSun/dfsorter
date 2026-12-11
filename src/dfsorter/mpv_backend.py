@@ -8,12 +8,12 @@ from PySide6.QtCore import QObject, Qt, QUrl, Signal
 from PySide6.QtGui import QImage
 from PySide6.QtMultimedia import QMediaPlayer
 
-from .app_paths import ROOT
+from .app_paths import resource_path
 from .color import ColorPolicy
 
 
 def load_mpv():
-    runtime = ROOT / "runtime/mpv"
+    runtime = resource_path("runtime/mpv")
     if os.name == "nt":
         if not (runtime / "libmpv-2.dll").is_file():
             raise OSError("Playback runtime missing. Run setup-playback.ps1.")

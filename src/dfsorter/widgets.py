@@ -54,10 +54,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .app_paths import ROOT
+from .app_paths import resource_path
 from .theme import COLORS, FONT_SIZES, RADII, SIZES, font, game_color, role
 
-ICONS = ROOT / "resources/icons"
+ICONS = resource_path("resources/icons")
 CLIP_ROLE = Qt.ItemDataRole.UserRole + 1
 FOLDER_ROLE = Qt.ItemDataRole.UserRole + 2
 UNDERLINE_ROLE = Qt.ItemDataRole.UserRole + 3

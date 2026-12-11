@@ -37,27 +37,41 @@ def root() -> Path:
 
 
 ROOT = root()
+
+
+def _resource_root() -> Path:
+    if live_build() is not None:
+        return Path(sys.executable).resolve().parent
+    return ROOT
+
+
+RESOURCE_ROOT = _resource_root()
 AGENT_GUIDE = Path("dfsorter-game-config/SKILL.md")
+
+
+def resource_path(path: str) -> Path:
+    return RESOURCE_ROOT / path
 
 
 def app_identity() -> tuple[str, Path, str]:
     """Return the Windows app ID, icon path and window title."""
-    mascot = ROOT / "resources/mascot"
+    mascot = resource_path("resources/mascot")
     if getattr(sys, "frozen", False):
         return "DFSorter.Desktop", mascot / "dfsorter.ico", "DFSorter"
     return "DFSorter.Dev", mascot / "dfsorter-dev.ico", "DFSorter dev source"
 
 
 def tool(name: str) -> str | None:
-    bundled = ROOT / "bin" / f"{name}.exe"
+    bundled = resource_path(f"bin/{name}.exe")
     if portable_release() and bundled.is_file():
         return str(bundled)
     return shutil.which(name)
 
 
 def agent_guide_path() -> Path:
-    base = "configs" if portable_release() else "resources"
-    return ROOT / base / "agent-skill" / AGENT_GUIDE
+    if portable_release():
+        return ROOT / "configs/agent-skill" / AGENT_GUIDE
+    return resource_path("resources/agent-skill") / AGENT_GUIDE
 
 
 def install_agent_guide(source: Path, target: Path) -> None:
