@@ -553,13 +553,18 @@ class FolderController:
                     games += ("   " if games else "") + f"{name}: 0 ({count} deleted)"
             item = QListWidgetItem()
             item.setData(Qt.ItemDataRole.UserRole, folder["folder_id"])
+            summary = f"{assignment_summary(folder)} · {len(ids)} clips"
+            if folder["kind"] == "manual" and folder["assignment_mode"] == "automatic":
+                unclassified = sum(clips[clip_id]["game"] is None for clip_id in ids)
+                if unclassified:
+                    summary += f" · {unclassified} without a game"
             window.update_folder_size_row(
                 item,
                 {
                     "path": folder["path"],
                     "status": "Enabled" if folder["enabled"] else "Paused",
                     "enabled": bool(folder["enabled"]),
-                    "summary_base": f"{assignment_summary(folder)} · {len(ids)} clips",
+                    "summary_base": summary,
                     "summary_new": new_size_text,
                     "details": games or "No detected games",
                     "game_details": game_details,

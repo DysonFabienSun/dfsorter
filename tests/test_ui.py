@@ -397,6 +397,31 @@ def test_folder_mapping_save_edit_preserves_hand_set_game_dark(window, tmp_path,
     assert window.catalogue.undo_stack == undo_before
 
 
+def test_home_folder_count_without_a_game_dark(window, tmp_path):
+    window.set_theme("dark")
+    for name, kind, mode, clip_game in [
+        ("manual", "manual", "automatic", None),
+        ("classified", "manual", "automatic", "VALORANT"),
+        ("nvidia", "nvidia", "automatic", None),
+        ("single", "manual", "single_game", None),
+        ("unclassified", "manual", "unclassified", None),
+    ]:
+        root = tmp_path / name
+        root.mkdir()
+        path = root / "clip.mp4"
+        path.touch()
+        forced = "VALORANT" if mode == "single_game" else None
+        folder_id = window.catalogue.add_folder(root, forced, assignment_mode=mode, kind=kind)
+        window.catalogue.ingest(folder_id, [{"path": path, "game": clip_game}])
+    window.refresh_references()
+
+    rows = [window.folders.item(i) for i in range(window.folders.count())]
+    flagged, = [row for row in rows if "without a game" in row.data(FOLDER_ROLE)["summary_base"]]
+    assert Path(flagged.data(FOLDER_ROLE)["path"]).name == "manual"
+    assert flagged.data(FOLDER_ROLE)["summary_base"] == "Automatic · 1 clips · 1 without a game"
+    assert "1 without a game" in flagged.toolTip()
+
+
 @pytest.mark.parametrize("target", ["Destination", "VALORANT"])
 def test_games_page_merge_and_cancel_dark(window, application, tmp_path, monkeypatch, target):
     window.catalogue.learn_game("source", "Source", aliases=("Original Folder",), nvidia_cms_id="42")
