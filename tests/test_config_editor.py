@@ -936,6 +936,29 @@ def select_game(editor, filename):
     raise AssertionError(filename)
 
 
+def test_identity_panes_align_in_dark(editor_window):
+    window = editor_window
+    window.catalogue.learn_game("example_game", "Example Game", aliases=("Recording label",))
+    window.load_game_registry()
+    window.panel("Config")
+    editor = window.config_editor
+    learned = editor.learned_identity
+    item, = editor.games.findItems("Example Game", Qt.MatchFlag.MatchExactly)
+    editor.games.setCurrentItem(item)
+    QApplication.processEvents()
+    assert learned.isVisible() and learned.tabs.currentIndex() == 0
+    learned_x = learned.name.mapTo(learned, QPoint()).x()
+    learned_y = learned.tabs.tabBar().mapTo(learned, QPoint()).y()
+
+    select_game(editor, "VALORANT.yaml")
+    editor.tabs.setCurrentIndex(0)
+    QApplication.processEvents()
+    fields = editor.fields_editor
+    assert fields.isVisible()
+    assert abs(editor.name.mapTo(fields, QPoint()).x() - learned_x) <= 1
+    assert abs(editor.tabs.tabBar().mapTo(fields, QPoint()).y() - learned_y) <= 1
+
+
 def test_presentation_reorder_visibility_history_and_dialog(editor_window):
     window = editor_window
     window.panel("Config")

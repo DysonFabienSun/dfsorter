@@ -88,7 +88,7 @@ Verified at 49dc47a.
   - putting the YAML back re-folds the row, and the config code wins;
   - an ID collision gets `_2`.
   — check: `uv run pytest -q tests/test_game_identity.py` → pass.
-- [ ] S3 F17 wiring: call it from `ui.Window.load_game_registry` after the folds, in the same transaction, then rebuild the registry. Skip it under Q4. Add a sentence to spec §7 after `:189` describing restoration and the Q4 skip. — check: `uv run pytest -q tests/test_game_identity.py tests/test_core.py -k "fold or orphan or merge_game"` → pass; plus one new test that a YAML with a syntax error suppresses restoration for that load.
+- [x] S3 F17 wiring: call it from `ui.Window.load_game_registry` after the folds, in the same transaction, then rebuild the registry. Skip it under Q4. Add a sentence to spec §7 after `:189` describing restoration and the Q4 skip. — check: `uv run pytest -q tests/test_game_identity.py tests/test_core.py -k "fold or orphan or merge_game"` → pass; plus one new test that a YAML with a syntax error suppresses restoration for that load.
 - [ ] S4 F21/Q6–Q7: implement the shared label width in `game_identity_pane.py` and the learned-pane description. — check: a new offscreen Dark test in `tests/test_config_editor.py` selects a learned game and then a game with fields on the Games page. It asserts:
   - the `name` input's x-position relative to the pane is equal (±1 px);
   - the tab bar's y-position is equal (±1 px).
@@ -121,5 +121,9 @@ Baseline: `4b5eb1d`, 2026-12-12. Worktree clean; only plan documents changed sin
 - S1: 8adb8c2. Home hierarchy in Dark: 1 passed, 392 deselected. Diff check passed.
 
 - S2: 79cf2d1. Game identity: 20 passed.
+
+- S3: 44fd910. Game identity and core fold/orphan/merge_game: 19 passed, 140 deselected, including the broken-YAML and empty-directory regression.
+
+- S4 pre-change check: the new Dark regression failed on a 21 px name-input offset (learned 108 px, fields 129 px).
 
 ## Review

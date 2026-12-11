@@ -22,12 +22,33 @@ from .widgets import button
 GAME_SOURCES = {"config": "Fields", "nvidia": "NVIDIA", "folder": "Folder"}
 
 
-def add_identity_rows(form, name, code, aliases, *, example=None):
-    form.addRow("Canonical name", name)
-    form.addRow("Display code", code)
-    if example is not None:
-        form.addRow("Command example", example)
-    form.addRow("Game aliases", aliases)
+def add_identity_rows(form, name, code, aliases, *, example=None, source=None, clip_count=None):
+    rows = (
+        ("Canonical name", name, False),
+        ("Display code", code, False),
+        ("Command example", example, False),
+        ("Game aliases", aliases, False),
+        ("Source", source, True),
+        ("Clips", clip_count, True),
+    )
+    labels = []
+    for text, field, muted in rows:
+        label = QLabel(text, form.parentWidget())
+        if muted:
+            role(label, "muted")
+        label.ensurePolished()
+        labels.append((label, field))
+
+    # Include the labels specific to either pane when sizing the shared column.
+    width = max(label.fontMetrics().horizontalAdvance(label.text()) for label, _ in labels)
+    for label, field in labels:
+        if field is None:
+            label.hide()
+            label.deleteLater()
+        else:
+            label.setMinimumWidth(width)
+            label.setBuddy(field)
+            form.addRow(label, field)
 
 
 class GameIdentityPane(QWidget):
@@ -41,6 +62,9 @@ class GameIdentityPane(QWidget):
 
         body = QVBoxLayout(self)
         body.setContentsMargins(0, 0, 0, 0)
+        description = QLabel("Game identity stored in the catalogue.")
+        role(description, "secondary")
+        body.addWidget(description)
         self.tabs = QTabWidget()
         body.addWidget(self.tabs, 1)
 
@@ -54,15 +78,14 @@ class GameIdentityPane(QWidget):
         self.code = QLineEdit()
         self.aliases = QListWidget()
         self.aliases.setProperty("contentSurface", "secondary")
-        add_identity_rows(form, self.name, self.code, self.aliases)
         self.source = QLabel()
         self.clip_count = QLabel()
-        for text, value in (("Source", self.source), ("Clips", self.clip_count)):
-            label = QLabel(text)
-            role(label, "muted")
+        for value in (self.source, self.clip_count):
             role(value, "muted")
             value.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
-            form.addRow(label, value)
+        add_identity_rows(
+            form, self.name, self.code, self.aliases, source=self.source, clip_count=self.clip_count,
+        )
         self.error = QLabel()
         self.error.setWordWrap(True)
         self.error.setTextFormat(Qt.TextFormat.PlainText)
