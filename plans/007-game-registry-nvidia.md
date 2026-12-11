@@ -136,6 +136,10 @@ Blocked: None. Q21, Q22 and the Q13 clarification resolved the questions raised 
 
 Summary: P7 adds catalogue v11 with learned identities and YAML-backed overlays, NVIDIA discovery and conversion on Home, and the Games page with identity editing, merging and promotion to game fields. The copied real catalogue retained its folder and clip identities and learned the previously unclassified ACE COMBAT 8 game. All feature checks passed, and the Config editor check met Q22 without changes to its existing tests.
 
+### Response to R1 — 2026-12-11
+
+- R1-A [should] fixed in `e3a8e9c`. The Home NVIDIA notice uses the folder list's shared secondary surface. Both text edges align, and the gap between surfaces is 12 px. `uv run pytest tests/test_ui.py -q -k "nvidia and dark"` passed with 4 passed and 382 deselected. Refreshed and inspected `.scratch/2026-12-11-007/home-detect-dark.png`.
+
 ## Review
 
 ### R1 — 2026-12-11
