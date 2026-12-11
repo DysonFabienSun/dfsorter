@@ -52,7 +52,13 @@ from PySide6.QtWidgets import (
 )
 
 from .activities import Activities
-from .app_paths import ROOT, app_identity, prepare_agent_guide, prepare_game_configs, prepare_tip_configs
+from .app_paths import (
+    ROOT,
+    app_identity,
+    prepare_agent_guide,
+    prepare_game_configs,
+    prepare_tip_configs,
+)
 from .browse import BrowsePage
 from .catalogue import Catalogue
 from .clip_actions import ClipActions
