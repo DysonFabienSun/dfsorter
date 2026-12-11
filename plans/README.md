@@ -34,9 +34,9 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F14 Auto-discover other recorders (Medal, Xbox Game Bar, AMD), starting with research into where each stores its capture path (P7 Q5a out of scope).
 - F15 → P9: per-folder subfolder → game mapping in the capture-folder dialog for manual folders (existing game / new game / no game), saved per folder. Includes a test pass of the non-NVIDIA paths (P7 Q20a). Probe at Base: MEDAL 42/96 clips without a game.
 - F16 Fix pre-existing test failures: three `test_long_game_code_survives_creation_editing_and_reload` cases expect one draft field and get none; intermittent Windows access denied during atomic YAML replacement; `test_legacy_path_case_migration` (P7 Q22, R1-D). → P8
-- F17 Reattach clips when a YAML config that absorbed a learned game is deleted. The overlay survives, but its clips lose their registry game and the next NVIDIA scan re-learns the label separately (P7 R1-C). Also covers older_rules naming such a game (P9 R1-D).
+- F17 Reattach clips and folder rules when a YAML config is deleted (P7 R1-C, P9 R1-D). → P11
 - F18 Add a DFDesign `standards/patterns.md` row, "Find NVIDIA App recordings and game labels offline": dfsorter `src/dfsorter/nvidia.py` plus GP `2026-12-11 ShadowPlay Folder Naming` (P7 R1-E).
-- F19 Sync `specs/ui-layout-guide.md`'s capture-folder entry with the P9 mapping table and live Edit count list (P9 R1-C).
-- F20 → P9: Use `No game` in the capture-folder dialog's game counts (P9 R1-B). Still open for Home's per-folder counts, which say "Unknown" (P10 R1-C).
+- F19 Sync `specs/ui-layout-guide.md`'s capture-folder entry with the P9 mapping table and live Edit count list (P9 R1-C). → P11
+- F20 Resolved in P9 and P11. Use `No game` in capture-folder dialog and Home per-folder counts (P9 R1-B, P10 R1-C).
 - F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
-- F21 Share the label column width between the learned-game Identity tab and the fields editor's Identity tab, so inputs don't shift when switching games (P10 R1-D).
+- F21 Share the label column width between the learned-game Identity tab and the fields editor's Identity tab, so inputs don't shift when switching games (P10 R1-D). → P11

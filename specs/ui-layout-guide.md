@@ -225,14 +225,12 @@ the drive and final folder name remain visible; show the complete path in a tool
 Copy full path context action. A completed folder selection restarts inspection and preview,
 including when the same path is chosen. Cancelling the picker leaves the preview open.
 
-After a 12 px gap, show the emphasized video total with a 16 px video icon, then the detected
-game counts and an Unclassified count when present. These counts reflect the selected persistent
-assignment rule and update without media reinspection. Use aligned secondary labels and right-aligned semibold
-values, with subtle row separators. Rows and their containing area share the dialog surface;
+After a 12 px gap, show the emphasized video total with a 16 px video icon, then the game
+counts with **No game** last when present. Use aligned secondary labels and right-aligned
+semibold values, with subtle row separators. Rows and their containing area share the dialog surface;
 avoid bordered result cards and contrasting row backgrounds. Show at most six game/count rows
-before the results area scrolls; allow it to grow when the dialog grows. Show a short, muted
-explanation that automatic detection uses the nearest recognized folder name, including the selected folder. Show inspection
-warnings when present.
+before the results area scrolls. Allow it to grow when the dialog grows. Show the short, muted
+automatic detection explanation and any inspection warnings beneath the counts.
 
 Below the path row and above results, show Game assignment with Detect from folder names,
 Assign one game, and Leave unclassified. Default to detection. Only Assign one game shows a
@@ -241,7 +239,24 @@ Keep the assignment group available for empty or fully classified folders. Expla
 persistent scope and preservation of existing assigned games in muted text; keep Games…
 guidance nearby. Report the count of conflicting folder detections when assigning one game.
 In an NVIDIA folder dialog, show the disabled Detect from folder names selector with a muted explanation.
-Reuse this dialog for **Manage capture folder**, replacing Edit folder… with **Relink folder…** and Add folder with **Save**. Show current scanning status in secondary text beneath the path and label the saved summary **Catalogue**. Counts describe saved entries and do not recompute when the assignment draft changes. Open without inspection, including unavailable/paused roots. Stage the selected destination without closing; validation, declined confirmation and write failures retain the open draft. Keep **Remove folder…** at the left of the footer in the shared danger style, separated by a stretch from right-aligned Save / Cancel. Removal applies to the saved root. Add no HDR controls. An unavailable saved game remains visible with a configuration-unavailable suffix; require a valid choice before Save.
+
+For a manual folder in automatic mode, place the mapping table 12 px below the results
+and their notes. Align **Game folder**, **Clips**, and **Game** in shared columns. Show
+the relative path, a right-aligned semibold clip count, and a game selector in each row.
+Use the root folder's name with a muted “(this folder)” beneath it for the root row.
+List **Detected: &lt;game&gt;** or **Detected: no game**, then a separator, existing games in
+alphabetical order, **New game…**, and **No game**. Mark pending games with “(new)”.
+Open **New game…** in a compact modal with Name and Code inputs, inline validation,
+and right-aligned Cancel and primary Create actions.
+
+Reuse this dialog for **Manage capture folder**, replacing Edit folder… with **Relink folder…**
+and Add folder with **Save**. Show current scanning status in secondary text beneath the
+path and label the composition **Catalogue**. Update the composition live as mapping choices
+change. For a positive reassignment count, put the muted, right-aligned “n clips will change
+game.” line immediately left of **Save**. Keep **Remove folder…** at the left of the footer in
+the shared danger style, separated by a stretch from right-aligned Save / Cancel. Display
+unavailable saved games with the configuration-unavailable suffix. See [§11.2 of the main
+specification](dfsorter-specs-clean.md#112-capture-folder-ui) for assignment, saving, and relinking behavior.
 
 Show the existing parent-folder tip only in automatic mode when the selected folder name resolves to a known game.
 Its message should suggest using Edit folder… to select the parent recordings folder while
