@@ -9,6 +9,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P3 | [Let agents update game configs](003-agent-config-updates.md) | done | 2026-12-06 | R2 pass (R1-A fixed in 50907d8), owner accepted; pattern row tracked as F7 |
 | P4 | [Render toolbar icons on demand](004-lazy-icon-rendering.md) | done | 2026-12-11 | R2 pass, owner accepted; 768 → 20 startup renders, construction 0.357 → 0.235 s, pixel-identical |
 | P5 | [Live DFSorter from a tagged local build, source run as DFSorter Dev](005-dev-build-launch.md) | done | 2026-12-11 | R1 pass, owner accepted; first live build follows the next approved tag |
+| P6 | [Clear start-up errors for a broken live build](006-live-build-marker-errors.md) | ready | 2026-12-11 | F11 → P6; lands before the v1.3.1 tag |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -22,5 +23,5 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F8 Dark heading icon centerline is 3.5 px off against the 2 px limit in `test_facelift_heading_icons_share_title_centerline[dark]` (pre-existing; P4 R1-B).
 - F9 Make `test_history_controls_availability` independent of test order (stale Dark icon tint in combined runs; P4 R1-B).
 - F10 Confirm the Shiboken `releaseOwnership` symbol lookup in `widgets._shiboken_release_ownership` works inside a frozen build (P4 R2-A).
-- F11 Validate `live-build.json` (malformed file, missing `root`) and show an error instead of failing at import or opening an empty library (P5 R1-A).
+- F11 Validate `live-build.json` (malformed file, missing `root`) and show an error instead of failing at import or opening an empty library (P5 R1-A). → P6
 - F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
