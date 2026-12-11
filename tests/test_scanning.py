@@ -93,6 +93,29 @@ def test_manual_scan_learns_profiles_and_only_fills_missing_games(catalogue, reg
     }
 
 
+def test_manual_scan_saves_profile_folder_alias_for_configured_game(catalogue, tmp_path, monkeypatch):
+    configs = tmp_path / "games"
+    configs.mkdir()
+    (configs / "nier.yaml").write_text(
+        'name: "NieR:Automata"\ncode: NA\nfields: {}\ndisplay_order: []\n', encoding="utf-8",
+    )
+    registry = Registry(configs)
+    assert registry.game("NieR Automata") is None
+    monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
+    monkeypatch.setattr("dfsorter.nvidia_profiles.driver_profile_index",
+                        lambda: profile_index(["NieR:Automata"]))
+    root = tmp_path / "captures"
+    directory = root / "NieR Automata"
+    directory.mkdir(parents=True)
+    (directory / "clip.mp4").touch()
+    catalogue.add_folder(root)
+    ScanCoordinator(catalogue, registry).run(catalogue.folders())
+    assert not catalogue.games()
+    assert catalogue.clips()[0]["game"] == "NieR:Automata"
+    refreshed = Registry(configs, overlays=catalogue.game_overlays())
+    assert refreshed.resolve("NieR Automata") == "NieR:Automata"
+
+
 def test_nvidia_display_name_beats_profile_before_folder_label_fallback(catalogue, registry, tmp_path, monkeypatch):
     monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
     monkeypatch.setattr("dfsorter.nvidia_profiles.driver_profile_index",

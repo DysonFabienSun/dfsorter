@@ -316,16 +316,21 @@ class Catalogue:
             self._fold_game(database, rows[0], config_name, slug(config_name))
 
     def _fold_game(self, database, source, target, config_id):
-        rows = self._games(database, "SELECT * FROM game_overlays WHERE game_id=?", (config_id,))
-        existing = rows[0] if rows else {"aliases": [], "nvidia_cms_id": None}
-        aliases = self._game_aliases(target, existing["aliases"], (source["name"],), source["aliases"])
-        database.execute(
-            "INSERT INTO game_overlays VALUES (?,?,?) ON CONFLICT(game_id) DO UPDATE SET "
-            "aliases=excluded.aliases,nvidia_cms_id=excluded.nvidia_cms_id",
-            (config_id, json.dumps(aliases), existing["nvidia_cms_id"] or source["nvidia_cms_id"]),
+        self._save_game_overlay(
+            database, config_id, target, (source["name"], *source["aliases"]), source["nvidia_cms_id"],
         )
         self._rewrite_game(database, source, target)
         database.execute("DELETE FROM games WHERE game_id=?", (source["game_id"],))
+
+    def _save_game_overlay(self, database, game_id, name, aliases, nvidia_cms_id):
+        rows = self._games(database, "SELECT * FROM game_overlays WHERE game_id=?", (game_id,))
+        existing = rows[0] if rows else {"aliases": [], "nvidia_cms_id": None}
+        aliases = self._game_aliases(name, existing["aliases"], aliases)
+        database.execute(
+            "INSERT INTO game_overlays VALUES (?,?,?) ON CONFLICT(game_id) DO UPDATE SET "
+            "aliases=excluded.aliases,nvidia_cms_id=excluded.nvidia_cms_id",
+            (game_id, json.dumps(aliases), existing["nvidia_cms_id"] or nvidia_cms_id),
+        )
 
     def export_jobs(self):
         return [
@@ -535,8 +540,15 @@ class Catalogue:
             for label, candidate in (game_candidates or {}).items():
                 if cancelled():
                     raise InterruptedError("Scan cancelled")
-                game = self.learn_game(**candidate, taken=taken_codes, database=transaction)
-                learned[label] = game["name"]
+                if candidate.get("configured"):
+                    name = candidate["name"]
+                    self._save_game_overlay(
+                        transaction, candidate["game_id"], name,
+                        candidate["aliases"], candidate["nvidia_cms_id"],
+                    )
+                else:
+                    name = self.learn_game(**candidate, taken=taken_codes, database=transaction)["name"]
+                learned[label] = name
             for item in discovered:
                 if cancelled():
                     raise InterruptedError("Scan cancelled")

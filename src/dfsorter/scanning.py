@@ -29,7 +29,12 @@ def game_candidates(registry, root, found, *, kind):
         game_id = slug(profile) if profile else short_name or slug(label)
         name = names.get(cms_id, profile or normalized_label)
         match = registry.game(name) or config_ids.get(game_id)
-        if match and match.source == "config":
+        if match and match.source == "config" and profile:
+            candidates[label] = dict(
+                game_id=match.game_id, name=match.name, aliases=(name, label),
+                nvidia_cms_id=cms_id, configured=True,
+            )
+        elif match and match.source == "config":
             configured[label] = match.name
         else:
             candidates[label] = dict(
