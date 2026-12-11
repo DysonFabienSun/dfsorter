@@ -1702,7 +1702,9 @@ class Window(QMainWindow):
             folds = dict(registry.folds)
             if promoting_game:
                 learned_id, name = promoting_game
-                folds[learned_id] = name
+                game = registry.games.get(name)
+                if game is not None and game.source == "config":
+                    folds[learned_id] = name
             if folds:
                 for learned_id, name in folds.items():
                     self.catalogue.fold_into_config(learned_id, name, database=database)
