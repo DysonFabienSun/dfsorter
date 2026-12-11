@@ -491,6 +491,29 @@ def tag_prefix(clip, rich=False, on_video=False, size_role="library_title"):
     return text + " "
 
 
+def _render_icon_pixmap(source, tint, fill, size, y_offset, right_padding, scale) -> QPixmap:
+    data = source.replace(b"currentColor", tint.encode())
+    if fill:
+        data = data.replace(b'fill="none"', f'fill="{tint}"'.encode())
+    pixel_width = round((size + right_padding) * scale)
+    pixel_height = round(size * scale)
+    rendered = QPixmap(pixel_width * 3, pixel_height * 3)
+    rendered.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(rendered)
+    if y_offset:
+        painter.translate(0, y_offset * scale * 3)
+    QSvgRenderer(data).render(painter, QRectF(0, 0, pixel_height * 3, pixel_height * 3))
+    painter.end()
+    pixmap = rendered.scaled(
+        pixel_width,
+        pixel_height,
+        Qt.AspectRatioMode.IgnoreAspectRatio,
+        Qt.TransformationMode.SmoothTransformation,
+    )
+    pixmap.setDevicePixelRatio(scale)
+    return pixmap
+
+
 @lru_cache(maxsize=128)
 def icon(name, color=None, fill=False, size=24, y_offset=0, right_padding=0, dpr=None):
     result = QIcon()
@@ -503,26 +526,8 @@ def icon(name, color=None, fill=False, size=24, y_offset=0, right_padding=0, dpr
         (QIcon.Mode.Disabled, QIcon.State.Off, COLORS["text_disabled"]),
         (QIcon.Mode.Disabled, QIcon.State.On, COLORS["text_disabled"]),
     ]:
-        data = source.replace(b"currentColor", tint.encode())
-        if fill:
-            data = data.replace(b'fill="none"', f'fill="{tint}"'.encode())
         for scale in (dpr,) if dpr is not None else (1, 2, 3):
-            pixel_width = round((size + right_padding) * scale)
-            pixel_height = round(size * scale)
-            rendered = QPixmap(pixel_width * 3, pixel_height * 3)
-            rendered.fill(Qt.GlobalColor.transparent)
-            painter = QPainter(rendered)
-            if y_offset:
-                painter.translate(0, y_offset * scale * 3)
-            QSvgRenderer(data).render(painter, QRectF(0, 0, pixel_height * 3, pixel_height * 3))
-            painter.end()
-            pixmap = rendered.scaled(
-                pixel_width,
-                pixel_height,
-                Qt.AspectRatioMode.IgnoreAspectRatio,
-                Qt.TransformationMode.SmoothTransformation,
-            )
-            pixmap.setDevicePixelRatio(scale)
+            pixmap = _render_icon_pixmap(source, tint, fill, size, y_offset, right_padding, scale)
             result.addPixmap(pixmap, mode, state)
     return result
 
