@@ -1,7 +1,7 @@
 # P10 — Canonical game names from NVIDIA driver profiles, NVIDIA folder marker, consistent learned-game panel
 <!-- File plans/010-nvidia-profiles-and-markers.md; ID P10. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: review
 Base: b7e4700
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -58,20 +58,20 @@ Verified at Base `b7e4700`.
 - Shared theme and widget helpers only. Impersonal UI text.
 
 ## Steps
-- [ ] S1 `game_identity.generate_code` change (Q4) with tests: AC8, CODMW4, CS2, C2077, VAL, collision — check: `uv run pytest -q tests/test_game_identity.py` → all pass.
-- [ ] S2 `nvidia_profiles.py` (Q3: NVAPI read, cache, `profile_key`) with tests that inject a fake reader. Cover: a missing DLL → `[]` plus the disk cache used; apostrophe keys (`PLAYERUNKNOWNS BATTLEGROUNDS` ↔ `PLAYERUNKNOWN'S BATTLEGROUNDS`, `NieR Automata` ↔ `NieR:Automata`); no match for `temp`. — check: `uv run pytest -q tests/test_nvidia_profiles.py` → all pass, plus a one-off real read recorded in Execution notes (count > 5,000 on this PC).
-- [ ] S3 Profile matching in detection and learning for manual and NVIDIA folders (Q3), keeping P9 rule precedence and the fill-only ingest. — check: new cases in `tests/test_folder_mapping.py` and `tests/test_scanning.py` (`-k profile`): a Medal-like tree with an injected profile list learns the profile spellings; `temp` stays NULL; a No-game rule beats a profile; an existing clip game is not overwritten; NVIDIA tracker `DisplayName` beats the profile spelling.
-- [ ] S4 Home marker (Q1, Q2): NVIDIA folders sorted first, the radar icon plus "NVIDIA" after the path, the summary prefix removed, the tooltip — check: Dark UI test (`-k "nvidia_marker and dark"`): order, marker present only on NVIDIA rows, summary text, tooltip.
-- [ ] S5 Learned-game panel tabs (Q5) — check: Dark UI tests (`-k "games_page and dark"`): Identity/Fields tabs, row labels matching `build_identity` in order (minus Command example), Add fields… on the Fields tab, rename, code validation and merge still working.
-- [ ] S6 Spec updates (Q6) — check: diff review.
-- [ ] S7 Real-data probe on a copy of `data/dfsorter.db`: rescan `E:\2. Library\Recordings\MEDAL\Clips` with live driver profiles, and record which of the 34 no-game clips gain games and with which spellings. Expected: the seven profile-matched folders gain games, and `Arknights`, `Phoenix Wright…`, `Thank You For Your Application`, `temp`, `Screen Recording` and `Edits` stay NULL. Confirm the NVIDIA folder's learned games are unchanged. Capture Home (Dark) with the NVIDIA marker, and the ACE COMBAT 8 panel (Dark) in the new tab layout — check: recorded in Execution notes, with captures under `.scratch/2026-12-11-010/`.
+- [x] S1 `game_identity.generate_code` change (Q4) with tests: AC8, CODMW4, CS2, C2077, VAL, collision — check: `uv run pytest -q tests/test_game_identity.py` → all pass.
+- [x] S2 `nvidia_profiles.py` (Q3: NVAPI read, cache, `profile_key`) with tests that inject a fake reader. Cover: a missing DLL → `[]` plus the disk cache used; apostrophe keys (`PLAYERUNKNOWNS BATTLEGROUNDS` ↔ `PLAYERUNKNOWN'S BATTLEGROUNDS`, `NieR Automata` ↔ `NieR:Automata`); no match for `temp`. — check: `uv run pytest -q tests/test_nvidia_profiles.py` → all pass, plus a one-off real read recorded in Execution notes (count > 5,000 on this PC).
+- [x] S3 Profile matching in detection and learning for manual and NVIDIA folders (Q3), keeping P9 rule precedence and the fill-only ingest. — check: new cases in `tests/test_folder_mapping.py` and `tests/test_scanning.py` (`-k profile`): a Medal-like tree with an injected profile list learns the profile spellings; `temp` stays NULL; a No-game rule beats a profile; an existing clip game is not overwritten; NVIDIA tracker `DisplayName` beats the profile spelling.
+- [x] S4 Home marker (Q1, Q2): NVIDIA folders sorted first, the radar icon plus "NVIDIA" after the path, the summary prefix removed, the tooltip — check: Dark UI test (`-k "nvidia_marker and dark"`): order, marker present only on NVIDIA rows, summary text, tooltip.
+- [x] S5 Learned-game panel tabs (Q5) — check: Dark UI tests (`-k "games_page and dark"`): Identity/Fields tabs, row labels matching `build_identity` in order (minus Command example), Add fields… on the Fields tab, rename, code validation and merge still working.
+- [x] S6 Spec updates (Q6) — check: diff review.
+- [x] S7 Real-data probe on a copy of `data/dfsorter.db`: rescan `E:\2. Library\Recordings\MEDAL\Clips` with live driver profiles, and record which of the 34 no-game clips gain games and with which spellings. Expected: the seven profile-matched folders gain games, and `Arknights`, `Phoenix Wright…`, `Thank You For Your Application`, `temp`, `Screen Recording` and `Edits` stay NULL. Confirm the NVIDIA folder's learned games are unchanged. Capture Home (Dark) with the NVIDIA marker, and the ACE COMBAT 8 panel (Dark) in the new tab layout — check: recorded in Execution notes, with captures under `.scratch/2026-12-11-010/`.
 
 ## Acceptance checks
-- [ ] `uv run pytest -q tests/test_game_identity.py tests/test_nvidia_profiles.py tests/test_folder_mapping.py tests/test_scanning.py` → all pass.
-- [ ] `uv run pytest -q tests/test_ui.py -k "(nvidia or games_page or folder_mapping) and dark"` → all pass.
-- [ ] The S7 probe output is in Execution notes, with the per-folder outcome for the 34 clips and the live DB hash unchanged.
-- [ ] `.scratch/2026-12-11-010/home-nvidia-marker-dark.png`: the NVIDIA row is first, with the icon and "NVIDIA" marker after the path, aligned to the title line, using shared roles per `specs/ui-layout-guide.md`.
-- [ ] `.scratch/2026-12-11-010/learned-panel-dark.png`: the learned game shows Identity/Fields tabs whose rows match a fields game's Identity tab (compare with `.scratch/2026-12-11-010/fields-panel-dark.png`).
+- [x] `uv run pytest -q tests/test_game_identity.py tests/test_nvidia_profiles.py tests/test_folder_mapping.py tests/test_scanning.py` → all pass.
+- [x] `uv run pytest -q tests/test_ui.py -k "(nvidia or games_page or folder_mapping) and dark"` → all pass.
+- [x] The S7 probe output is in Execution notes, with the per-folder outcome for the 34 clips and the live DB hash unchanged.
+- [x] `.scratch/2026-12-11-010/home-nvidia-marker-dark.png`: the NVIDIA row is first, with the icon and "NVIDIA" marker after the path, aligned to the title line, using shared roles per `specs/ui-layout-guide.md`.
+- [x] `.scratch/2026-12-11-010/learned-panel-dark.png`: the learned game shows Identity/Fields tabs whose rows match a fields game's Identity tab (compare with `.scratch/2026-12-11-010/fields-panel-dark.png`).
 
 ## Out of scope
 - Writing NVIDIA driver profiles, and NVAPI on non-Windows systems.
@@ -80,5 +80,62 @@ Verified at Base `b7e4700`.
 - Merging config editor and identity pane code (F6).
 
 ## Execution notes
+
+Baseline: `efca1dc`, 2026-12-11. Only the plan and index differ from `b7e4700`. Clean worktree. `uv run pytest -q tests/test_game_identity.py tests/test_folder_mapping.py tests/test_scanning.py` → 39 passed in 1.14 s. `tests/test_nvidia_profiles.py` did not exist at baseline.
+Baseline Dark UI: `uv run pytest -q tests/test_ui.py -k "(nvidia or games_page or folder_mapping) and dark"` → 13 passed, 378 deselected in 55.54 s.
+
+- S1: `135f237`. `uv run pytest -q tests/test_game_identity.py` → 16 passed in 0.35 s.
+- S2: `4e62cdd`. `uv run pytest -q tests/test_nvidia_profiles.py` → 3 passed in 0.25 s. A fresh `profile_names()` read returned 8,063 names and wrote the probe cache inside `.scratch/2026-12-11-010/`.
+- S3: `eedcd2a`, `36a278b`, `bdd4981`. The profile cases cover ancestor and root precedence, fill-only ingest, CMS display names and aliases for configured games. `uv run pytest -q tests/test_ui.py -k folder_mapping_add_learns_detected_profiles_dark` → 1 passed, 391 deselected in 3.16 s. Add uses the same candidate and ingest path as Rescan and honors rules changed in the preview. Edit continues to operate on saved catalogue data. The next scan handles automatic learning.
+- S4: `50df700`. `uv run pytest -q tests/test_ui.py -k "nvidia_marker and dark"` → 1 passed, 392 deselected in 2.37 s.
+- S5: `78f4c2b`, `6a47c91`, `81fe80d`. `uv run pytest -q tests/test_ui.py -k "games_page and dark"` → 5 passed, 388 deselected in 21.66 s after the initial tab change. The first capture showed the form rows spreading vertically. The final capture and row-spacing assertion confirm the form stays compact.
+- S6: `1768e4c`. Reviewed the specification diff and ran `git diff --check`. Updated §2 alongside §10, §11.1–§11.2 and §17 to keep the definitions of registry IDs and codes consistent.
+- S7: `81fe80d`. `uv run python -u .scratch/2026-12-11-010/probe.py` → 8,063 live profiles, 87 MEDAL Clips entries scanned, 87 media cache hits, zero warnings, scan errors or deletions. All 191 clip assignments in the NVIDIA folder and its existing learned game record were preserved. ACE COMBAT 8 retained code `AC8WOT` and CMS ID `108721648`. Live database SHA-256 before and after was `02dcefdee5f173bb98f0fc05223834e5e552ed1722ec951ff0f5b1c8546e7177`.
+
+### Previously unclassified clips in MEDAL/Clips
+
+| Folder | Clips | Game after scan |
+| --- | ---: | --- |
+| 007 First Light | 1 | 007 First Light |
+| Arknights | 1 | `NULL` |
+| Forza Horizon 6 | 2 | Forza Horizon 6 |
+| NieR Automata | 5 | NieR:Automata |
+| PLAYERUNKNOWNS BATTLEGROUNDS | 3 | PLAYERUNKNOWN'S BATTLEGROUNDS |
+| Palworld | 1 | Palworld |
+| Phoenix Wright Ace Attorney Trilogy | 2 | `NULL` |
+| Screen Recording | 14 | `NULL` |
+| Subnautica 2 | 1 | Subnautica 2 |
+| Thank You For Your Application | 1 | `NULL` |
+| Totally Accurate Battle Simulator | 3 | Totally Accurate Battle Simulator |
+| **Total** | **34** | **16 assigned, 18 `NULL`** |
+
+`Edits` and `Temp` are siblings of the registered `Clips` folder on this machine. Separate read-only discovery found one unclassified MP4 in `Edits` and zero MP4s in `Temp`.
+
+### Evidence
+
+- `.scratch/2026-12-11-010/probe.txt`
+- `.scratch/2026-12-11-010/home-nvidia-marker-dark.png`
+- `.scratch/2026-12-11-010/learned-panel-dark.png`
+- `.scratch/2026-12-11-010/learned-fields-tab-dark.png`
+- `.scratch/2026-12-11-010/fields-panel-dark.png`
+
+### Acceptance at `81fe80d`
+
+- `uv run pytest -q tests/test_game_identity.py tests/test_nvidia_profiles.py tests/test_folder_mapping.py tests/test_scanning.py` → 48 passed in 1.36 s.
+- `uv run pytest -q tests/test_ui.py -k "(nvidia or games_page or folder_mapping) and dark"` → 15 passed, 378 deselected in 38.42 s.
+- `uv run pytest -q tests/test_core.py::test_merge_game_keeps_names_and_metadata_through_config_fold` → 1 passed in 0.23 s.
+- `git diff --check b7e4700 HEAD` → clean.
+
+### Summary
+
+Automatic scans and manual folder imports can fill missing games using NVIDIA profile names. Home displays the NVIDIA radar marker, and learned games open in Identity and Fields tabs. The copied-catalogue scan learned names from all seven expected profile matches. The sibling locations of `Edits` and `Temp` account for their absence from the 34-clip tally.
+
+### Follow-ups
+
+The owner can rename `AC8WOT` to `AC8` on Games if desired.
+
+### Blocked
+
+None.
 
 ## Review
