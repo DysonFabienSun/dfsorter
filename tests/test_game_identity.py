@@ -25,6 +25,8 @@ def test_slug(label, expected):
     ("Valorant", "VAL"),
     ("ACE COMBAT 8: WINGS OF THEVE", "AC8"),
     ("007 First Light", "007FL"),
+    ("PLAYERUNKNOWN'S BATTLEGROUNDS", "PB"),
+    ("PLAYERUNKNOWN’S BATTLEGROUNDS", "PB"),
     ("明日方舟 终末地", "GM"),
     ("--", "GM"),
 ])

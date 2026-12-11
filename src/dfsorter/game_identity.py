@@ -30,7 +30,7 @@ def slug(label: str) -> str:
 
 
 def generate_code(name: str, taken) -> str:
-    words = re.findall(r"[^\W_]+", name)
+    words = re.findall(r"[^\W_]+", name.replace("'", "").replace("’", ""))
     if len(words) == 1:
         abbreviation = words[0][:3]
     else:
