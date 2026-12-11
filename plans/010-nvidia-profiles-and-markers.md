@@ -50,6 +50,9 @@ Verified at Base `b7e4700`.
   - Reuse shared helpers. No styles local to the pane. It stays in its own module.
 - Q6 Spec (planner): update §10 (Home marker), §11.1 (profile matching for all automatic folders, apostrophe-insensitive keys, rules first, fill-only), and §17 (learned-game tabs). Record that P7 Q10a ("only NVIDIA folders teach games") is superseded for profile-matched names only. Folder labels with no profile still teach games only in NVIDIA folders.
 
+- Q7 Q3 amended after review (owner: fix R1-A, 2026-12-11): driver profiles are tried only at the video's immediate parent folder. When the parent is the capture root, the root counts only where Q3 already allowed it (NVIDIA roots keep registry precedence). Rules and registry names still apply at every ancestor level, nearest first. An unmatched clip deeper in a tree is never claimed by a generic ancestor through a profile match.
+- Q8 Apostrophes in codes (owner: fix R1-B): `generate_code` deletes `'` and `’` before splitting words, so `PLAYERUNKNOWN'S BATTLEGROUNDS` → `PB`. Existing codes are unchanged.
+
 ## Constraints
 - NVAPI is read-only: no `DRS_SaveSettings`, and no setting or profile writes.
 - No change on machines without an NVIDIA driver, beyond an empty profile list and one log line.
@@ -137,6 +140,14 @@ The owner can rename `AC8WOT` to `AC8` on Games if desired.
 ### Blocked
 
 None.
+
+### Response to R1 — 2026-12-11
+
+- R1-A [should] fixed in `ce6bbee` under Q7. Only the video's immediate parent can match a driver profile. Manual rules and registered names still apply nearest first. A registry match wins at the same level, and an immediate-parent profile wins over a registered ancestor. Tests cover `Overwolf`, `NieR:Automata`, and the NVIDIA root.
+- R1-B [should] fixed in `1c6c1ad` under Q8. Both apostrophe forms produce `PB` for `PLAYERUNKNOWN'S BATTLEGROUNDS`. Existing codes stay as saved.
+- `uv run pytest -q tests/test_game_identity.py tests/test_nvidia_profiles.py tests/test_folder_mapping.py tests/test_scanning.py` → 51 passed in 1.35 s at `1c6c1ad`.
+- `uv run pytest -q tests/test_ui.py::test_folder_mapping_add_learns_detected_profiles_dark` → 1 passed in 3.15 s at `1c6c1ad`.
+- `uv run python -u .scratch/2026-12-11-010-r1/probe.py` → 16 of 34 MEDAL clips filled across the same seven folders, with the live database hash unchanged. The refreshed Dark capture shows `PB` in `.scratch/2026-12-11-010-r1/pubg-code-dark.png`. The probe log and other refreshed captures are in the same directory.
 
 ## Review
 
