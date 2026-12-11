@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QDialog,
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QListWidget,
@@ -18,7 +19,6 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QToolButton,
     QVBoxLayout,
-    QWidget,
 )
 
 from .catalogue import folder_overlaps
@@ -630,7 +630,9 @@ class FolderController:
         folder_controls.addWidget(window.folder_more)
         folder_controls.addStretch()
         home.addLayout(folder_controls)
-        self.build_nvidia_detection(home)
+        folder_surfaces = QVBoxLayout()
+        folder_surfaces.setSpacing(12)
+        self.build_nvidia_detection(folder_surfaces)
         window.folders = QListWidget()
         window.folders.setProperty("contentSurface", "secondary")
         window.folders.setItemDelegate(CaptureFolderDelegate(window.folders))
@@ -642,7 +644,8 @@ class FolderController:
         window.folder_context_menu.setToolTipsVisible(True)
         window.folders.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         window.folders.customContextMenuRequested.connect(window.show_folder_context_menu)
-        home.addWidget(window.folders, 1)
+        folder_surfaces.addWidget(window.folders, 1)
+        home.addLayout(folder_surfaces, 1)
         note = QLabel(
             "Right-click a folder to edit its settings or pause or resume scanning.\n"
             "Paused folders remain in the library but are excluded from new sessions. "
@@ -652,13 +655,15 @@ class FolderController:
         role(note, "muted")
         home.addWidget(note)
 
-    def build_nvidia_detection(self, home):
+    def build_nvidia_detection(self, folder_surfaces):
         window = self.window
-        row = QWidget()
+        row = QFrame()
         window.nvidia_detection_row = row
         row.setObjectName("nvidiaDetection")
+        row.setProperty("contentSurface", "secondary")
         layout = QHBoxLayout(row)
-        layout.setContentsMargins(12, 6, 12, 6)
+        # Match the list's 4 px padding and the folder delegate's 11 px text inset.
+        layout.setContentsMargins(15, 6, 15, 6)
         layout.setSpacing(8)
         labels = QVBoxLayout()
         labels.setSpacing(2)
@@ -680,4 +685,4 @@ class FolderController:
         window.nvidia_detection_dismiss.setToolTip("Dismiss NVIDIA recording folder")
         layout.addWidget(window.nvidia_detection_dismiss)
         row.hide()
-        home.addWidget(row)
+        folder_surfaces.addWidget(row)

@@ -436,7 +436,9 @@ def stylesheet():
         QListWidget#configGames { padding: 0px; }
         QWidget#clipScrollTopFade, QWidget#clipScrollBottomFade { background: transparent; border: none; }
         QWidget[role="sidebar"] QListWidget { background: %(surface_sidebar)s; }
-        QListWidget[contentSurface="secondary"] { background: %(surface_subtle)s; }
+        QFrame[contentSurface="secondary"], QListWidget[contentSurface="secondary"] {
+            background: %(surface_subtle)s;
+        }
         QListWidget::item { padding: 2px 4px; }
         QListWidget#configGames::item { padding: 0px; }
         QListWidget::item:selected { background: %(accent_selection)s; color: %(text_primary)s; }
