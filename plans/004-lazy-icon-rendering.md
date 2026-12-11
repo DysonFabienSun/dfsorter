@@ -112,3 +112,20 @@ Findings:
 - **R1-A** [must] `src/dfsorter/widgets.py` `LazySvgIconEngine.clone`: detaching a shared lazy icon (copying the `QIcon`, then `addPixmap`, `addFile`, `setIsMask` and so on, which makes Qt call `clone()`) corrupts the heap. Qt takes ownership of and deletes the cloned engine, while the Python wrapper still owns it and frees it again. Before P4, the same calls on an `icon()` result were safe, so this breaks the Constraint "`icon()` keeps … behaviour for callers". Expected: ownership of the engine returned by `clone()` passes to C++ cleanly, for example via `shiboken6` ownership transfer or by keeping the Python wrapper alive so that only Qt frees it. Add a regression test to `tests/test_icons.py` that runs the copy-detach-use-collect sequence in a subprocess and asserts exit code 0, so heap corruption fails the test instead of passing silently.
 - **R1-B** [note] Executor follow-ups → Ideas: the pre-existing 3.5 px Dark heading centerline offset (`test_facelift_heading_icons_share_title_centerline[dark]`), and the order-dependent stale Dark tint in `test_history_controls_availability` during combined runs.
 - **R1-C** [note] DFDesign `standards/patterns.md` row "On-demand Lucide icons with the licence kept": add that `icon()` returns a lazy `QIconEngine` (`LazySvgIconEngine`), which renders each mode/state on first request. Owner's call.
+
+### R2 — 2026-12-11
+Verdict: pass
+Reviewed: 390dacc..fb38e2e
+Checks run:
+- `uv run pytest tests/test_icons.py -q` → 32 passed (run by the reviewer at fb38e2e; the diff touched tests)
+- `QT_QPA_PLATFORM=offscreen uv run --no-sync python .scratch/2026-12-11-004-review/clone_probe.py shared` → "shared detach ok", exit 0 (run by the reviewer)
+- `uv run --no-sync python -X faulthandler .scratch/2026-12-11-004-review/clone_lifetime.py` → 400 of 400 clone/detach cycles ok, exit 0 (run by the reviewer)
+- `uv run ruff check src/dfsorter/widgets.py tests/test_icons.py` → all checks passed (run by the reviewer)
+- 20 startup renders, 18 pixel-identical screenshot pairs, and the UI selection at 6 passed / 2 failed (approved baseline exceptions; history test passes alone) → accepted from Execution notes at 5aae674
+- Diff review of 5aae674 (run by the reviewer): `clone()` copies the rendered state and releases Python ownership through Shiboken's exported `Object::releaseOwnership`. `addPixmap` and `addFile` overrides keep copy mutations working. The subprocess regression test asserts exit 0 and that cloned wrappers are freed. No other changes.
+Earlier findings:
+- R1-A [must] fixed (5aae674), verified by the clone probe, the lifetime probe and `tests/test_icons.py::test_icon_copies_detach_and_release_their_engines`
+- R1-B [note] recorded as Ideas F8 and F9
+- R1-C [note] still the owner's call
+Findings:
+- **R2-A** [note] `src/dfsorter/widgets.py` `_shiboken_release_ownership`: the fix resolves a C++ symbol by its mangled name (MSVC `?releaseOwnership@Object@Shiboken@@YAXPEAUSbkObject@@@Z` in `shiboken6.abi3.dll`), because PySide exposes no Python API for this transfer. It runs only when an icon is detached, which no app code does today. A Shiboken change that renames or re-mangles the symbol would surface only there; `tests/test_icons.py` catches it in dev runs. P5's frozen build loads Shiboken from `_internal/`: a one-off run of the clone probe against the frozen interpreter environment would confirm the lookup there. Follow-up for P5 or later.

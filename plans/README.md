@@ -7,7 +7,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P1 | [Split the main Window class](001-window-split.md) | done | 2026-12-06 | R1 pass, owner accepted; Window at 1,591 lines with the compatibility facade intact |
 | P2 | [Renovate the Config editor tables and helper text](002-config-editor-renovation.md) | done | 2026-12-06 | R1 pass, owner accepted; notes tracked as F5 (narrow width) and F6 (split config_editor.py) |
 | P3 | [Let agents update game configs](003-agent-config-updates.md) | done | 2026-12-06 | R2 pass (R1-A fixed in 50907d8), owner accepted; pattern row tracked as F7 |
-| P4 | [Render toolbar icons on demand](004-lazy-icon-rendering.md) | review | 2026-12-11 | R1-A fixed in 5aae674; 768 → 20 renders, pixel-identical |
+| P4 | [Render toolbar icons on demand](004-lazy-icon-rendering.md) | review | 2026-12-11 | R2 pass, awaiting owner acceptance; 768 → 20 startup renders, construction 0.357 → 0.235 s, pixel-identical |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -20,4 +20,5 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
 - F8 Dark heading icon centerline is 3.5 px off against the 2 px limit in `test_facelift_heading_icons_share_title_centerline[dark]` (pre-existing; P4 R1-B).
 - F9 Make `test_history_controls_availability` independent of test order (stale Dark icon tint in combined runs; P4 R1-B).
+- F10 Confirm the Shiboken `releaseOwnership` symbol lookup in `widgets._shiboken_release_ownership` works inside a frozen build (P4 R2-A).
 - F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
