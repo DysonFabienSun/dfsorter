@@ -6,8 +6,8 @@ from pathlib import Path
 if sys.platform == "win32":
     import ctypes
 
-    # Identify the Python host before loading Qt or application modules.
-    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("DFSorter.Desktop")
+    # Source runs use the dev ID before loading Qt or application modules.
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("DFSorter.Dev")
 
 root = Path(__file__).resolve().parent
 site.addsitedir(str(root / ".venv" / "Lib" / "site-packages"))

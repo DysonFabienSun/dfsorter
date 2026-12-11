@@ -52,7 +52,7 @@ from PySide6.QtWidgets import (
 )
 
 from .activities import Activities
-from .app_paths import ROOT, prepare_agent_guide, prepare_game_configs, prepare_tip_configs
+from .app_paths import ROOT, app_identity, prepare_agent_guide, prepare_game_configs, prepare_tip_configs
 from .browse import BrowsePage
 from .catalogue import Catalogue
 from .clip_actions import ClipActions
@@ -279,8 +279,9 @@ class Window(QMainWindow):
         self.refreshing = False
         self.positioned_clip_pages = set()
         self.prepared_clips = {}
-        self.setWindowTitle("DFSorter")
-        self.setWindowIcon(QIcon(str(ROOT / "resources/mascot/dfsorter.ico")))
+        _, icon_path, title = app_identity()
+        self.setWindowTitle(title)
+        self.setWindowIcon(QIcon(str(icon_path)))
         self.resize(1400, 918)
         self.status_bar = self.statusBar()
         central, outer = page()
@@ -1845,12 +1846,13 @@ def main():
     prepare_tip_configs()
     prepare_agent_guide()
     QCoreApplication.addLibraryPath(str(Path(PySide6.__file__).parent / "plugins"))
+    app_id, icon_path, _ = app_identity()
     if sys.platform == "win32":
         import ctypes
 
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("DFSorter.Desktop")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(app_id)
     application = QApplication(sys.argv)
-    application.setWindowIcon(QIcon(str(ROOT / "resources/mascot/dfsorter.ico")))
+    application.setWindowIcon(QIcon(str(icon_path)))
     window = Window()
     window.show()
     if config_notices:

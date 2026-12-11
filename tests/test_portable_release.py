@@ -54,6 +54,35 @@ def test_dev_build_uses_checkout_without_portable_setup(dev_build, monkeypatch):
     assert release_update.installed_release(app_paths.root()) is None
 
 
+def test_source_identity(monkeypatch):
+    monkeypatch.delattr(sys, "frozen", raising=False)
+    assert app_paths.app_identity() == (
+        "DFSorter.Dev",
+        app_paths.ROOT / "resources/mascot/dfsorter-dev.ico",
+        "DFSorter dev source",
+    )
+
+
+def test_dev_build_identity(dev_build):
+    checkout, _ = dev_build
+    assert app_paths.app_identity() == (
+        "DFSorter.Dev",
+        checkout / "resources/mascot/dfsorter-dev.ico",
+        "DFSorter dev 0.2.2+abcdef1",
+    )
+
+
+def test_portable_release_identity(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "DFSorter.exe"))
+    monkeypatch.setattr(app_paths, "ROOT", app_paths.root())
+    assert app_paths.app_identity() == (
+        "DFSorter.Desktop",
+        tmp_path / "resources/mascot/dfsorter.ico",
+        "DFSorter",
+    )
+
+
 def test_latest_release_selects_asset_matching_tag(monkeypatch):
     release = {
         "tag_name": "v0.2.2",

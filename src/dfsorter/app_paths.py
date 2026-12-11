@@ -40,6 +40,16 @@ ROOT = root()
 AGENT_GUIDE = Path("dfsorter-game-config/SKILL.md")
 
 
+def app_identity() -> tuple[str, Path, str]:
+    """Return the Windows app ID, icon path and window title."""
+    mascot = ROOT / "resources/mascot"
+    if portable_release():
+        return "DFSorter.Desktop", mascot / "dfsorter.ico", "DFSorter"
+    build = dev_build()
+    version = f"{build['version']}+{build['commit']}" if build is not None else "source"
+    return "DFSorter.Dev", mascot / "dfsorter-dev.ico", f"DFSorter dev {version}"
+
+
 def tool(name: str) -> str | None:
     bundled = ROOT / "bin" / f"{name}.exe"
     if portable_release() and bundled.is_file():
