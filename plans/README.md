@@ -13,6 +13,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P7 | [Game registry and NVIDIA recording discovery](007-game-registry-nvidia.md) | done | 2026-12-11 | R2 pass (R1-A fixed in e3a8e9c), owner accepted; notes → F6, F16–F18 |
 | P8 | [Repair the failing offscreen tests and harden Windows file replacement](008-test-suite-repair.md) | done | 2026-12-11 | R1 pass, owner accepted: 38 failures resolved (root cause: no Windows fonts offscreen), 0 deleted, Windows replace retry; notes R1-A..C |
 | P9 | [Map subfolders of manual capture folders to games](009-folder-game-mapping.md) | done | 2026-12-11 | R2 pass, owner accepted; R1-A and F20 fixed (d1df03d). MEDAL 23 left without a game, VAL 1 row. Follow-ups F17 and F19. |
+| P10 | [Canonical game names from NVIDIA driver profiles, NVIDIA folder marker, consistent learned-game panel](010-nvidia-profiles-and-markers.md) | ready | 2026-12-11 | DRS profiles (8,063 names) name folder games in all automatic folders; AC8-style codes; Home NVIDIA marker; learned-game tabs |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
