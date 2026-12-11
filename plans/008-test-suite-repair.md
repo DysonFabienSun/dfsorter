@@ -74,7 +74,7 @@ Verified at Base `22f1935`.
 - [x] S4 Group C: apply Q2 to each of the 17 tests (delete, keep and update to the rule, or fix the UI), recording the justification per test — check: the kept group C IDs → all pass. Deleted ones no longer collect (`uv run pytest --collect-only -q` shows them absent).
 - [x] S5 Group D: diagnose and resolve each of the 7 per Q3, including the run-order isolation. Record the diagnosis per test — check: those IDs → pass or strict-xfail with an `F` reference; `test_nvidia_hdr_override_settings_persist_refresh_and_explain` passes both alone and when run right after `tests/test_ui.py -k "playback_preferences or browse_form"` (or whichever predecessor S5 identifies as leaking state; name it).
 - [x] S6 Group E: mark the font test `desktop` — check: offscreen it is reported as skipped; `uv run pytest --desktop -m desktop -q tests/test_ui.py::test_checklist_symbols_use_font_with_glyph_coverage` → 1 passed (if a native window can't open in the executor's environment, record that instead).
-- [ ] S7 Bookkeeping in `plans/README.md`: mark F16 → P8. Note in F2, F8 and F9 how each was resolved (deleted pin, fixed, or new F). Add any new F items from Q3.
+- [x] S7 Bookkeeping in `plans/README.md`: mark F16 → P8. Note in F2, F8 and F9 how each was resolved (deleted pin, fixed, or new F). Add any new F items from Q3.
 
 ## Acceptance checks
 - [ ] In pwsh: `$collected = uv run pytest --collect-only -q | Where-Object { $_ -match '::' }; $ids = Get-Content .scratch/2026-12-11-f16/failing.txt | Where-Object { $_ -in $collected }; uv run pytest -q -p no:cacheprovider @ids tests/test_file_ops.py` → 0 failed. Record the passed, skipped and xfailed counts.
@@ -133,5 +133,7 @@ Additional evidence: `.scratch/2026-12-11-008/hdr_preload_probe.py`.
 
 - S5 commit: `a3dda83`.
 - S6 checks: `uv run pytest -q tests/test_ui.py::test_checklist_symbols_use_font_with_glyph_coverage` → 1 skipped. `uv run pytest --desktop -m desktop -q tests/test_ui.py::test_checklist_symbols_use_font_with_glyph_coverage` → 1 passed.
+
+- S6 commit: `b2d4bce`.
 
 ## Review

@@ -16,21 +16,21 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
 - F1 Remove P1 compatibility delegates and migrate tests to the page modules; split `editing.py` (1,789 lines) (P1 R1-C).
-- F2 Fix pre-existing failures: Config sidebar surfaces, Editing header inset, compact Home capture time (P1 R1-F).
+- F2 Resolved in P8: check the Config sidebar's flush edges around the selection accent, use the guide's 14 px Editing inset, and populate the Home list before checking in-place capture-time updates.
 - F3 Add a "split a god-window" row to DFDesign `standards/patterns.md` (P1 R1-G).
 - F4 Profile the offscreen suite once (`--durations=25`). Mark the slowest tests `desktop` or shorten their waits, where that keeps coverage.
 - F5 Config Fields detail pane at narrow widths: hints clip and the matching-help button scrolls off-screen at 1000×700 (P2 R1-A).
 - F6 Split `config_editor.py` (1,953 lines; 2,118 after P7, R1-B): move `Rows`/`ConfigTable`, the YAML menu and the learned-row/promotion plumbing into their own modules (P2 R1-B).
 - F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
-- F8 Dark heading icon centerline is 3.5 px off against the 2 px limit in `test_facelift_heading_icons_share_title_centerline[dark]` (pre-existing; P4 R1-B).
-- F9 Make `test_history_controls_availability` independent of test order (stale Dark icon tint in combined runs; P4 R1-B).
+- F8 Resolved in P8: Windows offscreen Qt now loads installed fonts, so the existing heading icon alignment check uses real glyph metrics.
+- F9 Resolved in P8: explicitly apply Dark before checking the normal and disabled history icon tints.
 - F10 Confirm the Shiboken `releaseOwnership` symbol lookup in `widgets._shiboken_release_ownership` works inside a frozen build (P4 R2-A).
 - F11 Validate `live-build.json` (malformed file, missing `root`) and show an error instead of failing at import or opening an empty library (P5 R1-A). → P6
 - F12 Report other marker read failures (for example access denied) with the start-up dialog instead of failing silently (P6 R1-A).
 - F13 DFSorter Lite edition after P7: same codebase with an edition flag and a separate CI ZIP (owner: Q2a). Home + Browse only, with a plain free-text title plus game code stored in the catalogue (Q1a). Keeps Pending/Keep/Reject triage and delete rejected (Q3). Wrap strings from the start for zh-CN.
 - F14 Auto-discover other recorders (Medal, Xbox Game Bar, AMD), starting with research into where each stores its capture path (P7 Q5a out of scope).
 - F15 P8 candidate: per-folder subfolder → game mapping in the capture-folder dialog for manual folders (existing game / new game / no game), saved per folder. Includes a test pass of the non-NVIDIA paths (P7 Q20a). Probe at Base: MEDAL 42/96 clips without a game.
-- F16 Fix pre-existing test failures: three `test_long_game_code_survives_creation_editing_and_reload` cases expect one draft field and get none; intermittent Windows access denied during atomic YAML replacement; `test_legacy_path_case_migration` (P7 Q22, R1-D).
+- F16 Fix pre-existing test failures: three `test_long_game_code_survives_creation_editing_and_reload` cases expect one draft field and get none; intermittent Windows access denied during atomic YAML replacement; `test_legacy_path_case_migration` (P7 Q22, R1-D). → P8
 - F17 Reattach clips when a YAML config that absorbed a learned game is deleted. The overlay survives, but its clips lose their registry game and the next NVIDIA scan re-learns the label separately (P7 R1-C).
 - F18 Add a DFDesign `standards/patterns.md` row, "Find NVIDIA App recordings and game labels offline": dfsorter `src/dfsorter/nvidia.py` plus GP `2026-12-11 ShadowPlay Folder Naming` (P7 R1-E).
 - F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
