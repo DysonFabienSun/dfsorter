@@ -4,7 +4,7 @@ import os
 import re
 import sqlite3
 from collections import defaultdict
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
@@ -476,7 +476,7 @@ class Catalogue:
             )
         }
 
-    def add_folder(self, path, forced_game=None, *, assignment_mode=None, kind="manual"):
+    def add_folder(self, path, forced_game=None, *, assignment_mode=None, kind="manual", database=None):
         assignment_mode, forced_game = validate_assignment(assignment_mode, forced_game)
         if kind == "nvidia" and assignment_mode != "automatic":
             raise ValueError("NVIDIA folders detect games from NVIDIA's folder names")
@@ -484,11 +484,12 @@ class Catalogue:
         if not path.is_dir():
             raise ValueError("Capture folder does not exist")
         folder_id = uuid4().hex
-        with self.connection() as database:
-            database.execute("BEGIN IMMEDIATE")
-            if folder_overlaps(path, database.execute("SELECT * FROM folders")):
+        with self.connection() if database is None else nullcontext(database) as transaction:
+            if database is None:
+                transaction.execute("BEGIN IMMEDIATE")
+            if folder_overlaps(path, transaction.execute("SELECT * FROM folders")):
                 raise ValueError("Capture folders must not overlap")
-            database.execute(
+            transaction.execute(
                 "INSERT INTO folders(folder_id,path,enabled,forced_game,assignment_mode,kind) "
                 "VALUES (?,?,1,?,?,?)", (folder_id, str(path), forced_game, assignment_mode, kind),
             )
@@ -523,16 +524,18 @@ class Catalogue:
             )
 
     def ingest(self, folder_id, discovered, cancelled=lambda: False, *, game_candidates=None,
-               taken_codes=()):
+               taken_codes=(), database=None):
+        """Ingest one scan, or join the existing transaction for a newly added folder."""
         removed = []
         discovered_paths = set()
         learned = {}
-        with self.connection() as database:
-            database.execute("BEGIN IMMEDIATE")
+        with self.connection() if database is None else nullcontext(database) as transaction:
+            if database is None:
+                transaction.execute("BEGIN IMMEDIATE")
             for label, candidate in (game_candidates or {}).items():
                 if cancelled():
                     raise InterruptedError("Scan cancelled")
-                game = self.learn_game(**candidate, taken=taken_codes, database=database)
+                game = self.learn_game(**candidate, taken=taken_codes, database=transaction)
                 learned[label] = game["name"]
             for item in discovered:
                 if cancelled():
@@ -540,26 +543,26 @@ class Catalogue:
                 path = normalized(item["path"])
                 game = learned.get(item.get("learned_label"), item["game"])
                 discovered_paths.add(os.path.normcase(path))
-                database.execute(
+                transaction.execute(
                     """INSERT OR IGNORE INTO clips
                     (clip_id,source_path,game,catalogue_modified_at) VALUES (?,?,?,?)""",
                     (uuid4().hex, path, game, now()),
                 )
-                clip_id = database.execute(
+                clip_id = transaction.execute(
                     "SELECT clip_id FROM clips WHERE source_path=?"
                     + (" COLLATE NOCASE" if os.name == "nt" else ""),
                     (path,),
                 ).fetchone()[0]
                 if game is not None:
-                    database.execute(
+                    transaction.execute(
                         "UPDATE clips SET game=?,catalogue_modified_at=? "
                         "WHERE clip_id=? AND game IS NULL",
                         (game, now(), clip_id),
                     )
-                database.execute("INSERT OR IGNORE INTO sources VALUES (?,?)", (folder_id, clip_id))
+                transaction.execute("INSERT OR IGNORE INTO sources VALUES (?,?)", (folder_id, clip_id))
             if cancelled():
                 raise InterruptedError("Scan cancelled")
-            candidates = database.execute(
+            candidates = transaction.execute(
                 "SELECT clips.* FROM clips JOIN sources USING(clip_id) "
                 "WHERE sources.folder_id=? AND NOT EXISTS "
                 "(SELECT 1 FROM members WHERE members.clip_id=clips.clip_id) AND NOT EXISTS "
@@ -582,7 +585,7 @@ class Catalogue:
                 except OSError:
                     continue
             if removed:
-                self._purge_clips(database, [clip_id for clip_id, _game in removed])
+                self._purge_clips(transaction, [clip_id for clip_id, _game in removed])
             if cancelled():
                 raise InterruptedError("Scan cancelled")
         if learned:
@@ -779,7 +782,8 @@ class Catalogue:
     def migrate(self, folder_id, destination):
         self.update_folder(folder_id, destination=destination)
 
-    def update_folder(self, folder_id, *, mode=None, game=None, games=None, destination=None):
+    def update_folder(self, folder_id, *, mode=None, game=None, games=None, destination=None,
+                      mapping=None):
         """Commit assignment and relinking together, preserving scanning and clip identity."""
         if mode is not None:
             mode, game = validate_assignment(mode, game, games)
@@ -809,6 +813,8 @@ class Catalogue:
                     "UPDATE folders SET assignment_mode=?,forced_game=? WHERE folder_id=?",
                     (mode, game, folder_id),
                 )
+            if mapping is not None:
+                self.save_folder_mapping(folder_id, *mapping, database=database)
 
     def projects(self):
         return [

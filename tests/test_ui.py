@@ -300,6 +300,103 @@ def test_games_page_identity_source_and_rename_dark(window, application, tmp_pat
     assert not pane.isVisible() and editor.tabs.isVisible()
 
 
+@pytest.mark.parametrize("fail", [False, True], ids=["success", "rollback"])
+def test_folder_mapping_save_add_dark(window, application, tmp_path, monkeypatch, fail):
+    from dfsorter.folder_mapping import rule_key
+    from dfsorter.folder_mapping_table import NewFolderGameDialog
+    from dfsorter.folder_preview_dialog import FolderPreviewDialog
+
+    window.set_theme("dark")
+    root = tmp_path / "MEDAL"
+    for folder in ("Palworld", "temp"):
+        path = root / "Clips" / folder / "video.mp4"
+        path.parent.mkdir(parents=True)
+        path.touch()
+    monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
+    monkeypatch.setattr(NewFolderGameDialog, "exec", lambda new: QDialog.DialogCode.Accepted)
+    errors = []
+    monkeypatch.setattr(window, "error", lambda error: errors.append(str(error)))
+
+    if fail:
+        with window.catalogue.connection() as database:
+            database.execute(
+                "CREATE TRIGGER fail_temp_source BEFORE INSERT ON sources "
+                "WHEN EXISTS (SELECT 1 FROM clips WHERE clip_id=NEW.clip_id AND game IS NULL) "
+                "BEGIN SELECT RAISE(ABORT, 'source write failed'); END"
+            )
+
+    def preview(dialog):
+        palworld, temp = dialog.mapping.combos
+        choose_folder_mapping(palworld, "New game…")
+        choose_folder_mapping(temp, "No game")
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(FolderPreviewDialog, "exec", preview)
+    window.add_folder(str(root))
+    assert wait_for(application, lambda: window.worker is None)
+    if fail:
+        assert errors == ["source write failed"]
+        assert window.catalogue.folders() == window.catalogue.clips() == window.catalogue.games() == []
+        assert window.catalogue.rows("SELECT * FROM folder_rules") == []
+        assert window.registry.game("Palworld") is None
+        return
+
+    assert not errors
+    folder, = window.catalogue.folders()
+    game, = window.catalogue.games()
+    assert (game["name"], game["code"], game["source"]) == ("Palworld", "PAL", "folder")
+    assert window.registry.resolve("Palworld") == "Palworld"
+    palworld_rule, temp_rule = rule_key("Clips\\Palworld"), rule_key("Clips\\temp")
+    assert window.catalogue.folder_rules(folder["folder_id"]) == {palworld_rule: "Palworld", temp_rule: None}
+    assert {Path(clip["source_path"]).parent.name: clip["game"] for clip in window.catalogue.clips()} == {
+        "Palworld": "Palworld", "temp": None,
+    }
+    editor = show_games_page(window, "Palworld")
+    editor.learned_identity.name.setText("Palworld Renamed")
+    editor.learned_identity.name.editingFinished.emit()
+    assert window.catalogue.folder_rules(folder["folder_id"])[palworld_rule] == "Palworld Renamed"
+
+
+def test_folder_mapping_save_edit_preserves_hand_set_game_dark(window, tmp_path, monkeypatch):
+    from dfsorter.folder_mapping import rule_key
+    from dfsorter.folder_preview_dialog import FolderPreviewDialog
+
+    window.set_theme("dark")
+    root = tmp_path / "recordings"
+    capture = root / "VAL"
+    capture.mkdir(parents=True)
+    folder_id = window.catalogue.add_folder(root)
+    found = []
+    for name, game in (("matched", "VALORANT"), ("missing", None), ("manual", "Overwatch 2")):
+        path = capture / f"{name}.mp4"
+        path.touch()
+        found.append({"path": path, "game": game})
+    window.catalogue.ingest(folder_id, found)
+    first = window.catalogue.clips()[0]["clip_id"]
+    window.catalogue.patch(first, {"rating": 3})
+    undo_before = window.catalogue.undo_stack.copy()
+    window.refresh_references()
+
+    def preview(dialog):
+        assert dialog.mapping_change_note.isHidden()
+        combo, = dialog.mapping.combos
+        choose_folder_mapping(combo, "Battlefield 6")
+        assert not dialog.mapping_change_note.isHidden()
+        assert dialog.mapping_change_note.text() == "2 clips will change game."
+        assert any(name.text() == "Battlefield 6" and count.text() == "2"
+                   for _, name, count in dialog.result_rows)
+        dialog.save()
+        return dialog.result()
+
+    monkeypatch.setattr(FolderPreviewDialog, "exec", preview)
+    window.edit_capture_folder()
+    assert window.catalogue.folder_rules(folder_id) == {rule_key("VAL"): "Battlefield 6"}
+    assert {Path(clip["source_path"]).stem: clip["game"] for clip in window.catalogue.clips()} == {
+        "matched": "Battlefield 6", "missing": "Battlefield 6", "manual": "Overwatch 2",
+    }
+    assert window.catalogue.undo_stack == undo_before
+
+
 @pytest.mark.parametrize("target", ["Destination", "VALORANT"])
 def test_games_page_merge_and_cancel_dark(window, application, tmp_path, monkeypatch, target):
     window.catalogue.learn_game("source", "Source", aliases=("Original Folder",), nvidia_cms_id="42")

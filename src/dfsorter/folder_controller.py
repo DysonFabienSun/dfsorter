@@ -82,38 +82,43 @@ class FolderController:
         directory = directory or QFileDialog.getExistingDirectory(window, "Capture folder")
         if not directory:
             return
+        directory = str(Path(directory).resolve())
 
         def done(found):
             dialog = FolderPreviewDialog(
                 directory, found, window.registry.games, window,
                 game_folder=bool(window.registry.resolve(Path(directory).name)),
                 assignment_mode=assignment_mode, selected_game=selected_game,
+                registry=window.registry,
             )
             accepted = dialog.exec() == QDialog.DialogCode.Accepted
             forced_game = dialog.forced_game
             mode = dialog.assignment_mode
-            assigned = dialog.assigned_items()
+            assigned = dialog.assigned_items() if accepted else None
+            rules, _, new_games = self.mapping_draft(dialog)
             edit_directory = dialog.edit_directory
             dialog.deleteLater()
             if edit_directory:
                 return lambda: window.add_folder(edit_directory, assignment_mode=mode, selected_game=forced_game)
             if accepted:
                 validate_assignment(mode, forced_game, window.registry.games)
-                found = assigned
-
                 def ingest(cancelled, progress):
                     if cancelled():
                         raise InterruptedError("Import cancelled")
-                    folder_id = window.catalogue.add_folder(directory, forced_game, assignment_mode=mode)
-                    try:
-                        window.catalogue.ingest(folder_id, found, cancelled)
-                    except Exception:
-                        window.catalogue.remove_folder(folder_id, purge=False)
-                        raise
-                    return found
+                    with window.catalogue.connection() as database:
+                        database.execute("BEGIN IMMEDIATE")
+                        for game in new_games:
+                            window.catalogue.learn_game(**game, source="folder", database=database)
+                        folder_id = window.catalogue.add_folder(
+                            directory, forced_game, assignment_mode=mode, database=database,
+                        )
+                        window.catalogue.save_folder_mapping(folder_id, rules, [], [], database=database)
+                        window.catalogue.ingest(folder_id, assigned, cancelled, database=database)
+                    return assigned
 
                 def applied(found):
                     window.remember_media(found)
+                    self.reload_mapping_games(new_games)
                     window.refresh_references()
                     window.refresh_library()
 
@@ -135,6 +140,23 @@ class FolderController:
             label="Inspecting capture folder…",
         )
 
+    def mapping_draft(self, dialog):
+        table = dialog.mapping
+        if table is None:
+            return None
+        taken = {game.code for game in self.window.registry.games.values()}
+        games = [{**game, "taken": taken} for game in table.new_games]
+        reassignments = (
+            table.resolved_items(editing=True)[1]
+            if dialog.folder and dialog.assignment_mode == "automatic" else []
+        )
+        return table.rules.copy(), reassignments, games
+
+    def reload_mapping_games(self, new_games):
+        if new_games:
+            self.window.load_game_registry()
+            self.window.config_editor.refresh_learned_rows()
+
     def edit_capture_folder(self):
         window = self.window
         if window.worker is not None or window.activities.busy() or window.current_panel == "Browse":
@@ -151,6 +173,7 @@ class FolderController:
         def save(dialog):
             try:
                 destination = dialog.edit_directory
+                mapping = self.mapping_draft(dialog)
                 if destination is not None:
                     new, rows, updates = window.catalogue.migration_plan(folder["folder_id"], destination)
                     found = sum(Path(path).is_file() for path, _ in updates)
@@ -162,12 +185,14 @@ class FolderController:
                         return False
                 window.catalogue.update_folder(
                     folder["folder_id"], mode=dialog.assignment_mode, game=dialog.forced_game,
-                    games=window.registry.games, destination=destination,
+                    games=window.registry.games, destination=destination, mapping=mapping,
                 )
             except Exception as error:
                 window.error(error)
                 return False
             window.media_info = window.catalogue.media_cache()
+            if mapping is not None:
+                self.reload_mapping_games(mapping[2])
             window.refresh_references()
             window.refresh_library()
             return True
@@ -175,6 +200,8 @@ class FolderController:
         dialog = FolderPreviewDialog(
             folder["path"], clips, window.registry.games, window, folder=folder,
             assignment_mode=folder["assignment_mode"], selected_game=folder["forced_game"],
+            registry=window.registry,
+            rules=window.catalogue.folder_rules(folder["folder_id"]) if folder["kind"] == "manual" else None,
             save_handler=save,
             remove_handler=lambda: window.remove_folder(saved_folder_id=folder["folder_id"]),
         )
