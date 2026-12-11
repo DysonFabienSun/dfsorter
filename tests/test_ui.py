@@ -3211,16 +3211,17 @@ def test_playback_preferences_persist(window, application):
     assert [tabs.tabText(index) for index in range(tabs.count())] == [
         "General",
         "Appearance",
+        "Video",
     ]
     assert tabs.currentIndex() == 0
     group_headings = {
         label.text()
-        for group in settings.findChildren(QWidget)
+        for group in tabs.widget(0).findChildren(QWidget)
         if group.property("role") == "group"
         for label in group.findChildren(QLabel)
         if label.property("settingsGroupHeading")
     }
-    assert group_headings == {"Browse · Editing · Export", "Editing", "Share"}
+    assert group_headings == {"Browse · Editing · Export", "Editing", "Share", "Updates"}
     assert settings.start_near_end.isChecked()
     assert not settings.separate_start.isChecked()
     assert settings.start_offset.value() == 40
@@ -4110,7 +4111,7 @@ def test_clip_card_title_sizes_are_shared_with_export(window, tmp_path):
     project = window.catalogue.save_project("Typography check")
     window.catalogue.patch(clip_id, {}, membership=(project, True))
     window.refresh_references()
-    window.export_project.setCurrentIndex(window.export_project.findData(project))
+    window.refresh_library()
 
     for panel, compact, metadata_size, mainline_size, weight in (
         ("Home", True, 13, 14, 600),
@@ -4119,12 +4120,13 @@ def test_clip_card_title_sizes_are_shared_with_export(window, tmp_path):
         ("Browse", False, 13, 14, 700),
         ("Export", True, 13, 14, 600),
     ):
-        window.panel(panel)
-        card = next(
+        window.panel(panel, export_entry=panel == "Export")
+        card = next((
             window.library.item(index).data(CLIP_ROLE)
             for index in range(window.library.count())
             if window.library.item(index).data(Qt.ItemDataRole.UserRole) == clip_id
-        )
+        ), None)
+        assert card is not None, panel
         assert card["compact_card"] is compact
         assert f"font-size:{metadata_size}px; font-weight:400" in card["rich_title"]
         assert f"font-size:{mainline_size}px; font-weight:{weight}" in card["rich_title"]
@@ -5629,9 +5631,9 @@ def test_browse_is_hidden_before_player_cleanup(window, application, tmp_path, m
     original_leave = window.browse.leave
     cleanup_state = []
 
-    def record_leave():
+    def record_leave(target):
         cleanup_state.append((window.center.currentWidget(), window.browse.isVisible()))
-        original_leave()
+        original_leave(target)
 
     monkeypatch.setattr(window.browse, "leave", record_leave)
     window.panel("Home")

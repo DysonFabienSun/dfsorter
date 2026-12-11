@@ -1536,7 +1536,7 @@ def test_compact_controls_no_pane_and_auto_add(window, application, tmp_path):
     assert not hasattr(window, "projects_toggle")
     settings = SettingsDialog(window)
     tabs = settings.findChild(QTabWidget)
-    assert [tabs.tabText(i) for i in range(tabs.count())] == ["General", "Appearance"]
+    assert [tabs.tabText(i) for i in range(tabs.count())] == ["General", "Appearance", "Video"]
     settings.deleteLater()
     for clip_id in ids:
         window.catalogue.patch(clip_id, {"triage": None})

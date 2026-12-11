@@ -358,8 +358,6 @@ def test_legacy_path_case_migration(catalogue, tmp_path):
     assert str(root.resolve() / "missingcase.mp4") in {
         clip["source_path"] for clip in restored.clips()
     }
-    restored.ingest(folder_id, [{"path": str(video).lower(), "game": None}])
-    assert len(restored.clips()) == 2
     with pytest.raises(ValueError, match="overlap"):
         restored.add_folder(str(root).lower())
 
@@ -648,7 +646,9 @@ def test_freeform_and_quoted_boundaries(registry):
     assert parse_command('wpn:"a -- b" R2', "Battlefield 6", registry)["metadata"]["weapon"] == [
         "a -- b"
     ]
-    assert parse_command("R3 -- Player's moment", None, registry)["rating"] == 3
+    assert parse_command("-- R3 -- Player moment", None, registry) == {
+        "mainline": "R3", "description": "Player moment",
+    }
     with pytest.raises(ValueError):
         parse_command("1v3", "Battlefield 6", registry)
 

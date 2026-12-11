@@ -63,8 +63,8 @@ Verified at Base `22f1935`.
 - Run tests offscreen in Dark only where a test is theme-parametrised (AGENTS.md), except when the Q5 check includes Light IDs from `failing.txt`.
 
 ## Steps
-- [ ] S1 Group A: reorder the alias/ID checks in `config.Registry._load`; update the live-build test text — check: `uv run pytest -q tests/test_core.py::test_game_alias_whitespace_matching_and_collisions tests/test_portable_release.py::test_live_build_rejects_missing_checkout` → 2 passed.
-- [ ] S2 Q7: add `file_ops.replace_with_retry` and use it in `config_store.py` and `output.py`. Add tests in new `tests/test_file_ops.py`:
+- [x] S1 Group A: reorder the alias/ID checks in `config.Registry._load`; update the live-build test text — check: `uv run pytest -q tests/test_core.py::test_game_alias_whitespace_matching_and_collisions tests/test_portable_release.py::test_live_build_rejects_missing_checkout` → 2 passed.
+- [x] S2 Q7: add `file_ops.replace_with_retry` and use it in `config_store.py` and `output.py`. Add tests in new `tests/test_file_ops.py`:
   - two `PermissionError`s then success → target replaced, temp file gone;
   - always `PermissionError` → raises, original target unchanged, temp file gone;
   - `GameFile.save` with a monkeypatched `os.replace` failing twice → the save succeeds;
@@ -91,6 +91,9 @@ Verified at Base `22f1935`.
 
 ## Execution notes
 
-Baseline: `02b236e`, 2026-12-11, clean working tree. Collection: 1,054. The planner's targeted baseline at `22f1935` recorded 37 failed and 1 passed. The authoritative 38-ID inventory contains 9 Group B and 19 Group C cases; the group totals in the plan prose differ.
+Baseline: `02b236e`, 2026-12-11, clean working tree. Collection: 1,054. The 38-ID rerun at `02b236e` recorded 37 failed and 1 passed (NVIDIA settings). See `.scratch/2026-12-11-008/baseline.txt`. The authoritative 38-ID inventory contains 9 Group B and 19 Group C cases; the group totals in the plan prose differ.
+
+- S1: `fbdec9d`, two named cases passed.
+- S2: `3e440f1`, `uv run pytest -q tests/test_file_ops.py` → 4 passed. The failure cleanup check exercises GameFile, which owns its temporary file.
 
 ## Review

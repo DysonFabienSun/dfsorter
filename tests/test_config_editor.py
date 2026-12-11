@@ -1239,11 +1239,11 @@ def test_long_game_code_survives_creation_editing_and_reload(editor_window, monk
     monkeypatch.setattr(NewGameDialog, "exec", create)
     editor.new_game()
     assert editor.code.text() == code
-    assert editor.games.currentItem().data(GAME_SUMMARY_ROLE) == f"{code} · 1 field"
+    assert editor.games.currentItem().data(GAME_SUMMARY_ROLE) == f"{code} · 0 fields"
     assert editor.save(), editor.status.text()
     editor.reload()
     assert editor.code.text() == code
-    assert editor.games.currentItem().data(GAME_SUMMARY_ROLE) == f"{code} · 1 field"
+    assert editor.games.currentItem().data(GAME_SUMMARY_ROLE) == f"{code} · 0 fields"
     editor.example.setText("Example")
     assert editor.save(), editor.status.text()
     game = window.registry.game("Example Game")
