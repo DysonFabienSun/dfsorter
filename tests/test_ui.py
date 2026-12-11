@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
+    QFormLayout,
     QInputDialog,
     QLabel,
     QLineEdit,
@@ -338,6 +339,22 @@ def test_games_page_identity_source_and_rename_dark(window, application, tmp_pat
     assert window.nav["Config"].text() == "Games"
     assert editor.games.currentItem().data(GAME_SOURCE_ROLE) == "NVIDIA"
     assert pane.isVisible() and not editor.tabs.isVisible()
+    assert editor.config_heading.text() == "Games"
+    assert [pane.tabs.tabText(index) for index in range(pane.tabs.count())] == ["Identity", "Fields"]
+    assert pane.tabs.currentIndex() == 0
+    assert pane.merge_button.isVisible() and not pane.fields_button.isVisible()
+    form = pane.tabs.widget(0).layout()
+    fields_form = editor.tabs.widget(0).layout()
+
+    def row_labels(layout):
+        items = [layout.itemAt(row, QFormLayout.ItemRole.LabelRole) for row in range(layout.rowCount())]
+        return [item.widget().text() for item in items if item is not None]
+
+    assert row_labels(form) == [
+        label for label in row_labels(fields_form) if label != "Command example"
+    ] + ["Source", "Clips"]
+    assert form.labelForField(pane.source).property("role") == pane.source.property("role") == "muted"
+    assert form.labelForField(pane.clip_count).property("role") == pane.clip_count.property("role") == "muted"
     assert pane.clip_count.text() == "1"
     assert pane.aliases.item(0).text() == "Recorder Name"
     pane.code.setText("eg!")
@@ -577,7 +594,13 @@ def test_games_page_add_fields_from_learned_game_dark(window, tmp_path, monkeypa
         return QDialog.DialogCode.Accepted
 
     monkeypatch.setattr(NewGameDialog, "exec", create)
-    editor.learned_identity.fields_button.click()
+    pane = editor.learned_identity
+    pane.tabs.setCurrentIndex(1)
+    assert pane.fields_button.isVisible() and not pane.merge_button.isVisible()
+    description, = pane.tabs.currentWidget().findChildren(QLabel)
+    assert description.text() == "Fields add structured metadata such as maps, agents and weapons."
+    assert description.property("role") == "muted"
+    pane.fields_button.click()
     assert editor.tabs.isVisible() and editor.dirty
     assert editor.save(), editor.status.text()
     assert len(editor.games.findItems(name, Qt.MatchFlag.MatchExactly)) == 1

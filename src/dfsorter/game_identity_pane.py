@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QMessageBox,
     QSizePolicy,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
@@ -19,6 +20,14 @@ from .theme import role
 from .widgets import button
 
 GAME_SOURCES = {"config": "Fields", "nvidia": "NVIDIA", "folder": "Folder"}
+
+
+def add_identity_rows(form, name, code, aliases, *, example=None):
+    form.addRow("Canonical name", name)
+    form.addRow("Display code", code)
+    if example is not None:
+        form.addRow("Command example", example)
+    form.addRow("Game aliases", aliases)
 
 
 class GameIdentityPane(QWidget):
@@ -31,38 +40,49 @@ class GameIdentityPane(QWidget):
         self.loading = False
 
         body = QVBoxLayout(self)
-        body.setContentsMargins(0, 8, 0, 0)
-        body.setSpacing(8)
-        form = QFormLayout()
-        form.setContentsMargins(8, 0, 8, 0)
-        form.setVerticalSpacing(8)
+        body.setContentsMargins(0, 0, 0, 0)
+        self.tabs = QTabWidget()
+        body.addWidget(self.tabs, 1)
+
+        identity = QWidget()
+        form = QFormLayout(identity)
+        self.tabs.addTab(identity, "Identity")
         self.name = QLineEdit()
         self.code = QLineEdit()
-        self.source = QLabel()
-        self.clip_count = QLabel()
-        for value in (self.source, self.clip_count):
-            value.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.aliases = QListWidget()
         self.aliases.setProperty("contentSurface", "secondary")
-        form.addRow("Name", self.name)
-        form.addRow("Code", self.code)
-        form.addRow("Source", self.source)
-        form.addRow("Clips", self.clip_count)
-        form.addRow("Aliases", self.aliases)
-        body.addLayout(form)
+        self.aliases.setSelectionMode(QListWidget.SelectionMode.NoSelection)
+        add_identity_rows(form, self.name, self.code, self.aliases)
+        self.source = QLabel()
+        self.clip_count = QLabel()
+        for text, value in (("Source", self.source), ("Clips", self.clip_count)):
+            label = QLabel(text)
+            role(label, "muted")
+            role(value, "muted")
+            value.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+            form.addRow(label, value)
         self.error = QLabel()
         self.error.setWordWrap(True)
         self.error.setTextFormat(Qt.TextFormat.PlainText)
         role(self.error, "error")
-        body.addWidget(self.error)
+        form.addRow(self.error)
         actions = QHBoxLayout()
         actions.addStretch()
         self.merge_button = button("Merge into…", self.merge)
-        self.fields_button = button("Add fields…", self.add_game_fields)
         actions.addWidget(self.merge_button)
-        actions.addWidget(self.fields_button)
-        body.addLayout(actions)
-        body.addStretch(1)
+        form.addRow(actions)
+
+        fields = QWidget()
+        layout = QVBoxLayout(fields)
+        description = QLabel("Fields add structured metadata such as maps, agents and weapons.")
+        description.setWordWrap(True)
+        role(description, "muted")
+        layout.addWidget(description)
+        self.fields_button = button("Add fields…", self.add_game_fields)
+        layout.addWidget(self.fields_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        layout.addStretch()
+        self.tabs.addTab(fields, "Fields")
+
         for control in (self.name, self.code):
             control.textChanged.connect(self.validate)
             control.editingFinished.connect(self.save)
@@ -73,6 +93,8 @@ class GameIdentityPane(QWidget):
             and all(self.identity[key] == identity[key] for key in ("game_id", "name", "code"))
         )
         self.loading = True
+        if self.identity is None or self.identity["game_id"] != identity["game_id"]:
+            self.tabs.setCurrentIndex(0)
         self.identity = identity
         if not keep:
             self.name.setText(identity["name"])

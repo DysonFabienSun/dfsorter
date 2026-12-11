@@ -44,7 +44,7 @@ from .config import GAME_CODE_MAX_LENGTH, GAME_CODE_PATTERN, GLOBAL_FIELDS, titl
 from .config_store import GameFile, new_game_path, validate_candidate, yaml_parser
 from .field_presentation import FieldPresentation
 from .game_identity import normalize_label
-from .game_identity_pane import GAME_SOURCES, GameIdentityPane
+from .game_identity_pane import GAME_SOURCES, GameIdentityPane, add_identity_rows
 from .history import EditHistory
 from .output import safe_stem
 from .theme import COLORS, font, role, symbol_text, title_styles
@@ -933,11 +933,8 @@ class ConfigEditor(QWidget):
         self.example = QLineEdit()
         for control in (self.name, self.code, self.example):
             control.textChanged.connect(self.mark_dirty)
-        form.addRow("Canonical name", self.name)
-        form.addRow("Display code", self.code)
-        form.addRow("Command example", self.example)
         self.game_aliases = Rows(["Accepted game alias"], self.mark_dirty)
-        form.addRow("Game aliases", self.game_aliases)
+        add_identity_rows(form, self.name, self.code, self.game_aliases, example=self.example)
         self.tabs.addTab(page, "Identity")
 
     def build_fields(self):
