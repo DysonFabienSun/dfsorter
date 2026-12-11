@@ -142,6 +142,12 @@ Baseline: e752db4, 2026-12-11. Clean worktree, with only plan and index changes 
 
 **Summary.** Manual automatic folders now save per-folder game choices, including newly created games and explicit No game rules. Add saves are atomic, and Edit applies guarded clip reassignment with a live preview. Home reports how many linked clips still lack a game. The final code commit `ba6243c` formats the dialog imports.
 
+### Response to R1 — 2026-12-11
+
+- R1-A [should] fixed in `d1df03d`. The muted change count sits immediately left of Save and hides at zero. The Dark UI test verifies that longer text wraps and the buttons fit at 550 px. Recaptured `.scratch/2026-12-11-009/edit-mapping-change-dark.png` at 550 × 680 px.
+- F20 (R1-B) fixed in `d1df03d`. **No game** appears last in the Add and Edit counts. The assignment mode and Home wording retain their existing labels. Updated §11.2 and the count assertions.
+- Checks at `d1df03d`. `uv run pytest -q tests/test_ui.py -k "(folder_mapping or folder_preview or without_a_game) and dark"` → 6 passed, 385 deselected. `uv run pytest -q tests/test_ui.py -k "folder_dialogs_and_background_scan"` → 3 passed, 388 deselected. Changed-file Ruff and `git diff --check` passed.
+
 ## Review
 
 ### R1 — 2026-12-11
