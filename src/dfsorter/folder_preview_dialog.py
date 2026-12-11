@@ -140,7 +140,8 @@ class ResultScrollArea(QScrollArea):
 class FolderPreviewDialog(QDialog):
     def __init__(self, directory, found, games, parent=None, *, game_folder=False,
                  assignment_mode="automatic", selected_game=None, folder=None,
-                 save_handler=None, remove_handler=None, kind="manual", registry=None, rules=None):
+                 save_handler=None, remove_handler=None, kind="manual", registry=None, rules=None,
+                 profiles=None):
         super().__init__(parent)
         self.setWindowTitle("Manage capture folder" if folder else "Add capture folder")
         self.folder = folder
@@ -218,7 +219,7 @@ class FolderPreviewDialog(QDialog):
 
         self.mapping = None
         if kind == "manual" and registry is not None:
-            self.mapping = FolderMappingTable(directory, found, registry, rules or {})
+            self.mapping = FolderMappingTable(directory, found, registry, rules or {}, profiles)
         self.explanation = QLabel(
             "Games come from the nearest folder name or the choice below. "
             "Clips in folders set to No game stay unclassified."

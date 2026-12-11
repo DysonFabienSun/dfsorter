@@ -5,6 +5,7 @@ import pytest
 
 from dfsorter.folder_mapping import effective_game, game_folder_rows
 from dfsorter.media import discover_paths
+from dfsorter.nvidia_profiles import profile_index
 from dfsorter.scanning import ScanCoordinator
 
 
@@ -83,3 +84,21 @@ def test_scan_applies_rules_and_preserves_assigned_games(catalogue, registry, tm
     assert {Path(clip["source_path"]).name: clip["game"] for clip in catalogue.clips()} == {
         "one.mp4": None, "two.mp4": "Overwatch 2", "three.mp4": "VALORANT",
     }
+
+
+def test_profile_applies_at_each_folder_level_after_rules_and_registry(tmp_path, registry):
+    root = make_capture(
+        tmp_path / "VAL", "NieR Automata/session/nier.mp4", "VAL/registered.mp4",
+        "NieR Automata/Palworld/palworld.mp4", "NieR Automata/blocked.mp4",
+    )
+    profiles = profile_index(["NieR:Automata", "Palworld", "Val"])
+    found = discover_paths(root, registry, profiles=profiles)
+    assert {Path(item["path"]).name: (item["game"], item.get("learned_label")) for item in found} == {
+        "nier.mp4": ("NieR:Automata", "NieR Automata"),
+        "registered.mp4": ("VALORANT", None),
+        "palworld.mp4": ("Palworld", "Palworld"),
+        "blocked.mp4": ("NieR:Automata", "NieR Automata"),
+    }
+    rules = {os.path.normcase("NieR Automata"): None}
+    assert effective_game(root / "NieR Automata/blocked.mp4", root, registry, rules, profiles) is None
+    assert effective_game(root / "NieR Automata/Palworld/palworld.mp4", root, registry, rules, profiles) == "Palworld"

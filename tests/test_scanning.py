@@ -9,11 +9,12 @@ import pytest
 from dfsorter.catalogue import Catalogue, normalized
 from dfsorter.config import Registry
 from dfsorter.media import inspect_media
+from dfsorter.nvidia_profiles import profile_index
 from dfsorter.scanning import ScanCoordinator
 
 
 @pytest.mark.parametrize("kind", ["nvidia", "manual"])
-def test_scan_learns_only_from_nvidia(catalogue, registry, tmp_path, monkeypatch, kind):
+def test_scan_learns_unmatched_labels_only_from_nvidia(catalogue, registry, tmp_path, monkeypatch, kind):
     monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
     monkeypatch.setattr("dfsorter.scanning.nvidia.tracker_index", lambda root: {})
     root = tmp_path / "captures"
@@ -36,7 +37,7 @@ def test_scan_learns_only_from_nvidia(catalogue, registry, tmp_path, monkeypatch
         assert assigned["x.mp4"] == name
         game, = catalogue.games()
         assert (game["name"], game["code"], game["game_id"], game["aliases"]) == (
-            name, "AC8WOT", "ace_combat_8_wings_of_theve", [label],
+            name, "AC8", "ace_combat_8_wings_of_theve", [label],
         )
         assert metrics["learned_games"]
         runtime = Registry(registry.directory, learned=catalogue.games())
@@ -59,6 +60,60 @@ def test_scan_learns_nvidia_display_name_and_keeps_folder_alias(catalogue, regis
         "Displayed Game", "nvidia_slug", ["Recorder label"], "42",
     )
     assert catalogue.clips()[0]["game"] == "Displayed Game"
+
+
+def test_manual_scan_learns_profiles_and_only_fills_missing_games(catalogue, registry, tmp_path, monkeypatch):
+    pubg = "PLAYERUNKNOWN'S BATTLEGROUNDS"
+    monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
+    monkeypatch.setattr("dfsorter.nvidia_profiles.driver_profile_index",
+                        lambda: profile_index(["NieR:Automata", pubg, "Palworld"]))
+    root = tmp_path / "MEDAL" / "Clips"
+    paths = {
+        "NieR Automata/uuid/new.mp4": "NieR:Automata",
+        "NieR Automata/assigned.mp4": "VALORANT",
+        "PLAYERUNKNOWNS BATTLEGROUNDS/clip.mp4": pubg,
+        "Palworld/blocked.mp4": None,
+        "temp/unknown.mp4": None,
+    }
+    for relative in paths:
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    folder_id = catalogue.add_folder(root)
+    catalogue.ingest(folder_id, [{"path": root / "NieR Automata/assigned.mp4", "game": "VALORANT"}])
+    catalogue.save_folder_mapping(folder_id, {"Palworld": None}, [], [])
+    _, _, metrics = ScanCoordinator(catalogue, registry).run(catalogue.folders())
+    assert metrics["learned_games"]
+    assert {Path(clip["source_path"]).relative_to(root).as_posix(): clip["game"]
+            for clip in catalogue.clips()} == paths
+    assert {game["name"]: (game["game_id"], game["source"], game["aliases"])
+            for game in catalogue.games()} == {
+        "NieR:Automata": ("nier_automata", "nvidia", ["NieR Automata"]),
+        pubg: ("playerunknown_s_battlegrounds", "nvidia", ["PLAYERUNKNOWNS BATTLEGROUNDS"]),
+    }
+
+
+def test_nvidia_display_name_beats_profile_before_folder_label_fallback(catalogue, registry, tmp_path, monkeypatch):
+    monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
+    monkeypatch.setattr("dfsorter.nvidia_profiles.driver_profile_index",
+                        lambda: profile_index(["NieR:Automata", "Palworld"]))
+    monkeypatch.setattr("dfsorter.scanning.nvidia.tracker_index",
+                        lambda root: {"nier automata": ("tracker_slug", "42")})
+    monkeypatch.setattr("dfsorter.scanning.nvidia.display_names", lambda: {"42": "Displayed Game"})
+    directory = tmp_path / "captures" / "Recorder label"
+    for label in ("NieR Automata", "Palworld", "temp"):
+        child = directory / label
+        child.mkdir(parents=True)
+        (child / f"{label}.mp4").touch()
+    catalogue.add_folder(directory.parent, kind="nvidia")
+    ScanCoordinator(catalogue, registry).run(catalogue.folders())
+    games = {game["name"]: game for game in catalogue.games()}
+    assert {Path(clip["source_path"]).stem: clip["game"] for clip in catalogue.clips()} == {
+        "NieR Automata": "Displayed Game", "Palworld": "Palworld", "temp": "Recorder label",
+    }
+    assert (games["Displayed Game"]["game_id"], games["Displayed Game"]["nvidia_cms_id"]) == (
+        "nier_automata", "42",
+    )
 
 
 def test_cancelled_ingest_rolls_back_learning(catalogue, tmp_path):

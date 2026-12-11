@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .folder_mapping import effective_game, game_folder_rows, rule_key
+from .folder_mapping import effective_game, folder_decision, game_folder_rows, rule_key
 from .game_identity import generate_code, identity_error, normalize_label, slug
 from .theme import font, role
 from .widgets import button
@@ -83,14 +83,15 @@ class NewFolderGameDialog(QDialog):
 class FolderMappingTable(QWidget):
     changed = Signal()
 
-    def __init__(self, root, found, registry, rules):
+    def __init__(self, root, found, registry, rules, profiles=None):
         super().__init__()
         self.root = Path(root)
         self.found = found
         self.registry = registry
+        self.profiles = profiles
         self.rules = dict(rules)
         self.new_games = []
-        self.rows = game_folder_rows(found, self.root, registry, rules)
+        self.rows = game_folder_rows(found, self.root, registry, rules, profiles)
         self.previous_games = {id(item): row.game for row in self.rows for item in row.items}
         self.combos = []
 
@@ -150,7 +151,7 @@ class FolderMappingTable(QWidget):
         for row, combo in zip(self.rows, self.combos):
             key = rule_key(row.relative_path)
             fallback = {path: game for path, game in self.rules.items() if path != key}
-            detected = effective_game(row.folder / "_", self.root, draft, fallback)
+            detected = effective_game(row.folder / "_", self.root, draft, fallback, self.profiles)
             with QSignalBlocker(combo):
                 combo.clear()
                 combo.addItem(f"Detected: {detected or 'no game'}", ("detect", None))
@@ -197,9 +198,12 @@ class FolderMappingTable(QWidget):
         reassignments = []
         for item in self.found:
             game = item["game"]
+            label = None
             if id(item) in self.previous_games:
                 path = item.get("path") or item["source_path"]
-                game = effective_game(path, self.root, draft, self.rules)
+                _, game, label = folder_decision(
+                    Path(path).parent, self.root, draft, self.rules, self.profiles,
+                )
                 if editing:
                     old = self.previous_games[id(item)]
                     previous = item["game"]
@@ -207,5 +211,10 @@ class FolderMappingTable(QWidget):
                         reassignments.append((item["clip_id"], old, game))
                     else:
                         game = previous
-            projected.append({**item, "game": game})
+            assignment = {**item, "game": game}
+            assignment.pop("learned_label", None)
+            assignment.pop("profile_name", None)
+            if label is not None:
+                assignment.update(learned_label=label, profile_name=game)
+            projected.append(assignment)
         return projected, reassignments

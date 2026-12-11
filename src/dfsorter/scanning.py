@@ -4,11 +4,42 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
-from . import nvidia
+from . import nvidia, nvidia_profiles
 from .app_paths import tool
 from .catalogue import normalized
 from .game_identity import normalize_label, slug
 from .media import discover_paths, inspect_media
+
+
+def game_candidates(registry, root, found, *, kind):
+    labels = {
+        item["learned_label"]: item.get("profile_name") for item in found if "learned_label" in item
+    }
+    if not labels:
+        return {}
+    tracker = nvidia.tracker_index(root) if kind == "nvidia" else {}
+    names = nvidia.display_names() if tracker else {}
+    config_ids = {
+        game.game_id: game for game in registry.games.values() if game.source == "config"
+    }
+    candidates, configured = {}, {}
+    for label, profile in labels.items():
+        normalized_label = normalize_label(label) or label
+        short_name, cms_id = tracker.get(normalized_label.casefold(), (None, None))
+        game_id = slug(profile) if profile else short_name or slug(label)
+        name = names.get(cms_id, profile or normalized_label)
+        match = registry.game(name) or config_ids.get(game_id)
+        if match and match.source == "config":
+            configured[label] = match.name
+        else:
+            candidates[label] = dict(
+                game_id=game_id, name=name, aliases=(label,), nvidia_cms_id=cms_id,
+            )
+    for item in found:
+        label = item.get("learned_label")
+        if label in configured:
+            item["game"] = configured[label]
+    return candidates
 
 
 class ScanCoordinator:
@@ -81,7 +112,7 @@ class ScanCoordinator:
         except OSError as error:
             return {**item, **empty, "error": str(error)}, None, False, probed
 
-    def folder(self, folder):
+    def folder(self, folder, *, profiles=None):
         started = time.perf_counter()
         self.report("Discovering files", True)
         kind = folder.get("kind", "manual")
@@ -100,6 +131,7 @@ class ScanCoordinator:
             assignment_mode=folder.get("assignment_mode"),
             kind=kind,
             rules=rules,
+            profiles=profiles,
         )
         for item in found:
             item["path"] = normalized(item["path"])
@@ -150,47 +182,24 @@ class ScanCoordinator:
             raise InterruptedError("Scan cancelled")
         return found
 
-    def game_candidates(self, root, found):
-        labels = dict.fromkeys(item["learned_label"] for item in found if "learned_label" in item)
-        if not labels:
-            return {}
-        profiles = nvidia.tracker_index(root)
-        names = nvidia.display_names() if profiles else {}
-        config_ids = {
-            game.game_id: game for game in self.registry.games.values() if game.source == "config"
-        }
-        candidates, configured = {}, {}
-        for label in labels:
-            name = normalize_label(label) or label
-            short_name, cms_id = profiles.get(name.casefold(), (None, None))
-            game_id = short_name or slug(label)
-            name = names.get(cms_id, name)
-            match = self.registry.game(name) or config_ids.get(game_id)
-            if match and match.source == "config":
-                configured[label] = match.name
-            else:
-                candidates[label] = dict(
-                    game_id=game_id, name=name, aliases=(label,), nvidia_cms_id=cms_id,
-                )
-        for item in found:
-            label = item.get("learned_label")
-            if label in configured:
-                item["game"] = configured[label]
-        return candidates
-
     def run(self, folders):
         results, errors = [], []
         deleted = []
+        profiles = None
         self.metrics["learned_games"] = False
         if not self.executable:
             errors.append("ffprobe unavailable; uncached media metadata cannot be inspected")
             self.metrics["warnings"] += 1
         for folder in folders:
             try:
-                found = self.folder(folder)
+                if profiles is None and folder.get("assignment_mode", "automatic") == "automatic":
+                    profiles = nvidia_profiles.driver_profile_index()
+                found = self.folder(folder, profiles=profiles)
                 self.report("Updating catalogue", True)
                 started = time.perf_counter()
-                candidates = self.game_candidates(folder["path"], found)
+                candidates = game_candidates(
+                    self.registry, folder["path"], found, kind=folder.get("kind", "manual"),
+                )
                 removed = self.catalogue.ingest(
                     folder["folder_id"], found, self.cancelled, game_candidates=candidates,
                     taken_codes={game.code for game in self.registry.games.values()},

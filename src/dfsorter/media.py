@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .app_paths import tool
 from .folder_assignment import assigned_game, validate_assignment
-from .folder_mapping import effective_game
+from .folder_mapping import folder_decision
 
 
 def inspect_media(path: Path, executable=None, cancelled=lambda: False, timeout=20) -> dict:
@@ -63,7 +63,7 @@ def inspect_media(path: Path, executable=None, cancelled=lambda: False, timeout=
 
 def discover_paths(
     root: Path, registry, forced_game=None, cancelled=lambda: False, progress=lambda text: None,
-    *, assignment_mode=None, kind="manual", rules=None,
+    *, assignment_mode=None, kind="manual", rules=None, profiles=None,
 ):
     assignment_mode, forced_game = validate_assignment(assignment_mode, forced_game, registry.games)
     root = root.resolve()
@@ -91,11 +91,17 @@ def discover_paths(
             if path.suffix.casefold() != ".mp4" or path.is_symlink():
                 continue
             game = None
+            label = None
             parent = path.parent
-            if assignment_mode == "automatic" and (kind != "nvidia" or parent != root):
-                game = effective_game(path, root, registry, rules if kind == "manual" else None)
+            if assignment_mode == "automatic":
+                _, game, label = folder_decision(
+                    parent, root, registry, rules if kind == "manual" else None,
+                    profiles, nvidia=kind == "nvidia",
+                )
             item = {"path": str(path), "game": assigned_game(game, assignment_mode, forced_game)}
-            if kind == "nvidia" and assignment_mode == "automatic" and game is None and path.parent != root:
+            if label is not None:
+                item.update(learned_label=label, profile_name=game)
+            elif kind == "nvidia" and assignment_mode == "automatic" and game is None and parent != root:
                 item["learned_label"] = path.relative_to(root).parts[0]
                 item["game"] = item["learned_label"]
             found.append(item)

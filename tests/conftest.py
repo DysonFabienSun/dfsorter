@@ -35,6 +35,7 @@ def _offscreen():
 @pytest.fixture(autouse=True)
 def isolated_nvidia_detection(monkeypatch):
     monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: None)
+    monkeypatch.setattr("dfsorter.nvidia_profiles.driver_profile_index", lambda: {})
 
 
 def pytest_collection_modifyitems(items):

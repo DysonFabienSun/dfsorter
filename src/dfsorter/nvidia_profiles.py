@@ -144,3 +144,7 @@ def profile_index(names):
         if name.strip():
             index.setdefault(profile_key(name), name)
     return index
+
+
+def driver_profile_index():
+    return profile_index(profile_names())

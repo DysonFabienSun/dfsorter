@@ -357,6 +357,40 @@ def test_folder_mapping_save_add_dark(window, application, tmp_path, monkeypatch
     assert window.catalogue.folder_rules(folder["folder_id"])[palworld_rule] == "Palworld Renamed"
 
 
+def test_folder_mapping_add_learns_detected_profiles_dark(window, application, tmp_path, monkeypatch):
+    from dfsorter.folder_preview_dialog import FolderPreviewDialog
+    from dfsorter.nvidia_profiles import profile_index
+
+    window.set_theme("dark")
+    root = tmp_path / "MEDAL"
+    for label in ("NieR Automata", "Palworld"):
+        folder = root / label / "session"
+        folder.mkdir(parents=True)
+        (folder / "clip.mp4").touch()
+    monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
+    monkeypatch.setattr("dfsorter.nvidia_profiles.driver_profile_index",
+                        lambda: profile_index(["NieR:Automata", "Palworld"]))
+
+    def preview(dialog):
+        assert [combo.currentText() for combo in dialog.mapping.combos] == [
+            "Detected: NieR:Automata", "Detected: Palworld",
+        ]
+        choose_folder_mapping(dialog.mapping.combos[1], "No game")
+        assert not window.catalogue.games()
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(FolderPreviewDialog, "exec", preview)
+    window.add_folder(str(root))
+    assert wait_for(application, lambda: window.worker is None and window.registry.game("NieR Automata"))
+    learned, = window.catalogue.games()
+    assert (learned["name"], learned["source"], learned["aliases"]) == (
+        "NieR:Automata", "nvidia", ["NieR Automata"],
+    )
+    assert {Path(clip["source_path"]).parents[1].name: clip["game"] for clip in window.catalogue.clips()} == {
+        "NieR Automata": "NieR:Automata", "Palworld": None,
+    }
+
+
 def test_folder_mapping_save_edit_preserves_hand_set_game_dark(window, tmp_path, monkeypatch):
     from dfsorter.folder_mapping import rule_key
     from dfsorter.folder_preview_dialog import FolderPreviewDialog

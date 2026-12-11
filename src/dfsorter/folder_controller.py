@@ -21,10 +21,11 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from . import nvidia_profiles
 from .catalogue import folder_overlaps
 from .folder_assignment import assignment_summary, validate_assignment
 from .folder_preview_dialog import FolderPathLabel, FolderPreviewDialog
-from .scanning import ScanCoordinator
+from .scanning import ScanCoordinator, game_candidates
 from .theme import SIZES, font, role
 from .widgets import FOLDER_ROLE, CaptureFolderDelegate, button, heading, set_icon, storage_gb
 
@@ -84,12 +85,14 @@ class FolderController:
             return
         directory = str(Path(directory).resolve())
 
-        def done(found):
+        def done(result):
+            found, profiles = result
             dialog = FolderPreviewDialog(
                 directory, found, window.registry.games, window,
-                game_folder=bool(window.registry.resolve(Path(directory).name)),
+                game_folder=bool(window.registry.resolve(Path(directory).name)
+                                 or nvidia_profiles.profile_key(Path(directory).name) in profiles),
                 assignment_mode=assignment_mode, selected_game=selected_game,
-                registry=window.registry,
+                registry=window.registry, profiles=profiles,
             )
             accepted = dialog.exec() == QDialog.DialogCode.Accepted
             forced_game = dialog.forced_game
@@ -102,6 +105,12 @@ class FolderController:
                 return lambda: window.add_folder(edit_directory, assignment_mode=mode, selected_game=forced_game)
             if accepted:
                 validate_assignment(mode, forced_game, window.registry.games)
+                candidates = (
+                    game_candidates(window.registry, directory, assigned, kind="manual")
+                    if mode == "automatic" else {}
+                )
+                taken_codes = {game.code for game in window.registry.games.values()}
+
                 def ingest(cancelled, progress):
                     if cancelled():
                         raise InterruptedError("Import cancelled")
@@ -113,12 +122,15 @@ class FolderController:
                             directory, forced_game, assignment_mode=mode, database=database,
                         )
                         window.catalogue.save_folder_mapping(folder_id, rules, [], [], database=database)
-                        window.catalogue.ingest(folder_id, assigned, cancelled, database=database)
+                        window.catalogue.ingest(
+                            folder_id, assigned, cancelled, game_candidates=candidates,
+                            taken_codes=taken_codes, database=database,
+                        )
                     return assigned
 
                 def applied(found):
                     window.remember_media(found)
-                    self.reload_mapping_games(new_games)
+                    self.reload_mapping_games(new_games or candidates)
                     window.refresh_references()
                     window.refresh_library()
 
@@ -126,13 +138,14 @@ class FolderController:
 
         def inspect_folder(cancelled, progress):
             coordinator = ScanCoordinator(window.catalogue, window.registry, cancelled, progress)
-            found = coordinator.folder({"path": directory})
+            profiles = nvidia_profiles.driver_profile_index()
+            found = coordinator.folder({"path": directory}, profiles=profiles)
             if not coordinator.executable:
                 for item in found:
                     if item.get("duration") is None:
                         item["error"] = "ffprobe unavailable"
             logging.info("Folder preview metrics: %s", coordinator.metrics)
-            return found
+            return found, profiles
 
         window.background(
             inspect_folder,
