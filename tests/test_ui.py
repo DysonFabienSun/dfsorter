@@ -812,7 +812,17 @@ def test_editing_bottom_size_changes_on_mouse_release(window, application):
 
 
 def test_editing_tips_rotate_on_pane_return_but_not_clip_change(window, application, tmp_path):
-    ids = add_clips(window, tmp_path)
+    first_id, = add_clips(window, tmp_path)
+    first = window.catalogue.clip(first_id)
+    second = Path(first["source_path"]).with_name("second.mp4")
+    second.touch()
+    folder_id = window.catalogue.folders()[0]["folder_id"]
+    window.catalogue.ingest(folder_id, [
+        {"path": first["source_path"], "game": "VALORANT"},
+        {"path": second, "game": "VALORANT"},
+    ])
+    second_id, = (clip["clip_id"] for clip in window.catalogue.clips() if clip["clip_id"] != first_id)
+    window.catalogue.create_session([first_id, second_id], replace=True)
     window.panel("Editing")
     application.processEvents()
     assert window.editing_tip.message
@@ -826,7 +836,8 @@ def test_editing_tips_rotate_on_pane_return_but_not_clip_change(window, applicat
     assert window.tip_timer.isActive()
     shown = set(window.tips.shown)
     message = window.editing_tip.message
-    window.load_clip(ids[-1])
+    window.load_clip(second_id)
+    assert window.current_id == second_id
     assert window.editing_tip.message == message
     assert window.tips.shown == shown
     window.panel("Home")
@@ -2452,6 +2463,7 @@ def test_home_and_session_cards_show_compact_time_without_rebuilding(
     )
     window.media_info[clip["source_path"]] = {"created": (now - timedelta(minutes=2)).isoformat()}
     window.panel("Home")
+    window.refresh_library()
     item = window.library.item(0)
     assert window.library_time_timer.isActive()
     assert item.data(CLIP_ROLE)["compact_time"] == "2m ago"
@@ -5806,7 +5818,8 @@ def test_clip_list_positions_only_on_first_page_open(
     )
     if panel == "Editing":
         assert window.session_position.text() == "31 / 50"
-    assert panel in window.positioned_clip_pages
+    # Export restores its own project/view viewport, independently of the shared page tracker.
+    assert (panel in window.positioned_clip_pages) is (panel != "Export")
     monkeypatch.setattr(
         window,
         "position_selected_clip",
@@ -6832,7 +6845,7 @@ def test_folder_assignment_editor_save_cancel_and_missing_game(window, applicati
 
 
 def test_folder_preview_handles_empty_games_and_long_results(window, application, tmp_path):
-    window.toggle_theme()
+    window.set_theme("dark", persist=False)
     from dfsorter.folder_preview_dialog import FolderPreviewDialog
 
     directory = str(tmp_path / "A long recordings folder name")
@@ -7989,9 +8002,14 @@ def test_filter_button_labels_follow_selected_options(window, application):
     assert window.project_filter.text() == "Projects (1)"
     window.panel("Browse")
     application.processEvents()
+    assert window.project_filter.text() == "Projects (2)"
+    assert window.project_filter.all_selected()
+    window.project_filter.set_selected_values({second_project})
     assert window.project_filter.text() == "Projects (1)"
+    window.panel("Home")
     assert window.project_filter.selected_values() == {first_project}
-    assert second_project not in window.project_filter.selected_values()
+    window.panel("Browse")
+    assert window.project_filter.selected_values() == {second_project}
 
 
 @pytest.mark.parametrize("remaining", [False, True])
@@ -8580,7 +8598,10 @@ def test_nvidia_hdr_override_settings_persist_refresh_and_explain(window, applic
     from dfsorter.settings_dialog import NVIDIA_OVERRIDE_HELP
 
     window.set_theme("dark")
-    window.schedule_preload = lambda: None
+    # The test supplies a player source directly. An armed preload can clear it
+    # when the dialog processes events, because the source has no catalogue row.
+    window.preload_timer.stop()
+    monkeypatch.setattr(window, "schedule_preload", lambda: None)
     source = tmp_path / "Game 2026.11.06 - 12.34.56.1.mp4"
     clip = {"source_path": str(source)}
     window.browse.player.loaded_clip = clip

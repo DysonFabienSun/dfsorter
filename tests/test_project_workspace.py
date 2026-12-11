@@ -2145,7 +2145,7 @@ def test_export_folder_structure_defaults_and_pointer_states(window, application
     window.catalogue.batch_membership(project, ids, True)
     dialog = ProjectExportDialog(window, project)
     dialog.destination.setText(str(tmp_path / "out"))
-    dialog.show()
+    dialog.open()
     application.processEvents()
     assert dialog.group_rating.isChecked() and not dialog.flat.isChecked()
     assert dialog.group_rating.x() < dialog.flat.x()
@@ -2154,7 +2154,7 @@ def test_export_folder_structure_defaults_and_pointer_states(window, application
     for name, control in (("by-rating", dialog.group_rating), ("flat", dialog.flat)):
         QTest.mousePress(control, Qt.MouseButton.LeftButton)
         application.processEvents()
-        assert control.hasFocus() and control.isDown()
+        assert dialog.focusWidget() is control and control.isDown()
         dialog.grab().save(str(artifact / f"dark-{name}-pressed.png"))
         QTest.mouseRelease(control, Qt.MouseButton.LeftButton)
         application.processEvents()
