@@ -1,7 +1,7 @@
 # P8 — Repair the failing offscreen tests and harden Windows file replacement
 <!-- File plans/008-test-suite-repair.md; ID P8. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 22f1935
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -77,11 +77,11 @@ Verified at Base `22f1935`.
 - [x] S7 Bookkeeping in `plans/README.md`: mark F16 → P8. Note in F2, F8 and F9 how each was resolved (deleted pin, fixed, or new F). Add any new F items from Q3.
 
 ## Acceptance checks
-- [ ] In pwsh: `$collected = uv run pytest --collect-only -q | Where-Object { $_ -match '::' }; $ids = Get-Content .scratch/2026-12-11-f16/failing.txt | Where-Object { $_ -in $collected }; uv run pytest -q -p no:cacheprovider @ids tests/test_file_ops.py` → 0 failed. Record the passed, skipped and xfailed counts.
-- [ ] `uv run pytest --collect-only -q` → total is Base's 1,054 minus the deleted tests plus the new ones, with the arithmetic shown in Execution notes.
-- [ ] `git diff 22f1935..HEAD --stat -- tests` touches only files containing the 38 IDs, `tests/test_file_ops.py`, and any shared helper recorded under Q8.
-- [ ] Execution notes have one line per group C and D test: its outcome (deleted, updated, UI fixed, bug fixed, or xfail F<N>) and the justification.
-- [ ] Reviewer check: `uv run pytest -q tests/test_config_editor.py -k "external_edit_resets_only_changed_game_undo_history or legacy_comma_aliases_split_on_structured_save"` → all pass.
+- [x] In pwsh: `$collected = uv run pytest --collect-only -q | Where-Object { $_ -match '::' }; $ids = Get-Content .scratch/2026-12-11-f16/failing.txt | Where-Object { $_ -in $collected }; uv run pytest -q -p no:cacheprovider @ids tests/test_file_ops.py` → 0 failed. Record the passed, skipped and xfailed counts.
+- [x] `uv run pytest --collect-only -q` → total is Base's 1,054 minus the deleted tests plus the new ones, with the arithmetic shown in Execution notes.
+- [x] `git diff 22f1935..HEAD --stat -- tests` touches only files containing the 38 IDs, `tests/test_file_ops.py`, and any shared helper recorded under Q8.
+- [x] Execution notes have one line per group C and D test: its outcome (deleted, updated, UI fixed, bug fixed, or xfail F<N>) and the justification.
+- [x] Reviewer check: `uv run pytest -q tests/test_config_editor.py -k "external_edit_resets_only_changed_game_undo_history or legacy_comma_aliases_split_on_structured_save"` → all pass.
 
 ## Out of scope
 - Full offscreen suite runs (Q5b) and suite speed (F4).
@@ -135,5 +135,19 @@ Additional evidence: `.scratch/2026-12-11-008/hdr_preload_probe.py`.
 - S6 checks: `uv run pytest -q tests/test_ui.py::test_checklist_symbols_use_font_with_glyph_coverage` → 1 skipped. `uv run pytest --desktop -m desktop -q tests/test_ui.py::test_checklist_symbols_use_font_with_glyph_coverage` → 1 passed.
 
 - S6 commit: `b2d4bce`.
+
+- S7: `5efaf43`. F16 points to P8. F2, F8 and F9 record their dispositions.
+
+Acceptance at `5efaf43`, 2026-12-11
+- `uv run pytest -q -p no:cacheprovider @ids tests/test_file_ops.py`, using the plan's collection-filtered list of 38 IDs, returned 41 passed, 1 skipped (desktop glyph test), 0 xfailed and 0 failed in 112.02 s. It included all five Light IDs. Transcript: `.scratch/2026-12-11-008/acceptance.txt`.
+- `uv run pytest --collect-only -q` returned 1,058 collected (1,054 at baseline − 0 deleted + 4 new). All 19 Group C cases retained at least one applicable guide rule.
+- `git diff 22f1935..HEAD --stat -- tests` listed the five inventoried test files, the new `tests/test_file_ops.py`, and the Windows offscreen setup in the shared `tests/conftest.py`.
+- Execution notes contain 26 individual case entries across Groups C and D.
+- `uv run pytest -q tests/test_config_editor.py -k "external_edit_resets_only_changed_game_undo_history or legacy_comma_aliases_split_on_structured_save"` returned 4 passed, 79 deselected in 26.20 s.
+- `git diff --check` and the diff check from Base passed. No configuration YAML changes.
+
+Follow-ups: F15 remains tracked for the next plan. No new items.
+Blocked: none.
+Summary: Alias collisions take precedence over game-ID collisions. Game saves and Windows export publication retry transient permission errors and preserve caller cleanup and export collision handling. Group C preserves guide-based UI coverage, adds usable Windows fonts to offscreen runs, and fixes narrow Export field wrapping and Browse label clipping. Group D aligns test setup with current behavior and isolates a pending preload timer from the HDR test. The full suite was not run, per Q1 and Q5.
 
 ## Review
