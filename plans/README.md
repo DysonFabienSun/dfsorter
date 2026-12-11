@@ -10,7 +10,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P4 | [Render toolbar icons on demand](004-lazy-icon-rendering.md) | done | 2026-12-11 | R2 pass, owner accepted; 768 → 20 startup renders, construction 0.357 → 0.235 s, pixel-identical |
 | P5 | [Live DFSorter from a tagged local build, source run as DFSorter Dev](005-dev-build-launch.md) | done | 2026-12-11 | R1 pass, owner accepted; first live build follows the next approved tag |
 | P6 | [Clear start-up errors for a broken live build](006-live-build-marker-errors.md) | done | 2026-12-11 | R1 pass; accepted under the owner's approved order (fix F11, then tag v1.3.1, then ask to build) |
-| P7 | [Game registry and NVIDIA recording discovery](007-game-registry-nvidia.md) | ready | 2026-12-11 | Learned games without YAML, NVIDIA folder kind and migration, Config page becomes Games; prerequisite for F13 |
+| P7 | [Game registry and NVIDIA recording discovery](007-game-registry-nvidia.md) | review | 2026-12-11 | Catalogue v11, NVIDIA discovery and migration, and the Games page verified; Config check met Q22 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
