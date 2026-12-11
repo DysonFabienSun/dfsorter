@@ -80,7 +80,7 @@ Verified at 49dc47a.
 - Minimal tests per AGENTS.md: Dark-only selections for theme-parametrized UI tests, and no full-suite run.
 
 ## Steps
-- [ ] S1 F20: In `folder_controller.py` and `catalogue.py:596`, key games as `None` when unset, render `None` as "No game", and sort it after all games in `game_details`, including the deleted-only entries. Update `tests/test_ui.py:3427` to `"No game: 1 (1 new)"`. Add one assertion where a folder holds two games plus game-less clips, so No game comes last even when it has the highest count. Update the spec sentence near `specs/dfsorter-specs-clean.md:460`/`:574` to say Home counts use No game, listed last. — check: `uv run pytest -q tests/test_ui.py -k "home_folder_hierarchy_and_summary"` (Dark case only if parametrized) → pass.
+- [x] S1 F20: In `folder_controller.py` and `catalogue.py:596`, key games as `None` when unset, render `None` as "No game", and sort it after all games in `game_details`, including the deleted-only entries. Update `tests/test_ui.py:3427` to `"No game: 1 (1 new)"`. Add one assertion where a folder holds two games plus game-less clips, so No game comes last even when it has the highest count. Update the spec sentence near `specs/dfsorter-specs-clean.md:460`/`:574` to say Home counts use No game, listed last. — check: `uv run pytest -q tests/test_ui.py -k "home_folder_hierarchy_and_summary"` (Dark case only if parametrized) → pass.
 - [ ] S2 F17 core: add `Catalogue.restore_orphan_games(registry, *, database)` per Q2/Q3, plus tests in `tests/test_game_identity.py`. The tests need a copy of `configs`-style YAML in `tmp_path`. Cover:
   - a learned game folded into a YAML, then the YAML deleted: one `games` row with the original overlay aliases and CMS ID, the overlay is gone, clips are unchanged, and `Registry.game(name)` resolves;
   - a rule-only orphan and a forced-game-only orphan each restore;
@@ -117,5 +117,7 @@ Verified at 49dc47a.
 ## Execution notes
 
 Baseline: `4b5eb1d`, 2026-12-12. Worktree clean; only plan documents changed since `49dc47a`. Home hierarchy: 1 passed, 392 deselected with the old Unknown label. Game identity: 18 passed. Core fold/orphan/merge_game/v11/v12: 15 passed, 123 deselected. The Unknown grep returned three matches. The new restoration and alignment cases did not exist.
+
+- S1: 8adb8c2. Home hierarchy in Dark: 1 passed, 392 deselected. Diff check passed.
 
 ## Review

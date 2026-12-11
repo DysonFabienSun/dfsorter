@@ -332,6 +332,45 @@ class Catalogue:
             (game_id, json.dumps(aliases), existing["nvidia_cms_id"] or nvidia_cms_id),
         )
 
+    def restore_orphan_games(self, registry, *, database):
+        names = database.execute("""
+            SELECT game AS name FROM clips
+            UNION SELECT game FROM folder_rules
+            UNION SELECT forced_game FROM folders
+            ORDER BY name
+        """)
+        orphans = [name for (name,) in names if name and registry.game(name) is None]
+        if not orphans:
+            return []
+
+        games = self.games(database=database)
+        taken_ids = {game["game_id"] for game in games}
+        taken_ids.update(game.game_id for game in registry.games.values())
+        taken_codes = {game["code"] for game in games}
+        taken_codes.update(game.code for game in registry.games.values())
+        overlays = {row["game_id"]: row for row in self.game_overlays(database=database)}
+
+        for name in orphans:
+            base_id = game_id = slug(name)
+            suffix = 2
+            while game_id in taken_ids:
+                game_id = f"{base_id}_{suffix}"
+                suffix += 1
+            code = generate_code(name, taken_codes)
+            overlay = overlays.pop(base_id, None)
+            aliases = overlay["aliases"] if overlay else []
+            cms_id = overlay["nvidia_cms_id"] if overlay else None
+            database.execute(
+                "INSERT INTO games (game_id,name,code,aliases,nvidia_cms_id,source,created_at) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (game_id, name, code, json.dumps(aliases), cms_id, "nvidia" if cms_id else "folder", now()),
+            )
+            if overlay is not None:
+                database.execute("DELETE FROM game_overlays WHERE game_id=?", (base_id,))
+            taken_ids.add(game_id)
+            taken_codes.add(code)
+        return orphans
+
     def export_jobs(self):
         return [
             {"job_id": row["job_id"], "manifest": json.loads(row["manifest"]),
