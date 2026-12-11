@@ -54,7 +54,6 @@ class GameIdentityPane(QWidget):
         self.code = QLineEdit()
         self.aliases = QListWidget()
         self.aliases.setProperty("contentSurface", "secondary")
-        self.aliases.setSelectionMode(QListWidget.SelectionMode.NoSelection)
         add_identity_rows(form, self.name, self.code, self.aliases)
         self.source = QLabel()
         self.clip_count = QLabel()
