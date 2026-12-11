@@ -96,6 +96,97 @@ def wait_for(application, predicate, timeout=12):
     return False
 
 
+def test_nvidia_home_add_dark(window, application, tmp_path, monkeypatch):
+    window.set_theme("dark")
+    root = tmp_path / "NVIDIA"
+    game_dir = root / "Example Game"
+    game_dir.mkdir(parents=True)
+    (game_dir / "clip.mp4").touch()
+    monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: root)
+    monkeypatch.setattr("dfsorter.scanning.nvidia.tracker_index", lambda _root: {})
+    monkeypatch.setattr("dfsorter.scanning.tool", lambda _name: None)
+    window.rescan()
+    assert window.nvidia_detection_row.isVisible()
+    assert window.nvidia_detection_title.text() == "NVIDIA recordings found"
+    assert not window.catalogue.folders() and not window.catalogue.clips()
+    window.nvidia_detection_add.click()
+    assert wait_for(application, lambda: window.worker is None and window.registry.game("Example Game"))
+    folder, = window.catalogue.folders()
+    assert (folder["kind"], folder["assignment_mode"]) == ("nvidia", "automatic")
+    assert not window.nvidia_detection_row.isVisible()
+    assert "NVIDIA · Automatic" in window.folders.item(0).data(FOLDER_ROLE)["summary"]
+
+
+def test_nvidia_home_dismiss_persists_dark(window, application, tmp_path, monkeypatch, close_window):
+    window.set_theme("dark")
+    root = tmp_path / "NVIDIA"
+    root.mkdir()
+    monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: root)
+    window.rescan()
+    window.nvidia_detection_dismiss.click()
+    assert not window.nvidia_detection_row.isVisible()
+    assert window.catalogue.state("nvidia_dismissed_root") == str(root)
+    rebuilt = Window(window.root)
+    try:
+        rebuilt.show()
+        application.processEvents()
+        assert not rebuilt.nvidia_detection_row.isVisible()
+        new_root = tmp_path / "NVIDIA New"
+        new_root.mkdir()
+        monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: new_root)
+        rebuilt.rescan()
+        assert rebuilt.nvidia_detection_row.isVisible()
+        assert rebuilt.nvidia_detection_path.toolTip() == str(new_root)
+    finally:
+        close_window(rebuilt, application)
+
+
+def test_nvidia_home_migration_overlap_and_moved_root_dark(
+    window, application, tmp_path, monkeypatch, close_window,
+):
+    window.set_theme("dark")
+    old = tmp_path / "NVIDIA"
+    new = tmp_path / "New location" / "Recordings"
+    old.mkdir()
+    new.mkdir(parents=True)
+    folder_id = window.catalogue.add_folder(old)
+    window.catalogue.enable_folder(folder_id, False)
+    unrelated = window.catalogue.add_folder(new.parent)
+    window.catalogue.enable_folder(unrelated, False)
+    monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: old)
+    rebuilt = Window(window.root)
+    try:
+        rebuilt.show()
+        application.processEvents()
+        assert not rebuilt.nvidia_detection_row.isVisible()
+        folder = next(row for row in rebuilt.catalogue.folders() if row["folder_id"] == folder_id)
+        assert folder["kind"] == "nvidia"
+        monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: new)
+        rebuilt.rescan()
+        assert not rebuilt.nvidia_detection_row.isVisible()
+        rebuilt.catalogue.remove_folder(unrelated)
+        rebuilt.rescan()
+        assert rebuilt.nvidia_detection_row.isVisible()
+        assert rebuilt.nvidia_detection_title.text() == "NVIDIA now saves to"
+        assert folder["path"] == str(old)
+    finally:
+        close_window(rebuilt, application)
+
+
+def test_nvidia_assignment_control_is_fixed_dark(window, application, tmp_path):
+    from dfsorter.folder_preview_dialog import FolderPreviewDialog
+
+    window.set_theme("dark")
+    dialog = FolderPreviewDialog(str(tmp_path), [], window.registry.games, window, kind="nvidia")
+    dialog.show()
+    application.processEvents()
+    assert dialog.assignment_mode == "automatic"
+    assert not dialog.assignment.mode.isEnabled()
+    assert any(label.text() == "NVIDIA folders detect games from NVIDIA's folder names"
+               for label in dialog.findChildren(QLabel))
+    dialog.close()
+
+
 @pytest.fixture
 def registration_window(window, application, tmp_path):
     ids = add_clips(window, tmp_path)

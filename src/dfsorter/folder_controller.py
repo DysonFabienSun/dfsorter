@@ -17,12 +17,15 @@ from PySide6.QtWidgets import (
     QMenu,
     QMessageBox,
     QToolButton,
+    QVBoxLayout,
+    QWidget,
 )
 
+from .catalogue import folder_overlaps
 from .folder_assignment import assignment_summary, validate_assignment
-from .folder_preview_dialog import FolderPreviewDialog
+from .folder_preview_dialog import FolderPathLabel, FolderPreviewDialog
 from .scanning import ScanCoordinator
-from .theme import SIZES, role
+from .theme import SIZES, font, role
 from .widgets import FOLDER_ROLE, CaptureFolderDelegate, button, heading, set_icon, storage_gb
 
 
@@ -360,11 +363,57 @@ class FolderController:
         if window.close_requested:
             return
         window.scan_retry_timer.stop()
-        if not any(folder["enabled"] for folder in window.catalogue.folders()):
-            return
+        folders = window.catalogue.folders()
+        if not quiet:
+            window.refresh_nvidia_root()
+            self.refresh_nvidia_detection(folders)
+        enabled = [folder for folder in folders if folder["enabled"]]
+        if enabled:
+            self.scan_folders(enabled, force=force, quiet=quiet)
 
+    def refresh_nvidia_detection(self, folders):
+        window = self.window
+        root = window.nvidia_root
+        dismissed = window.catalogue.state("nvidia_dismissed_root")
+        show = (
+            root is not None and (dismissed is None or root != Path(dismissed))
+            and root.is_dir() and not folder_overlaps(root, folders)
+        )
+        window.nvidia_detection_row.setVisible(show)
+        if show:
+            moved = any(folder["kind"] == "nvidia" for folder in folders)
+            title = "NVIDIA now saves to" if moved else "NVIDIA recordings found"
+            window.nvidia_detection_title.setText(title)
+            window.nvidia_detection_path.directory = str(root)
+            window.nvidia_detection_path.setToolTip(str(root))
+            window.nvidia_detection_path.update_text()
+            window.nvidia_detection_row.setAccessibleName(f"{title} {root}")
+
+    def dismiss_nvidia_folder(self):
+        window = self.window
+        if window.nvidia_root is not None:
+            window.catalogue.set_state("nvidia_dismissed_root", str(window.nvidia_root))
+            self.refresh_nvidia_detection(window.catalogue.folders())
+
+    def add_nvidia_folder(self):
+        window = self.window
+        if window.nvidia_root is None or window.close_requested:
+            return
+        if window.worker is not None or window.activities.busy():
+            window.error("Wait for the current operation to finish")
+            return
+        try:
+            folder_id = window.catalogue.add_folder(window.nvidia_root, kind="nvidia")
+        except (OSError, ValueError) as error:
+            window.error(error)
+            return
+        folder = next(folder for folder in window.catalogue.folders() if folder["folder_id"] == folder_id)
+        window.refresh_references()
+        self.scan_folders([folder])
+
+    def scan_folders(self, folders, *, force=False, quiet=False):
+        window = self.window
         def scan(cancelled, progress):
-            folders = [folder for folder in window.catalogue.folders() if folder["enabled"]]
             return ScanCoordinator(window.catalogue, window.registry, cancelled, progress, force).run(
                 folders
             )
@@ -429,6 +478,7 @@ class FolderController:
         window.folders.clear()
         clips = {clip["clip_id"]: clip for clip in window.catalogue.clips()}
         folders = window.catalogue.folders()
+        self.refresh_nvidia_detection(folders)
         window.request_folder_sizes(folders)
         linked_clip_count = 0
         for folder in folders:
@@ -581,6 +631,7 @@ class FolderController:
         folder_controls.addWidget(window.folder_more)
         folder_controls.addStretch()
         home.addLayout(folder_controls)
+        self.build_nvidia_detection(home)
         window.folders = QListWidget()
         window.folders.setProperty("contentSurface", "secondary")
         window.folders.setItemDelegate(CaptureFolderDelegate(window.folders))
@@ -601,3 +652,33 @@ class FolderController:
         note.setWordWrap(True)
         role(note, "muted")
         home.addWidget(note)
+
+    def build_nvidia_detection(self, home):
+        window = self.window
+        row = QWidget()
+        window.nvidia_detection_row = row
+        row.setObjectName("nvidiaDetection")
+        layout = QHBoxLayout(row)
+        layout.setContentsMargins(12, 6, 12, 6)
+        layout.setSpacing(8)
+        labels = QVBoxLayout()
+        labels.setSpacing(2)
+        title = QLabel()
+        title.setFont(font("md", "semibold"))
+        window.nvidia_detection_title = title
+        labels.addWidget(title)
+        path = FolderPathLabel("")
+        path.setFont(font("sm"))
+        path.setTextFormat(Qt.TextFormat.PlainText)
+        role(path, "secondary")
+        window.nvidia_detection_path = path
+        labels.addWidget(path)
+        layout.addLayout(labels, 1)
+        window.nvidia_detection_add = button("Add", self.add_nvidia_folder)
+        layout.addWidget(window.nvidia_detection_add)
+        window.nvidia_detection_dismiss = button("×", self.dismiss_nvidia_folder)
+        window.nvidia_detection_dismiss.setAccessibleName("Dismiss NVIDIA recording folder")
+        window.nvidia_detection_dismiss.setToolTip("Dismiss NVIDIA recording folder")
+        layout.addWidget(window.nvidia_detection_dismiss)
+        row.hide()
+        home.addWidget(row)

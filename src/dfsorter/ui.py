@@ -1579,6 +1579,9 @@ class Window(QMainWindow):
     def rescan(self, force=False, *, quiet=False):
         return self.folder_controller.rescan(force, quiet=quiet)
 
+    def refresh_nvidia_root(self):
+        self.nvidia_root = detect_nvidia_root()
+
     def show_folder_context_menu(self, position):
         return self.folder_controller.show_folder_context_menu(position)
 
