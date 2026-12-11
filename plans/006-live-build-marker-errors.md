@@ -1,7 +1,7 @@
 # P6 — Clear start-up errors for a broken live build
 <!-- File plans/006-live-build-marker-errors.md; ID P6. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: d09c051
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -73,3 +73,14 @@ Blocked: None.
 Summary: Frozen live builds now validate marker contents and the checkout directory during startup. The entry point displays the validation error before Qt creates its application and exits with code 1. The frozen verification confirmed both failure dialogs and normal startup with the existing catalogue.
 
 ## Review
+
+### R1 — 2026-12-11
+Verdict: pass
+Reviewed: d09c051..f6e170d
+Checks run:
+- `uv run --no-sync pytest tests/test_portable_release.py -q` → 35 passed; scoped ruff clean, accepted from Execution notes at 7ba1fae (only the plan record follows)
+- Frozen verification (invalid marker dialog, missing-checkout dialog, exit code 1, path left absent, normal start with the original marker, shortcuts unchanged), accepted from Execution notes at 7ba1fae with `.scratch/2026-12-11-006/frozen-check.txt`
+- Diff review (run by the reviewer): matches Q1–Q4. `startup_error.py` has no side effects and is imported before `dfsorter.ui`. `live_build()` validates JSON, object type, `root` and the directory, and a missing marker still returns `None`. Message texts match Q4 and are impersonal. Existing test bodies are unchanged.
+- `.scratch/2026-12-11-006/missing-checkout.png` inspected (run by the reviewer): native `DFSorter` error dialog with the Q4 text and the absent path
+Findings:
+- **R1-A** [note] `live_build()` catches only `FileNotFoundError`, `UnicodeDecodeError` and `JSONDecodeError`. Another `OSError` reading the marker (for example access denied) still escapes at import with no message. Follow-up idea.
