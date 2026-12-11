@@ -69,7 +69,7 @@ def test_manual_scan_learns_profiles_and_only_fills_missing_games(catalogue, reg
                         lambda: profile_index(["NieR:Automata", pubg, "Palworld"]))
     root = tmp_path / "MEDAL" / "Clips"
     paths = {
-        "NieR Automata/uuid/new.mp4": "NieR:Automata",
+        "NieR Automata/new.mp4": "NieR:Automata",
         "NieR Automata/assigned.mp4": "VALORANT",
         "PLAYERUNKNOWNS BATTLEGROUNDS/clip.mp4": pubg,
         "Palworld/blocked.mp4": None,

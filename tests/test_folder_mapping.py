@@ -86,22 +86,33 @@ def test_scan_applies_rules_and_preserves_assigned_games(catalogue, registry, tm
     }
 
 
-def test_profile_applies_at_each_folder_level_after_rules_and_registry(tmp_path, registry):
+def test_profile_only_applies_at_the_immediate_parent(tmp_path, registry):
     root = make_capture(
-        tmp_path / "VAL", "NieR Automata/session/nier.mp4", "VAL/registered.mp4",
-        "NieR Automata/Palworld/palworld.mp4", "NieR Automata/blocked.mp4",
+        tmp_path / "capture", "Videos/Overwolf/Outplayed/Unknown Game/x.mp4",
+        "Clips/NieR Automata/nier.mp4",
+    )
+    profiles = profile_index(["Overwolf", "NieR:Automata"])
+    found = discover_paths(root, registry, profiles=profiles)
+    assert {Path(item["path"]).name: (item["game"], item.get("learned_label")) for item in found} == {
+        "x.mp4": (None, None),
+        "nier.mp4": ("NieR:Automata", "NieR Automata"),
+    }
+
+
+def test_immediate_profile_wins_over_registered_ancestor_but_not_same_level_registry(tmp_path, registry):
+    root = make_capture(
+        tmp_path / "VAL", "NieR Automata/nier.mp4", "VAL/registered.mp4",
+        "NieR Automata/session/ancestor.mp4", "Palworld/blocked.mp4",
     )
     profiles = profile_index(["NieR:Automata", "Palworld", "Val"])
-    found = discover_paths(root, registry, profiles=profiles)
+    rules = {os.path.normcase("Palworld"): None}
+    found = discover_paths(root, registry, rules=rules, profiles=profiles)
     assert {Path(item["path"]).name: (item["game"], item.get("learned_label")) for item in found} == {
         "nier.mp4": ("NieR:Automata", "NieR Automata"),
         "registered.mp4": ("VALORANT", None),
-        "palworld.mp4": ("Palworld", "Palworld"),
-        "blocked.mp4": ("NieR:Automata", "NieR Automata"),
+        "ancestor.mp4": ("VALORANT", None),
+        "blocked.mp4": (None, None),
     }
-    rules = {os.path.normcase("NieR Automata"): None}
-    assert effective_game(root / "NieR Automata/blocked.mp4", root, registry, rules, profiles) is None
-    assert effective_game(root / "NieR Automata/Palworld/palworld.mp4", root, registry, rules, profiles) == "Palworld"
 
 
 def test_nvidia_root_profile_uses_the_same_registry_precedence(tmp_path, registry):

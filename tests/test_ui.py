@@ -440,7 +440,7 @@ def test_folder_mapping_add_learns_detected_profiles_dark(window, application, t
     window.set_theme("dark")
     root = tmp_path / "MEDAL"
     for label in ("NieR Automata", "Palworld"):
-        folder = root / label / "session"
+        folder = root / label
         folder.mkdir(parents=True)
         (folder / "clip.mp4").touch()
     monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
@@ -462,7 +462,7 @@ def test_folder_mapping_add_learns_detected_profiles_dark(window, application, t
     assert (learned["name"], learned["source"], learned["aliases"]) == (
         "NieR:Automata", "nvidia", ["NieR Automata"],
     )
-    assert {Path(clip["source_path"]).parents[1].name: clip["game"] for clip in window.catalogue.clips()} == {
+    assert {Path(clip["source_path"]).parent.name: clip["game"] for clip in window.catalogue.clips()} == {
         "NieR Automata": "NieR:Automata", "Palworld": None,
     }
 

@@ -25,7 +25,7 @@ def folder_decision(parent, root, registry, rules, profiles=None, *, nvidia=Fals
         game = registry.resolve(parent.name)
         if game is not None:
             return parent, game, None
-        if profiles and (name := profiles.get(profile_key(parent.name))) is not None:
+        if parent == immediate_parent and profiles and (name := profiles.get(profile_key(parent.name))) is not None:
             return parent, name, parent.name
         if parent == root:
             break
