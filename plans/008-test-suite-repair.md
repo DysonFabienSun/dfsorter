@@ -151,3 +151,17 @@ Blocked: none.
 Summary: Alias collisions take precedence over game-ID collisions. Game saves and Windows export publication retry transient permission errors and preserve caller cleanup and export collision handling. Group C preserves guide-based UI coverage, adds usable Windows fonts to offscreen runs, and fixes narrow Export field wrapping and Browse label clipping. Group D aligns test setup with current behavior and isolates a pending preload timer from the HDR test. The full suite was not run, per Q1 and Q5.
 
 ## Review
+
+### R1 — 2026-12-11
+Verdict: pass
+Reviewed: 02b236e..2763542
+Checks run:
+- `uv run pytest -q tests/test_file_ops.py tests/test_core.py::test_game_alias_whitespace_matching_and_collisions tests/test_core.py::test_freeform_and_quoted_boundaries` → 6 passed (reviewer, 2763542).
+- `uv run pytest -q tests/test_scanning.py tests/test_folder_assignment.py tests/test_game_identity.py tests/test_nvidia.py` → 55 passed (reviewer, 2763542). These are the non-UI neighbours of the `config.py` check-order change.
+- Wider check of the suite-wide font change in `tests/conftest.py`, scoped down at the owner's request instead of a full run: `uv run pytest -q -k "(align or width or inset or layout or size or font or height or centerline or elid or wrap or clip_card or heading or title) and not light" tests` → 83 passed, 8 skipped (desktop), 0 failed in 109 s (reviewer, 2763542; `.scratch/2026-12-11-008-review/layout-sample.txt`).
+- The 38-ID acceptance gave 41 passed, 1 skipped, 0 failed, with 1,058 collected. The four YAML-save regressions passed 4 of 4. Both accepted from Execution notes at 5efaf43; only plan files changed afterwards.
+- Diff review: `file_ops.replace_with_retry` makes 10 attempts, retries only `PermissionError`, and re-raises on the last attempt. `GameFile.save` keeps its temp-file cleanup. The export publish path still treats `FileExistsError` as the next suffix without retrying. `config.py` only reorders the alias and ID checks. The UI fixes (height-for-width on the Export field rows, 2 px of Browse share-mode padding) are small and use shared theme rules.
+Findings:
+- **R1-A** [note] The suite-wide offscreen font change (`QT_QPA_FONTDIR`) was verified on 91 layout- and font-sensitive Dark tests, not the full suite (owner: lighter variant). Any other test affected by real font metrics shows up in the next full run. Record this with F4.
+- **R1-B** [note] `test_freeform_and_quoted_boundaries` now asserts `-- R3 -- Player moment` → mainline `R3`, so the old rating-plus-description case is no longer covered. Consider also asserting that the old form `R3 -- Player's moment` raises the spec §13.3 error.
+- **R1-C** [note] No tests were deleted. Every group C test turned out to have a layout-guide rule, and the missing Windows fonts in offscreen runs were the main root cause. This contradicts the plan's premise that most were stale pins.
