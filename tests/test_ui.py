@@ -343,7 +343,7 @@ def test_games_page_identity_source_and_rename_dark(window, application, tmp_pat
     assert [pane.tabs.tabText(index) for index in range(pane.tabs.count())] == ["Identity", "Fields"]
     assert pane.tabs.currentIndex() == 0
     assert pane.merge_button.isVisible() and not pane.fields_button.isVisible()
-    form = pane.tabs.widget(0).layout()
+    form = pane.tabs.widget(0).layout().itemAt(0).layout()
     fields_form = editor.tabs.widget(0).layout()
 
     def row_labels(layout):
@@ -353,6 +353,7 @@ def test_games_page_identity_source_and_rename_dark(window, application, tmp_pat
     assert row_labels(form) == [
         label for label in row_labels(fields_form) if label != "Command example"
     ] + ["Source", "Clips"]
+    assert pane.code.y() - pane.name.geometry().bottom() == form.verticalSpacing() + 1
     assert form.labelForField(pane.source).property("role") == pane.source.property("role") == "muted"
     assert form.labelForField(pane.clip_count).property("role") == pane.clip_count.property("role") == "muted"
     assert pane.clip_count.text() == "1"

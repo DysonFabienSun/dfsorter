@@ -45,7 +45,10 @@ class GameIdentityPane(QWidget):
         body.addWidget(self.tabs, 1)
 
         identity = QWidget()
-        form = QFormLayout(identity)
+        identity_layout = QVBoxLayout(identity)
+        form = QFormLayout()
+        identity_layout.addLayout(form)
+        identity_layout.addStretch(1)
         self.tabs.addTab(identity, "Identity")
         self.name = QLineEdit()
         self.code = QLineEdit()
