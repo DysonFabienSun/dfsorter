@@ -5,14 +5,12 @@ from pathlib import Path
 
 import yaml
 
+from .game_identity import GAME_CODE_MAX_LENGTH, GAME_CODE_PATTERN
+
 GLOBAL_FIELDS = {
     "rating", "game", "triage", "mainline", "description", "tag", "clip_id",
     "source_path", "in_ms", "out_ms", "catalogue_modified_at",
 }
-
-GAME_CODE_MAX_LENGTH = 6
-GAME_CODE_PATTERN = r"[A-Z0-9]{2,6}"
-
 
 def _game_key(value: str) -> str:
     return " ".join(value.split()).casefold()

@@ -383,7 +383,7 @@ def test_tag_column_migration_preserves_catalogue(catalogue, clips, version):
     assert migrated.clips() == before
     assert migrated.state("session") == session
     assert migrated.member_ids(project) == {clip_id}
-    assert migrated.rows("PRAGMA user_version")[0]["user_version"] == 10
+    assert migrated.rows("PRAGMA user_version")[0]["user_version"] == 11
     assert Catalogue(catalogue.path).clips() == before
     migrated.patch(clip_id, {"tag": "Highlight"})
     migrated.undo()
@@ -392,6 +392,56 @@ def test_tag_column_migration_preserves_catalogue(catalogue, clips, version):
     assert migrated.clip(clip_id)["tag"] == "Highlight"
     migrated.patch(clip_id, {"tag": None})
     assert migrated.clip(clip_id)["tag"] is None
+
+
+def test_v11_keeps_clips_folders_and_projects(catalogue, clips):
+    catalogue.save_project("Existing project")
+    folders, projects = catalogue.folders(), catalogue.projects()
+    with catalogue.connection() as database:
+        database.execute("ALTER TABLE folders DROP COLUMN kind")
+        database.execute("DROP TABLE games")
+        database.execute("DROP TABLE game_overlays")
+        database.execute("PRAGMA user_version=10")
+    migrated = Catalogue(catalogue.path)
+    assert migrated.rows("PRAGMA user_version") == [{"user_version": 11}]
+    assert migrated.clips() == clips
+    assert migrated.projects() == projects
+    assert migrated.folders() == folders
+    assert migrated.games() == migrated.game_overlays() == []
+
+
+def test_games_table_reuses_id_or_name_and_reserves_codes(catalogue):
+    game = catalogue.learn_game("valorant", "Valorant", taken={"VAL"})
+    assert game["code"] == "VA2"
+    match = catalogue.learn_game("another_id", " valorant ", nvidia_cms_id="42")
+    assert match["game_id"] == "valorant"
+    assert catalogue.learn_game("valorant", "NVIDIA label")["aliases"] == [
+        " valorant ", "NVIDIA label",
+    ]
+    assert catalogue.games()[0]["nvidia_cms_id"] == "42"
+
+
+def test_rename_game_rewrites_clips_and_preserves_old_name(catalogue, clips):
+    catalogue.learn_game("valorant", "VALORANT", aliases=("VAL",))
+    catalogue.rename_game("VALORANT", "New name", "NE2")
+    assert {clip["game"] for clip in catalogue.clips()} == {"New name"}
+    game, = catalogue.games()
+    assert (game["game_id"], game["code"], game["aliases"]) == ("valorant", "NE2", ["VAL", "VALORANT"])
+
+
+def test_merge_game_keeps_names_and_metadata_through_config_fold(catalogue, clips):
+    catalogue.learn_game("valorant", "VALORANT", aliases=("VAL",), nvidia_cms_id="42")
+    catalogue.learn_game("destination", "Destination")
+    catalogue.merge_game("VALORANT", "Destination")
+    assert {clip["game"] for clip in catalogue.clips()} == {"Destination"}
+    catalogue.fold_into_config("destination", "Configured")
+    assert catalogue.games() == []
+    assert {clip["game"] for clip in catalogue.clips()} == {"Configured"}
+    assert catalogue.game_overlays() == [{
+        "game_id": "configured",
+        "aliases": ["Destination", "VALORANT", "VAL"],
+        "nvidia_cms_id": "42",
+    }]
 
 
 def test_canonical_patch_and_text(registry):

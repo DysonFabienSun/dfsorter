@@ -1,6 +1,9 @@
 import hashlib
 import re
 
+GAME_CODE_MAX_LENGTH = 6
+GAME_CODE_PATTERN = r"[A-Z0-9]{2,6}"
+
 
 def normalize_label(label: str) -> str:
     return " ".join(label.split())

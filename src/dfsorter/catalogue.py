@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sqlite3
 from collections import defaultdict
 from contextlib import contextmanager
@@ -9,6 +10,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .folder_assignment import validate_assignment
+from .game_identity import GAME_CODE_PATTERN, generate_code, normalize_label, slug
 
 
 def normalized(path) -> str:
@@ -31,7 +33,7 @@ class Catalogue:
         self.removed_clip_ids = set()
         with self.connection() as database:
             version = database.execute("PRAGMA user_version").fetchone()[0]
-            if version > 10:
+            if version > 11:
                 raise ValueError("This catalogue requires a newer DFSorter version")
             database.executescript("""
                 BEGIN IMMEDIATE;
@@ -63,6 +65,14 @@ class Catalogue:
                     PRIMARY KEY(project_id, clip_id)
                 );
                 CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS games (
+                    game_id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, code TEXT NOT NULL UNIQUE,
+                    aliases TEXT NOT NULL DEFAULT '[]', nvidia_cms_id TEXT,
+                    source TEXT NOT NULL CHECK(source IN ('nvidia','folder')), created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS game_overlays (
+                    game_id TEXT PRIMARY KEY, aliases TEXT NOT NULL DEFAULT '[]', nvidia_cms_id TEXT
+                );
                 CREATE TABLE IF NOT EXISTS deleted_sources (
                     clip_id TEXT PRIMARY KEY REFERENCES clips ON DELETE CASCADE
                 );
@@ -142,7 +152,150 @@ class Catalogue:
                     "UPDATE folders SET assignment_mode='single_game' "
                     "WHERE forced_game IS NOT NULL AND forced_game != ''"
                 )
-            database.execute("PRAGMA user_version = 10")
+            if "kind" not in {
+                row["name"] for row in database.execute("PRAGMA table_info(folders)")
+            }:
+                database.execute(
+                    "ALTER TABLE folders ADD COLUMN kind TEXT NOT NULL DEFAULT 'manual' "
+                    "CHECK(kind IN ('manual','nvidia'))"
+                )
+            database.execute("PRAGMA user_version = 11")
+
+    def games(self):
+        with self.connection() as database:
+            return self._games(database, "SELECT * FROM games ORDER BY name")
+
+    def game_overlays(self):
+        with self.connection() as database:
+            return self._games(database, "SELECT * FROM game_overlays")
+
+    @staticmethod
+    def _games(database, query, parameters=()):
+        return [
+            {**row, "aliases": json.loads(row["aliases"])}
+            for row in database.execute(query, parameters)
+        ]
+
+    def learn_game(self, game_id, name, *, aliases=(), nvidia_cms_id=None, source="nvidia",
+                   taken=(), database=None):
+        if database is None:
+            with self.connection() as transaction:
+                transaction.execute("BEGIN IMMEDIATE")
+                return self.learn_game(game_id, name, aliases=aliases, nvidia_cms_id=nvidia_cms_id,
+                                       source=source, taken=taken, database=transaction)
+        games = self._games(database, "SELECT * FROM games ORDER BY name")
+        name_key = normalize_label(name).casefold()
+        match = next(
+            (game for game in games if game["game_id"] == game_id
+             or name_key in {normalize_label(label).casefold()
+                             for label in [game["name"], *game["aliases"]]}),
+            None,
+        )
+        if match:
+            updated = self._game_aliases(match["name"], match["aliases"], (name, *aliases))
+            cms_id = match["nvidia_cms_id"] or nvidia_cms_id
+            database.execute(
+                "UPDATE games SET aliases=?, nvidia_cms_id=? WHERE game_id=?",
+                (json.dumps(updated), cms_id, match["game_id"]),
+            )
+            return {**match, "aliases": updated, "nvidia_cms_id": cms_id}
+        game = dict(
+            game_id=game_id, name=name, code=generate_code(name, {*taken, *(g["code"] for g in games)}),
+            aliases=self._game_aliases(name, aliases), nvidia_cms_id=nvidia_cms_id,
+            source=source, created_at=now(),
+        )
+        database.execute(
+            "INSERT INTO games VALUES (:game_id,:name,:code,:aliases,:nvidia_cms_id,:source,:created_at)",
+            {**game, "aliases": json.dumps(game["aliases"])},
+        )
+        return game
+
+    @staticmethod
+    def _game_aliases(name, *groups):
+        return list(dict.fromkeys(alias for group in groups for alias in group if alias != name))
+
+    def rename_game(self, old, name, code):
+        name = normalize_label(name)
+        if not name:
+            raise ValueError("A game name is required")
+        if not re.fullmatch(GAME_CODE_PATTERN, code):
+            raise ValueError("The code must contain 2–6 uppercase ASCII letters or digits")
+        with self.connection() as database:
+            database.execute("BEGIN IMMEDIATE")
+            games = self._games(database, "SELECT * FROM games")
+            source = next((game for game in games if game["name"] == old), None)
+            if source is None:
+                raise ValueError("Game no longer exists")
+            for game in games:
+                if game is source:
+                    continue
+                if game["code"] == code:
+                    raise ValueError("This game code is already used")
+                if normalize_label(name).casefold() in {
+                    normalize_label(label).casefold() for label in [game["name"], *game["aliases"]]
+                }:
+                    raise ValueError("This game name is already used")
+            aliases = self._game_aliases(name, source["aliases"], (old,))
+            database.execute(
+                "UPDATE games SET name=?,code=?,aliases=? WHERE game_id=?",
+                (name, code, json.dumps(aliases), source["game_id"]),
+            )
+            if old != name:
+                self._rewrite_game(database, source, name)
+
+    def merge_game(self, source, target, *, config_id=None):
+        with self.connection() as database:
+            database.execute("BEGIN IMMEDIATE")
+            matches = self._games(database, "SELECT * FROM games WHERE name=?", (source,))
+            if not matches or source == target:
+                raise ValueError("Choose two different games")
+            if config_id is not None:
+                self._fold_game(database, matches[0], target, config_id)
+                return
+            destinations = self._games(database, "SELECT * FROM games WHERE name=?", (target,))
+            if not destinations:
+                raise ValueError("Destination game no longer exists")
+            old, survivor = matches[0], destinations[0]
+            aliases = self._game_aliases(target, survivor["aliases"], (source,), old["aliases"])
+            database.execute(
+                "UPDATE games SET aliases=?,nvidia_cms_id=COALESCE(nvidia_cms_id,?) WHERE game_id=?",
+                (json.dumps(aliases), old["nvidia_cms_id"], survivor["game_id"]),
+            )
+            self._rewrite_game(database, old, target)
+            database.execute("DELETE FROM games WHERE game_id=?", (old["game_id"],))
+
+    @staticmethod
+    def _rewrite_game(database, source, target):
+        for label in [source["name"], *source["aliases"]]:
+            if label == target:
+                continue
+            database.execute(
+                "UPDATE clips SET game=?,catalogue_modified_at=? WHERE game=?",
+                (target, now(), label),
+            )
+            database.execute("UPDATE folders SET forced_game=? WHERE forced_game=?", (target, label))
+
+    def fold_into_config(self, learned_id, config_name, *, database=None):
+        if database is None:
+            with self.connection() as transaction:
+                transaction.execute("BEGIN IMMEDIATE")
+                self.fold_into_config(learned_id, config_name, database=transaction)
+            return
+        rows = self._games(database, "SELECT * FROM games WHERE game_id=?", (learned_id,))
+        if rows:
+            self._fold_game(database, rows[0], config_name, slug(config_name))
+
+    def _fold_game(self, database, source, target, config_id):
+        rows = self._games(database, "SELECT * FROM game_overlays WHERE game_id=?", (config_id,))
+        existing = rows[0] if rows else {"aliases": [], "nvidia_cms_id": None}
+        aliases = self._game_aliases(target, existing["aliases"], (source["name"],), source["aliases"])
+        database.execute(
+            "INSERT INTO game_overlays VALUES (?,?,?) ON CONFLICT(game_id) DO UPDATE SET "
+            "aliases=excluded.aliases,nvidia_cms_id=excluded.nvidia_cms_id",
+            (config_id, json.dumps(aliases), existing["nvidia_cms_id"] or source["nvidia_cms_id"]),
+        )
+        self._rewrite_game(database, source, target)
+        database.execute("DELETE FROM games WHERE game_id=?", (source["game_id"],))
 
     def export_jobs(self):
         return [
