@@ -8,6 +8,7 @@ from pathlib import Path
 from time import monotonic
 
 from .config import has_review_metadata, title
+from .file_ops import replace_with_retry
 
 
 def safe_stem(value: str, *, text_spans=None) -> str:
@@ -296,7 +297,8 @@ def _copy_resumable(item, directory, job_id, cancelled, advanced,
             before_publish(target, temporary, copied, digest.hexdigest())
             try:
                 if os.name == "nt":
-                    temporary.rename(target)  # Windows rename refuses an existing destination.
+                    # Windows rename refuses an existing destination.
+                    replace_with_retry(temporary, target, operation=lambda source, target: source.rename(target))
                 else:
                     os.link(temporary, target)  # link is exclusive on POSIX.
                 published = True

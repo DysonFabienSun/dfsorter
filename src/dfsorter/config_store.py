@@ -12,6 +12,7 @@ from pathlib import Path
 from ruamel.yaml import YAML
 
 from .config import Registry
+from .file_ops import replace_with_retry
 
 TOP_KEYS = {
     "name",
@@ -138,7 +139,7 @@ class GameFile:
                 handle.write(output)
                 handle.flush()
                 os.fsync(handle.fileno())
-            os.replace(temporary, self.path)
+            replace_with_retry(temporary, self.path, operation=os.replace)
         finally:
             if temporary is not None and temporary.exists():
                 temporary.unlink()
