@@ -1,7 +1,7 @@
 # P8 — Repair the failing offscreen tests and harden Windows file replacement
 <!-- File plans/008-test-suite-repair.md; ID P8. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 22f1935
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -165,3 +165,5 @@ Findings:
 - **R1-A** [note] The suite-wide offscreen font change (`QT_QPA_FONTDIR`) was verified on 91 layout- and font-sensitive Dark tests, not the full suite (owner: lighter variant). Any other test affected by real font metrics shows up in the next full run. Record this with F4.
 - **R1-B** [note] `test_freeform_and_quoted_boundaries` now asserts `-- R3 -- Player moment` → mainline `R3`, so the old rating-plus-description case is no longer covered. Consider also asserting that the old form `R3 -- Player's moment` raises the spec §13.3 error.
 - **R1-C** [note] No tests were deleted. Every group C test turned out to have a layout-guide rule, and the missing Windows fonts in offscreen runs were the main root cause. This contradicts the plan's premise that most were stale pins.
+
+Owner accepted on 2026-12-11.
