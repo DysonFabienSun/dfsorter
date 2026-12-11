@@ -11,16 +11,39 @@ import yaml
 
 from .config_merge import apply_valid_changes, merge
 from .config_store import GameFile, validate_candidate
+from .startup_error import LiveBuildError
 
 
 def live_build() -> dict[str, str] | None:
-    if getattr(sys, "frozen", False):
-        marker = Path(sys.executable).resolve().with_name("live-build.json")
-        try:
-            return json.loads(marker.read_text(encoding="utf-8"))
-        except FileNotFoundError:
-            pass
-    return None
+    if not getattr(sys, "frozen", False):
+        return None
+    marker = Path(sys.executable).resolve().with_name("live-build.json")
+    try:
+        build = json.loads(marker.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise _invalid_live_build(marker, "The file is not valid JSON.") from None
+    if not isinstance(build, dict):
+        raise _invalid_live_build(marker, "The file does not contain a JSON object.")
+    checkout = build.get("root")
+    if not isinstance(checkout, str) or not checkout.strip():
+        raise _invalid_live_build(marker, 'The "root" entry is missing or empty.')
+    if not Path(checkout).is_dir():
+        raise LiveBuildError(
+            "The DFSorter checkout for this live build was not found.\n\n"
+            f"{checkout}\n\n"
+            "The library, settings and game configs are stored there. "
+            "Restore the folder or rebuild the live build with packaging/build-live.ps1."
+        )
+    return build
+
+
+def _invalid_live_build(marker: Path, reason: str) -> LiveBuildError:
+    return LiveBuildError(
+        f"The live build marker is invalid.\n\n{marker}\n{reason}\n\n"
+        "Rebuild the live build with packaging/build-live.ps1."
+    )
 
 
 def portable_release() -> bool:

@@ -10,11 +10,13 @@ import pytest
 
 from dfsorter import app_paths, release_update
 from dfsorter.config_merge import merge
+from dfsorter.startup_error import LiveBuildError
 
 
 @pytest.fixture
 def live_build(tmp_path, monkeypatch):
     checkout = tmp_path / "checkout"
+    checkout.mkdir()
     bundle = tmp_path / "bundle"
     bundle.mkdir()
     metadata = {
@@ -29,6 +31,57 @@ def live_build(tmp_path, monkeypatch):
     monkeypatch.setattr(app_paths, "ROOT", app_paths.root())
     monkeypatch.setattr(app_paths, "RESOURCE_ROOT", app_paths._resource_root())
     return checkout, bundle
+
+
+@pytest.mark.parametrize(
+    ("content", "reason"),
+    [
+        (b"{", "The file is not valid JSON."),
+        (b"\xff", "The file is not valid JSON."),
+        (b"[]", "The file does not contain a JSON object."),
+        (b"{}", 'The "root" entry is missing or empty.'),
+        (b'{"root": ""}', 'The "root" entry is missing or empty.'),
+        (b'{"root": 1}', 'The "root" entry is missing or empty.'),
+    ],
+)
+def test_live_build_rejects_invalid_marker(live_build, content, reason):
+    checkout, bundle = live_build
+    marker = bundle / "live-build.json"
+    marker.write_bytes(content)
+
+    with pytest.raises(LiveBuildError) as error:
+        app_paths.live_build()
+
+    assert str(error.value) == (
+        f"The live build marker is invalid.\n\n{marker}\n{reason}\n\n"
+        "Rebuild the live build with packaging/build-live.ps1."
+    )
+    assert not list(checkout.iterdir())
+    assert list(bundle.iterdir()) == [marker]
+
+
+def test_live_build_rejects_missing_checkout(live_build):
+    checkout, bundle = live_build
+    checkout.rmdir()
+
+    with pytest.raises(LiveBuildError) as error:
+        app_paths.live_build()
+
+    assert str(error.value) == (
+        "The DFSorter checkout for this live build was not found.\n\n"
+        f"{checkout}\n\n"
+        "The library, settings and game configs are stored there. "
+        "Restore the folder or rebuild the live build with packaging/build-live.ps1."
+    )
+    assert not checkout.exists()
+    assert list(bundle.iterdir()) == [bundle / "live-build.json"]
+
+
+def test_live_build_returns_valid_marker(live_build):
+    _, bundle = live_build
+    assert app_paths.live_build() == json.loads(
+        (bundle / "live-build.json").read_text(encoding="utf-8")
+    )
 
 
 def test_live_build_uses_checkout_without_portable_setup(live_build, monkeypatch):
