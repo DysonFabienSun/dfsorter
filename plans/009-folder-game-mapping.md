@@ -1,7 +1,7 @@
 # P9 — Map subfolders of manual capture folders to games
 <!-- File plans/009-folder-game-mapping.md; ID P9. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: review
 Base: 0de4f69
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -65,26 +65,26 @@ Verified at Base `0de4f69`.
 - Never touch the owner's live `data/dfsorter.db`. Real-data probes copy it to `.scratch/` first and read recordings only.
 
 ## Steps
-- [ ] S1 Catalogue v12: the `folder_rules` table (Q6), `folder_rules(folder_id)`, and `save_folder_mapping(folder_id, rules, reassignments, new_games)` (one transaction; Q3, Q8). `_rewrite_game` covers rules; `learn_game(code=)`. v11 → v12 migration test — check: new `tests/test_core.py -k "folder_rules or v12"` cases pass; the existing `-k "v11 or merge or rename"` cases still pass.
-- [ ] S2 `folder_mapping.py`: `effective_game(path, root, registry, rules)` (Q7) and `game_folder_rows(found, root, registry, rules)` (Q1). `discover_paths` uses `effective_game` for manual automatic folders; `ScanCoordinator` passes the folder's rules — check: new `tests/test_folder_mapping.py` covers a Medal-like tree (`Clips\<Game>`, `Clips\temp`), a VAL-like tree (root alias, UUID subfolders → 1 row), nearest-level precedence (a rule under a matched ancestor and vice versa), a No-game rule, case-insensitive paths, and that NVIDIA folders ignore rules.
-- [ ] S3 `folder_mapping_table.py`: the row table and the New game sub-dialog (Q2), hosted in `FolderPreviewDialog` in automatic mode for manual folders. The composition counts and "n clips will change game." update live — check: offscreen Dark UI tests (`-k "folder_mapping and dark"`): row list and order for the Medal-like fixture; New game validation (duplicate name, bad or duplicate code); cancel restores the choice; the table is hidden in single-game and unclassified modes and for NVIDIA folders.
-- [ ] S4 Add flow (Q8) and edit flow (Q3) wired through `folder_controller`, with registry reload after save — check: UI tests (`-k "folder_mapping_save and dark"`):
+- [x] S1 Catalogue v12: the `folder_rules` table (Q6), `folder_rules(folder_id)`, and `save_folder_mapping(folder_id, rules, reassignments, new_games)` (one transaction; Q3, Q8). `_rewrite_game` covers rules; `learn_game(code=)`. v11 → v12 migration test — check: new `tests/test_core.py -k "folder_rules or v12"` cases pass; the existing `-k "v11 or merge or rename"` cases still pass.
+- [x] S2 `folder_mapping.py`: `effective_game(path, root, registry, rules)` (Q7) and `game_folder_rows(found, root, registry, rules)` (Q1). `discover_paths` uses `effective_game` for manual automatic folders; `ScanCoordinator` passes the folder's rules — check: new `tests/test_folder_mapping.py` covers a Medal-like tree (`Clips\<Game>`, `Clips\temp`), a VAL-like tree (root alias, UUID subfolders → 1 row), nearest-level precedence (a rule under a matched ancestor and vice versa), a No-game rule, case-insensitive paths, and that NVIDIA folders ignore rules.
+- [x] S3 `folder_mapping_table.py`: the row table and the New game sub-dialog (Q2), hosted in `FolderPreviewDialog` in automatic mode for manual folders. The composition counts and "n clips will change game." update live — check: offscreen Dark UI tests (`-k "folder_mapping and dark"`): row list and order for the Medal-like fixture; New game validation (duplicate name, bad or duplicate code); cancel restores the choice; the table is hidden in single-game and unclassified modes and for NVIDIA folders.
+- [x] S4 Add flow (Q8) and edit flow (Q3) wired through `folder_controller`, with registry reload after save — check: UI tests (`-k "folder_mapping_save and dark"`):
   - add with one New game and one No game → folder, rules and game created, and clips get the right games;
   - a forced failure during add leaves no folder, rules or games;
   - edit changes a row → only matching or NULL clips change, and a clip with a hand-set game is untouched;
   - a rename on the Games page updates the rule.
-- [ ] S5 Home summary indicator (Q5) — check: UI test (`-k "without_a_game and dark"`): shown for a manual automatic folder with NULL games; absent at zero, for NVIDIA, and for single-game.
-- [ ] S6 Update spec §11.1 and §11.2 for rules, rows, choices, edit reassignment and the Home indicator — check: diff review.
-- [ ] S7 Real-data probe (read-only): copy `data/dfsorter.db` to `.scratch/2026-12-11-009/`. Run `discover_paths` + `game_folder_rows` on `E:\2. Library\Recordings\MEDAL` and `…\VAL`, and record the rows. Apply a scripted mapping to MEDAL against the copy (each real game → New game, `temp`/`Screen Recording`/`Edits` → No game). Record the per-game counts and the remaining no-game count, which should be 23 (14 + 8 + 1). VAL should give 1 row and 53 VALORANT clips. Capture the Add dialog for the MEDAL folder in Dark with the mapping table populated — check: recorded in Execution notes with the capture path.
+- [x] S5 Home summary indicator (Q5) — check: UI test (`-k "without_a_game and dark"`): shown for a manual automatic folder with NULL games; absent at zero, for NVIDIA, and for single-game.
+- [x] S6 Update spec §11.1 and §11.2 for rules, rows, choices, edit reassignment and the Home indicator — check: diff review.
+- [x] S7 Real-data probe (read-only): copy `data/dfsorter.db` to `.scratch/2026-12-11-009/`. Run `discover_paths` + `game_folder_rows` on `E:\2. Library\Recordings\MEDAL` and `…\VAL`, and record the rows. Apply a scripted mapping to MEDAL against the copy (each real game → New game, `temp`/`Screen Recording`/`Edits` → No game). Record the per-game counts and the remaining no-game count, which should be 23 (14 + 8 + 1). VAL should give 1 row and 53 VALORANT clips. Capture the Add dialog for the MEDAL folder in Dark with the mapping table populated — check: recorded in Execution notes with the capture path.
 
 ## Acceptance checks
-- [ ] `uv run pytest -q tests/test_folder_mapping.py` → all pass.
-- [ ] `uv run pytest -q tests/test_core.py -k "folder_rules or v12 or v11 or merge or rename"` → all pass.
-- [ ] `uv run pytest -q tests/test_ui.py -k "(folder_mapping or without_a_game or nvidia or games_page) and dark"` → all pass (P7's NVIDIA and Games page tests included as neighbours).
-- [ ] `uv run pytest -q tests/test_folder_assignment.py tests/test_scanning.py` → all pass. These are the existing non-NVIDIA folder paths, the "test pass" from F15.
-- [ ] The S7 probe output is in Execution notes: MEDAL rows listed, 23 clips left without a game after the scripted mapping, VAL = 1 row / 53 VALORANT. The live DB hash is unchanged.
-- [ ] Add dialog for MEDAL, Dark, with the mapping table: `.scratch/2026-12-11-009/add-medal-mapping-dark.png`. It matches the dialog's existing typography and spacing per `specs/ui-layout-guide.md`, with no clipped combo boxes at the dialog's minimum width (550 px).
-- [ ] Edit dialog in Dark showing the "n clips will change game." line: `.scratch/2026-12-11-009/edit-mapping-change-dark.png`.
+- [x] `uv run pytest -q tests/test_folder_mapping.py` → all pass.
+- [x] `uv run pytest -q tests/test_core.py -k "folder_rules or v12 or v11 or merge or rename"` → all pass.
+- [x] `uv run pytest -q tests/test_ui.py -k "(folder_mapping or without_a_game or nvidia or games_page) and dark"` → all pass (P7's NVIDIA and Games page tests included as neighbours).
+- [x] `uv run pytest -q tests/test_folder_assignment.py tests/test_scanning.py` → all pass. These are the existing non-NVIDIA folder paths, the "test pass" from F15.
+- [x] The S7 probe output is in Execution notes: MEDAL rows listed, 23 clips left without a game after the scripted mapping, VAL = 1 row / 53 VALORANT. The live DB hash is unchanged.
+- [x] Add dialog for MEDAL, Dark, with the mapping table: `.scratch/2026-12-11-009/add-medal-mapping-dark.png`. It matches the dialog's existing typography and spacing per `specs/ui-layout-guide.md`, with no clipped combo boxes at the dialog's minimum width (550 px).
+- [x] Edit dialog in Dark showing the "n clips will change game." line: `.scratch/2026-12-11-009/edit-mapping-change-dark.png`.
 
 ## Out of scope
 - Recorder-specific detection (Medal, Xbox Game Bar, OBS) and filename parsing (F14).
@@ -93,5 +93,53 @@ Verified at Base `0de4f69`.
 - Undo for mapping saves.
 
 ## Execution notes
+Baseline: e752db4, 2026-12-11. Clean worktree, with only plan and index changes since Base. Existing catalogue v11/merge/rename tests: 3 passed. Existing assignment and scanning tests: 34 passed.
+- S1: e2cea11. Catalogue acceptance selection: 6 passed. Expanded migration, deletion and workspace selection: 20 passed.
+- S2: 15f0dbd. Folder mapping, assignment and scanning tests: 40 passed.
+- S3: 35f23f2. Dark mapping UI test: 1 passed, including row order, validation, cancel, pending choice propagation and hidden modes.
+- S4: 65f461a. Dark Add and Edit save checks: 3 passed, covering successful Add, rollback after an ingestion failure, Games rename, guarded reassignment and retained undo history.
+- S5: 0374c93. Dark Home indicator test: 1 passed, including zero, NVIDIA, single-game and unclassified cases.
+- S6: aa4ceb5. Reviewed the spec diff for §§11.1–11.2. git diff --check passed.
+- S7: ba6243c. `uv run python -X utf8 .scratch/2026-12-11-009/probe.py` passed against the copied catalogue. MEDAL had 17 rows and 96 clips. The scan found 43 initially unclassified clips, one more than the context probe. The scripted mappings left 23 unclassified clips, verified both by discovery and by querying the copy after ingestion. VAL produced one root row with 53 VALORANT clips.
+
+| MEDAL row | Clips | Initial detection | After scripted mapping |
+|---|---:|---|---|
+| `Clips\007 First Light` | 1 | No game | 007 First Light |
+| `Clips\Arknights` | 1 | No game | Arknights |
+| `Clips\Forza Horizon 6` | 2 | No game | Forza Horizon 6 |
+| `Clips\NieR Automata` | 5 | No game | NieR Automata |
+| `Clips\Palworld` | 1 | No game | Palworld |
+| `Clips\Phoenix Wright Ace Attorney Trilogy` | 2 | No game | Phoenix Wright Ace Attorney Trilogy |
+| `Clips\PLAYERUNKNOWNS BATTLEGROUNDS` | 3 | No game | PLAYERUNKNOWNS BATTLEGROUNDS |
+| `Clips\Screen Recording` | 14 | No game | No game |
+| `Clips\Subnautica 2` | 1 | No game | Subnautica 2 |
+| `Clips\Thank You For Your Application` | 1 | No game | Thank You For Your Application |
+| `Clips\Totally Accurate Battle Simulator` | 3 | No game | Totally Accurate Battle Simulator |
+| `editor\temp` | 8 | No game | No game |
+| `Edits` | 1 | No game | No game |
+| `Clips\Arknights Endfield` | 18 | Arknights Endfield | Arknights Endfield |
+| `Clips\Counter-Strike 2` | 8 | Counter-strike 2 | Counter-strike 2 |
+| `Clips\HELLDIVERS 2` | 26 | Helldivers 2 | Helldivers 2 |
+| `Clips\Overwatch 2` | 1 | Overwatch | Overwatch |
+
+**Acceptance at `ba6243c`**
+
+- `uv run pytest -q tests/test_folder_mapping.py` → 6 passed.
+- `uv run pytest -q tests/test_core.py -k "folder_rules or v12 or v11 or merge or rename"` → 6 passed, 132 deselected.
+- `uv run pytest -q tests/test_ui.py -k "(folder_mapping or without_a_game or nvidia or games_page) and dark"` → 14 passed, 377 deselected.
+- `uv run pytest -q tests/test_folder_assignment.py tests/test_scanning.py` → 34 passed.
+- Changed-file Ruff check and `git diff --check` passed. The separate dark relink manager check at `aa4ceb5` passed both cases.
+- Before the final probe, the live catalogue and the fresh copy both had SHA-256 `3ABC57C74B1AEB88F99C600045440B8EEC0769B9BFCF68C04CC59072610916E0`. The live catalogue had the same hash immediately after the probe. An earlier hash taken before preparing the script differed by the time that first probe ran while DFSorter was active. All probe database writes targeted the copy.
+
+**Evidence**
+
+- `.scratch/2026-12-11-009/add-medal-mapping-dark.png` and `.scratch/2026-12-11-009/edit-mapping-change-dark.png`. Both are 550 × 680 px. Each of the 17 mapping combos fits horizontally at 231 px. The captures use the shared Dark theme and existing dialog spacing. The Edit capture shows “1 clip will change game.”
+- `.scratch/2026-12-11-009/probe.txt` and `.scratch/2026-12-11-009/hashes.txt` record the real-data counts and hash check.
+
+**Follow-ups.** Update the UI Layout Guide's capture-folder entry to reflect the mapping table and live Edit composition. S6 updated the main specification.
+
+**Blocked.** None.
+
+**Summary.** Manual automatic folders now save per-folder game choices, including newly created games and explicit No game rules. Add saves are atomic, and Edit applies guarded clip reassignment with a live preview. Home reports how many linked clips still lack a game. The final code commit `ba6243c` formats the dialog imports.
 
 ## Review
