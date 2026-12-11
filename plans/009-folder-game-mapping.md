@@ -1,7 +1,7 @@
 # P9 — Map subfolders of manual capture folders to games
 <!-- File plans/009-folder-game-mapping.md; ID P9. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 0de4f69
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -171,3 +171,17 @@ Findings:
 - **R1-B** [note] Wording: the count list says "Unclassified" while the mapping rows and explanation say "No game". Pick one term across the dialog and Home ("without a game").
 - **R1-C** [note] Executor follow-up: sync `specs/ui-layout-guide.md`'s capture-folder entry with the mapping table and the live Edit count list.
 - **R1-D** [note] A rule naming a config game whose YAML is later deleted inherits F17's orphan problem. Extend F17 to cover rules.
+
+### R2 — 2026-12-11
+Verdict: pass
+Reviewed: acd46c4..c37d14f
+Checks run:
+- `uv run pytest -q tests/test_ui.py -k "(folder_mapping or folder_preview or without_a_game) and dark"` → 6 passed (reviewer, c37d14f).
+- Diff review of d1df03d. The change line now sits in the action row with the shared muted role, right-aligned, wrapping and ignoring its width hint so the buttons keep their place. The count list labels the no-game group **No game** and sorts it last. The spec §11.2 wording follows.
+- `.scratch/2026-12-11-009/edit-mapping-change-dark.png` inspected at 550 px: "1 clip will change game." sits just left of Save, and the footer fits.
+Earlier findings:
+- R1-A [should] fixed (d1df03d), verified by the screenshot and the tests above.
+- R1-B [note] fixed as F20 (d1df03d). The explanation's "stay unclassified" wording remains, which is acceptable.
+- R1-C, R1-D [note] tracked as F19 and F17.
+Findings: none.
+Owner accepted on 2026-12-11 ("accept, fix R1-A F20 first").
