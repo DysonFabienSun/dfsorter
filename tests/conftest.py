@@ -21,6 +21,11 @@ def pytest_configure(config):
             os.environ.pop("QT_QPA_PLATFORM")
     else:
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        if os.name == "nt" and _offscreen():
+            # Offscreen Qt does not discover the Windows font directory on its own.
+            fonts = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+            if fonts.is_dir():
+                os.environ.setdefault("QT_QPA_FONTDIR", str(fonts))
 
 
 def _offscreen():

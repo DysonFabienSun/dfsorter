@@ -322,7 +322,7 @@ def stylesheet():
         QSpinBox[playbackOffset="true"] { min-height: 15px; padding: 0px 2px; margin-top: 1px; margin-bottom: 3px; }
         QSpinBox[playbackOffset="true"]:focus { padding: 1px 1px; }
         QComboBox { padding: 4px 28px 4px 8px; }
-        QComboBox#browseShareMode { padding-right: 20px; }
+        QComboBox#browseShareMode { padding-right: 18px; }
         QComboBox::drop-down {
             subcontrol-origin: padding; subcontrol-position: top right;
             width: 24px; border: none; background: transparent;
@@ -344,7 +344,7 @@ def stylesheet():
         QLineEdit[configRowSearch="true"] { padding-top: 3px; padding-bottom: 5px; }
         QLineEdit[configRowSearch="true"]:focus { padding-top: 2px; padding-bottom: 4px; }
         QComboBox:focus { padding: 3px 27px 3px 7px; }
-        QComboBox#browseShareMode:focus { padding-right: 19px; }
+        QComboBox#browseShareMode:focus { padding-right: 17px; }
         QLineEdit#command[validationState="valid"] { background: %(component_command_valid)s; }
         QLineEdit#command[mainlineOnly="true"] { background: %(component_command_mainline)s; }
         QLineEdit#command[validationState="incomplete"] { border-bottom: 2px solid %(status_warning)s; }

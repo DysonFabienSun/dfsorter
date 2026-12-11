@@ -70,8 +70,8 @@ Verified at Base `22f1935`.
   - `GameFile.save` with a monkeypatched `os.replace` failing twice → the save succeeds;
   - the export publish path with `FileExistsError` → next suffix and no sleep.
   — check: `uv run pytest -q tests/test_file_ops.py` → all pass.
-- [ ] S3 Group B: update the ten stale tests to current behaviour. Long-code: expect `0 fields`. Freeform: use the current `-- mainline -- description` syntax per spec §13.3. Legacy path-case: delete only the two stale trailing lines. Settings tabs: `['General', 'Appearance', 'Video']`. Browse mock: match the current call signature. Clip-card title: locate the widget the current UI uses. — check: those IDs → all pass.
-- [ ] S4 Group C: apply Q2 to each of the 17 tests (delete, keep and update to the rule, or fix the UI), recording the justification per test — check: the kept group C IDs → all pass. Deleted ones no longer collect (`uv run pytest --collect-only -q` shows them absent).
+- [x] S3 Group B: update the ten stale tests to current behaviour. Long-code: expect `0 fields`. Freeform: use the current `-- mainline -- description` syntax per spec §13.3. Legacy path-case: delete only the two stale trailing lines. Settings tabs: `['General', 'Appearance', 'Video']`. Browse mock: match the current call signature. Clip-card title: locate the widget the current UI uses. — check: those IDs → all pass.
+- [x] S4 Group C: apply Q2 to each of the 17 tests (delete, keep and update to the rule, or fix the UI), recording the justification per test — check: the kept group C IDs → all pass. Deleted ones no longer collect (`uv run pytest --collect-only -q` shows them absent).
 - [ ] S5 Group D: diagnose and resolve each of the 7 per Q3, including the run-order isolation. Record the diagnosis per test — check: those IDs → pass or strict-xfail with an `F` reference; `test_nvidia_hdr_override_settings_persist_refresh_and_explain` passes both alone and when run right after `tests/test_ui.py -k "playback_preferences or browse_form"` (or whichever predecessor S5 identifies as leaking state; name it).
 - [ ] S6 Group E: mark the font test `desktop` — check: offscreen it is reported as skipped; `uv run pytest --desktop -m desktop -q tests/test_ui.py::test_checklist_symbols_use_font_with_glyph_coverage` → 1 passed (if a native window can't open in the executor's environment, record that instead).
 - [ ] S7 Bookkeeping in `plans/README.md`: mark F16 → P8. Note in F2, F8 and F9 how each was resolved (deleted pin, fixed, or new F). Add any new F items from Q3.
@@ -95,5 +95,29 @@ Baseline: `02b236e`, 2026-12-11, clean working tree. Collection: 1,054. The 38-I
 
 - S1: `fbdec9d`, two named cases passed.
 - S2: `3e440f1`, `uv run pytest -q tests/test_file_ops.py` → 4 passed. The failure cleanup check exercises GameFile, which owns its temporary file.
+
+- S3: `4635728`, all nine named cases passed in the initial run and two focused reruns. The current UI uses the shared clip list for all five pages. Refreshing references followed by refreshing the list populates the current Home page before the typography assertions. Settings General also includes Updates (§9.2).
+- S4: the 14 Dark/default cases passed across the initial run and the export-dialog rerun. Five explicit Light IDs await the acceptance run.
+  - `test_export_dialog_live_filename_examples_and_compact_fields[dark]`: UI fixed. Guide §6 requires filename fields to wrap without clipping. The two wrapping widgets now propagate their height-for-width size policy.
+  - `test_export_dialog_live_filename_examples_and_compact_fields[light]`: same UI fix and §6 rule.
+  - `test_export_label_setting_and_shared_pane_width`: kept. Guide §§3 and 6 require retaining the shared width when navigating or opening the dates drawer. Correct Windows font metrics restored this result.
+  - `test_export_sidebar_preserves_editing_minimum_width`: kept. Guide §6 requires Export's minimum width to fit Editing's. Correct Windows font metrics restored this result.
+  - `test_browse_form_alignment_and_title_style`: UI fixed. Guide §6 and spec §10.1 require aligned controls and retain the 140 px selector. Two pixels of existing right padding now go to the label in normal and focused states.
+  - `test_config_heading_matches_workspace_sections_in_dark_mode`: kept. Guide §6 requires alignment to Home/Session workspace headings. The apparent horizontal shift came from font fallback changing the splitter widths.
+  - `test_config_sidebar_uses_continuous_surfaces[dark]`: updated. Guide §3 puts the first row flush against the continuous sidebar and permits an accent at its left edge. Geometry now checks the flush top and sides while the background samples remain.
+  - `test_config_sidebar_uses_continuous_surfaces[light]`: same test update and §3 rule.
+  - `test_editing_header_uses_compact_left_inset`: updated. Guide §3 requires 14 px and equal visible top/left insets. Measure the painted title's top and vertical alignment instead of the old 12 px widget offsets.
+  - `test_editing_session_counts_and_list_height`: updated. Guide §3 requires the 14 px Editing header and 8 px progress inset. Measure the footer contents edge directly.
+  - `test_facelift_heading_icons_share_title_centerline[dark]`: kept. Guide §2 requires the painted heading center to align with the icon. Correct Windows font metrics restore this result.
+  - `test_facelift_heading_icons_share_title_centerline[light]`: same test and §2 rule.
+  - `test_library_hover_covers_owned_separator[dark]`: updated setup. Guide §3 requires hover paint at both boundaries and suppression of the next separator. Populate the current Home list before sending pointer events to its rows.
+  - `test_library_hover_covers_owned_separator[light]`: same setup and §3 rule.
+  - `test_library_selection_reaches_both_row_boundaries[dark]`: updated. Guide §3 requires full selection boundaries and permits rows to grow with font metrics. Keep row minimums and the Export extra-line relation, and use the current Editing inset and Export entry.
+  - `test_library_selection_reaches_both_row_boundaries[light]`: same test update and §3 rules.
+  - `test_session_overview_scrolls_above_pinned_setup`: kept. Guide §4 requires the overview to occupy the available column and scroll above a pinned setup area. Correct Windows font metrics let the overview fit the viewport.
+  - `test_session_pane_top_rows_preserve_heading_and_toolbar_insets`: kept. Guide §4 requires the Home and Session headings to align and the Session heading to sit 4 px above search. Correct Windows font metrics restored this result.
+  - `test_history_controls_availability`: updated. Guide §§2–3 require theme-consistent normal and disabled utility styles. Apply Dark explicitly before measuring icon tints.
+- Q8 shared helper: `tests/conftest.py::pytest_configure` now supplies the installed Windows font directory when the Windows offscreen test process has no `QT_QPA_FONTDIR` override. This runs for all pytest modules, and only Windows offscreen Qt consumers use the font setting. Native desktop and other platforms bypass the change. The layout probe measured 182 px for Browse's label without a resolved font and 87 px with Segoe UI. It also reproduced false width failures in the shared splitter and Session overview.
+Evidence: `.scratch/2026-12-11-008/layout_probe.py`, `.scratch/2026-12-11-008/with-windows-fonts.txt`, `.scratch/2026-12-11-008/export_layout_probe.py`, and `.scratch/2026-12-11-008/export-fields-dark-narrow.png`.
 
 ## Review

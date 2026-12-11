@@ -127,7 +127,9 @@ class ProjectExportDialog(QDialog):
         role(self.inclusion_heading, "formHeading")
         inclusion.addWidget(self.inclusion_heading)
         self.fields = QWidget()
-        self.fields.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        fields_policy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        fields_policy.setHeightForWidth(True)
+        self.fields.setSizePolicy(fields_policy)
         self.field_layout = QVBoxLayout(self.fields)
         self.field_layout.setContentsMargins(0, 0, 0, 0)
         self.field_layout.setSpacing(8)
@@ -272,6 +274,7 @@ class ProjectExportDialog(QDialog):
 
         self.prefix.toggled.connect(toggle_prefix)
         field_row = QWidget()
+        field_row.setSizePolicy(self.fields.sizePolicy())
         flow = FlowLayout(field_row)
         self.field_layout.addWidget(field_row)
         for field in game.display_order:
