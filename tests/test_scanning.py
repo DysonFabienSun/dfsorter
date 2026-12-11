@@ -7,8 +7,74 @@ from pathlib import Path
 import pytest
 
 from dfsorter.catalogue import Catalogue, normalized
+from dfsorter.config import Registry
 from dfsorter.media import inspect_media
 from dfsorter.scanning import ScanCoordinator
+
+
+@pytest.mark.parametrize("kind", ["nvidia", "manual"])
+def test_scan_learns_only_from_nvidia(catalogue, registry, tmp_path, monkeypatch, kind):
+    monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
+    monkeypatch.setattr("dfsorter.scanning.nvidia.tracker_index", lambda root: {})
+    root = tmp_path / "captures"
+    label = "ACE COMBAT 8  WINGS OF THEVE"
+    for source in [root / label / "nested" / "x.mp4", root / "Valorant" / "y.mp4",
+                   root / "root.mp4"]:
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.touch()
+    folder_id = catalogue.add_folder(root)
+    with catalogue.connection() as database:
+        database.execute("UPDATE folders SET kind=? WHERE folder_id=?", (kind, folder_id))
+    _, _, metrics = ScanCoordinator(catalogue, registry).run(catalogue.folders())
+    assigned = {Path(clip["source_path"]).name: clip["game"] for clip in catalogue.clips()}
+    assert assigned["y.mp4"] == "VALORANT"
+    assert assigned["root.mp4"] is None
+    if kind == "manual":
+        assert assigned["x.mp4"] is None
+        assert catalogue.games() == []
+        assert not metrics["learned_games"]
+    else:
+        name = "ACE COMBAT 8 WINGS OF THEVE"
+        assert assigned["x.mp4"] == name
+        game, = catalogue.games()
+        assert (game["name"], game["code"], game["game_id"], game["aliases"]) == (
+            name, "AC8WOT", "ace_combat_8_wings_of_theve", [label],
+        )
+        assert metrics["learned_games"]
+        runtime = Registry(registry.directory, learned=catalogue.games())
+        assert not ScanCoordinator(catalogue, runtime).run(catalogue.folders())[2]["learned_games"]
+
+
+def test_scan_learns_nvidia_display_name_and_keeps_folder_alias(catalogue, registry, tmp_path, monkeypatch):
+    monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
+    monkeypatch.setattr("dfsorter.scanning.nvidia.tracker_index",
+                        lambda root: {"recorder label": ("nvidia_slug", "42")})
+    monkeypatch.setattr("dfsorter.scanning.nvidia.display_names", lambda: {"42": "Displayed Game"})
+    root = tmp_path / "captures"
+    directory = root / "Recorder label"
+    directory.mkdir(parents=True)
+    (directory / "x.mp4").touch()
+    folder_id = catalogue.add_folder(root)
+    with catalogue.connection() as database:
+        database.execute("UPDATE folders SET kind='nvidia' WHERE folder_id=?", (folder_id,))
+    ScanCoordinator(catalogue, registry).run(catalogue.folders())
+    game, = catalogue.games()
+    assert (game["name"], game["game_id"], game["aliases"], game["nvidia_cms_id"]) == (
+        "Displayed Game", "nvidia_slug", ["Recorder label"], "42",
+    )
+    assert catalogue.clips()[0]["game"] == "Displayed Game"
+
+
+def test_cancelled_ingest_rolls_back_learning(catalogue, tmp_path):
+    folder_id = catalogue.add_folder(tmp_path)
+    checks = iter([False, True])
+    found = [{"path": str(tmp_path / "clip.mp4"), "game": "Example", "learned_label": "Example"}]
+    with pytest.raises(InterruptedError):
+        catalogue.ingest(
+            folder_id, found, lambda: next(checks),
+            game_candidates={"Example": {"game_id": "example", "name": "Example"}},
+        )
+    assert catalogue.games() == catalogue.clips() == []
 
 
 @pytest.mark.parametrize("transfer,expected", [("smpte2084", 1), ("arib-std-b67", 1), ("bt709", 0), (None, 0)])

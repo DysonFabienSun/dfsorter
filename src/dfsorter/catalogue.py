@@ -454,31 +454,39 @@ class Catalogue:
                 "UPDATE folders SET enabled=? WHERE folder_id=?", (int(enabled), folder_id)
             )
 
-    def ingest(self, folder_id, discovered, cancelled=lambda: False):
+    def ingest(self, folder_id, discovered, cancelled=lambda: False, *, game_candidates=None,
+               taken_codes=()):
         removed = []
         discovered_paths = set()
+        learned = {}
         with self.connection() as database:
             database.execute("BEGIN IMMEDIATE")
+            for label, candidate in (game_candidates or {}).items():
+                if cancelled():
+                    raise InterruptedError("Scan cancelled")
+                game = self.learn_game(**candidate, taken=taken_codes, database=database)
+                learned[label] = game["name"]
             for item in discovered:
                 if cancelled():
                     raise InterruptedError("Scan cancelled")
                 path = normalized(item["path"])
+                game = learned.get(item.get("learned_label"), item["game"])
                 discovered_paths.add(os.path.normcase(path))
                 database.execute(
                     """INSERT OR IGNORE INTO clips
                     (clip_id,source_path,game,catalogue_modified_at) VALUES (?,?,?,?)""",
-                    (uuid4().hex, path, item["game"], now()),
+                    (uuid4().hex, path, game, now()),
                 )
                 clip_id = database.execute(
                     "SELECT clip_id FROM clips WHERE source_path=?"
                     + (" COLLATE NOCASE" if os.name == "nt" else ""),
                     (path,),
                 ).fetchone()[0]
-                if item["game"] is not None:
+                if game is not None:
                     database.execute(
                         "UPDATE clips SET game=?,catalogue_modified_at=? "
                         "WHERE clip_id=? AND game IS NULL",
-                        (item["game"], now(), clip_id),
+                        (game, now(), clip_id),
                     )
                 database.execute("INSERT OR IGNORE INTO sources VALUES (?,?)", (folder_id, clip_id))
             if cancelled():
@@ -509,6 +517,9 @@ class Catalogue:
                 self._purge_clips(database, [clip_id for clip_id, _game in removed])
             if cancelled():
                 raise InterruptedError("Scan cancelled")
+        if learned:
+            for item in discovered:
+                item["game"] = learned.get(item.get("learned_label"), item["game"])
         if removed:
             self._invalidate_removed_clips(clip_id for clip_id, _game in removed)
             self.undo_stack.clear()

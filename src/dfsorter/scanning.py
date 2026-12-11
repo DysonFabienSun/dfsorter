@@ -4,8 +4,10 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
+from . import nvidia
 from .app_paths import tool
 from .catalogue import normalized
+from .game_identity import normalize_label, slug
 from .media import discover_paths, inspect_media
 
 
@@ -89,6 +91,7 @@ class ScanCoordinator:
             self.cancelled,
             self.report,
             assignment_mode=folder.get("assignment_mode"),
+            kind=folder.get("kind", "manual"),
         )
         for item in found:
             item["path"] = normalized(item["path"])
@@ -139,9 +142,38 @@ class ScanCoordinator:
             raise InterruptedError("Scan cancelled")
         return found
 
+    def game_candidates(self, root, found):
+        labels = dict.fromkeys(item["learned_label"] for item in found if "learned_label" in item)
+        if not labels:
+            return {}
+        profiles = nvidia.tracker_index(root)
+        names = nvidia.display_names() if profiles else {}
+        config_ids = {
+            game.game_id: game for game in self.registry.games.values() if game.source == "config"
+        }
+        candidates, configured = {}, {}
+        for label in labels:
+            name = normalize_label(label) or label
+            short_name, cms_id = profiles.get(name.casefold(), (None, None))
+            game_id = short_name or slug(label)
+            name = names.get(cms_id, name)
+            match = config_ids.get(game_id) or self.registry.game(name)
+            if match and match.source == "config":
+                configured[label] = match.name
+            else:
+                candidates[label] = dict(
+                    game_id=game_id, name=name, aliases=(label,), nvidia_cms_id=cms_id,
+                )
+        for item in found:
+            label = item.get("learned_label")
+            if label in configured:
+                item["game"] = configured[label]
+        return candidates
+
     def run(self, folders):
         results, errors = [], []
         deleted = []
+        self.metrics["learned_games"] = False
         if not self.executable:
             errors.append("ffprobe unavailable; uncached media metadata cannot be inspected")
             self.metrics["warnings"] += 1
@@ -150,7 +182,12 @@ class ScanCoordinator:
                 found = self.folder(folder)
                 self.report("Updating catalogue", True)
                 started = time.perf_counter()
-                removed = self.catalogue.ingest(folder["folder_id"], found, self.cancelled)
+                candidates = self.game_candidates(folder["path"], found)
+                removed = self.catalogue.ingest(
+                    folder["folder_id"], found, self.cancelled, game_candidates=candidates,
+                    taken_codes={game.code for game in self.registry.games.values()},
+                )
+                self.metrics["learned_games"] |= bool(candidates)
                 deleted.extend((folder["folder_id"], game) for _clip_id, game in removed)
                 self.metrics["database"] += time.perf_counter() - started
                 self.metrics["updates"] += len(found)

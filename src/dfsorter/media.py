@@ -62,7 +62,7 @@ def inspect_media(path: Path, executable=None, cancelled=lambda: False, timeout=
 
 def discover_paths(
     root: Path, registry, forced_game=None, cancelled=lambda: False, progress=lambda text: None,
-    *, assignment_mode=None,
+    *, assignment_mode=None, kind="manual",
 ):
     assignment_mode, forced_game = validate_assignment(assignment_mode, forced_game, registry.games)
     root = root.resolve()
@@ -91,12 +91,17 @@ def discover_paths(
                 continue
             game = None
             parent = path.parent
-            while not game and parent.is_relative_to(root):
-                game = registry.resolve(parent.name)
-                if parent == root:
-                    break
-                parent = parent.parent
-            found.append({"path": str(path), "game": assigned_game(game, assignment_mode, forced_game)})
+            if kind != "nvidia" or parent != root:
+                while not game and parent.is_relative_to(root):
+                    game = registry.resolve(parent.name)
+                    if parent == root:
+                        break
+                    parent = parent.parent
+            item = {"path": str(path), "game": assigned_game(game, assignment_mode, forced_game)}
+            if kind == "nvidia" and assignment_mode == "automatic" and game is None and path.parent != root:
+                item["learned_label"] = path.relative_to(root).parts[0]
+                item["game"] = item["learned_label"]
+            found.append(item)
     return found
 
 

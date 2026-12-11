@@ -375,6 +375,10 @@ class FolderController:
             window.deleted_clip_counts.update(metrics["deleted"])
             window.catalogue.hidden_deleted_ids()
             window.remember_media(found)
+            if metrics["learned_games"]:
+                window.load_game_registry()
+                if not window.config_editor.dirty:
+                    window.config_editor.files_loaded = False
             window.refresh_references()
             window.request_folder_sizes(force=True)
             window.refresh_library()
