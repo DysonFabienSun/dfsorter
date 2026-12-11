@@ -1,6 +1,6 @@
 # P11 — Restore orphaned games, "No game" Home counts, aligned game identity panels
 
-Status: in progress
+Status: review
 Base: 49dc47a
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -93,21 +93,22 @@ Verified at 49dc47a.
   - the `name` input's x-position relative to the pane is equal (±1 px);
   - the tab bar's y-position is equal (±1 px).
   Capture both panes to `.scratch/2026-12-12-011-games-cleanup/identity-{learned,fields}-dark.png`.
-- [ ] S5 F19: in `specs/ui-layout-guide.md`'s "Add / Manage capture folder dialog", describe:
+- [x] S5 F19: in `specs/ui-layout-guide.md`'s "Add / Manage capture folder dialog", describe:
   - the mapping table: placement, row content, the game selector items as in spec §11.2, and the New game sub-dialog;
   - the live Edit composition and the "n clips will change game." line beside Save;
   - **No game** listed last.
 
   Replace "Unclassified count" with the current No game wording. Keep the layout guide to layout and visual rules, and point to spec §11.2 for behaviour. Update `plans/README.md` Ideas: F17, F19, F21 → P11, and F20 resolved. — check: diff review only.
 
+
 ## Acceptance checks
-- [ ] `uv run pytest -q tests/test_ui.py -k "home_folder_hierarchy_and_summary"` → pass. Home details read `… No game: n` with No game last.
-- [ ] `uv run pytest -q tests/test_game_identity.py` → pass, including the S2 cases.
-- [ ] `uv run pytest -q tests/test_core.py -k "fold or orphan or merge_game or v11 or v12"` → pass.
-- [ ] `uv run pytest -q tests/test_config_editor.py -k "identity and dark"` → pass. The input x and tab y match between panes.
-- [ ] Games page, Dark, one learned game and one game with fields: `.scratch/2026-12-12-011-games-cleanup/identity-learned-dark.png` and `identity-fields-dark.png`. Inputs and tabs line up, and the description lines use the same secondary style (`specs/ui-layout-guide.md`, Config/Games page).
-- [ ] Real-data probe, read-only, on a copy of `data/dfsorter.db`: load the registry with the owner's current `configs/games` and record how many names restoration would create. 0 is expected if no orphan exists. Then confirm the live DB hash is unchanged.
-- [ ] `git grep -n '"Unknown"' src/dfsorter/folder_controller.py src/dfsorter/catalogue.py` → no matches.
+- [x] `uv run pytest -q tests/test_ui.py -k "home_folder_hierarchy_and_summary"` → pass. Home details read `… No game: n` with No game last.
+- [x] `uv run pytest -q tests/test_game_identity.py` → pass, including the S2 cases.
+- [x] `uv run pytest -q tests/test_core.py -k "fold or orphan or merge_game or v11 or v12"` → pass.
+- [x] `uv run pytest -q tests/test_config_editor.py -k "identity and dark"` → pass. The input x and tab y match between panes.
+- [x] Games page, Dark, one learned game and one game with fields: `.scratch/2026-12-12-011-games-cleanup/identity-learned-dark.png` and `identity-fields-dark.png`. Inputs and tabs line up, and the description lines use the same secondary style (`specs/ui-layout-guide.md`, Config/Games page).
+- [x] Real-data probe, read-only, on a copy of `data/dfsorter.db`: load the registry with the owner's current `configs/games` and record how many names restoration would create. 0 is expected if no orphan exists. Then confirm the live DB hash is unchanged.
+- [x] `git grep -n '"Unknown"' src/dfsorter/folder_controller.py src/dfsorter/catalogue.py` → no matches.
 
 ## Out of scope
 - Storing YAML codes in the catalogue (a v13 schema change) to restore the exact original code.
@@ -127,5 +128,24 @@ Baseline: `4b5eb1d`, 2026-12-12. Worktree clean; only plan documents changed sin
 - S4 pre-change check: the new Dark regression failed on a 21 px name-input offset (learned 108 px, fields 129 px).
 
 - S4: 55d5260. Dark identity alignment: 1 passed, 83 deselected. Both panes at input x=129 px and tab y=22 px with matching secondary description typography.
+
+- S5: `b058190`. Reviewed the guide against the dialog and main spec §11.2. `git diff --check` passed.
+
+Acceptance at `b058190`:
+
+- `uv run pytest -q tests/test_ui.py -k "home_folder_hierarchy_and_summary"` → 1 passed, 392 deselected in Dark.
+- `uv run pytest -q tests/test_game_identity.py` → 21 passed.
+- `uv run pytest -q tests/test_core.py -k "fold or orphan or merge_game or v11 or v12"` → 15 passed, 123 deselected.
+- `uv run pytest -q -s -p identity_evidence tests/test_config_editor.py -k "identity and dark"` with the scratch folder on `PYTHONPATH` → 1 passed, 83 deselected. Both panes measured x=129 px and y=22 px relative to the pane. Both descriptions used the secondary role and 12 px Segoe UI.
+- Read-only probe with current `configs/games`: `uv run python .scratch/2026-12-12-011-games-cleanup/probe_registry.py .scratch/2026-12-12-011-games-cleanup/dfsorter-probe.db` → schema v12, 12 registry games, 0 YAML file errors, 0 names to restore. The probe opened the scratch database read-only and ran registry loading on an in-memory clone. Both live and scratch SHA-256 stayed `02DCEFDEE5F173BB98F0FC05223834E5E552ED1722EC951FF0F5B1C8546E7177`.
+- `git grep -n '"Unknown"' -- src/dfsorter/folder_controller.py src/dfsorter/catalogue.py` → no matches.
+
+Evidence: `.scratch/2026-12-12-011-games-cleanup/identity-learned-dark.png`, `.scratch/2026-12-12-011-games-cleanup/identity-fields-dark.png`, and `.scratch/2026-12-12-011-games-cleanup/probe-registry.txt`.
+
+Follow-ups: None.
+
+Blocked: None.
+
+Summary: Home folder counts place No game last. Registry loading restores unresolved catalogue names as learned games, preserves folded aliases and NVIDIA identity, and defers restoration when game YAML is invalid. Both identity panes align in Dark. The layout guide now covers the mapping table and live Edit composition.
 
 ## Review
