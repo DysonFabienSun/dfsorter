@@ -23,7 +23,8 @@ def test_slug(label, expected):
     ("Call of Duty Modern Warfare 4", "CODMW4"),
     ("Cyberpunk 2077", "C2077"),
     ("Valorant", "VAL"),
-    ("ACE COMBAT 8  WINGS OF THEVE", "AC8WOT"),
+    ("ACE COMBAT 8: WINGS OF THEVE", "AC8"),
+    ("007 First Light", "007FL"),
     ("明日方舟 终末地", "GM"),
     ("--", "GM"),
 ])
@@ -32,6 +33,7 @@ def test_generate_code(label, expected):
 
 
 def test_code_collisions():
+    assert generate_code("ACE COMBAT 8: WINGS OF THEVE", {"AC8"}) == "AC2"
     assert generate_code("Valorant", {"VAL"}) == "VA2"
     taken = {"CODMW4", *(f"CODMW{index}" for index in range(2, 10))}
     assert generate_code("Call of Duty Modern Warfare 4", taken) == "CODM10"

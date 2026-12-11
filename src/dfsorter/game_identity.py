@@ -34,7 +34,13 @@ def generate_code(name: str, taken) -> str:
     if len(words) == 1:
         abbreviation = words[0][:3]
     else:
-        abbreviation = "".join(word if word.isdigit() else word[0] for word in words)
+        parts = []
+        for index, word in enumerate(words):
+            numeric = word.isdigit()
+            parts.append(word if numeric else word[0])
+            if index and numeric:
+                break
+        abbreviation = "".join(parts)
     code = "".join(character.upper() for character in abbreviation if character.isascii())[:6]
     if len(code) < 2:
         code = "GM"
