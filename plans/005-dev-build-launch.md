@@ -1,7 +1,7 @@
 # P5 — Live DFSorter from a tagged local build, source run as DFSorter Dev
 <!-- File plans/005-dev-build-launch.md; ID P5. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: b78c755
 Created: 2026-12-11 · Approved: 2026-12-11 · Revised after S4: 2026-12-11 (re-approved 2026-12-11)
 
