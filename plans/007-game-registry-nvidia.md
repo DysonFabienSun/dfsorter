@@ -137,3 +137,25 @@ Blocked: None. Q21, Q22 and the Q13 clarification resolved the questions raised 
 Summary: P7 adds catalogue v11 with learned identities and YAML-backed overlays, NVIDIA discovery and conversion on Home, and the Games page with identity editing, merging and promotion to game fields. The copied real catalogue retained its folder and clip identities and learned the previously unclassified ACE COMBAT 8 game. All feature checks passed, and the Config editor check met Q22 without changes to its existing tests.
 
 ## Review
+
+### R1 — 2026-12-11
+Verdict: pass
+Reviewed: 26d8fee..c1d1f86
+Checks run:
+- `uv run pytest tests/test_game_identity.py tests/test_nvidia.py -q` → 21 passed. Run by the reviewer at c1d1f86, because the diff touches tests.
+- `uv run pytest tests/test_core.py tests/test_scanning.py tests/test_folder_assignment.py -q -k "games or learn or nvidia or v11 or merge or rename"` → 16 passed, 153 deselected (reviewer, c1d1f86).
+- `uv run pytest tests/test_ui.py -q -k "(nvidia or games_page) and dark"` → 9 passed, 377 deselected (reviewer, c1d1f86).
+- `uv run pytest tests/test_config_report.py tests/test_config_editor.py -q -k "not light"` → 82 passed, 3 failed, 1 deselected (reviewer, c1d1f86; 08ba296 changed `ui.load_game_registry` after the executor's run). The 3 failures are the baseline `test_long_game_code_survives_creation_editing_and_reload[END|ENDF|ABC123]`, so Q22 is met. No new failures.
+- Reviewer probe `.scratch/2026-12-11-007-review/probe_rename_merge.py` (temp catalogue, temp NVIDIA tree, real configs read-only). It learns 3 games, renames one, merges one, and rescans after each change. Neither rescan re-learned a renamed or merged game, and clip games followed the rewrites (`Ace Combat 8`, `Palworld`).
+- Real-data probe on a copied catalogue: accepted from Execution notes at 6b361b8 (`.scratch/2026-12-11-007/real-probe.txt`). The folder ID was preserved, ACE COMBAT 8 was the only learned row, the five configured clip counts were unchanged, and the live DB hash was unchanged.
+- Validation report byte-identity (SHA-256 `6EA5DDA4…`): accepted from Execution notes at ce7cd54. `git diff 26d8fee..HEAD -- configs` is empty.
+- Edits to existing tests were reviewed in the diff. They are limited to the v11 `user_version` assertions, the Q19 guidance string, and an autouse fixture that stubs NVIDIA detection. None weakens a test.
+- UI: the executor's Dark captures `home-detect-dark.png`, `games-page-learned-dark.png` and `games-merge-dark.png` were inspected against `specs/ui-layout-guide.md`. The app was not relaunched.
+Findings:
+- **R1-A** [should] `folder_controller.py` `build_nvidia_detection`: the Home detection row has no surface or border. In `home-detect-dark.png` it reads as loose text between the toolbar and the folder list, which use a secondary content surface. Expected: the row reads as one unit, either with the list's secondary surface or as a notice strip. This is the owner's call.
+- **R1-B** [note] `config_editor.py` grew from 1,958 to 2,118 lines with the learned-row, promotion and identity-validation plumbing. The pane itself is correctly separate. Add this to F6.
+- **R1-C** [note] Edge case: a learned game folded into a YAML config (Q15) whose YAML is later deleted leaves its clips under the config name with no registry game. The next NVIDIA scan re-learns the folder label without reattaching those clips. The overlay is kept, so a later plan could restore it.
+- **R1-D** [note] Pre-existing at Base: `test_legacy_path_case_migration` fails (ingestion removes the missing empty clip). This comes from Execution notes and is not caused by P7.
+- **R1-E** [note] Patterns: suggest a DFDesign `standards/patterns.md` row, "Find NVIDIA App recordings and game labels offline", pointing to dfsorter `src/dfsorter/nvidia.py` and the GP note `2026-12-11 ShadowPlay Folder Naming` (GallerySettings root, UGCTracker labels, shortName slug).
+- No Proposed AGENTS.md rules were recorded.
+- Index: R1-B is added to F6; R1-C → F17; R1-D plus the Q22 baseline failures → F16; R1-E → F18.

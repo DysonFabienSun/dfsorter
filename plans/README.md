@@ -10,7 +10,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P4 | [Render toolbar icons on demand](004-lazy-icon-rendering.md) | done | 2026-12-11 | R2 pass, owner accepted; 768 → 20 startup renders, construction 0.357 → 0.235 s, pixel-identical |
 | P5 | [Live DFSorter from a tagged local build, source run as DFSorter Dev](005-dev-build-launch.md) | done | 2026-12-11 | R1 pass, owner accepted; first live build follows the next approved tag |
 | P6 | [Clear start-up errors for a broken live build](006-live-build-marker-errors.md) | done | 2026-12-11 | R1 pass; accepted under the owner's approved order (fix F11, then tag v1.3.1, then ask to build) |
-| P7 | [Game registry and NVIDIA recording discovery](007-game-registry-nvidia.md) | review | 2026-12-11 | Catalogue v11, NVIDIA discovery and migration, and the Games page verified; Config check met Q22 |
+| P7 | [Game registry and NVIDIA recording discovery](007-game-registry-nvidia.md) | review | 2026-12-11 | R1 pass; R1-A (Home detection row surface) awaits the owner; notes → F6, F16–F18 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -19,7 +19,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F3 Add a "split a god-window" row to DFDesign `standards/patterns.md` (P1 R1-G).
 - F4 Profile the offscreen suite once (`--durations=25`). Mark the slowest tests `desktop` or shorten their waits, where that keeps coverage.
 - F5 Config Fields detail pane at narrow widths: hints clip and the matching-help button scrolls off-screen at 1000×700 (P2 R1-A).
-- F6 Split `config_editor.py` (1,953 lines): move `Rows`/`ConfigTable` and the YAML menu into their own modules (P2 R1-B).
+- F6 Split `config_editor.py` (1,953 lines; 2,118 after P7, R1-B): move `Rows`/`ConfigTable`, the YAML menu and the learned-row/promotion plumbing into their own modules (P2 R1-B).
 - F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
 - F8 Dark heading icon centerline is 3.5 px off against the 2 px limit in `test_facelift_heading_icons_share_title_centerline[dark]` (pre-existing; P4 R1-B).
 - F9 Make `test_history_controls_availability` independent of test order (stale Dark icon tint in combined runs; P4 R1-B).
@@ -29,4 +29,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F13 DFSorter Lite edition after P7: same codebase with an edition flag and a separate CI ZIP (owner: Q2a). Home + Browse only, with a plain free-text title plus game code stored in the catalogue (Q1a). Keeps Pending/Keep/Reject triage and delete rejected (Q3). Wrap strings from the start for zh-CN.
 - F14 Auto-discover other recorders (Medal, Xbox Game Bar, AMD), starting with research into where each stores its capture path (P7 Q5a out of scope).
 - F15 P8 candidate: per-folder subfolder → game mapping in the capture-folder dialog for manual folders (existing game / new game / no game), saved per folder. Includes a test pass of the non-NVIDIA paths (P7 Q20a). Probe at Base: MEDAL 42/96 clips without a game.
+- F16 Fix pre-existing test failures: three `test_long_game_code_survives_creation_editing_and_reload` cases expect one draft field and get none; intermittent Windows access denied during atomic YAML replacement; `test_legacy_path_case_migration` (P7 Q22, R1-D).
+- F17 Reattach clips when a YAML config that absorbed a learned game is deleted. The overlay survives, but its clips lose their registry game and the next NVIDIA scan re-learns the label separately (P7 R1-C).
+- F18 Add a DFDesign `standards/patterns.md` row, "Find NVIDIA App recordings and game labels offline": dfsorter `src/dfsorter/nvidia.py` plus GP `2026-12-11 ShadowPlay Folder Naming` (P7 R1-E).
 - F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
