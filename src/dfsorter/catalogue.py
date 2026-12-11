@@ -279,14 +279,12 @@ class Catalogue:
 
     @staticmethod
     def _rewrite_game(database, source, target):
-        for label in [source["name"], *source["aliases"]]:
-            if label == target:
-                continue
+        if source["name"] != target:
             database.execute(
                 "UPDATE clips SET game=?,catalogue_modified_at=? WHERE game=?",
-                (target, now(), label),
+                (target, now(), source["name"]),
             )
-            database.execute("UPDATE folders SET forced_game=? WHERE forced_game=?", (target, label))
+            database.execute("UPDATE folders SET forced_game=? WHERE forced_game=?", (target, source["name"]))
 
     def fold_into_config(self, learned_id, config_name, *, database=None):
         if database is None:

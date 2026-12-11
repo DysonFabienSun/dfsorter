@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QSizePolicy,
     QSplitter,
+    QStackedWidget,
     QStyle,
     QStyledItemDelegate,
     QTableWidget,
@@ -42,13 +43,18 @@ from .app_paths import agent_guide_path
 from .config import GAME_CODE_MAX_LENGTH, GAME_CODE_PATTERN, GLOBAL_FIELDS, title
 from .config_store import GameFile, new_game_path, validate_candidate, yaml_parser
 from .field_presentation import FieldPresentation
+from .game_identity import normalize_label
+from .game_identity_pane import GAME_SOURCES, GameIdentityPane
 from .history import EditHistory
+from .output import safe_stem
 from .theme import COLORS, font, role, symbol_text, title_styles
 from .widgets import heading, set_icon, success_check_icon, tool
 
 GAME_SUMMARY_ROLE = Qt.ItemDataRole.UserRole + 1
 GAME_SIZE_ROLE = Qt.ItemDataRole.UserRole + 2
 GAME_ADDITIONS_ROLE = Qt.ItemDataRole.UserRole + 3
+GAME_SOURCE_ROLE = Qt.ItemDataRole.UserRole + 4
+GAME_IDENTITY_ROLE = Qt.ItemDataRole.UserRole + 5
 MATCHING_HELP_TITLE = "How matching works"
 AGENT_PROMPT_COPIED = "Agent prompt copied."
 EXTERNAL_CHANGE_NOTICE = (
@@ -177,9 +183,11 @@ class AddFieldDialog(QDialog):
 
 
 class NewGameDialog(QDialog):
-    def __init__(self, directory, parent=None):
+    def __init__(self, directory, parent=None, *, identity=None, validate_identity=None):
         super().__init__(parent)
         self.directory = directory
+        self.identity = identity
+        self.validate_identity = validate_identity
         self.setWindowTitle("New game")
         self.setMinimumWidth(440)
         layout = QVBoxLayout(self)
@@ -188,11 +196,15 @@ class NewGameDialog(QDialog):
         form = QFormLayout()
         self.name = QLineEdit()
         self.code = QLineEdit()
+        if identity:
+            self.name.setText(identity["name"])
+            self.code.setText(identity["code"])
         form.addRow("Canonical game name", self.name)
         form.addRow("Display code", self.code)
         layout.addLayout(form)
         requirements = QLabel(
-            "Name: unique official name, suitable for a filename.\n"
+            ("Name: unique official name.\n" if identity else
+             "Name: unique official name, suitable for a filename.\n") +
             "Code: unique, 2–6 uppercase letters or digits (e.g. VAL, BF6)."
         )
         requirements.setWordWrap(True)
@@ -214,12 +226,31 @@ class NewGameDialog(QDialog):
         self.code.textChanged.connect(self.validate)
         self.validate()
 
+    def candidate(self):
+        name, code = self.name.text(), self.code.text()
+        if self.identity:
+            name = normalize_label(name)
+            stem = safe_stem(name)
+            paths = {path.stem.casefold() for path in self.directory.glob("*.yaml")}
+            basename = stem
+            suffix = 2
+            while basename.casefold() in paths:
+                basename = f"{stem} {suffix}"
+                suffix += 1
+            path = new_game_path(self.directory, basename)
+        else:
+            path = new_game_path(self.directory, name)
+        if not re.fullmatch(GAME_CODE_PATTERN, code):
+            raise ValueError("Display code requires 2–6 uppercase letters or digits.")
+        draft = initial_game_draft(name, code)
+        validate_candidate(self.directory, path.name, draft)
+        if self.validate_identity:
+            self.validate_identity(name, code, self.identity["game_id"] if self.identity else None)
+        return path, draft
+
     def validate(self):
         try:
-            path = new_game_path(self.directory, self.name.text())
-            if not re.fullmatch(GAME_CODE_PATTERN, self.code.text()):
-                raise ValueError("Display code requires 2–6 uppercase letters or digits.")
-            validate_candidate(self.directory, path.name, initial_game_draft(self.name.text(), self.code.text()))
+            self.candidate()
         except ValueError as error:
             self.error.setText(str(error) if self.name.text() or self.code.text() else "")
             self.create.setEnabled(False)
@@ -402,12 +433,21 @@ class GameListDelegate(QStyledItemDelegate):
         )
         painter.setFont(summary_font)
         painter.setPen(QColor(COLORS["text_secondary"]))
-        summary = f"{index.data(GAME_SUMMARY_ROLE)} · {index.data(GAME_SIZE_ROLE)}"
+        summary = " · ".join(filter(None, (index.data(GAME_SUMMARY_ROLE), index.data(GAME_SIZE_ROLE))))
+        source = index.data(GAME_SOURCE_ROLE) or ""
+        source_width = min(width, summary_metrics.horizontalAdvance(source))
+        summary_top = top + title_metrics.height() + 2
+        if source:
+            painter.drawText(
+                QRect(left + width - source_width, summary_top, source_width, summary_metrics.height()),
+                Qt.AlignmentFlag.AlignVCenter,
+                source,
+            )
+            width = max(0, width - source_width - 8)
         additions = index.data(GAME_ADDITIONS_ROLE) or ""
         additions_width = min(width, summary_metrics.horizontalAdvance(additions)) if additions else 0
         summary_width = max(0, width - additions_width - (4 if additions else 0))
         visible_summary = summary_metrics.elidedText(summary, Qt.TextElideMode.ElideRight, summary_width)
-        summary_top = top + title_metrics.height() + 2
         painter.drawText(
             QRect(left, summary_top, summary_width, summary_metrics.height()),
             Qt.AlignmentFlag.AlignVCenter,
@@ -711,6 +751,7 @@ class ConfigEditor(QWidget):
         self.revert_armed = False
         self.loading = False
         self.files_loaded = False
+        self.promoting_game_id = None
         self.sidebar_header = QWidget(window.left)
         self.sidebar_header.setObjectName("configSidebarHeader")
         header_layout = QVBoxLayout(self.sidebar_header)
@@ -719,11 +760,11 @@ class ConfigEditor(QWidget):
         heading_row = QHBoxLayout()
         heading_row.setContentsMargins(6, 0, 0, 0)
         heading_row.setSpacing(4)
-        self.games_heading = QLabel("Existing game configs")
+        self.games_heading = QLabel("Games")
         role(self.games_heading, "paneHeading")
         heading_row.addWidget(self.games_heading, 0, Qt.AlignmentFlag.AlignVCenter)
         heading_row.addStretch()
-        self.new_game_button = tool("plus", "New game", self.new_game)
+        self.new_game_button = tool("plus", "New game", lambda: self.new_game())
         self.reload_button = tool("refresh-cw", "Reload game configurations", self.reload)
         heading_row.addWidget(self.new_game_button)
         heading_row.addWidget(self.reload_button)
@@ -746,9 +787,17 @@ class ConfigEditor(QWidget):
 
         body = QVBoxLayout(self)
         body.setContentsMargins(0, 0, 0, 0)
-        heading_row, self.config_heading = heading("Game configurations", "file-cog")
+        heading_row, self.config_heading = heading("Games", "file-cog")
         body.addLayout(heading_row)
-        description = QLabel("Edit game definitions stored in configs/games.")
+        self.content = QStackedWidget()
+        body.addWidget(self.content, 1)
+        self.fields_editor = QWidget()
+        self.content.addWidget(self.fields_editor)
+        self.learned_identity = GameIdentityPane(window, self.identity_changed, self.new_game)
+        self.content.addWidget(self.learned_identity)
+        body = QVBoxLayout(self.fields_editor)
+        body.setContentsMargins(0, 0, 0, 0)
+        description = QLabel("Edit game fields stored in configs/games.")
         role(description, "secondary")
         body.addWidget(description)
         self.tabs = QTabWidget()
@@ -1166,6 +1215,11 @@ class ConfigEditor(QWidget):
             error = next((message for invalid in errors.values() for message in invalid.values()), "")
             if not error:
                 validate_candidate(self.directory, self.source.path.name, candidate)
+                allowed = self.promoting_game_id
+                if self.source.digest is not None and isinstance(self.source.document, dict):
+                    existing = self.window.registry.game(self.source.document.get("name"))
+                    allowed = existing.game_id if existing else None
+                self.validate_game_identity(candidate.get("name"), candidate.get("code"), allowed)
         except Exception as failure:
             error = str(failure)
         self.validation_message.setText(error)
@@ -1296,11 +1350,12 @@ class ConfigEditor(QWidget):
             self.last_state = state
             self.update_dirty()
 
-    def refresh_files(self, select=None):
+    def refresh_files(self, select=None, *, game_name=None):
         self.clear_save_confirmation()
         self.games.blockSignals(True)
         self.games.clear()
-        for path in sorted(self.directory.glob("*.yaml"), key=lambda value: value.name.casefold()):
+        items = []
+        for path in self.directory.glob("*.yaml"):
             try:
                 size = path.stat().st_size
             except FileNotFoundError:
@@ -1319,17 +1374,22 @@ class ConfigEditor(QWidget):
                 if game else "Invalid configuration",
             )
             item.setData(GAME_SIZE_ROLE, yaml_size_text(size))
+            item.setData(GAME_SOURCE_ROLE, GAME_SOURCES["config"])
             item.setData(Qt.ItemDataRole.UserRole, path.name)
             self.set_named_value_row(item, game.name if game else None)
+            items.append(item)
+        items.extend(self.learned_rows())
+        for item in sorted(items, key=lambda row: row.text().casefold()):
             self.games.addItem(item)
-            if path.name == select:
+            if (select and item.data(Qt.ItemDataRole.UserRole) == select
+                    or game_name == item.text()):
                 self.games.setCurrentItem(item)
         if self.games.currentItem() is None and self.games.count():
             self.games.setCurrentRow(0)
         self.games.blockSignals(False)
         self.filter_games()
         if self.games.currentItem():
-            self.load_game(self.games.currentItem().data(Qt.ItemDataRole.UserRole))
+            self.load_selected(self.games.currentItem())
         else:
             self.source = None
             self.dirty = False
@@ -1337,20 +1397,83 @@ class ConfigEditor(QWidget):
             self.tabs.setEnabled(False)
             self.save_button.setEnabled(False)
             self.revert_button.setEnabled(False)
+            self.content.setCurrentWidget(self.fields_editor)
         self.files_loaded = True
         self.update_yaml_menu()
 
     def refresh_after_external_reload(self):
         selected = self.source.path.name if self.source and self.source.digest is not None else None
+        current = self.games.currentItem()
+        identity = current.data(GAME_IDENTITY_ROLE) if current else None
+        selected_game = self.window.registry.game(identity["name"]) if identity else None
         tab = self.tabs.currentIndex()
         field_key = self.field_key
-        self.refresh_files(select=selected)
+        self.refresh_files(select=selected, game_name=selected_game.name if selected_game else None)
         if self.source and self.source.path.name == selected and self.tabs.isTabEnabled(tab):
             if field_key is not None:
                 fields = self.fields.findItems(field_key, Qt.MatchFlag.MatchExactly)
                 if fields:
                     self.fields.setCurrentItem(fields[0])
             self.tabs.setCurrentIndex(tab)
+
+    def learned_rows(self):
+        for identity in self.window.catalogue.games():
+            if identity["game_id"] == self.promoting_game_id:
+                continue
+            item = QListWidgetItem(identity["name"])
+            item.setData(GAME_SUMMARY_ROLE, identity["code"])
+            item.setData(GAME_IDENTITY_ROLE, identity)
+            source = GAME_SOURCES[identity["source"]]
+            item.setData(GAME_SOURCE_ROLE, source)
+            item.setToolTip(f'{identity["name"]}\n{identity["code"]} · {source}')
+            yield item
+
+    def refresh_learned_rows(self):
+        if not self.files_loaded:
+            return
+        current = self.games.currentItem()
+        identity = current.data(GAME_IDENTITY_ROLE) if current else None
+        self.games.blockSignals(True)
+        for index in reversed(range(self.games.count())):
+            if self.games.item(index).data(GAME_IDENTITY_ROLE):
+                self.games.takeItem(index)
+        selected = None
+        for item in self.learned_rows():
+            self.insert_game_item(item)
+            if identity and item.data(GAME_IDENTITY_ROLE)["game_id"] == identity["game_id"]:
+                selected = item
+        if selected:
+            self.games.setCurrentItem(selected)
+        elif current and not identity:
+            self.games.setCurrentItem(current)
+        else:
+            self.games.setCurrentRow(0)
+        self.games.blockSignals(False)
+        self.filter_games()
+        if selected:
+            self.learned_identity.load_identity(selected.data(GAME_IDENTITY_ROLE), preserve_inputs=True)
+        elif (current is None or identity) and self.games.currentItem():
+            self.load_selected(self.games.currentItem())
+
+    def insert_game_item(self, item):
+        key = item.text().casefold()
+        for index in range(self.games.count()):
+            if key < self.games.item(index).text().casefold():
+                self.games.insertItem(index, item)
+                return
+        self.games.addItem(item)
+
+    def identity_changed(self, name):
+        self.window.reload_configs()
+        self.refresh_files(game_name=name)
+
+    def validate_game_identity(self, name, code, own_id=None):
+        registry = self.window.registry
+        match = registry.game(name) if isinstance(name, str) else None
+        if match and match.game_id != own_id:
+            raise ValueError("This game name is already used.")
+        if any(game.code == code and game.game_id != own_id for game in registry.games.values()):
+            raise ValueError("This game code is already used.")
 
     def show_external_change_notice(self, visible):
         if visible:
@@ -1365,13 +1488,17 @@ class ConfigEditor(QWidget):
         item.setToolTip(
             f'{item.text()}\n{item.data(GAME_SUMMARY_ROLE)} · {item.data(GAME_SIZE_ROLE)}'
             + (f" {additions}" if additions else "")
+            + f' · {item.data(GAME_SOURCE_ROLE)}'
         )
 
     def refresh_named_value_rows(self):
         # Refresh metadata without switching or replacing an open Config draft.
         for index in range(self.games.count()):
             item = self.games.item(index)
-            path = self.directory / item.data(Qt.ItemDataRole.UserRole)
+            filename = item.data(Qt.ItemDataRole.UserRole)
+            if not filename:
+                continue
+            path = self.directory / filename
             game = self.window.registry.game(item.text())
             if path.exists():
                 item.setData(GAME_SIZE_ROLE, yaml_size_text(path.stat().st_size))
@@ -1409,6 +1536,7 @@ class ConfigEditor(QWidget):
             searchable = (
                 item.text(), item.data(GAME_SUMMARY_ROLE) or "",
                 item.data(Qt.ItemDataRole.UserRole) or "",
+                item.data(GAME_SOURCE_ROLE) or "",
             )
             item.setHidden(bool(query) and not any(query in value.casefold() for value in searchable))
 
@@ -1464,6 +1592,7 @@ class ConfigEditor(QWidget):
         filename = item.data(Qt.ItemDataRole.UserRole)
         if self.source and self.source.path.name == filename:
             return
+        identity = item.data(GAME_IDENTITY_ROLE)
         if not self.confirm_discard():
             self.games.blockSignals(True)
             if previous is None:
@@ -1474,14 +1603,31 @@ class ConfigEditor(QWidget):
             return
         for index in range(self.games.count()):
             candidate = self.games.item(index)
-            if candidate.data(Qt.ItemDataRole.UserRole) == filename:
+            if ((filename and candidate.data(Qt.ItemDataRole.UserRole) == filename)
+                    or (identity and candidate.data(GAME_IDENTITY_ROLE) == identity)):
                 self.games.blockSignals(True)
                 self.games.setCurrentItem(candidate)
                 self.games.blockSignals(False)
+                self.load_selected(candidate)
                 break
-        self.load_game(filename)
+
+    def load_selected(self, item):
+        identity = item.data(GAME_IDENTITY_ROLE)
+        if identity:
+            self.source = self.draft = None
+            self.promoting_game_id = None
+            self.dirty = False
+            self.clear_save_confirmation()
+            self.message("")
+            self.content.setCurrentWidget(self.learned_identity)
+            self.learned_identity.load_identity(identity)
+            self.window.update_history_controls()
+        else:
+            self.load_game(item.data(Qt.ItemDataRole.UserRole))
 
     def load_game(self, filename):
+        self.content.setCurrentWidget(self.fields_editor)
+        self.promoting_game_id = None
         self.clear_save_confirmation()
         self.cancel_revert()
         self.loading = True
@@ -1845,7 +1991,12 @@ class ConfigEditor(QWidget):
                 self.source.save(draft, self.directory)
             filename = self.source.path.name
             self.dirty = False
-            self.window.reload_configs(saved_source=self.source)
+            if self.promoting_game_id:
+                self.window.reload_configs(
+                    saved_source=self.source, promoting_game=(self.promoting_game_id, draft["name"]),
+                )
+            else:
+                self.window.reload_configs(saved_source=self.source)
             self.refresh_files(select=filename)
             if tab != 3:
                 if field_key is not None:
@@ -1890,13 +2041,17 @@ class ConfigEditor(QWidget):
         self.histories[filename] = deepcopy(self.saved_histories.get(filename, EditHistory()))
         new_draft = self.source.digest is None
         if new_draft:
+            promoting = self.promoting_game_id
+            self.promoting_game_id = None
             for states in (self.histories, self.saved_histories, self.initial_states, self.saved_states):
                 states.pop(filename, None)
         self.dirty = False
         if self.window.check_external_game_configs():
             return
         if new_draft:
-            self.refresh_files()
+            game = next((game for game in self.window.registry.games.values()
+                         if game.game_id == promoting), None)
+            self.refresh_files(game_name=game.name if game else None)
         else:
             self.load_game(self.source.path.name)
 
@@ -1906,40 +2061,45 @@ class ConfigEditor(QWidget):
             return
         if registry is not self.window.registry:
             return  # Discard already picked up the external change.
-        selected = self.source.path.name if self.source and self.source.digest is not None else None
         self.window.reload_configs()
-        self.refresh_files(select=selected)
+        self.refresh_after_external_reload()
 
-    def new_game(self):
+    def new_game(self, identity=None):
         if not self.confirm_discard():
             return
-        dialog = NewGameDialog(self.directory, self)
+        dialog = NewGameDialog(
+            self.directory, self, identity=identity, validate_identity=self.validate_game_identity,
+        )
         try:
             if dialog.exec() != QDialog.DialogCode.Accepted:
                 return
-            name, code = dialog.name.text(), dialog.code.text()
-        finally:
-            dialog.deleteLater()
-        try:
-            path = new_game_path(self.directory, name)
-            validate_candidate(self.directory, path.name, initial_game_draft(name, code))
+            path, draft = dialog.candidate()
         except ValueError as error:
             self.message(str(error), True)
             return
+        finally:
+            dialog.deleteLater()
+        name, code = draft["name"], draft["code"]
+        self.promoting_game_id = identity["game_id"] if identity else None
+        self.content.setCurrentWidget(self.fields_editor)
         self.loading = True
         self.source = GameFile(path)
         self.games.blockSignals(True)
+        if identity:
+            current = self.games.currentItem()
+            if current and current.data(GAME_IDENTITY_ROLE) == identity:
+                self.games.takeItem(self.games.row(current))
         item = QListWidgetItem(name)
         item.setData(Qt.ItemDataRole.UserRole, path.name)
         item.setData(GAME_SUMMARY_ROLE, f"{code} · 0 fields")
         item.setData(GAME_SIZE_ROLE, "Unsaved")
         item.setToolTip(f"{name}\n{code} · 0 fields · Unsaved")
-        self.games.addItem(item)
+        self.insert_game_item(item)
         self.games.setCurrentItem(item)
         self.games.blockSignals(False)
         self.game_search.clear()
         self.games.scrollToItem(item)
-        self.draft = initial_game_draft(name, code)
+        self.draft = draft
         self.show_draft()
         for index in range(3):
             self.tabs.setTabEnabled(index, True)

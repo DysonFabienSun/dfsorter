@@ -33,7 +33,7 @@ def live_build() -> dict[str, str] | None:
         raise LiveBuildError(
             "The DFSorter checkout for this live build was not found.\n\n"
             f"{checkout}\n\n"
-            "The library, settings and game configs are stored there. "
+            "The library, settings and game fields are stored there. "
             "Restore the folder or rebuild the live build with packaging/build-live.ps1."
         )
     return build

@@ -54,7 +54,7 @@ class AssignmentControls(QWidget):
         layout.addWidget(note)
         guidance = QLabel(
             "NVIDIA folders detect games from NVIDIA's folder names"
-            if kind == "nvidia" else "Additional games can be added from Game configs… on Home."
+            if kind == "nvidia" else "Additional games can be added from Games… on Home."
         )
         guidance.setWordWrap(True)
         role(guidance, "muted")

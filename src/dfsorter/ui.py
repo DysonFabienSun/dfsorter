@@ -305,7 +305,8 @@ class Window(QMainWindow):
         navigation.setSpacing(0)
         self.nav = {}
         for name in ["Home", "Browse", "Session", "Editing", "Export", "Config"]:
-            self.nav[name] = button(name, lambda checked=False, name=name: self.navigate_panel(name))
+            self.nav[name] = button("Games" if name == "Config" else name,
+                                    lambda checked=False, name=name: self.navigate_panel(name))
             self.nav[name].setObjectName("navigation")
             self.nav[name].setCheckable(True)
             self.nav[name].setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -455,7 +456,7 @@ class Window(QMainWindow):
         self.schedule_preload()
         self.restore_export_jobs()
         if self.registry.errors:
-            self.statusBar().showMessage("Configuration errors — see Config panel")
+            self.statusBar().showMessage("Configuration errors — see Games")
         QTimer.singleShot(0, self.rescan)
         if installed_release():
             QTimer.singleShot(0, lambda: self.check_for_updates(quiet=True))
@@ -1688,7 +1689,7 @@ class Window(QMainWindow):
     def open_configs(self):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.root / "configs/games")))
 
-    def load_game_registry(self):
+    def load_game_registry(self, *, promoting_game=None):
         directory = self.root / "configs/games"
         # Changes made during loading must still differ from the loaded snapshot on the next check.
         self.game_config_snapshot = game_file_snapshot(directory)
@@ -1698,8 +1699,12 @@ class Window(QMainWindow):
                 directory, learned=self.catalogue.games(database=database),
                 overlays=self.catalogue.game_overlays(database=database),
             )
-            if registry.folds:
-                for learned_id, name in registry.folds:
+            folds = dict(registry.folds)
+            if promoting_game:
+                learned_id, name = promoting_game
+                folds[learned_id] = name
+            if folds:
+                for learned_id, name in folds.items():
                     self.catalogue.fold_into_config(learned_id, name, database=database)
                 registry = Registry(
                     directory, learned=self.catalogue.games(database=database),
@@ -1729,12 +1734,12 @@ class Window(QMainWindow):
             editor.files_loaded = False
         return True
 
-    def reload_configs(self, *, saved_source=None):
+    def reload_configs(self, *, saved_source=None, promoting_game=None):
         previous = self.game_config_snapshot
         if saved_source is not None:
             # A successful in-app write already belongs to this file's history.
             previous = previous | {saved_source.path.name: saved_source.digest}
-        self.load_game_registry()
+        self.load_game_registry(promoting_game=promoting_game)
         changed = {name for name, _ in previous.items() ^ self.game_config_snapshot.items()}
         self.config_editor.reset_game_histories(changed)
         self.clip_actions.refresh_after_config_reload()

@@ -234,9 +234,15 @@ class ClipActions:
         operation = history.pending(redo)
         if operation is None:
             return
-        expected = operation.before if redo else operation.after
-        target = operation.after if redo else operation.before
-        if window.editing_state(window.current_id, window.atomic_edit) != expected:
+        expected = deepcopy(operation.before if redo else operation.after)
+        target = deepcopy(operation.after if redo else operation.before)
+        current = window.editing_state(window.current_id, window.atomic_edit)
+        for state in (expected, target, current):
+            clip = state["snapshot"][0]
+            game = window.registry.game(clip["game"])
+            if game:
+                clip["game"] = game.name
+        if current != expected:
             history.undo_stack.clear()
             history.redo_stack.clear()
             window.update_history_controls()

@@ -426,8 +426,7 @@ class FolderController:
             window.remember_media(found)
             if metrics["learned_games"]:
                 window.load_game_registry()
-                if not window.config_editor.dirty:
-                    window.config_editor.files_loaded = False
+                window.config_editor.refresh_learned_rows()
             window.refresh_references()
             window.request_folder_sizes(force=True)
             window.refresh_library()
@@ -593,7 +592,7 @@ class FolderController:
         window.add_folder_button.setProperty("captureFolderAction", True)
         set_icon(window.add_folder_button, "folder-plus", "accent_default")
         folder_controls.addWidget(window.add_folder_button)
-        window.game_configs_button = button("Game configs…", lambda: window.navigate_panel("Config"))
+        window.game_configs_button = button("Games…", lambda: window.navigate_panel("Config"))
         window.game_configs_button.setProperty("captureFolderAction", True)
         folder_controls.addWidget(window.game_configs_button)
         window.rescan_button = button("Rescan", window.rescan)

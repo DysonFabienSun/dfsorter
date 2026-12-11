@@ -187,6 +187,142 @@ def test_nvidia_assignment_control_is_fixed_dark(window, application, tmp_path):
     dialog.close()
 
 
+def show_games_page(window, game_name):
+    window.set_theme("dark")
+    window.load_game_registry()
+    window.panel("Config")
+    editor = window.config_editor
+    editor.games.setCurrentItem(editor.games.findItems(game_name, Qt.MatchFlag.MatchExactly)[0])
+    return editor
+
+
+def test_games_page_identity_source_and_rename_dark(window, application, tmp_path):
+    from dfsorter.config_editor import GAME_SOURCE_ROLE
+
+    window.catalogue.learn_game("example_game", "Example Game", aliases=("Recorder Name",))
+    folder_id = window.catalogue.add_folder(tmp_path)
+    clip = tmp_path / "clip.mp4"
+    clip.touch()
+    window.catalogue.ingest(folder_id, [{"path": str(clip), "game": "Example Game"}])
+    editor = show_games_page(window, "Example Game")
+    pane = editor.learned_identity
+    application.processEvents()
+    assert window.nav["Config"].text() == "Games"
+    assert editor.games.currentItem().data(GAME_SOURCE_ROLE) == "NVIDIA"
+    assert pane.isVisible() and not editor.tabs.isVisible()
+    assert pane.clip_count.text() == "1"
+    assert pane.aliases.item(0).text() == "Recorder Name"
+    pane.code.setText("eg!")
+    assert pane.error.isVisible()
+    assert not pane.save()
+    pane.code.setText("VAL")
+    assert pane.error.text() == "This game code is already used."
+    assert not pane.save()
+    pane.code.setText("EX2")
+    pane.code.editingFinished.emit()
+    pane.name.setText("Renamed Game")
+    pane.name.editingFinished.emit()
+    assert window.registry.resolve("Example Game") == "Renamed Game"
+    assert window.catalogue.clips()[0]["game"] == "Renamed Game"
+    assert window.registry.games["Renamed Game"].code == "EX2"
+    editor.games.setCurrentItem(editor.games.findItems("VALORANT", Qt.MatchFlag.MatchExactly)[0])
+    assert editor.games.currentItem().data(GAME_SOURCE_ROLE) == "Fields"
+    assert not pane.isVisible() and editor.tabs.isVisible()
+
+
+@pytest.mark.parametrize("target", ["Destination", "VALORANT"])
+def test_games_page_merge_and_cancel_dark(window, application, tmp_path, monkeypatch, target):
+    window.catalogue.learn_game("source", "Source", aliases=("Original Folder",), nvidia_cms_id="42")
+    window.catalogue.learn_game("destination", "Destination")
+    folder = window.catalogue.add_folder(tmp_path)
+    clip = tmp_path / "clip.mp4"
+    clip.touch()
+    window.catalogue.ingest(folder, [{"path": str(clip), "game": "Source"}])
+    editor = show_games_page(window, "Source")
+    pane = editor.learned_identity
+    monkeypatch.setattr(QInputDialog, "getItem", lambda *args, **kwargs: (target, True))
+    decisions = iter([QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Yes])
+
+    def confirm(dialog):
+        assert dialog.defaultButton().text() == "Cancel"
+        assert dialog.text() == f"Merge Source into {target}?"
+        assert dialog.informativeText().startswith(f"1 clip will move to {target}.")
+        return next(decisions)
+
+    monkeypatch.setattr(QMessageBox, "exec", confirm)
+    pane.merge_button.click()
+    assert window.catalogue.clips()[0]["game"] == "Source"
+    assert editor.games.findItems("Source", Qt.MatchFlag.MatchExactly)
+    pane.merge_button.click()
+    assert not editor.games.findItems("Source", Qt.MatchFlag.MatchExactly)
+    assert window.catalogue.clips()[0]["game"] == target
+    assert window.registry.resolve("Original Folder") == target
+    assert editor.games.currentItem().text() == target
+    if target == "Destination":
+        assert pane.clip_count.text() == "1"
+    else:
+        assert window.catalogue.game_overlays()[0]["nvidia_cms_id"] == "42"
+
+
+def test_games_page_add_fields_from_learned_game_dark(window, tmp_path, monkeypatch):
+    from dfsorter.config_editor import GAME_SOURCE_ROLE, NewGameDialog
+
+    name = "Example: Game"
+    window.catalogue.learn_game("recorder_game", name, aliases=("Recorder Game",), nvidia_cms_id="42")
+    folder = window.catalogue.add_folder(tmp_path)
+    clip = tmp_path / "clip.mp4"
+    clip.touch()
+    window.catalogue.ingest(folder, [{"path": str(clip), "game": name}])
+    editor = show_games_page(window, name)
+
+    def create(dialog):
+        assert dialog.name.text() == name
+        assert dialog.code.text() == "EG"
+        assert dialog.create.isEnabled()
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(NewGameDialog, "exec", create)
+    editor.learned_identity.fields_button.click()
+    assert editor.tabs.isVisible() and editor.dirty
+    assert editor.save(), editor.status.text()
+    assert len(editor.games.findItems(name, Qt.MatchFlag.MatchExactly)) == 1
+    assert editor.games.currentItem().data(GAME_SOURCE_ROLE) == "Fields"
+    assert editor.source.path.name == "Example_ Game.yaml"
+    assert window.catalogue.clips()[0]["game"] == name
+    assert not window.catalogue.games()
+    assert window.registry.game("Recorder Game").nvidia_cms_id == "42"
+
+
+def test_games_page_rename_keeps_clip_undo_and_canonical_assignment_dark(window, tmp_path):
+    window.catalogue.learn_game("example", "Example Game")
+    window.load_game_registry()
+    root = tmp_path / "recordings"
+    root.mkdir()
+    clip_path = root / "clip.mp4"
+    clip_path.touch()
+    folder = window.catalogue.add_folder(root)
+    window.catalogue.ingest(folder, [{"path": str(clip_path), "game": "Example Game"}])
+    clip_id = window.catalogue.clips()[0]["clip_id"]
+    window.catalogue.create_session([clip_id])
+    window.refresh_references()
+    window.panel("Editing")
+    assert window.current_id == clip_id
+    window.edit({"mainline": "A saved title"})
+    assert window.catalogue.clip(clip_id)["mainline"] == "A saved title"
+
+    pane = show_games_page(window, "Example Game").learned_identity
+    pane.name.setText("Renamed Game")
+    pane.name.editingFinished.emit()
+    window.panel("Editing")
+    assert window.undo_button.isEnabled()
+    window.undo()
+    assert window.catalogue.clip(clip_id)["mainline"] is None
+    assert window.catalogue.clip(clip_id)["game"] == "Renamed Game"
+    window.undo(redo=True)
+    assert window.catalogue.clip(clip_id)["mainline"] == "A saved title"
+    assert window.catalogue.clip(clip_id)["game"] == "Renamed Game"
+
+
 @pytest.fixture
 def registration_window(window, application, tmp_path):
     ids = add_clips(window, tmp_path)
@@ -6603,7 +6739,7 @@ def test_folder_preview_groups_mixed_scan_and_optional_assignment(window, applic
             for row in dialog.composition.findChildren(QWidget, "folderPreviewResultRow")
         ] == [("VALORANT", "1"), ("Unclassified", "1")]
         labels = [label.text() for label in dialog.findChildren(QLabel)]
-        assert "Additional games can be added from Game configs… on Home." in labels
+        assert "Additional games can be added from Games… on Home." in labels
         assert dialog.game.currentText() == "Select a game…"
         assert dialog.forced_game is None
         assert dialog.assignment_note.text() == ""
