@@ -385,6 +385,17 @@ def test_folder_mapping_save_edit_preserves_hand_set_game_dark(window, tmp_path,
         assert dialog.mapping_change_note.text() == "2 clips will change game."
         assert any(name.text() == "Battlefield 6" and count.text() == "2"
                    for _, name, count in dialog.result_rows)
+        dialog.resize(550, dialog.height())
+        dialog.show()
+        note = dialog.mapping_change_note
+        note.setText("2 clips will change game after the selected folder mappings are saved.")
+        dialog.layout().activate()
+        assert dialog.width() == 550
+        assert note.height() >= note.heightForWidth(note.width()) > note.fontMetrics().height()
+        assert note.geometry().right() < dialog.add_button.geometry().left()
+        assert abs(note.geometry().center().y() - dialog.add_button.geometry().center().y()) <= 1
+        cancel = next(button for button in dialog.findChildren(QPushButton) if button.text() == "Cancel")
+        assert cancel.geometry().right() < dialog.width()
         dialog.save()
         return dialog.result()
 
@@ -6903,7 +6914,7 @@ def test_folder_dialogs_and_background_scan(
     monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args: str(captures))
     def preview(dialog):
         assert "1 video found" in dialog.summary.text()
-        assert ("VALORANT" if folder_name == "VALORANT" else "Unclassified") in [
+        assert ("VALORANT" if folder_name == "VALORANT" else "No game") in [
             label.text() for label in dialog.composition.findChildren(QLabel)
         ]
         assert dialog.parent_folder_tip.isHidden() == (folder_name != "VALORANT")
@@ -6933,8 +6944,8 @@ def test_folder_dialogs_and_background_scan(
     assert len(window.catalogue.clips()) == 1
 
 
-def test_folder_preview_groups_mixed_scan_and_optional_assignment(window, application, tmp_path):
-    window.toggle_theme()
+def test_folder_preview_groups_mixed_scan_and_optional_assignment_dark(window, application, tmp_path):
+    window.set_theme("dark")
     from dfsorter.folder_preview_dialog import FolderPreviewDialog
 
     found = [
@@ -6951,7 +6962,7 @@ def test_folder_preview_groups_mixed_scan_and_optional_assignment(window, applic
         assert [
             tuple(label.text() for label in row.findChildren(QLabel))
             for row in dialog.composition.findChildren(QWidget, "folderPreviewResultRow")
-        ] == [("VALORANT", "1"), ("Unclassified", "1")]
+        ] == [("VALORANT", "1"), ("No game", "1")]
         labels = [label.text() for label in dialog.findChildren(QLabel)]
         assert "Additional games can be added from Games… on Home." in labels
         assert dialog.game.currentText() == "Select a game…"

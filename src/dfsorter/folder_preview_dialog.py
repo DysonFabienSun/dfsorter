@@ -207,23 +207,18 @@ class FolderPreviewDialog(QDialog):
         content_layout.addLayout(result_heading)
         content_layout.addSpacing(4)
 
-        counts = Counter(item["game"] or "Unclassified" for item in found)
         self.composition = QWidget()
         self.composition_layout = QVBoxLayout(self.composition)
         self.composition_layout.setContentsMargins(24, 0, 0, 0)
         self.composition_layout.setSpacing(0)
         self.result_rows = []
-        self.results_scroll = ResultScrollArea(len(counts))
+        self.results_scroll = ResultScrollArea(0)
         self.results_scroll.setWidget(self.composition)
         content_layout.addWidget(self.results_scroll)
 
         self.mapping = None
         if kind == "manual" and registry is not None:
             self.mapping = FolderMappingTable(directory, found, registry, rules or {})
-        self.mapping_change_note = QLabel()
-        role(self.mapping_change_note, "muted")
-        content_layout.addWidget(self.mapping_change_note)
-
         self.explanation = QLabel(
             "Games come from the nearest folder name or the choice below. "
             "Clips in folders set to No game stay unclassified."
@@ -279,6 +274,12 @@ class FolderPreviewDialog(QDialog):
             actions.addWidget(self.remove_button)
             actions.addSpacing(24)
         actions.addStretch()
+        self.mapping_change_note = QLabel()
+        self.mapping_change_note.setWordWrap(True)
+        self.mapping_change_note.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.mapping_change_note.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        role(self.mapping_change_note, "muted")
+        actions.addWidget(self.mapping_change_note, 1)
         add = QPushButton("Save" if folder else "Add folder")
         self.add_button = add
         role(add, "primary")
@@ -373,14 +374,14 @@ class FolderPreviewDialog(QDialog):
         self.mapping_change_note.setText(
             f"{change_count} {'clip' if change_count == 1 else 'clips'} will change game."
         )
-        counts = Counter(item["game"] or "Unclassified" for item in items)
-        entries = sorted(counts.items(), key=lambda item: (item[0] == "Unclassified", item[0]))
+        counts = Counter(item["game"] or None for item in items)
+        entries = sorted(counts.items(), key=lambda item: (item[0] is None, item[0] or ""))
         while len(self.result_rows) < len(entries):
             self.add_result_row()
         for index, (entry, name, amount) in enumerate(self.result_rows):
             entry.setVisible(index < len(entries))
             if index < len(entries):
-                name.setText(entries[index][0])
+                name.setText(entries[index][0] or "No game")
                 amount.setText(str(entries[index][1]))
         self.results_scroll.row_count = len(entries)
         self.results_scroll.updateGeometry()
