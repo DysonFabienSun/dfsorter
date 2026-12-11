@@ -1,6 +1,6 @@
 # P11 — Restore orphaned games, "No game" Home counts, aligned game identity panels
 
-Status: review
+Status: done
 Base: 49dc47a
 Created: 2026-12-12 · Approved: 2026-12-12
 
