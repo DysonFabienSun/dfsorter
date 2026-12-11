@@ -50,6 +50,7 @@ from PySide6.QtWidgets import (
     QStyleOptionViewItem,
     QStylePainter,
     QToolButton,
+    QToolTip,
     QVBoxLayout,
     QWidget,
 )
@@ -1320,11 +1321,50 @@ class ClipDelegate(QStyledItemDelegate):
 
 
 class CaptureFolderDelegate(QStyledItemDelegate):
+    _marker_text = "NVIDIA"
+    _marker_tooltip = "Found automatically from NVIDIA App settings"
+    _marker_icon_size = 12
+    _marker_icon_gap = 4
+
     def sizeHint(self, option, index):
         path_height = QFontMetrics(font("md", "semibold", base=option.font)).height()
         summary_height = QFontMetrics(font("sm", base=option.font)).height()
         detail_height = QFontMetrics(font("xs", base=option.font)).height()
         return QSize(100, path_height + summary_height + detail_height + 22)
+
+    def title_layout(self, option, index):
+        data = index.data(FOLDER_ROLE) or {}
+        row = option.rect.adjusted(1, 1, -1, -1)
+        path_metrics = QFontMetrics(font("md", "semibold", base=option.font))
+        summary_metrics = QFontMetrics(font("sm", base=option.font))
+        status = data.get("status", "")
+        status_width = summary_metrics.horizontalAdvance(status) + (14 if status else 0)
+        left = row.left() + 10
+        right = row.right() - 10
+        gap = 8
+        width = max(0, right - left - status_width - gap)
+        marker_width = (
+            self._marker_icon_size + self._marker_icon_gap
+            + summary_metrics.horizontalAdvance(self._marker_text)
+        )
+        show_marker = data.get("nvidia") and width >= marker_width
+        if show_marker:
+            width = max(0, width - marker_width - gap)
+        title = QRect(left, row.top() + 6, width, path_metrics.height())
+        path = path_metrics.elidedText(data.get("path", str(index.data())), Qt.TextElideMode.ElideMiddle, width)
+        marker = QRect()
+        if show_marker:
+            marker_x = title.left() + (path_metrics.horizontalAdvance(path) + gap if path else 0)
+            marker = QRect(marker_x, title.top(), marker_width, title.height())
+        return title, path, marker
+
+    def helpEvent(self, event, view, option, index):
+        if event is not None and event.type() == QEvent.Type.ToolTip:
+            _, _, marker = self.title_layout(option, index)
+            if marker.contains(event.pos()):
+                QToolTip.showText(event.globalPos(), self._marker_tooltip, view.viewport(), marker)
+                return True
+        return super().helpEvent(event, view, option, index)
 
     def paint(self, painter, option, index):
         painter.save()
@@ -1366,7 +1406,6 @@ class CaptureFolderDelegate(QStyledItemDelegate):
 
         status = data.get("status", "")
         status_width = summary_metrics.horizontalAdvance(status)
-        dot_width = 14 if status else 0
         status_rect = QRect(right - status_width, top, status_width, path_metrics.height())
         painter.setFont(summary_font)
         painter.setPen(QColor(COLORS["text_secondary"]))
@@ -1377,17 +1416,21 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             painter.setPen(Qt.PenStyle.NoPen)
             painter.drawEllipse(QPointF(status_rect.left() - 8, status_rect.center().y()), 3, 3)
 
-        path_width = max(0, right - left - status_width - dot_width - 8)
-        path = path_metrics.elidedText(
-            data.get("path", str(index.data())), Qt.TextElideMode.ElideMiddle, path_width
-        )
+        title, path, marker = self.title_layout(option, index)
         painter.setFont(path_font)
         painter.setPen(QColor(COLORS["text_primary"]))
-        painter.drawText(
-            QRect(left, top, path_width, path_metrics.height()),
-            Qt.AlignmentFlag.AlignVCenter,
-            path,
-        )
+        painter.drawText(title, Qt.AlignmentFlag.AlignVCenter, path)
+        if not marker.isEmpty():
+            size = self._marker_icon_size
+            icon("radar", COLORS["accent_default"], size=size).paint(
+                painter, QRect(marker.left(), marker.top() + (marker.height() - size) // 2, size, size),
+            )
+            painter.setFont(summary_font)
+            painter.setPen(QColor(COLORS["accent_default"]))
+            painter.drawText(
+                marker.adjusted(size + self._marker_icon_gap, 0, 0, 0),
+                Qt.AlignmentFlag.AlignVCenter, self._marker_text,
+            )
 
         summary_top = top + path_metrics.height() + 2
         painter.setFont(summary_font)

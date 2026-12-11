@@ -184,7 +184,65 @@ def test_nvidia_home_add_dark(window, application, tmp_path, monkeypatch):
     folder, = window.catalogue.folders()
     assert (folder["kind"], folder["assignment_mode"]) == ("nvidia", "automatic")
     assert not window.nvidia_detection_row.isVisible()
-    assert "NVIDIA · Automatic" in window.folders.item(0).data(FOLDER_ROLE)["summary"]
+    data = window.folders.item(0).data(FOLDER_ROLE)
+    assert data["nvidia"] and data["summary_base"] == "Automatic · 1 clips"
+
+
+def test_nvidia_marker_dark(window, application, tmp_path, monkeypatch):
+    from PySide6.QtGui import QHelpEvent
+    from PySide6.QtWidgets import QToolTip
+
+    window.set_theme("dark")
+    names = ["A manual", "B manual", "Z NVIDIA"]
+    for name in reversed(names):
+        path = tmp_path / name
+        path.mkdir()
+        window.catalogue.add_folder(path, kind="nvidia" if name == "Z NVIDIA" else "manual")
+    window.resize(1200, 760)
+    window.refresh_references()
+    application.processEvents()
+    folders = window.folders
+    delegate = folders.itemDelegate()
+    model = folders.model()
+    indexes = [model.index(row, 0) for row in range(folders.count())]
+    assert [Path(index.data(FOLDER_ROLE)["path"]).name for index in indexes] == [
+        "Z NVIDIA", "A manual", "B manual",
+    ]
+
+    icons = []
+
+    def track_icon(name, *args, **kwargs):
+        icons.append((name, args, kwargs))
+        return icon(name, *args, **kwargs)
+
+    monkeypatch.setattr("dfsorter.widgets.icon", track_icon)
+    tooltips = []
+    monkeypatch.setattr(QToolTip, "showText", lambda *args: tooltips.append(args[1]))
+    option = QStyleOptionViewItem()
+    option.font = folders.font()
+    image = QImage(800, 250, QImage.Format.Format_ARGB32)
+    image.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(image)
+    try:
+        for row, index in enumerate(indexes):
+            option.rect = QRect(0, row * 80, 800, 80)
+            data = index.data(FOLDER_ROLE)
+            title, path, marker = delegate.title_layout(option, index)
+            assert data["summary_base"] == "Automatic · 0 clips"
+            assert marker.isEmpty() == (row != 0)
+            if row == 0:
+                assert path == data["path"]
+                assert marker.top() == title.top()
+                assert marker.left() == title.left() + QFontMetrics(
+                    font("md", "semibold", base=option.font),
+                ).horizontalAdvance(path) + 8
+                event = QHelpEvent(QEvent.Type.ToolTip, marker.center(), marker.center())
+                assert delegate.helpEvent(event, folders, option, index)
+            delegate.paint(painter, option, index)
+    finally:
+        painter.end()
+    assert icons == [("radar", (COLORS["accent_default"],), {"size": 12})]
+    assert tooltips == ["Found automatically from NVIDIA App settings"]
 
 
 def test_nvidia_home_dismiss_persists_dark(window, application, tmp_path, monkeypatch, close_window):

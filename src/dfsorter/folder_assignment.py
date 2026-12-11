@@ -27,7 +27,7 @@ def assigned_game(detected, mode, game):
 
 def assignment_summary(folder):
     if folder.get("kind") == "nvidia":
-        return "NVIDIA · Automatic"
+        return "Automatic"
     mode, game = validate_assignment(folder.get("assignment_mode"), folder.get("forced_game"))
     return f"Single game · {game}" if mode == "single_game" else {
         "automatic": "Automatic", "unclassified": "Unclassified",

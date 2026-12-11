@@ -520,7 +520,7 @@ class FolderController:
         self.refresh_nvidia_detection(folders)
         window.request_folder_sizes(folders)
         linked_clip_count = 0
-        for folder in folders:
+        for folder in sorted(folders, key=lambda folder: folder["kind"] != "nvidia"):
             ids = [
                 row["clip_id"]
                 for row in window.catalogue.rows(
@@ -581,6 +581,7 @@ class FolderController:
                     "summary_new": new_size_text,
                     "details": games or "No detected games",
                     "game_details": game_details,
+                    **({"nvidia": True} if folder["kind"] == "nvidia" else {}),
                 },
             )
             window.folders.addItem(item)
