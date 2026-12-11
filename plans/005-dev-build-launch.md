@@ -73,4 +73,10 @@ Baseline: `0dcfe74`, 2026-12-11, clean tree. `uv run --no-sync pytest tests/test
 
 - S4: `uv run --no-sync pytest tests/test_app_icons.py -q` → 3 passed in 0.24 s. Both asset hashes are `4449483234F60366E20B1C54A8EF5EE259736653D2D56E0F0993E2732D230DED`.
 
+- S2–S4 implementation commits: `d691d32`, `6608f44` and `e652952` respectively.
+
+Paused after S4 at the coordinator's direction. The pause arrived after the S5 draft (`e5e649d`) had been committed and PyInstaller had started. The build was stopped during analysis and the S5 commit was reverted in `ce5cebe`. No installed build was created, and neither `create-shortcut.ps1` nor the Start menu shortcut was changed. S5–S7 and final acceptance checks remain open.
+
+Blocked: The coordinator is revising Q2, Q3, Q8 and Q9 before the next implementation step.
+
 ## Review
