@@ -1,7 +1,7 @@
 # P10 — Canonical game names from NVIDIA driver profiles, NVIDIA folder marker, consistent learned-game panel
 <!-- File plans/010-nvidia-profiles-and-markers.md; ID P10. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: b7e4700
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -169,3 +169,19 @@ Findings:
 - **R1-B** [should] `game_identity.generate_code` splits on apostrophes: `PLAYERUNKNOWN'S BATTLEGROUNDS` → `PSB` (visible in `learned-panel-dark.png`'s list). Expected: strip `'`/`’` before splitting into words, the same as `profile_key`, giving `PB`.
 - **R1-C** [note] Home's per-folder game counts label clips without a game "Unknown: 18" while the summary says "18 without a game" and the dialog says "No game" (F20). Extend F20 to the Home counts.
 - **R1-D** [note] The learned panel omits "Command example", so its input column starts at x≈571 instead of the fields panel's x≈592, and it lacks the "Edit game fields stored in configs/games." description line. Switching between the two panels shifts the inputs slightly. Consider keeping the label column width shared.
+
+### R2 — 2026-12-11
+Verdict: pass
+Reviewed: 1aa1b07..3d70e3e
+Checks run:
+- `uv run pytest -q tests/test_game_identity.py tests/test_nvidia_profiles.py tests/test_folder_mapping.py tests/test_scanning.py` → 51 passed (reviewer, 3d70e3e).
+- Diff review:
+  - ce6bbee limits the profile lookup to `parent == immediate_parent`, while rules and registry names keep applying at every level, per Q7.
+  - 1c6c1ad deletes `'` and `’` before splitting words in `generate_code`, per Q8.
+- Copied-catalogue probe (16 of 34 MEDAL clips filled; `PB` on the Games page; live hash unchanged): accepted from the Response to R1.
+Earlier findings:
+- R1-A [should] fixed (ce6bbee), verified by the diff and the new Overwolf and NieR tests.
+- R1-B [should] fixed (1c6c1ad), verified by the `PB` test.
+- R1-C [note] → F20 (Home "Unknown" counts). R1-D [note] → F21.
+Findings: none.
+Owner accepted on 2026-12-11 ("accept, fix R1-A R1-B first").
