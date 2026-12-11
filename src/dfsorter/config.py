@@ -41,6 +41,7 @@ class Registry:
         self.games: dict[str, Game] = {}
         self.aliases: dict[str, str] = {}
         self.errors: list[str] = []
+        self.has_file_errors = False
         self.folds: list[tuple[str, str]] = []
         paths = {path.name: path for path in directory.glob("*.yaml")}
         if replacements:
@@ -61,6 +62,7 @@ class Registry:
                 AttributeError,
                 yaml.YAMLError,
             ) as error:
+                self.has_file_errors = True
                 self.errors.append(f"{path.name}: {error}")
         self._add_learned(learned, overlays)
 

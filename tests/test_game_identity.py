@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pytest
 
 from dfsorter.config import Registry
@@ -159,3 +161,26 @@ def test_restore_rule_and_forced_game_orphans_with_collisions(tmp_path, catalogu
     folder, = catalogue.rows("SELECT forced_game FROM folders WHERE folder_id=?", (forced_id,))
     assert folder["forced_game"] == "Forced Game"
     assert not catalogue.clips()
+
+
+def test_registry_load_defers_orphan_restore_when_a_yaml_is_broken(tmp_path, catalogue):
+    from dfsorter.ui import Window
+
+    directory = tmp_path / "configs/games"
+    directory.mkdir(parents=True)
+    bad_yaml = directory / "Broken.yaml"
+    bad_yaml.write_text("name: [unclosed\n", encoding="utf-8")
+    folder_id = catalogue.add_folder(tmp_path)
+    catalogue.ingest(folder_id, [{"path": str(tmp_path / "clip.mp4"), "game": "Example Game"}])
+    window = SimpleNamespace(root=tmp_path, catalogue=catalogue)
+
+    Window.load_game_registry(window)
+    assert window.registry.errors[0].startswith("Broken.yaml:")
+    assert window.registry.game("Example Game") is None
+    assert catalogue.games() == []
+
+    bad_yaml.unlink()
+    Window.load_game_registry(window)
+    assert window.registry.errors == [f"No game YAML files found in {directory}"]
+    assert window.registry.game("Example Game").source == "folder"
+    assert [game["name"] for game in catalogue.games()] == ["Example Game"]

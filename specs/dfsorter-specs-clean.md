@@ -188,6 +188,8 @@ The name in the YAML supplies the canonical display name and determines the conf
 
 When a learned game and a YAML-backed game share a registry ID or the learned name or one of its aliases resolves to the YAML-backed game, the YAML name and code win. In one catalogue transaction, move the learned game's clips to the YAML name, preserve the learned name, aliases and NVIDIA CMS ID in a catalogue overlay keyed by the configured ID, and remove the learned row. YAML aliases take precedence over overlay aliases. The fold leaves the YAML file untouched.
 
+After folding, a registry load restores names referenced by clips, folder mappings, or single-game folders that the registry cannot resolve as editable learned games, retaining any stored aliases and NVIDIA CMS ID and generating a unique code. If any game YAML file fails to load or validate, defer restoration until the next clean load. An empty game configuration directory still permits restoration.
+
 ### 7.1 Field Types
 
 Game-defined fields use a deliberately small field model.

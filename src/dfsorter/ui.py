@@ -1695,10 +1695,15 @@ class Window(QMainWindow):
         self.game_config_snapshot = game_file_snapshot(directory)
         with self.catalogue.connection() as database:
             database.execute("BEGIN IMMEDIATE")
-            registry = Registry(
-                directory, learned=self.catalogue.games(database=database),
-                overlays=self.catalogue.game_overlays(database=database),
-            )
+
+            def read_registry():
+                return Registry(
+                    directory, learned=self.catalogue.games(database=database),
+                    overlays=self.catalogue.game_overlays(database=database),
+                )
+
+            registry = read_registry()
+            has_file_errors = registry.has_file_errors
             folds = dict(registry.folds)
             if promoting_game:
                 learned_id, name = promoting_game
@@ -1708,10 +1713,10 @@ class Window(QMainWindow):
             if folds:
                 for learned_id, name in folds.items():
                     self.catalogue.fold_into_config(learned_id, name, database=database)
-                registry = Registry(
-                    directory, learned=self.catalogue.games(database=database),
-                    overlays=self.catalogue.game_overlays(database=database),
-                )
+                registry = read_registry()
+            if not (has_file_errors or registry.has_file_errors):
+                if self.catalogue.restore_orphan_games(registry, database=database):
+                    registry = read_registry()
         self.registry = registry
         write_validation_report(self.registry, directory, directory.parent / "validation-report.txt")
         self.external_game_configs_pending = False
