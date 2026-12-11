@@ -1,7 +1,7 @@
 # P7 — Game registry and NVIDIA recording discovery
 <!-- File plans/007-game-registry-nvidia.md; ID P7. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 26d8fee
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -163,3 +163,16 @@ Findings:
 - **R1-E** [note] Patterns: suggest a DFDesign `standards/patterns.md` row, "Find NVIDIA App recordings and game labels offline", pointing to dfsorter `src/dfsorter/nvidia.py` and the GP note `2026-12-11 ShadowPlay Folder Naming` (GallerySettings root, UGCTracker labels, shortName slug).
 - No Proposed AGENTS.md rules were recorded.
 - Index: R1-B is added to F6; R1-C → F17; R1-D plus the Q22 baseline failures → F16; R1-E → F18.
+
+### R2 — 2026-12-11
+Verdict: pass
+Reviewed: c1d1f86..72bbd62
+Checks run:
+- Diff review of e3a8e9c. The row is now a `QFrame` with `contentSurface="secondary"`. The theme rule was widened to `QFrame[contentSurface="secondary"]`. The only other `contentSurface` user is the identity pane's aliases `QListWidget`, so no other widget changes. The row and the folder list share one layout with 12 px spacing, and the margins match the list padding plus the delegate's text inset (run by the reviewer).
+- `uv run pytest tests/test_ui.py -q -k "nvidia and dark"` → 4 passed, 382 deselected, accepted from Execution notes at e3a8e9c. Only plan files changed afterwards.
+- `.scratch/2026-12-11-007/home-detect-dark.png` inspected: the notice uses the list's subtle surface, its text left edge aligns with the list, and the gap to the list is 12 px (reviewer).
+Earlier findings:
+- R1-A [should] fixed (e3a8e9c), verified by the diff review and the screenshot above.
+- R1-B..E [note] tracked in the index as F6, F16, F17 and F18.
+Findings: none.
+Owner accepted on 2026-12-11 ("accept, fix R1-A first").
