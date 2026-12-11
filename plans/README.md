@@ -21,7 +21,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F1 Remove P1 compatibility delegates and migrate tests to the page modules; split `editing.py` (1,789 lines) (P1 R1-C).
 - F2 Resolved in P8: check the Config sidebar's flush edges around the selection accent, use the guide's 14 px Editing inset, and populate the Home list before checking in-place capture-time updates.
 - F3 Add a "split a god-window" row to DFDesign `standards/patterns.md` (P1 R1-G).
-- F4 Profile the offscreen suite once (`--durations=25`). Mark the slowest tests `desktop` or shorten their waits, where that keeps coverage.
+- F4 Profile the offscreen suite once (`--durations=25`). Mark the slowest tests `desktop` or shorten their waits, where that keeps coverage. Measured 2026-12-12: 1,090 tests; every 5th of 393 `test_ui.py` cases → 79 in 314 s (median 2.9 s), so ≈26 min for test_ui alone; no widget leak between tests. Hotspots: `theme.apply_theme` ≈1 s per switch (`QApplication.setStyleSheet` plus ≈64k events through `Window.eventFilter`, `ui.py:1245`, which also slows the app's theme toggle). Data in `.scratch/2026-12-12-suite-timing/`.
 - F5 Config Fields detail pane at narrow widths: hints clip and the matching-help button scrolls off-screen at 1000×700 (P2 R1-A).
 - F6 Split `config_editor.py` (1,953 lines; 2,118 after P7, R1-B): move `Rows`/`ConfigTable`, the YAML menu and the learned-row/promotion plumbing into their own modules (P2 R1-B).
 - F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
