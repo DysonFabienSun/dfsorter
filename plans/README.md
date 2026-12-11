@@ -10,6 +10,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P4 | [Render toolbar icons on demand](004-lazy-icon-rendering.md) | done | 2026-12-11 | R2 pass, owner accepted; 768 → 20 startup renders, construction 0.357 → 0.235 s, pixel-identical |
 | P5 | [Live DFSorter from a tagged local build, source run as DFSorter Dev](005-dev-build-launch.md) | done | 2026-12-11 | R1 pass, owner accepted; first live build follows the next approved tag |
 | P6 | [Clear start-up errors for a broken live build](006-live-build-marker-errors.md) | done | 2026-12-11 | R1 pass; accepted under the owner's approved order (fix F11, then tag v1.3.1, then ask to build) |
+| P7 | [Game registry and NVIDIA recording discovery](007-game-registry-nvidia.md) | ready | 2026-12-11 | Learned games without YAML, NVIDIA folder kind and migration, Config page becomes Games; prerequisite for F13 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -25,4 +26,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F10 Confirm the Shiboken `releaseOwnership` symbol lookup in `widgets._shiboken_release_ownership` works inside a frozen build (P4 R2-A).
 - F11 Validate `live-build.json` (malformed file, missing `root`) and show an error instead of failing at import or opening an empty library (P5 R1-A). → P6
 - F12 Report other marker read failures (for example access denied) with the start-up dialog instead of failing silently (P6 R1-A).
+- F13 DFSorter Lite edition after P7: same codebase with an edition flag and a separate CI ZIP (owner: Q2a). Home + Browse only, with a plain free-text title plus game code stored in the catalogue (Q1a). Keeps Pending/Keep/Reject triage and delete rejected (Q3). Wrap strings from the start for zh-CN.
+- F14 Auto-discover other recorders (Medal, Xbox Game Bar, AMD), starting with research into where each stores its capture path (P7 Q5a out of scope).
+- F15 P8 candidate: per-folder subfolder → game mapping in the capture-folder dialog for manual folders (existing game / new game / no game), saved per folder. Includes a test pass of the non-NVIDIA paths (P7 Q20a). Probe at Base: MEDAL 42/96 clips without a game.
 - F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
