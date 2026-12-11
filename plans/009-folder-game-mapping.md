@@ -143,3 +143,25 @@ Baseline: e752db4, 2026-12-11. Clean worktree, with only plan and index changes 
 **Summary.** Manual automatic folders now save per-folder game choices, including newly created games and explicit No game rules. Add saves are atomic, and Edit applies guarded clip reassignment with a live preview. Home reports how many linked clips still lack a game. The final code commit `ba6243c` formats the dialog imports.
 
 ## Review
+
+### R1 — 2026-12-11
+Verdict: pass
+Reviewed: e752db4..15a7e93
+Checks run:
+- `uv run pytest -q tests/test_folder_mapping.py tests/test_folder_assignment.py tests/test_scanning.py` → 40 passed (reviewer, 15a7e93).
+- `uv run pytest -q tests/test_core.py -k "folder_rules or v12 or v11 or merge or rename"` → 6 passed (reviewer).
+- `uv run pytest -q tests/test_ui.py -k "(folder_mapping or without_a_game or nvidia or games_page) and dark"` → 14 passed (reviewer).
+- `uv run pytest -q tests/test_deletion.py tests/test_project_workspace.py -k "version or migration"` → 4 passed (reviewer; v12 `user_version` edits).
+- Real-data probe: accepted from Execution notes at ba6243c (`.scratch/2026-12-11-009/probe.txt`). MEDAL gave 17 rows with 23 clips left without a game after the scripted mapping. VAL gave 1 row with 53 VALORANT clips. The live hash was unchanged across the final probe.
+- Diff review:
+  - `folder_mapping._decision` applies Q7: at each level a rule beats a name match, and the nearest deciding level wins.
+  - `save_folder_mapping` runs in one transaction and guards each reassignment with `game IS NULL OR game=old` (Q3).
+  - `_rewrite_game` now also covers `folder_rules`.
+  - Add creates the folder, rules and new games in the same transaction as ingest (Q8).
+  - NVIDIA folders ignore rules (Q4).
+- UI: `add-medal-mapping-dark.png` and `edit-mapping-change-dark.png` inspected at 550 px.
+Findings:
+- **R1-A** [should] Edit dialog (`edit-mapping-change-dark.png`): the "1 clip will change game." line sits directly under the game-count list, which is cut off mid-row ("NieR Automata" half-visible), with no gap. It reads as part of the list. Expected: the same spacing as the explanation below it, or placing the line in the action row beside Save, where the change takes effect. This is the owner's call.
+- **R1-B** [note] Wording: the count list says "Unclassified" while the mapping rows and explanation say "No game". Pick one term across the dialog and Home ("without a game").
+- **R1-C** [note] Executor follow-up: sync `specs/ui-layout-guide.md`'s capture-folder entry with the mapping table and the live Edit count list.
+- **R1-D** [note] A rule naming a config game whose YAML is later deleted inherits F17's orphan problem. Extend F17 to cover rules.

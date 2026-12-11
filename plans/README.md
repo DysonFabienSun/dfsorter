@@ -12,7 +12,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P6 | [Clear start-up errors for a broken live build](006-live-build-marker-errors.md) | done | 2026-12-11 | R1 pass; accepted under the owner's approved order (fix F11, then tag v1.3.1, then ask to build) |
 | P7 | [Game registry and NVIDIA recording discovery](007-game-registry-nvidia.md) | done | 2026-12-11 | R2 pass (R1-A fixed in e3a8e9c), owner accepted; notes → F6, F16–F18 |
 | P8 | [Repair the failing offscreen tests and harden Windows file replacement](008-test-suite-repair.md) | done | 2026-12-11 | R1 pass, owner accepted: 38 failures resolved (root cause: no Windows fonts offscreen), 0 deleted, Windows replace retry; notes R1-A..C |
-| P9 | [Map subfolders of manual capture folders to games](009-folder-game-mapping.md) | review | 2026-12-11 | Acceptance passed. MEDAL: 17 rows, 23 clips without a game after mapping. VAL: 53 clips in one row. |
+| P9 | [Map subfolders of manual capture folders to games](009-folder-game-mapping.md) | review | 2026-12-11 | R1 pass; R1-A (Edit dialog change-line spacing) awaits owner; MEDAL 23 left without a game, VAL 1 row; notes → F17, F19, F20 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -32,6 +32,8 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F14 Auto-discover other recorders (Medal, Xbox Game Bar, AMD), starting with research into where each stores its capture path (P7 Q5a out of scope).
 - F15 → P9: per-folder subfolder → game mapping in the capture-folder dialog for manual folders (existing game / new game / no game), saved per folder. Includes a test pass of the non-NVIDIA paths (P7 Q20a). Probe at Base: MEDAL 42/96 clips without a game.
 - F16 Fix pre-existing test failures: three `test_long_game_code_survives_creation_editing_and_reload` cases expect one draft field and get none; intermittent Windows access denied during atomic YAML replacement; `test_legacy_path_case_migration` (P7 Q22, R1-D). → P8
-- F17 Reattach clips when a YAML config that absorbed a learned game is deleted. The overlay survives, but its clips lose their registry game and the next NVIDIA scan re-learns the label separately (P7 R1-C).
+- F17 Reattach clips when a YAML config that absorbed a learned game is deleted. The overlay survives, but its clips lose their registry game and the next NVIDIA scan re-learns the label separately (P7 R1-C). Also covers older_rules naming such a game (P9 R1-D).
 - F18 Add a DFDesign `standards/patterns.md` row, "Find NVIDIA App recordings and game labels offline": dfsorter `src/dfsorter/nvidia.py` plus GP `2026-12-11 ShadowPlay Folder Naming` (P7 R1-E).
+- F19 Sync `specs/ui-layout-guide.md`'s capture-folder entry with the P9 mapping table and live Edit count list (P9 R1-C).
+- F20 Use one term for clips without a game across the capture-folder dialog (`Unclassified` vs `No game`) and Home (P9 R1-B).
 - F7 Add an "agent-editable configs" row to DFDesign `standards/patterns.md` (P3 R1-C).
