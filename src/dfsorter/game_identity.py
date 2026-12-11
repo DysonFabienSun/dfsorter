@@ -1,0 +1,30 @@
+import hashlib
+import re
+
+
+def normalize_label(label: str) -> str:
+    return " ".join(label.split())
+
+
+def slug(label: str) -> str:
+    value = "_".join(word for word in re.split(r"[\W_]+", label.casefold()) if word)
+    return value or "game_" + hashlib.sha1(label.encode("utf-8")).hexdigest()[:8]
+
+
+def generate_code(name: str, taken) -> str:
+    words = re.findall(r"[^\W_]+", name)
+    if len(words) == 1:
+        abbreviation = words[0][:3]
+    else:
+        abbreviation = "".join(word if word.isdigit() else word[0] for word in words)
+    code = "".join(character.upper() for character in abbreviation if character.isascii())[:6]
+    if len(code) < 2:
+        code = "GM"
+    if code not in taken:
+        return code
+    for index in range(2, 100):
+        suffix = str(index)
+        candidate = code[:min(len(code) - 1, 6 - len(suffix))] + suffix
+        if candidate not in taken:
+            return candidate
+    raise ValueError(f"No available display code for {name}")
