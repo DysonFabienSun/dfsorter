@@ -84,6 +84,13 @@ class ScanCoordinator:
     def folder(self, folder):
         started = time.perf_counter()
         self.report("Discovering files", True)
+        kind = folder.get("kind", "manual")
+        folder_id = folder.get("folder_id")
+        rules = (
+            self.catalogue.folder_rules(folder_id)
+            if folder_id and kind == "manual" and folder.get("assignment_mode") == "automatic"
+            else None
+        )
         found = discover_paths(
             Path(folder["path"]),
             self.registry,
@@ -91,7 +98,8 @@ class ScanCoordinator:
             self.cancelled,
             self.report,
             assignment_mode=folder.get("assignment_mode"),
-            kind=folder.get("kind", "manual"),
+            kind=kind,
+            rules=rules,
         )
         for item in found:
             item["path"] = normalized(item["path"])

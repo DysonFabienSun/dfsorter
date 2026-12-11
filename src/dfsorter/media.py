@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .app_paths import tool
 from .folder_assignment import assigned_game, validate_assignment
+from .folder_mapping import effective_game
 
 
 def inspect_media(path: Path, executable=None, cancelled=lambda: False, timeout=20) -> dict:
@@ -62,7 +63,7 @@ def inspect_media(path: Path, executable=None, cancelled=lambda: False, timeout=
 
 def discover_paths(
     root: Path, registry, forced_game=None, cancelled=lambda: False, progress=lambda text: None,
-    *, assignment_mode=None, kind="manual",
+    *, assignment_mode=None, kind="manual", rules=None,
 ):
     assignment_mode, forced_game = validate_assignment(assignment_mode, forced_game, registry.games)
     root = root.resolve()
@@ -91,12 +92,8 @@ def discover_paths(
                 continue
             game = None
             parent = path.parent
-            if kind != "nvidia" or parent != root:
-                while not game and parent.is_relative_to(root):
-                    game = registry.resolve(parent.name)
-                    if parent == root:
-                        break
-                    parent = parent.parent
+            if assignment_mode == "automatic" and (kind != "nvidia" or parent != root):
+                game = effective_game(path, root, registry, rules if kind == "manual" else None)
             item = {"path": str(path), "game": assigned_game(game, assignment_mode, forced_game)}
             if kind == "nvidia" and assignment_mode == "automatic" and game is None and path.parent != root:
                 item["learned_label"] = path.relative_to(root).parts[0]

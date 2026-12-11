@@ -11,6 +11,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .folder_assignment import validate_assignment
+from .folder_mapping import rule_key
 from .game_identity import GAME_CODE_PATTERN, generate_code, normalize_label, slug
 
 
@@ -449,7 +450,7 @@ class Catalogue:
         database.execute("DELETE FROM folder_rules WHERE folder_id=?", (folder_id,))
         database.executemany(
             "INSERT INTO folder_rules VALUES (?,?,?)",
-            [(folder_id, os.path.normcase(path.replace("/", "\\")), game) for path, game in rules.items()],
+            [(folder_id, rule_key(path), game) for path, game in rules.items()],
         )
         database.executemany(
             "UPDATE clips SET game=?,catalogue_modified_at=? WHERE clip_id=? "
