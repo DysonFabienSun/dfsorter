@@ -36,6 +36,11 @@
 - Keep every `Prepare vX.Y.Z release` commit standalone: it may change only the version in `pyproject.toml` and the corresponding `uv.lock` update. Commit features, fixes, tests, specifications, documentation, and release workflow changes separately before preparing the version.
 - Verify the preparation commit contains only those version files before creating the matching `vX.Y.Z` tag. Point the tag at that preparation commit.
 
+## Live Builds
+
+- Run `packaging/build-live.ps1` only when the owner asks. After pushing an approved version tag, ask “Build live DFSorter vX.Y.Z now?” and build only on a yes.
+- Never rebuild after ordinary commits or plan work. Use `-Force` only at the owner's request.
+
 ## Application-Wide Style and Font Consistency
 
 - Treat visual consistency across all pages, panes, dialogs, and control states as a requirement for every UI change. Equivalent content and controls must use the same typography and styling unless the user explicitly requests a difference or the canonical specification defines one.
