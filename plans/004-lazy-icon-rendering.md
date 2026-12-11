@@ -1,7 +1,7 @@
 # P4 — Render toolbar icons on demand
 <!-- File plans/004-lazy-icon-rendering.md; ID P4. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 390dacc
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -83,6 +83,14 @@ Proceed with the two UI acceptance exceptions if the Dark heading centerline rem
 **Summary**
 
 The shared icon engine renders a mode/state pair only on demand and snapshots theme tints at creation. Selected renders the Normal source pair while Qt handles Selected fallback, as approved. The visual and render-count checks passed, and the existing UI checks reproduced exactly the approved baseline exceptions.
+
+### Response to R1 — 2026-12-11
+
+- R1-A [must] fixed in `5aae674`. The clone transfers native ownership through Shiboken with the GIL held. Copies retain rendered pairs and pass `addPixmap` and `addFile` to the internal pixmap engine. The subprocess test covers copy, detach, mutation, cache clear, continued rendering, and collection of all 40 cloned Python wrappers.
+- Reviewer probes at `5aae674`: with `$env:QT_QPA_PLATFORM='offscreen'`, `uv run --no-sync python .scratch/2026-12-11-004-review/clone_probe.py shared` exited 0 (previously `0xC0000374`). `uv run --no-sync python -X faulthandler .scratch/2026-12-11-004-review/clone_lifetime.py` exited 0 with 400 of 400 checks (previously aborted in `addPixmap`).
+- `uv run pytest tests/test_icons.py -q` → 32 passed. `uv run ruff check src/dfsorter/widgets.py tests/test_icons.py` → all checks passed. Verified the ownership path on Windows with PySide6 6.11.2.
+- The S4 command again reported 6 passed, 2 failed, and 369 deselected. The Dark heading offset stayed at 3.5 px and the same stale tint appeared in the combined history test. `uv run pytest tests/test_ui.py::test_history_controls_availability -q` → 1 passed.
+- `uv run --no-sync python -u .scratch/2026-12-11-004/render_count.py after` → 20 renders in each run, median 0.256 s against the 0.357 s baseline. Re-captured after screenshots at 100%, 125%, and 200%. `uv run --no-sync python .scratch/2026-12-11-004/compare_screenshots.py` → 0 changed pixels in all 18 pairs, logged in `.scratch/2026-12-11-004-review/r1a-screenshot-diff.txt`.
 
 ## Review
 
