@@ -1,7 +1,7 @@
 # P4 — Render toolbar icons on demand
 <!-- File plans/004-lazy-icon-rendering.md; ID P4. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: review
 Base: 390dacc
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -32,18 +32,18 @@ DFSorter opens faster, and switching theme is quicker, because each icon is draw
 - No new dependencies.
 
 ## Steps
-- [ ] S1 Baseline: in `.scratch/2026-12-11-004/`, write `render_count.py`. It builds `Window()` offscreen (copy the setup from `launch.pyw`: `site.addsitedir` for `.venv`, `src` on `sys.path`, the PySide6 plugin path, `QApplication`, `prepare_*`), counts `QSvgRenderer.render` calls during `Window()` by wrapping the class attribute, and prints the count and `Window()` wall time (median of 3 runs). Record both under Execution notes. No commit. — check: the count is about 786
-- [ ] S2 Extract `_render_icon_pixmap` from the body of `icon()` with no behaviour change. Add `tests/test_icons.py` with an eager-reference helper that builds a `QIcon` exactly as the current `icon()` does, using `_render_icon_pixmap`. — check: `uv run pytest tests/test_icons.py tests/test_ui.py -k "tip_uses_widget_dpr or tip_icon_retains_punctuation" -q` passes
-- [ ] S3 Add `LazySvgIconEngine` and make `icon()` return `QIcon(LazySvgIconEngine(...))` per Q1–Q5. Extend `tests/test_icons.py`: for icons `play`, `settings`, `triangle-alert`, `undo-2`, `grip-vertical`, with argument sets (default; explicit colour; `fill=True`; `y_offset=-2`; `right_padding=4`; `dpr=1.25`), for every mode in Normal/Active/Disabled/Selected × Off/On, and requested sizes 12, 16, 24, 32 at device pixel ratios 1.0, 1.25 and 2.0: the lazy `icon().pixmap(QSize(s, s), ratio, mode, state).toImage()` equals the eager reference's image, and `availableSizes(mode, state)` lists are equal. Add one test that creating `icon("settings")` and requesting only the Normal/Off pixmap calls `_render_icon_pixmap` exactly once per scale (3 calls; monkeypatch the module function). — check: `uv run pytest tests/test_icons.py -q` passes
-- [ ] S4 Run the existing pixel and size tests from Context, with Dark-mode parametrizations only where a test is theme-parametrized. — check: `uv run pytest tests/test_ui.py -q -k "tip_uses_widget_dpr or tip_icon_retains_punctuation or history_controls_availability or settings_cog_preserves_actions or (heading_icons and dark)"` passes
-- [ ] S5 Re-run `.scratch/2026-12-11-004/render_count.py` and record the count and `Window()` time beside the baseline. — check: render count ≤ 250 (was ~786); `Window()` median is lower than baseline (expected about 0.1–0.15 s lower; timing is informational)
+- [x] S1 Baseline: in `.scratch/2026-12-11-004/`, write `render_count.py`. It builds `Window()` offscreen (copy the setup from `launch.pyw`: `site.addsitedir` for `.venv`, `src` on `sys.path`, the PySide6 plugin path, `QApplication`, `prepare_*`), counts `QSvgRenderer.render` calls during `Window()` by wrapping the class attribute, and prints the count and `Window()` wall time (median of 3 runs). Record both under Execution notes. No commit. — check: the count is about 786
+- [x] S2 Extract `_render_icon_pixmap` from the body of `icon()` with no behaviour change. Add `tests/test_icons.py` with an eager-reference helper that builds a `QIcon` exactly as the current `icon()` does, using `_render_icon_pixmap`. — check: `uv run pytest tests/test_icons.py tests/test_ui.py -k "tip_uses_widget_dpr or tip_icon_retains_punctuation" -q` passes
+- [x] S3 Add `LazySvgIconEngine` and make `icon()` return `QIcon(LazySvgIconEngine(...))` per Q1–Q5. Extend `tests/test_icons.py`: for icons `play`, `settings`, `triangle-alert`, `undo-2`, `grip-vertical`, with argument sets (default; explicit colour; `fill=True`; `y_offset=-2`; `right_padding=4`; `dpr=1.25`), for every mode in Normal/Active/Disabled/Selected × Off/On, and requested sizes 12, 16, 24, 32 at device pixel ratios 1.0, 1.25 and 2.0: the lazy `icon().pixmap(QSize(s, s), ratio, mode, state).toImage()` equals the eager reference's image, and `availableSizes(mode, state)` lists are equal. Add one test that creating `icon("settings")` and requesting only the Normal/Off pixmap calls `_render_icon_pixmap` exactly once per scale (3 calls; monkeypatch the module function). — check: `uv run pytest tests/test_icons.py -q` passes
+- [x] S4 Run the existing pixel and size tests from Context, with Dark-mode parametrizations only where a test is theme-parametrized. — check: `uv run pytest tests/test_ui.py -q -k "tip_uses_widget_dpr or tip_icon_retains_punctuation or history_controls_availability or settings_cog_preserves_actions or (heading_icons and dark)"` passes
+- [x] S5 Re-run `.scratch/2026-12-11-004/render_count.py` and record the count and `Window()` time beside the baseline. — check: render count ≤ 250 (was ~786); `Window()` median is lower than baseline (expected about 0.1–0.15 s lower; timing is informational)
 
 ## Acceptance checks
-- [ ] `uv run pytest tests/test_icons.py -q` → all pass (pixel equality of lazy vs eager across modes, states, sizes and ratios; single-pair render count)
+- [x] `uv run pytest tests/test_icons.py -q` → all pass (pixel equality of lazy vs eager across modes, states, sizes and ratios; single-pair render count)
 - [ ] `uv run pytest tests/test_ui.py -q -k "tip_uses_widget_dpr or tip_icon_retains_punctuation or history_controls_availability or settings_cog_preserves_actions or (heading_icons and dark)"` → all pass
-- [ ] `.scratch/2026-12-11-004/render_count.py` → `QSvgRenderer.render` calls during `Window()` ≤ 250, against a recorded baseline of about 786
-- [ ] `uv run ruff check src/dfsorter/widgets.py tests/test_icons.py` → clean
-- [ ] Main window, Home page, Dark theme, then toggled to Light and back: navigation strip icons (undo, redo, output jobs, theme, settings), hover state on the settings cog, and disabled undo/redo look identical to Base. Capture before/after screenshots under `.scratch/2026-12-11-004/` and compare them by pixel diff (rubric: unchanged from Base; `specs/ui-layout-guide.md` icon rules)
+- [x] `.scratch/2026-12-11-004/render_count.py` → `QSvgRenderer.render` calls during `Window()` ≤ 250, against a recorded baseline of about 786
+- [x] `uv run ruff check src/dfsorter/widgets.py tests/test_icons.py` → clean
+- [x] Main window, Home page, Dark theme, then toggled to Light and back: navigation strip icons (undo, redo, output jobs, theme, settings), hover state on the settings cog, and disabled undo/redo look identical to Base. Capture before/after screenshots under `.scratch/2026-12-11-004/` and compare them by pixel diff (rubric: unchanged from Base; `specs/ui-layout-guide.md` icon rules)
 
 ## Out of scope
 - Building hidden pages on demand, deferring imports, font-database or Qt start-up costs (measured; see Q6).
@@ -51,5 +51,37 @@ DFSorter opens faster, and switching theme is quicker, because each icon is draw
 - Frozen or local builds and the dev icon (P5).
 
 ## Execution notes
+
+Baseline at `e6c0f9e` (2026-12-11). The application code matches `390dacc`. The working tree was clean at the start. An unrelated untracked P5 plan appeared during the baseline and was left alone.
+
+- S1: `uv run --no-sync python -u .scratch/2026-12-11-004/render_count.py before` recorded 768 renders in each of three offscreen constructions (0.386, 0.353, 0.357 s, median 0.357 s) using isolated shipped configs and Dark mode. The harness bypasses the Windows close hook as in `tests/conftest.py`.
+- Baseline UI selection: `uv run pytest tests/test_ui.py -q -k "tip_uses_widget_dpr or tip_icon_retains_punctuation or history_controls_availability or settings_cog_preserves_actions or (heading_icons and dark)"` yielded 6 passed, 2 failed, 369 deselected. `test_facelift_heading_icons_share_title_centerline[dark]` measured 3.5 px against a maximum of 2 px and failed identically in isolation. `test_history_controls_availability` saw the previous Dark tint in the combined run and passed in isolation.
+- Baseline Selected mode on PySide6 6.11.2 returned an empty `availableSizes(Selected, Off)` list. Its settings pixmap differed from Normal at DPR 1, 1.25 and 2. To satisfy pixel equality while using the Normal pair as the source, render that pair and delegate the original Selected request so Qt applies the same fallback.
+
+**Evidence**
+
+`.scratch/2026-12-11-004/{before,after}{,-125,-200}-{dark,light,dark-return}-{rest,settings-hover}.png`. The screenshot harness clears focus to suppress a blinking text caret and verifies disabled Undo and Redo. For the recaptured baseline it loaded the original `widgets.py` from `390dacc` (verified blob `6c3288d502c22a8818aa32524e22bf85d4320e46`). The diff log is `.scratch/2026-12-11-004/screenshot-diff.txt`.
+
+**Coordinator decision**
+
+Proceed with the two UI acceptance exceptions if the Dark heading centerline remains at 3.5 px and the history test passes alone. For Selected, render the Normal pair and delegate with Selected to preserve Qt's selected pixels and empty size list (approved Q4 deviation in favor of Q2).
+
+- S2 (`2c74529`): `uv run pytest tests/test_icons.py tests/test_ui.py -k "tip_uses_widget_dpr or tip_icon_retains_punctuation" -q` → 4 passed, 373 deselected.
+- S3 and final icon acceptance (`6f27f58`): `uv run pytest tests/test_icons.py -q` → 31 passed. The reference matrix compares pixels, DPR and available sizes across all specified inputs. The Normal/Off probe records exactly three renders and no additional renders on repeat.
+- S4 and final UI acceptance (`6f27f58`): `uv run pytest tests/test_ui.py -q -k "tip_uses_widget_dpr or tip_icon_retains_punctuation or history_controls_availability or settings_cog_preserves_actions or (heading_icons and dark)"` → 6 passed, 2 failed, 369 deselected, matching baseline. The Dark heading centerline remains 3.5 px. The combined history test still sees stale Dark tint (`#bec6cd` vs `#4f5b66`); `uv run pytest tests/test_ui.py::test_history_controls_availability -q` → 1 passed in isolation. The all-pass checkbox remains open under the approved exceptions.
+- S5 and final construction acceptance (`6f27f58`): `uv run --no-sync python -u .scratch/2026-12-11-004/render_count.py after` → 20 renders on all three runs (baseline 768), with a 0.235 s median (0.274, 0.233, 0.235 s) against 0.357 s baseline.
+- Final lint (`6f27f58`): `uv run ruff check src/dfsorter/widgets.py tests/test_icons.py` → all checks passed.
+- Final visual comparison (`6f27f58`): `uv run --no-sync python .scratch/2026-12-11-004/compare_screenshots.py` → 0 differing pixels in each of 18 full-window pairs. Settings hover changed pixels relative to rest at every scale and theme state. Covered Home in Dark, Light and Dark after toggling back, at 100%, 125% and 200%.
+
+**Follow-ups**
+
+- Investigate the pre-existing 3.5 px painted Dark heading centerline offset against the 2 px test limit.
+- Isolate theme-dependent icon cache state across windows in the test setup so the combined history tint test is independent of test order.
+
+**Blocked** — None.
+
+**Summary**
+
+The shared icon engine renders a mode/state pair only on demand and snapshots theme tints at creation. Selected renders the Normal source pair while Qt handles Selected fallback, as approved. The visual and render-count checks passed, and the existing UI checks reproduced exactly the approved baseline exceptions.
 
 ## Review
