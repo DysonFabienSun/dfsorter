@@ -1,7 +1,7 @@
 # P6 — Clear start-up errors for a broken live build
 <!-- File plans/006-live-build-marker-errors.md; ID P6. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: review
 Base: d09c051
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -32,23 +32,44 @@ If the owner's live DFSorter build cannot find a valid link to the checkout's li
 - No new dependencies.
 
 ## Steps
-- [ ] S1 Baseline: `uv run --no-sync pytest tests/test_portable_release.py -q`; record the result. No commit. — check: result recorded
-- [ ] S2 Add `src/dfsorter/startup_error.py` per Q3, and make `live_build()` validate per Q1, Q2 and Q4. Add tests to `tests/test_portable_release.py`, using the existing `live_build` fixture pattern (monkeypatched `frozen` and `sys.executable`, temp marker): malformed JSON, a JSON list, missing `root`, empty `root`, and a non-existent `root` each raise `LiveBuildError` with the Q4 text and create nothing; a valid marker still returns the dict. — check: `uv run --no-sync pytest tests/test_portable_release.py -q` passes
-- [ ] S3 Update `packaging/app_entry.py` per Q3. Add a test that runs the entry logic in a subprocess with `frozen` simulated and a broken marker, `show_startup_error` patched to print, and asserts exit code 1 and the printed message. Factor the entry body into a small `run()` function if that makes it testable. — check: the new test passes
-- [ ] S4 Frozen check: `pwsh -NoProfile -File packaging/build-live.ps1 -Ref HEAD -OutDir .scratch/2026-12-11-006/live-HEAD -NoShortcut`. (a) Replace its `live-build.json` with invalid JSON, launch `DFSorter.exe`, confirm a `DFSorter` error dialog with the Q4 invalid text, close it, confirm exit code 1. (b) Set `root` to a non-existent path, launch, confirm the Q4 missing-checkout dialog, close it, confirm exit code 1 and that the path still does not exist. (c) Restore the original marker and confirm the app opens normally with the owner's library. Capture screenshots of both dialogs under `.scratch/2026-12-11-006/`, then delete `live-HEAD`. Close dialogs programmatically (`WM_CLOSE` to the dialog window) rather than with the owner's mouse. — check: all three observed and recorded
+- [x] S1 Baseline: `uv run --no-sync pytest tests/test_portable_release.py -q`; record the result. No commit. — check: result recorded
+- [x] S2 Add `src/dfsorter/startup_error.py` per Q3, and make `live_build()` validate per Q1, Q2 and Q4. Add tests to `tests/test_portable_release.py`, using the existing `live_build` fixture pattern (monkeypatched `frozen` and `sys.executable`, temp marker): malformed JSON, a JSON list, missing `root`, empty `root`, and a non-existent `root` each raise `LiveBuildError` with the Q4 text and create nothing; a valid marker still returns the dict. — check: `uv run --no-sync pytest tests/test_portable_release.py -q` passes
+- [x] S3 Update `packaging/app_entry.py` per Q3. Add a test that runs the entry logic in a subprocess with `frozen` simulated and a broken marker, `show_startup_error` patched to print, and asserts exit code 1 and the printed message. Factor the entry body into a small `run()` function if that makes it testable. — check: the new test passes
+- [x] S4 Frozen check: `pwsh -NoProfile -File packaging/build-live.ps1 -Ref HEAD -OutDir .scratch/2026-12-11-006/live-HEAD -NoShortcut`. (a) Replace its `live-build.json` with invalid JSON, launch `DFSorter.exe`, confirm a `DFSorter` error dialog with the Q4 invalid text, close it, confirm exit code 1. (b) Set `root` to a non-existent path, launch, confirm the Q4 missing-checkout dialog, close it, confirm exit code 1 and that the path still does not exist. (c) Restore the original marker and confirm the app opens normally with the owner's library. Capture screenshots of both dialogs under `.scratch/2026-12-11-006/`, then delete `live-HEAD`. Close dialogs programmatically (`WM_CLOSE` to the dialog window) rather than with the owner's mouse. — check: all three observed and recorded
 
 ## Acceptance checks
-- [ ] `uv run --no-sync pytest tests/test_portable_release.py -q` → all pass, including the new marker and entry tests
-- [ ] `uv run --no-sync ruff check src/dfsorter/startup_error.py src/dfsorter/app_paths.py packaging/app_entry.py tests/test_portable_release.py` → clean
-- [ ] Frozen build with an invalid marker → `DFSorter` dialog with the Q4 invalid text; exit code 1 after closing (screenshot)
-- [ ] Frozen build with a missing `root` → Q4 missing-checkout dialog; exit code 1; the path is still absent (screenshot)
-- [ ] Frozen build with the original marker → opens normally with the owner's library
-- [ ] `git status` clean, `git worktree list` shows only the main checkout, Start menu shortcuts unchanged
+- [x] `uv run --no-sync pytest tests/test_portable_release.py -q` → all pass, including the new marker and entry tests
+- [x] `uv run --no-sync ruff check src/dfsorter/startup_error.py src/dfsorter/app_paths.py packaging/app_entry.py tests/test_portable_release.py` → clean
+- [x] Frozen build with an invalid marker → `DFSorter` dialog with the Q4 invalid text; exit code 1 after closing (screenshot)
+- [x] Frozen build with a missing `root` → Q4 missing-checkout dialog; exit code 1; the path is still absent (screenshot)
+- [x] Frozen build with the original marker → opens normally with the owner's library
+- [x] `git status` clean, `git worktree list` shows only the main checkout, Start menu shortcuts unchanged
 
 ## Out of scope
 - Version tag, push and the first live build (next, with the owner).
 - Other start-up failures (missing libmpv and so on); the P4 F10 Shiboken symbol check.
 
 ## Execution notes
+
+Baseline: `4e47ededd56188cb788d8a0e2bd23832fe9cb3d9`, 2026-12-11. Clean main checkout, only worktree. The P6 source and test files match `d09c051`.
+- S1: `uv run --no-sync pytest tests/test_portable_release.py -q` → 26 passed in 0.71 s.
+- S2: `f59efd8`; `uv run --no-sync pytest tests/test_portable_release.py -q` → 34 passed in 0.79 s. The valid marker fixture now creates its checkout before calling the validator. Existing test bodies are unchanged.
+- S3: `7ba1fae`; `uv run --no-sync pytest tests/test_portable_release.py -q -k frozen_entry` → 1 passed, 34 deselected in 0.48 s. The actual entry script reported the exact expected message, exited 1 and created nothing.
+- S4: `7ba1fae`; `pwsh -NoProfile -File packaging/build-live.ps1 -Ref HEAD -OutDir .scratch/2026-12-11-006/live-HEAD -NoShortcut` → successful build in 43.3 s of PyInstaller time. After verification, the scratch bundle was sent to the Recycle Bin.
+
+Final acceptance at `7ba1fae`:
+
+- `uv run --no-sync pytest tests/test_portable_release.py -q` → 35 passed in 0.99 s.
+- `uv run --no-sync ruff check src/dfsorter/startup_error.py src/dfsorter/app_paths.py packaging/app_entry.py tests/test_portable_release.py` → `All checks passed!`
+- `pwsh -NoProfile -File .scratch/2026-12-11-006/check-frozen.ps1` → both broken markers produced native `DFSorter` dialogs with the exact Q4 text and exited 1 after `WM_CLOSE`. The missing checkout path stayed absent. With the original marker restored byte for byte, DFSorter opened in Dark mode with the checkout's lock and showed 244 clips across two capture folders. The checkout database matched those counts. The normal window closed with exit 0.
+- `git diff --check` → clean. `git worktree list` → only `main`. The paths and SHA-256 hashes of both Start menu shortcuts matched the pre-build snapshot. `git status --short` was clean after the plan record commit.
+
+Evidence: `.scratch/2026-12-11-006/` contains `invalid-marker.png`, `missing-checkout.png`, `original-marker.png`, `frozen-check.txt`, `build-live.txt` and `shortcuts-before.json`.
+
+Follow-ups: The first installed live build remains a separately approved action. Marker read failures such as access denied fall outside the decoding and checkout validation in Q1 and Q2.
+
+Blocked: None.
+
+Summary: Frozen live builds now validate marker contents and the checkout directory during startup. The entry point displays the validation error before Qt creates its application and exits with code 1. The frozen verification confirmed both failure dialogs and normal startup with the existing catalogue.
 
 ## Review
