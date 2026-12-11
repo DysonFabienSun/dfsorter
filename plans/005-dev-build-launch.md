@@ -1,7 +1,7 @@
 # P5 — Live DFSorter from a tagged local build, source run as DFSorter Dev
 <!-- File plans/005-dev-build-launch.md; ID P5. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: b78c755
 Created: 2026-12-11 · Approved: 2026-12-11 · Revised after S4: 2026-12-11 (re-approved 2026-12-11)
 
@@ -54,19 +54,19 @@ The owner gets two Start menu entries on the same database, settings and persona
 - [x] S7 Add `packaging/shortcut.ps1` (shortcut writer with the AppUserModelID property store, moved from `create-shortcut.ps1`). Update `create-shortcut.ps1` to write `DFSorter Dev.lnk` into the Start menu per Q9 and stop writing the repo-root `DFSorter.lnk`. Run it once. — check: `DFSorter Dev.lnk` exists in the Start menu folder, targets `pythonw.exe "<repo>\launch.pyw"` with the dev icon, and opens `DFSorter dev source` with the dev icon on the taskbar; `DFSorter.lnk` is untouched
 - [x] S8 Add `packaging/build-live.ps1 -Tag vX.Y.Z [-Force]` per Q2, Q4 and Q14. For verification only, add `-Ref <git ref> -OutDir <dir> -NoShortcut`: it builds any ref into the given folder, with no shortcut change and no pruning. Document both in a "Live and dev launches" section of `packaging/README.md`. Verify with `-Ref HEAD -OutDir .scratch/2026-12-11-005/live-HEAD -NoShortcut` on a clean tree. — check: the output folder has `DFSorter.exe`, `live-build.json`, `resources/icons`, `resources/mascot`, `runtime/mpv/libmpv-2.dll`; launching that exe directly opens `DFSorter` with the release icon and the owner's library; temporarily renaming one checkout icon (then restoring it) does not affect the built app's icons
 - [x] S9 Add the "Live builds" rule (Q3) to `AGENTS.md`, in its own section after "Version Tag Commits": run `build-live.ps1` only when the owner asks; after pushing a version tag, ask whether to build that tag; never rebuild after ordinary commits or plan work; never use `-Force` without the owner's request. — check: diff review
-- [ ] S10 Time the `.scratch/2026-12-11-005/live-HEAD/DFSorter.exe` build directly and `DFSorter Dev.lnk`, 4 runs each, and record them beside the S1 baseline. Then delete `.scratch/2026-12-11-005/live-HEAD` and its worktree remnants. — check: timings recorded
+- [x] S10 Time the `.scratch/2026-12-11-005/live-HEAD/DFSorter.exe` build directly and `DFSorter Dev.lnk`, 4 runs each, and record them beside the S1 baseline. Then delete `.scratch/2026-12-11-005/live-HEAD` and its worktree remnants. — check: timings recorded
 
 ## Acceptance checks
-- [ ] `uv run pytest tests/test_portable_release.py tests/test_app_icons.py -q` → all pass (portable unchanged; live data root and resource root; identity for source, live and portable; dev icon criteria)
-- [ ] `rg -n "dev-build|dev_build" src tests launch.pyw packaging` → no matches; `rg -n 'ROOT / "(resources|runtime)' src` → no matches
-- [ ] `uv run ruff check src/dfsorter launch.pyw tests/test_portable_release.py tests/test_app_icons.py` → clean
-- [ ] `pwsh packaging/build-live.ps1 -Tag v9.9.9` (missing tag) and `-Tag main` (bad format) → each exits non-zero with a clear message, and nothing is built
-- [ ] `pwsh packaging/build-live.ps1 -Tag v1.3.0` → refuses before building, because `v1.3.0`'s `uv.lock` differs from the checkout's (or, if identical, the executor records that and shows the refusal path with a temporary local tag on a commit with a different lock, deleting the tag afterwards)
-- [ ] The `-Ref HEAD -OutDir … -NoShortcut` build from S8 → contents as listed, `git status` clean, `git worktree list` shows no leftover worktree, `build/DFSorter-Windows-x64.zip` absent, Start menu `DFSorter.lnk` unchanged
-- [ ] Built exe from S8: title `DFSorter`, release icon in taskbar and window, same clips and settings as the source run; `configs/games/*.yaml` hashes unchanged before and after a launch
-- [ ] Start menu → **DFSorter Dev**: title `DFSorter dev source`, dev icon in the Start menu, taskbar and window, grouped separately from the built exe; with the built exe open, DFSorter Dev opens no second window (Q13). Screenshots under `.scratch/2026-12-11-005/`
-- [ ] `AGENTS.md` "Live builds" section states the Q3 rule
-- [ ] Launch timings from S1 and S10 recorded side by side
+- [x] `uv run pytest tests/test_portable_release.py tests/test_app_icons.py -q` → all pass (portable unchanged; live data root and resource root; identity for source, live and portable; dev icon criteria)
+- [x] `rg -n "dev-build|dev_build" src tests launch.pyw packaging` → no matches; `rg -n 'ROOT / "(resources|runtime)' src` → no matches
+- [x] `uv run ruff check src/dfsorter launch.pyw tests/test_portable_release.py tests/test_app_icons.py` → clean
+- [x] `pwsh packaging/build-live.ps1 -Tag v9.9.9` (missing tag) and `-Tag main` (bad format) → each exits non-zero with a clear message, and nothing is built
+- [x] `pwsh packaging/build-live.ps1 -Tag v1.3.0` → refuses before building, because `v1.3.0`'s `uv.lock` differs from the checkout's (or, if identical, the executor records that and shows the refusal path with a temporary local tag on a commit with a different lock, deleting the tag afterwards)
+- [x] The `-Ref HEAD -OutDir … -NoShortcut` build from S8 → contents as listed, `git status` clean, `git worktree list` shows no leftover worktree, `build/DFSorter-Windows-x64.zip` absent, Start menu `DFSorter.lnk` unchanged
+- [x] Built exe from S8: title `DFSorter`, release icon in taskbar and window, same clips and settings as the source run; `configs/games/*.yaml` hashes unchanged before and after a launch
+- [x] Start menu → **DFSorter Dev**: title `DFSorter dev source`, dev icon in the Start menu, taskbar and window, grouped separately from the built exe; with the built exe open, DFSorter Dev opens no second window (Q13). Screenshots under `.scratch/2026-12-11-005/`
+- [x] `AGENTS.md` "Live builds" section states the Q3 rule
+- [x] Launch timings from S1 and S10 recorded side by side
 
 ## Out of scope
 - Pushing a version tag and the first real live build. These happen after P5 with the owner: tag, then "Build live DFSorter vX.Y.Z now?"
@@ -98,5 +98,32 @@ Revised by the planner after S4 (2026-12-11): Q2, Q3, Q4, Q6, Q7 and Q9 changed;
 - Revised S8: `7cd0522`; `pwsh -NoProfile -File packaging/build-live.ps1 -Ref HEAD -OutDir .scratch/2026-12-11-005/live-HEAD -NoShortcut` built the expected exe, marker, icons, mascot, agent guide and libmpv. The build worktree was removed. The exe opened `DFSorter` with the release icon and the same 244 clips across two folders as the source run. While checkout `chevron-down.svg` was renamed, the bundled UI still displayed icons, and the checkout icon was restored. The original shortcut was unchanged.
 
 - Revised S9: `git diff -- AGENTS.md` verified the owner-only build trigger, the question after approved tag pushes, and owner approval for `-Force`.
+
+- Revised S10: `pwsh -NoProfile -File .scratch/2026-12-11-005/launch-time.ps1 -LaunchPath <exe-or-shortcut>`, four runs for each launch in the current Windows session.
+
+| Launch | Run 1 | Run 2 | Run 3 | Run 4 |
+|---|---:|---:|---:|---:|
+| S1 original source shortcut | 1.844 s | 1.549 s | 1.577 s | 1.471 s |
+| S10 frozen verification exe | 1.759 s | 1.586 s | 1.425 s | 1.408 s |
+| S10 DFSorter Dev shortcut | 1.743 s | 1.602 s | 1.597 s | 1.580 s |
+
+The verification folder was sent to the Recycle Bin. `git worktree list` showed only the main checkout, and `build/live/src-verification` was absent.
+
+### Final verification
+
+- Code at `d8071db`: `uv run --no-sync pytest tests/test_portable_release.py tests/test_app_icons.py -q` → 29 passed in 0.74 s. `uv run --no-sync ruff check src/dfsorter launch.pyw tests/test_portable_release.py tests/test_app_icons.py` → all checks passed. Both prescribed `rg` checks returned no matches.
+- Packaging at `7cd0522`: the verification build succeeded in 47.6 s of PyInstaller time and recorded `HEAD` / `7cd0522` in its marker. The checkout was clean before and after. No portable ZIP, extra worktree or change to the original Start menu shortcut was found.
+- `pwsh -NoProfile -File packaging/build-live.ps1 -Tag v9.9.9` and `-Tag main` both exited 1 before building, with the missing-tag and bad-format messages respectively.
+- `v1.3.0` and the checkout both had lock blob `56871b85169a5ff1d61347bb6579c2dc644dc02f`. The script refused the original tag because it predates marker support. To exercise the lock-mismatch refusal without creating a tag, I added a temporary comment to the checkout lock and retried `-Tag v1.3.0`: exit 1 with the expected lock-mismatch message. The original bytes were restored and verified by SHA-256.
+- Windows reported the Start menu entries as `DFSorter.Desktop` and `DFSorter.Dev`. Shell extraction showed the dev ICO on the new shortcut. The windows used the release and dev icons respectively, with matching icons and distinct names on the taskbar. Both showed 244 clips across two capture folders, and all 11 game YAMLs and the settings file retained their SHA-256 hashes. A source launch with the frozen app open exited with code 0 without opening a second window.
+- `git diff -- AGENTS.md` before the S9 commit confirmed the owner-only trigger and force rule.
+
+Evidence: `.scratch/2026-12-11-005/` contains `build-live.txt`, `build-refusals.txt`, the three timing logs, `dev-shell-icon.png`, `dev-window.png`, `live-window.png`, `dev-taskbar.png`, and `live-taskbar.png`. The Start menu icon was verified from the actual shortcut's Shell-rendered icon.
+
+Follow-ups: The first installed live build remains an owner-approved action after the next version tag. Production shortcut publication, overwrite and pruning were outside this verification run.
+
+Blocked: None.
+
+Summary: The revised live build freezes tagged code and resources while sharing the checkout's catalogue and preferences with DFSorter Dev. The source shortcut is installed. The original DFSorter shortcut is unchanged.
 
 ## Review
