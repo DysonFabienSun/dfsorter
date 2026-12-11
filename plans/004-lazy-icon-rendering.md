@@ -1,7 +1,7 @@
 # P4 — Render toolbar icons on demand
 <!-- File plans/004-lazy-icon-rendering.md; ID P4. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 390dacc
 Created: 2026-12-11 · Approved: 2026-12-11
 
