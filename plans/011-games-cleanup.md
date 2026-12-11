@@ -1,6 +1,6 @@
 # P11 — Restore orphaned games, "No game" Home counts, aligned game identity panels
 
-Status: ready
+Status: in progress
 Base: 49dc47a
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -115,5 +115,7 @@ Verified at 49dc47a.
 - F13 Lite, F6 config_editor split, F4 suite profiling, and the release itself.
 
 ## Execution notes
+
+Baseline: `4b5eb1d`, 2026-12-12. Worktree clean; only plan documents changed since `49dc47a`. Home hierarchy: 1 passed, 392 deselected with the old Unknown label. Game identity: 18 passed. Core fold/orphan/merge_game/v11/v12: 15 passed, 123 deselected. The Unknown grep returned three matches. The new restoration and alignment cases did not exist.
 
 ## Review

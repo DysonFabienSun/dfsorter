@@ -527,9 +527,9 @@ class FolderController:
                     "SELECT clip_id FROM sources WHERE folder_id=?", (folder["folder_id"],)
                 )
             ]
-            counts = Counter(clips[clip_id]["game"] or "Unknown" for clip_id in ids)
+            counts = Counter(clips[clip_id]["game"] or None for clip_id in ids)
             new_counts = Counter(
-                clips[clip_id]["game"] or "Unknown"
+                clips[clip_id]["game"] or None
                 for clip_id in ids
                 if clip_id not in window.opening_clip_ids
             )
@@ -548,11 +548,14 @@ class FolderController:
             linked_clip_count += len(ids)
             game_details = [
                 {
-                    "text": f"{name}: {count}",
+                    "text": f"{'No game' if name is None else name}: {counts[name]}",
                     "new": new_counts[name],
                     "deleted": deleted_counts[name],
                 }
-                for name, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+                for name in sorted(
+                    counts.keys() | deleted_counts.keys(),
+                    key=lambda name: (name is None, -counts[name], name or ""),
+                )
             ]
             games = "   ".join(
                 detail["text"]
@@ -560,10 +563,6 @@ class FolderController:
                 + (f" ({detail['deleted']} deleted)" if detail["deleted"] else "")
                 for detail in game_details
             )
-            for name, count in sorted(deleted_counts.items()):
-                if name not in counts:
-                    game_details.append({"text": f"{name}: 0", "new": 0, "deleted": count})
-                    games += ("   " if games else "") + f"{name}: 0 ({count} deleted)"
             item = QListWidgetItem()
             item.setData(Qt.ItemDataRole.UserRole, folder["folder_id"])
             summary = f"{assignment_summary(folder)} · {len(ids)} clips"

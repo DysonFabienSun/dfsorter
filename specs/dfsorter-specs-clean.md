@@ -571,7 +571,7 @@ Offer **Detected: <game>** or **Detected: no game** to use folder-name detection
 The preview permits changing the selected folder with Edit folder…. A completed selection restarts inspection and the preview, including when the same folder is chosen, retaining the selected assignment rule. Cancelling leaves registration unchanged.
 Only in automatic mode, when the selected folder's name resolves to a game, show a highlighted tip suggesting the parent recordings folder for including sibling game folders.
 
-Home folder summaries include Automatic, Single game · <game>, or Unclassified, with complete text in the tooltip. For a manual automatic folder with unclassified linked clips, append “ · <m> without a game” to the clip count.
+Home folder summaries include Automatic, Single game · <game>, or Unclassified, with complete text in the tooltip. In each folder's game counts, show **No game** last when any current or deleted clips lack a game. For a manual automatic folder with unclassified linked clips, append “ · <m> without a game” to the clip count.
 
 Both More… and the folder context menu offer **Edit capture folder…**. Reuse the Add preview in Edit mode titled **Manage capture folder**, with the saved path, **Relink folder…**, the same assignment selectors, scanning status and a **Catalogue** summary. Open from catalogue data without scanning or requiring filesystem availability, including paused, offline and empty folders. Use **Save / Cancel**, plus visually separated **Remove folder…**. Disable the entry point during background/output operations and without a registered-folder selection. The next ordinary scan uses the saved rules. No folder HDR controls or color preferences are provided.
 

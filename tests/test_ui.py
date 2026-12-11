@@ -3365,6 +3365,7 @@ def test_home_folder_hierarchy_and_summary(window, application, tmp_path):
             {"path": str(first / "valorant-1.mp4"), "game": "VALORANT"},
             {"path": str(first / "valorant-2.mp4"), "game": "VALORANT"},
             {"path": str(first / "eft.mp4"), "game": "Escape from Tarkov"},
+            *({"path": str(first / f"unassigned-{i}.mp4"), "game": None} for i in range(3)),
         ],
     )
     window.catalogue.ingest(
@@ -3382,7 +3383,7 @@ def test_home_folder_hierarchy_and_summary(window, application, tmp_path):
     assert window.folders.currentItem() is selected_folder
 
     assert isinstance(window.folders.itemDelegate(), CaptureFolderDelegate)
-    assert window.folder_summary.text() == "2 folders · 4 clips"
+    assert window.folder_summary.text() == "2 folders · 7 clips"
     assert window.folder_more.toolButtonStyle() == Qt.ToolButtonStyle.ToolButtonTextOnly
     assert window.folder_more.text() == "More…"
     assert window.folder_more.icon().isNull()
@@ -3414,17 +3415,18 @@ def test_home_folder_hierarchy_and_summary(window, application, tmp_path):
         "path": str(first),
         "status": "Enabled",
         "enabled": True,
-        "summary_base": "Automatic · 3 clips",
-        "summary": "Automatic · 3 clips · 0.00 GB",
+        "summary_base": "Automatic · 6 clips · 3 without a game",
+        "summary": "Automatic · 6 clips · 3 without a game · 0.00 GB",
         "summary_new": "",
-        "details": "VALORANT: 2 (2 new)   Escape from Tarkov: 1 (1 new)",
+        "details": "VALORANT: 2 (2 new)   Escape from Tarkov: 1 (1 new)   No game: 3 (3 new)",
         "game_details": [
             {"text": "VALORANT: 2", "new": 2, "deleted": 0},
             {"text": "Escape from Tarkov: 1", "new": 1, "deleted": 0},
+            {"text": "No game: 3", "new": 3, "deleted": 0},
         ],
     }
     assert second_data["status"] == "Paused"
-    assert second_data["details"] == "Unknown: 1 (1 new)"
+    assert second_data["details"] == "No game: 1 (1 new)"
     assert (FONT_SIZES["md"], FONT_SIZES["sm"], FONT_SIZES["xs"]) == (13, 12, 11)
 
     artifact = ROOT / "cache/verification/home-folders"

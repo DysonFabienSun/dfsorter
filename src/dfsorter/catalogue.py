@@ -593,7 +593,7 @@ class Catalogue:
                 try:
                     Path(path).stat()
                 except FileNotFoundError:
-                    removed.append((clip["clip_id"], clip["game"] or "Unknown"))
+                    removed.append((clip["clip_id"], clip["game"] or None))
                 except OSError:
                     continue
             if removed:
