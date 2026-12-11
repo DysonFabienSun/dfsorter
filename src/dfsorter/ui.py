@@ -207,10 +207,10 @@ class Window(QMainWindow):
         self.deferred_close_requested = False
         self.root = Path(root)
         self.external_game_configs_pending = False
+        self.catalogue = Catalogue(self.root / "data/dfsorter.db")
         self.load_game_registry()
         self.tips = TipLibrary(self.root / "configs/tips")
         self.registry.errors.extend(self.tips.errors)
-        self.catalogue = Catalogue(self.root / "data/dfsorter.db")
         self.settings_path = self.root / "data/settings.yaml"
         self.settings = {}
         if self.settings_path.exists():
@@ -1686,7 +1686,20 @@ class Window(QMainWindow):
         directory = self.root / "configs/games"
         # Changes made during loading must still differ from the loaded snapshot on the next check.
         self.game_config_snapshot = game_file_snapshot(directory)
-        self.registry = Registry(directory)
+        with self.catalogue.connection() as database:
+            database.execute("BEGIN IMMEDIATE")
+            registry = Registry(
+                directory, learned=self.catalogue.games(database=database),
+                overlays=self.catalogue.game_overlays(database=database),
+            )
+            if registry.folds:
+                for learned_id, name in registry.folds:
+                    self.catalogue.fold_into_config(learned_id, name, database=database)
+                registry = Registry(
+                    directory, learned=self.catalogue.games(database=database),
+                    overlays=self.catalogue.game_overlays(database=database),
+                )
+        self.registry = registry
         write_validation_report(self.registry, directory, directory.parent / "validation-report.txt")
         self.external_game_configs_pending = False
 

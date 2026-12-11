@@ -161,13 +161,17 @@ class Catalogue:
                 )
             database.execute("PRAGMA user_version = 11")
 
-    def games(self):
-        with self.connection() as database:
+    def games(self, *, database=None):
+        if database is not None:
             return self._games(database, "SELECT * FROM games ORDER BY name")
+        with self.connection() as connection:
+            return self.games(database=connection)
 
-    def game_overlays(self):
-        with self.connection() as database:
+    def game_overlays(self, *, database=None):
+        if database is not None:
             return self._games(database, "SELECT * FROM game_overlays")
+        with self.connection() as connection:
+            return self.game_overlays(database=connection)
 
     @staticmethod
     def _games(database, query, parameters=()):

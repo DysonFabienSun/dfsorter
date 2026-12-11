@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-from .game_identity import GAME_CODE_MAX_LENGTH, GAME_CODE_PATTERN
+from .game_identity import GAME_CODE_MAX_LENGTH, GAME_CODE_PATTERN, normalize_label, slug
 
 GLOBAL_FIELDS = {
     "rating", "game", "triage", "mainline", "description", "tag", "clip_id",
@@ -13,7 +13,7 @@ GLOBAL_FIELDS = {
 }
 
 def _game_key(value: str) -> str:
-    return " ".join(value.split()).casefold()
+    return normalize_label(value).casefold()
 
 
 @dataclass
@@ -29,14 +29,19 @@ class Game:
     command_example: str = ""
     field_order: list[str] = dataclass_field(default_factory=list)
     review_fields: list[str] = dataclass_field(default_factory=list)
+    game_id: str = ""
+    source: str = "config"
+    nvidia_cms_id: str | None = None
 
 
 class Registry:
-    def __init__(self, directory: Path, replacements: dict[str, object] | None = None):
+    def __init__(self, directory: Path, replacements: dict[str, object] | None = None,
+                 *, learned=(), overlays=()):
         self.directory = directory
         self.games: dict[str, Game] = {}
         self.aliases: dict[str, str] = {}
         self.errors: list[str] = []
+        self.folds: list[tuple[str, str]] = []
         paths = {path.name: path for path in directory.glob("*.yaml")}
         if replacements:
             paths.update({name: directory / name for name in replacements})
@@ -57,6 +62,40 @@ class Registry:
                 yaml.YAMLError,
             ) as error:
                 self.errors.append(f"{path.name}: {error}")
+        self._add_learned(learned, overlays)
+
+    def _add_learned(self, learned, overlays):
+        configured = {game.game_id: game.name for game in self.games.values()}
+        for overlay in overlays:
+            name = configured.get(overlay["game_id"])
+            if name is not None:
+                self.games[name].nvidia_cms_id = overlay["nvidia_cms_id"]
+                for alias in overlay["aliases"]:
+                    self.aliases.setdefault(_game_key(alias), name)
+        config_aliases = self.aliases.copy()
+        for row in learned:
+            name, game_id = row["name"], row["game_id"]
+            labels = [name, *row["aliases"]]
+            match = configured.get(game_id) or next(
+                (config_aliases[_game_key(label)] for label in labels
+                 if _game_key(label) in config_aliases),
+                None,
+            )
+            if match:
+                self.folds.append((game_id, match))
+                self.games[match].nvidia_cms_id = (
+                    self.games[match].nvidia_cms_id or row["nvidia_cms_id"]
+                )
+            else:
+                match = name
+                self.games[name] = Game(
+                    name, row["code"], {}, ["mainline"], [], {}, {}, {},
+                    field_order=["mainline", "rating", "tag"],
+                    review_fields=["mainline", "rating", "tag"],
+                    game_id=game_id, source=row["source"], nvidia_cms_id=row["nvidia_cms_id"],
+                )
+            for label in labels:
+                self.aliases.setdefault(_game_key(label), match)
 
     def _load(self, raw):
         name, code = raw["name"], raw["code"]
@@ -190,6 +229,9 @@ class Registry:
         aliases = [_game_key(alias) for alias in [name, *raw.get("aliases", [])]]
         if name in self.games or any(game.code == code for game in self.games.values()):
             raise ValueError("Duplicate game name or display code")
+        game_id = slug(name)
+        if any(game.game_id == game_id for game in self.games.values()):
+            raise ValueError("Duplicate game ID")
         if any(alias in self.aliases for alias in aliases):
             raise ValueError("Game alias already used by another game")
         command_example = raw.get("command_example", "")
@@ -197,7 +239,7 @@ class Registry:
             raise ValueError("command_example must be text")
         self.games[name] = Game(
             name, code, fields, order, suggested, values, prefixes, normalized_links, command_example,
-            field_order, review_fields,
+            field_order, review_fields, game_id,
         )
         for alias in aliases:
             self.aliases[alias] = name
@@ -206,7 +248,7 @@ class Registry:
         return self.aliases.get(_game_key(value))
 
     def game(self, name: str | None) -> Game | None:
-        return self.games.get(name)
+        return (self.games.get(name) or self.games.get(self.resolve(name))) if name else None
 
 
 def has_review_metadata(clip: dict, game: Game) -> bool:
