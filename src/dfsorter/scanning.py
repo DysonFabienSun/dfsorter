@@ -157,7 +157,7 @@ class ScanCoordinator:
             short_name, cms_id = profiles.get(name.casefold(), (None, None))
             game_id = short_name or slug(label)
             name = names.get(cms_id, name)
-            match = config_ids.get(game_id) or self.registry.game(name)
+            match = self.registry.game(name) or config_ids.get(game_id)
             if match and match.source == "config":
                 configured[label] = match.name
             else:

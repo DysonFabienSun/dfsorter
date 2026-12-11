@@ -421,6 +421,12 @@ def test_games_table_reuses_id_or_name_and_reserves_codes(catalogue):
     assert catalogue.games()[0]["nvidia_cms_id"] == "42"
 
 
+def test_games_table_prefers_an_existing_name_when_id_also_matches(catalogue):
+    catalogue.learn_game("tracker_id", "First Game")
+    catalogue.learn_game("second_game", "Second Game")
+    assert catalogue.learn_game("tracker_id", "second game")["game_id"] == "second_game"
+
+
 def test_rename_game_rewrites_clips_and_preserves_old_name(catalogue, clips):
     catalogue.learn_game("valorant", "VALORANT", aliases=("VAL",))
     catalogue.rename_game("VALORANT", "New name", "NE2")

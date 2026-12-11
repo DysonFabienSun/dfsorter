@@ -199,11 +199,16 @@ class Catalogue:
         games = self._games(database, "SELECT * FROM games ORDER BY name")
         name_key = normalize_label(name).casefold()
         match = next(
-            (game for game in games if game["game_id"] == game_id
-             or name_key in {normalize_label(label).casefold()
-                             for label in [game["name"], *game["aliases"]]}),
+            (game for game in games if normalize_label(game["name"]).casefold() == name_key),
             None,
         )
+        if match is None:
+            match = next(
+                (game for game in games if game["game_id"] == game_id or name_key in {
+                    normalize_label(label).casefold() for label in game["aliases"]
+                }),
+                None,
+            )
         if match:
             updated = self._game_aliases(match["name"], match["aliases"], (name, *aliases))
             cms_id = match["nvidia_cms_id"] or nvidia_cms_id
