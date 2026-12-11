@@ -23,7 +23,7 @@ from .widgets import icon
 
 
 class AssignmentControls(QWidget):
-    def __init__(self, games, mode="automatic", game=None):
+    def __init__(self, games, mode="automatic", game=None, *, kind="manual"):
         super().__init__()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -52,11 +52,15 @@ class AssignmentControls(QWidget):
         note.setWordWrap(True)
         role(note, "muted")
         layout.addWidget(note)
-        guidance = QLabel("Additional games can be added from Game configs… on Home.")
+        guidance = QLabel(
+            "NVIDIA folders detect games from NVIDIA's folder names"
+            if kind == "nvidia" else "Additional games can be added from Game configs… on Home."
+        )
         guidance.setWordWrap(True)
         role(guidance, "muted")
         layout.addWidget(guidance)
-        self.mode.setCurrentIndex(self.mode.findData(mode))
+        self.mode.setCurrentIndex(self.mode.findData("automatic" if kind == "nvidia" else mode))
+        self.mode.setEnabled(kind != "nvidia")
         self.game.setCurrentIndex(max(0, self.game.findData(game)))
         self.mode.currentIndexChanged.connect(self.update_visibility)
         self.update_visibility()
@@ -135,10 +139,11 @@ class ResultScrollArea(QScrollArea):
 class FolderPreviewDialog(QDialog):
     def __init__(self, directory, found, games, parent=None, *, game_folder=False,
                  assignment_mode="automatic", selected_game=None, folder=None,
-                 save_handler=None, remove_handler=None):
+                 save_handler=None, remove_handler=None, kind="manual"):
         super().__init__(parent)
         self.setWindowTitle("Manage capture folder" if folder else "Add capture folder")
         self.folder = folder
+        kind = folder.get("kind", kind) if folder else kind
         self.save_handler = save_handler
         self.remove_handler = remove_handler
         self.setMinimumWidth(550)
@@ -187,7 +192,7 @@ class FolderPreviewDialog(QDialog):
             role(status, "secondary")
             content_layout.addWidget(status)
             content_layout.addSpacing(12)
-        self.assignment = AssignmentControls(games, assignment_mode, selected_game)
+        self.assignment = AssignmentControls(games, assignment_mode, selected_game, kind=kind)
         self.game = self.assignment.game
         content_layout.addWidget(self.assignment)
         content_layout.addSpacing(12)

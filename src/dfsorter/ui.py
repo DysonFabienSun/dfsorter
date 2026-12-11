@@ -73,6 +73,7 @@ from .editing import FieldReminder as FieldReminder
 from .folder_controller import FolderController
 from .folder_controller import folder_storage as folder_storage
 from .history import EditHistory
+from .nvidia import detect_root as detect_nvidia_root
 from .output import share_clip as share_clip
 from .overview import (
     capture_datetime,
@@ -208,6 +209,8 @@ class Window(QMainWindow):
         self.root = Path(root)
         self.external_game_configs_pending = False
         self.catalogue = Catalogue(self.root / "data/dfsorter.db")
+        self.nvidia_root = detect_nvidia_root()
+        self.catalogue.convert_nvidia_root(self.nvidia_root)
         self.load_game_registry()
         self.tips = TipLibrary(self.root / "configs/tips")
         self.registry.errors.extend(self.tips.errors)

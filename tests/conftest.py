@@ -27,6 +27,11 @@ def _offscreen():
     return os.environ.get("QT_QPA_PLATFORM", "").split(":", 1)[0] in {"offscreen", "minimal"}
 
 
+@pytest.fixture(autouse=True)
+def isolated_nvidia_detection(monkeypatch):
+    monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: None)
+
+
 def pytest_collection_modifyitems(items):
     if _offscreen():
         desktop_required = pytest.mark.skip(reason="Requires native Qt windows. Run with --desktop.")

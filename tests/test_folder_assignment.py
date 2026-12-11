@@ -2,9 +2,49 @@ import sqlite3
 
 import pytest
 
-from dfsorter.catalogue import Catalogue
+from dfsorter.catalogue import Catalogue, folder_overlaps
 from dfsorter.media import discover_paths
 from dfsorter.scanning import ScanCoordinator
+
+
+@pytest.mark.parametrize("mode", ["automatic", "single_game", "unclassified"])
+def test_nvidia_exact_root_conversion_keeps_paused_folder_and_games(catalogue, tmp_path, mode):
+    root = tmp_path / "captures"
+    root.mkdir()
+    game = "VALORANT" if mode == "single_game" else None
+    folder_id = catalogue.add_folder(root, game, assignment_mode=mode)
+    catalogue.enable_folder(folder_id, False)
+    source = root / "clip.mp4"
+    source.touch()
+    catalogue.ingest(folder_id, [{"path": str(source), "game": "VALORANT"}])
+    clips = catalogue.clips()
+    assert catalogue.convert_nvidia_root(root / ".") == folder_id
+    folder, = catalogue.folders()
+    assert folder["folder_id"] == folder_id
+    assert folder["enabled"] == 0
+    assert (folder["kind"], folder["assignment_mode"], folder["forced_game"]) == (
+        "nvidia", "automatic", None,
+    )
+    assert catalogue.clips() == clips
+    assert catalogue.convert_nvidia_root(root) is None
+
+
+@pytest.mark.parametrize("registered", ["parent", "child"])
+def test_nvidia_overlapping_manual_folder_is_untouched(catalogue, tmp_path, registered):
+    root = tmp_path / "NVIDIA"
+    child = root / "game"
+    child.mkdir(parents=True)
+    catalogue.add_folder(tmp_path if registered == "parent" else child)
+    assert catalogue.convert_nvidia_root(root) is None
+    assert catalogue.folders()[0]["kind"] == "manual"
+    assert folder_overlaps(root, catalogue.folders())
+
+
+def test_nvidia_kind_fixes_assignment(catalogue, registry, tmp_path):
+    folder = catalogue.add_folder(tmp_path, kind="nvidia")
+    assert catalogue.folders()[0]["assignment_mode"] == "automatic"
+    with pytest.raises(ValueError, match="NVIDIA folders"):
+        catalogue.set_folder_assignment(folder, "single_game", "VALORANT", games=registry.games)
 
 
 def test_nvidia_whitespace_folder_fills_unclassified_game(catalogue, registry, tmp_path):

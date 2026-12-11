@@ -22,9 +22,7 @@ def test_scan_learns_only_from_nvidia(catalogue, registry, tmp_path, monkeypatch
                    root / "root.mp4"]:
         source.parent.mkdir(parents=True, exist_ok=True)
         source.touch()
-    folder_id = catalogue.add_folder(root)
-    with catalogue.connection() as database:
-        database.execute("UPDATE folders SET kind=? WHERE folder_id=?", (kind, folder_id))
+    catalogue.add_folder(root, kind=kind)
     _, _, metrics = ScanCoordinator(catalogue, registry).run(catalogue.folders())
     assigned = {Path(clip["source_path"]).name: clip["game"] for clip in catalogue.clips()}
     assert assigned["y.mp4"] == "VALORANT"
@@ -54,9 +52,7 @@ def test_scan_learns_nvidia_display_name_and_keeps_folder_alias(catalogue, regis
     directory = root / "Recorder label"
     directory.mkdir(parents=True)
     (directory / "x.mp4").touch()
-    folder_id = catalogue.add_folder(root)
-    with catalogue.connection() as database:
-        database.execute("UPDATE folders SET kind='nvidia' WHERE folder_id=?", (folder_id,))
+    catalogue.add_folder(root, kind="nvidia")
     ScanCoordinator(catalogue, registry).run(catalogue.folders())
     game, = catalogue.games()
     assert (game["name"], game["game_id"], game["aliases"], game["nvidia_cms_id"]) == (

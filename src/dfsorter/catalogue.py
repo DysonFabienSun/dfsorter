@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -20,6 +21,14 @@ def normalized(path) -> str:
 
 def now():
     return datetime.now(timezone.utc).isoformat()
+
+
+def folder_overlaps(root, folders, *, exclude=None):
+    return any(
+        folder["folder_id"] != exclude
+        and (root.is_relative_to(Path(folder["path"])) or Path(folder["path"]).is_relative_to(root))
+        for folder in folders
+    )
 
 
 class Catalogue:
@@ -419,34 +428,45 @@ class Catalogue:
             )
         }
 
-    def add_folder(self, path, forced_game=None, *, assignment_mode=None):
+    def add_folder(self, path, forced_game=None, *, assignment_mode=None, kind="manual"):
         assignment_mode, forced_game = validate_assignment(assignment_mode, forced_game)
-        path = normalized(path)
-        if not Path(path).is_dir():
+        if kind == "nvidia" and assignment_mode != "automatic":
+            raise ValueError("NVIDIA folders detect games from NVIDIA's folder names")
+        path = Path(normalized(path))
+        if not path.is_dir():
             raise ValueError("Capture folder does not exist")
-        if any(
-            Path(path).is_relative_to(Path(folder["path"]))
-            or Path(folder["path"]).is_relative_to(Path(path))
-            for folder in self.folders()
-        ):
-            raise ValueError("Capture folders must not overlap")
         folder_id = uuid4().hex
         with self.connection() as database:
+            database.execute("BEGIN IMMEDIATE")
+            if folder_overlaps(path, database.execute("SELECT * FROM folders")):
+                raise ValueError("Capture folders must not overlap")
             database.execute(
-                "INSERT INTO folders(folder_id,path,enabled,forced_game,assignment_mode) VALUES (?,?,1,?,?)",
-                (folder_id, path, forced_game, assignment_mode),
+                "INSERT INTO folders(folder_id,path,enabled,forced_game,assignment_mode,kind) "
+                "VALUES (?,?,1,?,?,?)", (folder_id, str(path), forced_game, assignment_mode, kind),
             )
+        return folder_id
+
+    def convert_nvidia_root(self, root):
+        if root is None:
+            return None
+        root = Path(normalized(root))
+        with self.connection() as database:
+            database.execute("BEGIN IMMEDIATE")
+            folders = database.execute("SELECT folder_id,path FROM folders WHERE kind='manual'")
+            match = next((row for row in folders if Path(row["path"]) == root), None)
+            if match is None:
+                return None
+            folder_id = match["folder_id"]
+            database.execute(
+                "UPDATE folders SET kind='nvidia',assignment_mode='automatic',forced_game=NULL "
+                "WHERE folder_id=?", (folder_id,),
+            )
+        logging.info("Converted existing capture folder to NVIDIA: %s", root)
         return folder_id
 
     def set_folder_assignment(self, folder_id, mode, game=None, *, games):
         mode, game = validate_assignment(mode, game, games)
-        with self.connection() as database:
-            result = database.execute(
-                "UPDATE folders SET assignment_mode=?,forced_game=? WHERE folder_id=?",
-                (mode, game, folder_id),
-            )
-            if not result.rowcount:
-                raise ValueError("Capture folder no longer exists")
+        self.update_folder(folder_id, mode=mode, game=game, games=games)
 
     def enable_folder(self, folder_id, enabled):
         with self.connection() as database:
@@ -691,13 +711,7 @@ class Catalogue:
         new = Path(normalized(destination))
         if not new.is_dir():
             raise ValueError("Destination capture folder does not exist")
-        if any(
-            other_id != folder_id
-            and (
-                new.is_relative_to(Path(folder["path"])) or Path(folder["path"]).is_relative_to(new)
-            )
-            for other_id, folder in folders.items()
-        ):
+        if folder_overlaps(new, folders.values(), exclude=folder_id):
             raise ValueError("Capture folders must not overlap")
         rows = [dict(row) for row in database.execute(
             "SELECT clips.* FROM clips JOIN sources USING(clip_id) WHERE folder_id=?", (folder_id,)
@@ -723,8 +737,11 @@ class Catalogue:
             mode, game = validate_assignment(mode, game, games)
         with self.connection() as database:
             database.execute("BEGIN IMMEDIATE")
-            if not database.execute("SELECT 1 FROM folders WHERE folder_id=?", (folder_id,)).fetchone():
+            row = database.execute("SELECT kind FROM folders WHERE folder_id=?", (folder_id,)).fetchone()
+            if row is None:
                 raise ValueError("Capture folder no longer exists")
+            if row["kind"] == "nvidia" and mode is not None and mode != "automatic":
+                raise ValueError("NVIDIA folders detect games from NVIDIA's folder names")
             if destination is not None:
                 new, rows, updates = self.migration_plan(folder_id, destination, database=database)
                 database.executemany(
