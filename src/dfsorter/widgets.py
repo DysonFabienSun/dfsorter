@@ -1,6 +1,9 @@
+import ctypes
 import html
+import sys
 from functools import lru_cache
 
+import shiboken6
 from PySide6.QtCore import (
     QEasingCurve,
     QEvent,
@@ -515,6 +518,23 @@ def _render_icon_pixmap(source, tint, fill, size, y_offset, right_padding, scale
     return pixmap
 
 
+@lru_cache(maxsize=1)
+def _shiboken_release_ownership():
+    # PySide's QIconEngine.clone binding omits the C++ return ownership transfer.
+    # Use Shiboken's exported C++ API with the GIL held for its Python refcounting.
+    if sys.platform == "win32":
+        library = ctypes.PyDLL("shiboken6.abi3.dll")
+        symbol = "?releaseOwnership@Object@Shiboken@@YAXPEAUSbkObject@@@Z"
+    else:
+        # POSIX symbol lookup also searches the extension's linked dependencies.
+        library = ctypes.PyDLL(shiboken6.Shiboken.__file__)
+        symbol = "_ZN8Shiboken6Object16releaseOwnershipEP9SbkObject"
+    release = getattr(library, symbol)
+    release.argtypes = (ctypes.py_object,)
+    release.restype = None
+    return release
+
+
 class LazySvgIconEngine(QIconEngine):
     def __init__(self, source, tints, fill, size, y_offset, right_padding, scales):
         super().__init__()
@@ -568,8 +588,16 @@ class LazySvgIconEngine(QIconEngine):
         self._ensure_pair(mode, state)
         return self._icon.availableSizes(mode, state)
 
+    def addPixmap(self, pixmap, mode, state):
+        self._ensure_pair(mode, state)
+        self._icon.addPixmap(pixmap, mode, state)
+
+    def addFile(self, filename, size, mode, state):
+        self._ensure_pair(mode, state)
+        self._icon.addFile(filename, size, mode, state)
+
     def clone(self):
-        return LazySvgIconEngine(
+        engine = LazySvgIconEngine(
             self._source,
             self._tints,
             self._fill,
@@ -578,6 +606,11 @@ class LazySvgIconEngine(QIconEngine):
             self._right_padding,
             self._scales,
         )
+        engine._icon = QIcon(self._icon)
+        engine._rendered_pairs = self._rendered_pairs.copy()
+        release_ownership = _shiboken_release_ownership()
+        release_ownership(engine)
+        return engine
 
     def key(self):
         return "dfsorter-lazy-svg"

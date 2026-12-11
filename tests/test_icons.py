@@ -1,3 +1,8 @@
+import os
+import subprocess
+import sys
+from textwrap import dedent
+
 import pytest
 from PySide6.QtCore import QSize
 from PySide6.QtGui import QIcon
@@ -78,3 +83,66 @@ def test_icon_renders_only_requested_pair(application, monkeypatch):
     assert scales == [1, 2, 3]
     assert not lazy.pixmap(16, 16, QIcon.Mode.Normal, QIcon.State.Off).isNull()
     assert scales == [1, 2, 3]
+
+
+def test_icon_copies_detach_and_release_their_engines(tmp_path):
+    script = dedent("""
+        import gc
+        import sys
+        import weakref
+
+        from PySide6.QtCore import QSize, Qt
+        from PySide6.QtGui import QIcon, QPixmap
+        from PySide6.QtWidgets import QApplication
+
+        from dfsorter import widgets
+
+        app = QApplication([])
+        extra = QPixmap(8, 8)
+        extra.fill(Qt.GlobalColor.red)
+        filename = sys.argv[1]
+        assert extra.save(filename)
+        clone_refs = []
+        clone = widgets.LazySvgIconEngine.clone
+
+        def track_clone(engine):
+            copy = clone(engine)
+            clone_refs.append(weakref.ref(copy))
+            return copy
+
+        widgets.LazySvgIconEngine.clone = track_clone
+        selected, active, disabled = QIcon.Mode.Selected, QIcon.Mode.Active, QIcon.Mode.Disabled
+        off, on = QIcon.State.Off, QIcon.State.On
+        size = QSize(8, 8)
+
+        for _ in range(20):
+            base = widgets.icon("settings")
+            copy = QIcon(base)
+            copy.addPixmap(extra, selected, off)
+            assert base.availableSizes(selected, off) == []
+            assert copy.availableSizes(selected, off) == [size]
+            del base
+            widgets.icon.cache_clear()
+            gc.collect()
+
+            second_copy = QIcon(copy)
+            second_copy.addFile(filename, size, active, on)
+            del copy
+            gc.collect()
+            assert second_copy.pixmap(size, selected, off).toImage() == extra.toImage()
+            assert second_copy.pixmap(size, active, on).toImage() == extra.toImage()
+            assert not second_copy.pixmap(24, 24, disabled, on).isNull()
+            del second_copy
+            gc.collect()
+
+        assert len(clone_refs) == 40
+        assert all(ref() is None for ref in clone_refs)
+        """)
+    result = subprocess.run(
+        [sys.executable, "-X", "faulthandler", "-c", script, str(tmp_path / "extra.png")],
+        env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, (result.returncode, result.stdout, result.stderr)
