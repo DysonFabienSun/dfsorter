@@ -11,7 +11,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P5 | [Live DFSorter from a tagged local build, source run as DFSorter Dev](005-dev-build-launch.md) | done | 2026-12-11 | R1 pass, owner accepted; first live build follows the next approved tag |
 | P6 | [Clear start-up errors for a broken live build](006-live-build-marker-errors.md) | done | 2026-12-11 | R1 pass; accepted under the owner's approved order (fix F11, then tag v1.3.1, then ask to build) |
 | P7 | [Game registry and NVIDIA recording discovery](007-game-registry-nvidia.md) | done | 2026-12-11 | R2 pass (R1-A fixed in e3a8e9c), owner accepted; notes → F6, F16–F18 |
-| P8 | [Repair the failing offscreen tests and harden Windows file replacement](008-test-suite-repair.md) | ready | 2026-12-11 | F16 widened to the full inventory: 38 failing tests (2 P7 regressions); retry Windows replace |
+| P8 | [Repair the failing offscreen tests and harden Windows file replacement](008-test-suite-repair.md) | in progress | 2026-12-11 | F16 widened to the full inventory: 38 failing tests (2 P7 regressions); retry Windows replace |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

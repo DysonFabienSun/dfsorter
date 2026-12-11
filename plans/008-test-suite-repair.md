@@ -1,7 +1,7 @@
 # P8 — Repair the failing offscreen tests and harden Windows file replacement
 <!-- File plans/008-test-suite-repair.md; ID P8. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: in progress
 Base: 22f1935
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -90,5 +90,7 @@ Verified at Base `22f1935`.
 - Restyling not required by a guide rule under Q2.
 
 ## Execution notes
+
+Baseline: `02b236e`, 2026-12-11, clean working tree. Collection: 1,054. The planner's targeted baseline at `22f1935` recorded 37 failed and 1 passed. The authoritative 38-ID inventory contains 9 Group B and 19 Group C cases; the group totals in the plan prose differ.
 
 ## Review

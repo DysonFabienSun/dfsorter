@@ -71,7 +71,7 @@ def test_live_build_rejects_missing_checkout(live_build):
     assert str(error.value) == (
         "The DFSorter checkout for this live build was not found.\n\n"
         f"{checkout}\n\n"
-        "The library, settings and game configs are stored there. "
+        "The library, settings and game fields are stored there. "
         "Restore the folder or rebuild the live build with packaging/build-live.ps1."
     )
     assert not checkout.exists()

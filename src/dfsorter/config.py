@@ -230,10 +230,10 @@ class Registry:
         if name in self.games or any(game.code == code for game in self.games.values()):
             raise ValueError("Duplicate game name or display code")
         game_id = slug(name)
-        if any(game.game_id == game_id for game in self.games.values()):
-            raise ValueError("Duplicate game ID")
         if any(alias in self.aliases for alias in aliases):
             raise ValueError("Game alias already used by another game")
+        if any(game.game_id == game_id for game in self.games.values()):
+            raise ValueError("Duplicate game ID")
         command_example = raw.get("command_example", "")
         if not isinstance(command_example, str):
             raise ValueError("command_example must be text")
