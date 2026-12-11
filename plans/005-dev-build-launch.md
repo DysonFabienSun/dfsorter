@@ -73,4 +73,6 @@ Baseline: `0dcfe74`, 2026-12-11, clean tree. `uv run --no-sync pytest tests/test
 
 - S4: `uv run --no-sync pytest tests/test_app_icons.py -q` → 3 passed in 0.24 s. Both asset hashes are `4449483234F60366E20B1C54A8EF5EE259736653D2D56E0F0993E2732D230DED`.
 
+- S2–S4 implementation commits: `d691d32`, `6608f44` and `e652952` respectively.
+
 ## Review
