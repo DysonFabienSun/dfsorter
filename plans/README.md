@@ -8,7 +8,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P2 | [Renovate the Config editor tables and helper text](002-config-editor-renovation.md) | done | 2026-12-06 | R1 pass, owner accepted; notes tracked as F5 (narrow width) and F6 (split config_editor.py) |
 | P3 | [Let agents update game configs](003-agent-config-updates.md) | done | 2026-12-06 | R2 pass (R1-A fixed in 50907d8), owner accepted; pattern row tracked as F7 |
 | P4 | [Render toolbar icons on demand](004-lazy-icon-rendering.md) | done | 2026-12-11 | R2 pass, owner accepted; 768 → 20 startup renders, construction 0.357 → 0.235 s, pixel-identical |
-| P5 | [Launch the owner's DFSorter from a versioned dev build](005-dev-build-launch.md) | ready | 2026-12-11 | Frozen dev build on the owner's data; dev icon from DFSorter icon D3 |
+| P5 | [Launch the owner's DFSorter from a versioned dev build](005-dev-build-launch.md) | in progress | 2026-12-11 | Frozen dev build on the owner's data; dev icon from DFSorter icon D3 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

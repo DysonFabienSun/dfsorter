@@ -12,6 +12,48 @@ from dfsorter import app_paths, release_update
 from dfsorter.config_merge import merge
 
 
+@pytest.fixture
+def dev_build(tmp_path, monkeypatch):
+    checkout = tmp_path / "checkout"
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    metadata = {
+        "root": str(checkout),
+        "version": "0.2.2",
+        "commit": "abcdef1",
+        "built": "2026-12-11T12:00:00Z",
+    }
+    (bundle / "dev-build.json").write_text(json.dumps(metadata), encoding="utf-8")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(bundle / "DFSorter.exe"))
+    monkeypatch.setattr(app_paths, "ROOT", app_paths.root())
+    return checkout, bundle
+
+
+def test_dev_build_uses_checkout_without_portable_setup(dev_build, monkeypatch):
+    checkout, bundle = dev_build
+    games = checkout / "configs" / "games"
+    games.mkdir(parents=True)
+    game = games / "local.yaml"
+    game.write_bytes(b"name: Personal game\n")
+    for folder in (checkout, bundle):
+        (folder / "bin").mkdir()
+        (folder / "bin" / "ffmpeg.exe").touch()
+    monkeypatch.setattr(app_paths.shutil, "which", lambda name: "from-path")
+
+    assert app_paths.root() == checkout
+    assert not app_paths.portable_release()
+    assert app_paths.prepare_game_configs() == []
+    assert list(games.iterdir()) == [game]
+    assert game.read_bytes() == b"name: Personal game\n"
+    app_paths.prepare_tip_configs()
+    app_paths.prepare_agent_guide()
+    assert set((checkout / "configs").iterdir()) == {games}
+    assert app_paths.agent_guide_path() == checkout / "resources/agent-skill" / app_paths.AGENT_GUIDE
+    assert app_paths.tool("ffmpeg") == "from-path"
+    assert release_update.installed_release(app_paths.root()) is None
+
+
 def test_latest_release_selects_asset_matching_tag(monkeypatch):
     release = {
         "tag_name": "v0.2.2",

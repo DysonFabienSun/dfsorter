@@ -1,7 +1,7 @@
 # P5 — Launch the owner's DFSorter from a versioned dev build
 <!-- File plans/005-dev-build-launch.md; ID P5. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: in progress
 Base: b78c755
 Created: 2026-12-11 · Approved: 2026-12-11
 
@@ -40,8 +40,8 @@ The owner's Start menu DFSorter opens a frozen build of a specific commit instea
 - No new dependencies or downloads.
 
 ## Steps
-- [ ] S1 Baseline: copy the launch-timing method (Start the `.lnk`, poll `EnumWindows` until a visible top-level window whose title starts with `DFSorter` appears, close it, 4 runs) into `.scratch/2026-12-11-005/launch-time.ps1`, run it against the current source shortcut and record the timings. No commit. — check: the timings are recorded under Execution notes
-- [ ] S2 Add `dev_build()` (parsed `dev-build.json` or `None`), `portable_release()`, and the dev-root branch of `root()` to `app_paths.py`. Replace the 6 frozen checks per Q1. Add tests to `tests/test_portable_release.py`: with `frozen=True` and a `dev-build.json` pointing at a temp root, `root()` is that root; `prepare_game_configs()` returns `[]` and leaves `configs/games` untouched; `tool()` ignores a bundled `bin/`; `installed_release(root)` is `None`. — check: `uv run pytest tests/test_portable_release.py -q` passes
+- [x] S1 Baseline: copy the launch-timing method (Start the `.lnk`, poll `EnumWindows` until a visible top-level window whose title starts with `DFSorter` appears, close it, 4 runs) into `.scratch/2026-12-11-005/launch-time.ps1`, run it against the current source shortcut and record the timings. No commit. — check: the timings are recorded under Execution notes
+- [x] S2 Add `dev_build()` (parsed `dev-build.json` or `None`), `portable_release()`, and the dev-root branch of `root()` to `app_paths.py`. Replace the 6 frozen checks per Q1. Add tests to `tests/test_portable_release.py`: with `frozen=True` and a `dev-build.json` pointing at a temp root, `root()` is that root; `prepare_game_configs()` returns `[]` and leaves `configs/games` untouched; `tool()` ignores a bundled `bin/`; `installed_release(root)` is `None`. — check: `uv run pytest tests/test_portable_release.py -q` passes
 - [ ] S3 Identity per Q6–Q8: one helper in `app_paths.py` (`app_identity()` → AppUserModelID, icon path, title) used by `launch.pyw`, `ui.main()` and `Window.__init__`. `launch.pyw` must stay import-light: compute the AppUserModelID there without importing Qt or the app (a source run is always dev). Window icon, app icon and title follow the helper. Add tests for the three cases (source, dev build, portable release). — check: `uv run pytest tests/test_portable_release.py -q -k identity` passes; a source launch shows the title `DFSorter dev source`
 - [ ] S4 Copy `D:\1. Workflow\2. Resources (for Projects)\DFS\DFDesign\art\icon-themes\dfsorter\final\dfsorter-dev.ico` unchanged to `resources/mascot/dfsorter-dev.ico` (Q11), and record its SHA-256 in Execution notes. Add `tests/test_app_icons.py`: decode both ICOs with Qt, check that both contain 16, 20, 24, 32, 48 and 256 px frames, and check the Q11 hue (within 10°) and lightness (≥ 25 points) criteria at 16 and 32 px. — check: `uv run pytest tests/test_app_icons.py -q` passes
 - [ ] S5 Add `packaging/build-dev.ps1`. It refuses a dirty tree (Q4), reads the version from `pyproject.toml` and the short hash from git, and runs PyInstaller with the dev icon into `build/dev/dist` (work path `build/dev/work`, spec path `build/dev/spec`) using `uv run --no-sync`. It copies `PySide6/plugins` as the release script does, writes `dev-build.json`, and copies the result to `D:\2. Library\.SYS\DFSorter\<version>+<hash>\`. If that folder exists, it rebuilds only after checking that no `DFSorter.exe` from it is running. — check: on a clean tree, the script produces the folder, and `DFSorter.exe` launched directly opens with title `DFSorter dev <version>+<hash>`, the dev icon, and the owner's existing library
@@ -64,5 +64,9 @@ The owner's Start menu DFSorter opens a frozen build of a specific commit instea
 - Automatic dev builds after commits or plan execution.
 
 ## Execution notes
+
+Baseline: `0dcfe74`, 2026-12-11, clean tree. `uv run --no-sync pytest tests/test_portable_release.py -q` → 21 passed in 0.67 s.
+- S1: `0dcfe74`, existing Start menu shortcut → `DFSorter` in 1.844 / 1.549 / 1.577 / 1.471 s, four runs in the current Windows session.
+- S2: `uv run --no-sync pytest tests/test_portable_release.py -q` → 22 passed in 0.72 s.
 
 ## Review

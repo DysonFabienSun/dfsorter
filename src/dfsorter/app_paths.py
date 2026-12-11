@@ -1,4 +1,4 @@
-"""Paths shared by source checkouts and portable Windows releases."""
+"""Paths shared by source checkouts, dev builds and portable Windows releases."""
 
 import hashlib
 import json
@@ -13,8 +13,25 @@ from .config_merge import apply_valid_changes, merge
 from .config_store import GameFile, validate_candidate
 
 
-def root() -> Path:
+def dev_build() -> dict[str, str] | None:
     if getattr(sys, "frozen", False):
+        marker = Path(sys.executable).resolve().with_name("dev-build.json")
+        try:
+            return json.loads(marker.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            pass
+    return None
+
+
+def portable_release() -> bool:
+    return getattr(sys, "frozen", False) and dev_build() is None
+
+
+def root() -> Path:
+    build = dev_build()
+    if build is not None:
+        return Path(build["root"])
+    if portable_release():
         return Path(sys.executable).resolve().parent
     return Path(__file__).resolve().parents[2]
 
@@ -25,13 +42,13 @@ AGENT_GUIDE = Path("dfsorter-game-config/SKILL.md")
 
 def tool(name: str) -> str | None:
     bundled = ROOT / "bin" / f"{name}.exe"
-    if getattr(sys, "frozen", False) and bundled.is_file():
+    if portable_release() and bundled.is_file():
         return str(bundled)
     return shutil.which(name)
 
 
 def agent_guide_path() -> Path:
-    base = "configs" if getattr(sys, "frozen", False) else "resources"
+    base = "configs" if portable_release() else "resources"
     return ROOT / base / "agent-skill" / AGENT_GUIDE
 
 
@@ -40,7 +57,7 @@ def install_agent_guide(source: Path, target: Path) -> None:
 
 
 def prepare_agent_guide() -> None:
-    if not getattr(sys, "frozen", False):
+    if not portable_release():
         return
     try:
         install_agent_guide(ROOT / "defaults/agent-skill", ROOT / "configs/agent-skill")
@@ -54,7 +71,7 @@ def _sha256(path: Path) -> str:
 
 def prepare_game_configs() -> list[str]:
     """Merge packaged defaults into active game definitions where possible."""
-    if not getattr(sys, "frozen", False):
+    if not portable_release():
         return []
     defaults = ROOT / "defaults" / "games"
     if not defaults.is_dir():
@@ -132,7 +149,7 @@ def prepare_game_configs() -> list[str]:
 
 def prepare_tip_configs() -> None:
     """Seed editable tips, updating files unchanged since the prior release."""
-    if not getattr(sys, "frozen", False):
+    if not portable_release():
         return
     defaults = ROOT / "defaults" / "tips"
     if not defaults.is_dir():
