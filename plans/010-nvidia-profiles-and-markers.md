@@ -139,3 +139,22 @@ The owner can rename `AC8WOT` to `AC8` on Games if desired.
 None.
 
 ## Review
+
+### R1 — 2026-12-11
+Verdict: pass
+Reviewed: efca1dc..f80ccd9
+Checks run:
+- `uv run pytest -q tests/test_game_identity.py tests/test_nvidia_profiles.py tests/test_folder_mapping.py tests/test_scanning.py` → 48 passed (reviewer, f80ccd9; a sanity re-run, since f80ccd9 only touches plan files).
+- Dark UI selection (15 passed), the merge regression and the copied-catalogue probe (16 of 34 MEDAL clips filled across the 7 expected folders; the 18 left are Arknights, Phoenix Wright, Thank You…, and Screen Recording; live hash unchanged): accepted from Execution notes at 81fe80d.
+- Diff review:
+  - `nvidia_profiles` is read-only NVAPI with `DestroySession` in `finally`, an in-process cache, and a disk cache under `cache/`.
+  - `folder_mapping.folder_decision` checks rule, then registry, then profile at each level, nearest level first.
+  - Ingest stays fill-only, and the NVIDIA root keeps registry precedence.
+  - `generate_code` stops after the first sequel number.
+- Reviewer probe: profile keys for common folder names, matched against the 8,063 live profiles (`.scratch/2026-12-11-owner-check/drs-profiles.txt`). `Overwolf`, `Photos`, `Test`, `Control`, `Inside`, `Portal`, `Limbo` and `Rust` all match profiles.
+- UI: `home-nvidia-marker-dark.png`, `learned-panel-dark.png` and `fields-panel-dark.png` inspected.
+Findings:
+- **R1-A** [should] `folder_mapping.folder_decision`: profiles are tried at every ancestor level, as P10-Q3 specified (a planner error). Because the profile list includes apps and generic words, an unmatched clip deeper in a tree can be claimed by a generic ancestor. Example: `Videos\Overwolf\Outplayed\<unknown game>\x.mp4` learns the game `Overwolf`, and a folder named `Photos` or `test` does the same. The result is persistent, because ingest only fills empty games. Recommendation: try profiles only at the video's immediate parent folder, keeping rules and registry names at every level. This is the owner's call, since it changes Q3.
+- **R1-B** [should] `game_identity.generate_code` splits on apostrophes: `PLAYERUNKNOWN'S BATTLEGROUNDS` → `PSB` (visible in `learned-panel-dark.png`'s list). Expected: strip `'`/`’` before splitting into words, the same as `profile_key`, giving `PB`.
+- **R1-C** [note] Home's per-folder game counts label clips without a game "Unknown: 18" while the summary says "18 without a game" and the dialog says "No game" (F20). Extend F20 to the Home counts.
+- **R1-D** [note] The learned panel omits "Command example", so its input column starts at x≈571 instead of the fields panel's x≈592, and it lacks the "Edit game fields stored in configs/games." description line. Switching between the two panels shifts the inputs slightly. Consider keeping the label column width shared.
