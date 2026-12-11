@@ -127,3 +127,16 @@ Blocked: None.
 Summary: The revised live build freezes tagged code and resources while sharing the checkout's catalogue and preferences with DFSorter Dev. The source shortcut is installed. The original DFSorter shortcut is unchanged.
 
 ## Review
+
+### R1 — 2026-12-11
+Verdict: pass
+Reviewed: b78c755..c8aeca2
+Checks run:
+- `uv run --no-sync pytest tests/test_portable_release.py tests/test_app_icons.py -q` → 29 passed; ruff clean; both `rg` scans empty, accepted from Execution notes at d8071db (later commits touch only packaging, AGENTS.md and the plan)
+- `build-live.ps1` refusals (`-Tag v9.9.9`, `-Tag main`, `-Tag v1.3.0` without marker support, lock mismatch), the `-Ref HEAD` verification build, the shared-lock check, config and settings hash checks, shortcut identities and screenshots, accepted from Execution notes at 7cd0522 / c8aeca2
+- Diff review (run by the reviewer): matches Q1–Q14. `portable_release()` replaces every frozen check. `RESOURCE_ROOT` covers the six resource sites. `app_identity()` gives frozen builds the release identity and source runs the dev identity. `build-live.ps1` builds only from a detached worktree, removes it in `finally`, publishes through a staged move with backup and rollback, refuses existing folders without `-Force`, guards running builds, and prunes to the newest 3 while skipping running builds. AGENTS.md "Live Builds" states the Q3 rule.
+- `.venv` has an editable install (`_editable_impl_dfsorter.pth` → checkout `src`), and the executor's `-Ref HEAD` verification could not show which source PyInstaller froze (run by the reviewer). `pwsh -NoProfile -File packaging/build-live.ps1 -Ref f3493bf -OutDir .scratch/2026-12-11-005-review/live-f3493bf -NoShortcut` → build OK; `build/live/work/DFSorter/Analysis-00.toc` records `dfsorter.widgets` and `dfsorter.app_paths` from `build\live\src-verification\src\…`, not the checkout. Tag builds freeze the tag's code. Output folder deleted; `git worktree list` shows only the main checkout; tree clean.
+Findings:
+- **R1-A** [note] `src/dfsorter/app_paths.py` `live_build()`: a malformed `live-build.json` raises at import (`ROOT = root()`), so the live app fails to start with no message. A marker whose `root` no longer exists (for example, the checkout was moved) makes the app create an empty `data/` there and open an empty library without warning. Follow-up: validate the marker and show an error instead.
+- **R1-B** [note] Until the first tagged live build, the Start menu `DFSorter.lnk` still launches the source with AppUserModelID `DFSorter.Desktop` while the process sets `DFSorter.Dev`, so its taskbar button may group with DFSorter Dev and show the dev icon. This resolves when the first approved live build repoints the shortcut.
+- **R1-C** [note] DFDesign `standards/patterns.md`: update "Shortcut for a Python GUI app" to `packaging/shortcut.ps1` and `create-shortcut.ps1` (DFSorter Dev). Add a row "Frozen live build sharing a dev checkout's data" (`packaging/build-live.ps1`, `app_paths.live_build()` / `RESOURCE_ROOT`, AGENTS.md "Live Builds"). Owner's call.
