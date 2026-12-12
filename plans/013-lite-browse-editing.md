@@ -1,6 +1,6 @@
 # P13 — Lite: titles, Keep and Delete later in Browse
 
-Status: ready
+Status: in progress
 Base: c7237af
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -106,7 +106,7 @@ Owner, 2026-12-12; `ok` means the recommended options:
 - **Live data:** never touch the owner's live `data/`.
 
 ## Steps
-- [ ] S1 Lite clip edits and undo (Q17, Q35): a small Browse-side API, for example `ClipActions.set_lite_fields(clip_id, **patch)` with `mainline` and/or `triage`, built on `draft_snapshot` and recorded through the generalised `editing_action` gate. The Undo/Redo controls are enabled in Lite's Browse. — check: new `tests/test_lite_browse.py` covering:
+- [x] S1 Lite clip edits and undo (Q17, Q35): a small Browse-side API, for example `ClipActions.set_lite_fields(clip_id, **patch)` with `mainline` and/or `triage`, built on `draft_snapshot` and recorded through the generalised `editing_action` gate. The Undo/Redo controls are enabled in Lite's Browse. — check: new `tests/test_lite_browse.py` covering:
   - a title save then Ctrl+Z restores the old title;
   - Keep then Delete later leaves triage `discard`, and undoing twice returns to NULL;
   - Full's Browse undo stays disabled.
@@ -141,5 +141,10 @@ Owner, 2026-12-12; `ok` means the recommended options:
 - The Games page "+" in Lite.
 
 ## Execution notes
+Baseline: `8b6ff43`, 2026-12-12. The working tree was clean. Compared with Base `c7237af`, only P13 and the plans index changed. `uv run pytest -q tests/test_interface_mode.py` → 10 passed. The specified `tests/test_ui.py` selection → 5 passed, 388 deselected. `uv run pytest -q tests/test_core.py -k delet` → 1 passed, 137 deselected. `tests/test_lite_browse.py` does not yet exist. `git grep -n SHFileOperationW src` found no matches. `git grep -n send2trash -- .` matched only the acceptance check in this plan.
+
+- S1: `uv run pytest -q tests/test_lite_browse.py` → 3 passed.
+
+Decision clarification: the coordinator approved replacing Q34's original Shell operation with a recycle-only API and reporting failures as skips. A successful volume query only reports Recycle Bin contents, and `FOF_ALLOWUNDO` requests recycling where possible. The coordinator also approved restricting the dependency grep to runtime source, packaging and dependency manifests. [SHQueryRecycleBinW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shqueryrecyclebinw), [SHFILEOPSTRUCTW flags](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-shfileopstructw)
 
 ## Review

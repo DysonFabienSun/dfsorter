@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 
 from .deletion import delete_reviewed, preview
 from .deletion_dialog import DeletionDialog
+from .editing import editable_clip_id
 from .unavailable_dialog import UnavailableClipsDialog
 
 
@@ -195,6 +196,24 @@ class ClipActions:
         except ValueError as error:
             window.error(error)
 
+    def set_lite_fields(self, clip_id, patch):
+        window = self.window
+        if not window.lite or window.current_panel != "Browse" or not clip_id or clip_id != window.browse_id:
+            return False
+        if patch.keys() - {"mainline", "triage"}:
+            raise ValueError("Unsupported Lite clip field")
+        try:
+            snapshot = window.catalogue.snapshot(clip_id)
+            draft = window.catalogue.draft_snapshot(snapshot, patch)
+            if window.catalogue.commit_snapshot(snapshot, draft):
+                window.browse.retained_id = clip_id
+                window.refresh_references()
+                window.refresh_library()
+            return True
+        except (ValueError, OSError) as error:
+            window.error(error)
+            return False
+
     def update_history_controls(self):
         window = self.window
         for clip_id in window.catalogue.invalidated_clip_histories:
@@ -203,8 +222,8 @@ class ClipActions:
         history = None
         if window.current_panel == "Config" and hasattr(window, "config_editor"):
             history = window.config_editor.edit_history()
-        elif window.current_panel == "Editing" and window.current_id:
-            history = window.editing_history()
+        elif clip_id := editable_clip_id(window):
+            history = window.editing_history(clip_id)
         elif window.current_panel == "Export" and hasattr(window, "workspace"):
             coordinator = window.workspace.history()
             history = coordinator.sync() if coordinator else None
@@ -228,15 +247,17 @@ class ClipActions:
         if window.current_panel == "Config":
             window.config_editor.undo(redo)
             return
-        if window.current_panel != "Editing" or not window.current_id:
+        clip_id = editable_clip_id(window)
+        if not clip_id:
             return
-        history = window.editing_history()
+        browsing = window.current_panel == "Browse"
+        history = window.editing_history(clip_id)
         operation = history.pending(redo)
         if operation is None:
             return
         expected = deepcopy(operation.before if redo else operation.after)
         target = deepcopy(operation.after if redo else operation.before)
-        current = window.editing_state(window.current_id, window.atomic_edit)
+        current = window.editing_state(clip_id, window.atomic_edit)
         for state in (expected, target, current):
             clip = state["snapshot"][0]
             game = window.registry.game(clip["game"])
@@ -249,17 +270,22 @@ class ClipActions:
             window.error("Clip state changed outside this history; previous edits can no longer be undone.")
             return
         try:
-            snapshot = window.effective_snapshot()
+            snapshot = window.catalogue.snapshot(clip_id) if browsing else window.effective_snapshot()
             restored = (dict(snapshot[0], **target["snapshot"][0]), target["snapshot"][1])
             if window.atomic_edit:
                 window.atomic_edit.draft = deepcopy(restored)
                 window.atomic_edit.history = deepcopy(target["history"])
             else:
                 window.catalogue.commit_snapshot(snapshot, restored)
-                window.history[window.current_id] = deepcopy(target["history"])
+                window.history[clip_id] = deepcopy(target["history"])
+            history.finish(redo)
+            if browsing:
+                window.browse.retained_id = clip_id
+                window.refresh_references()
+                window.refresh_library()
+                return
             window.pending_in, window.pending_out = target["pending"]
             window.player.seek.pending_in, window.player.seek.pending_out = target["pending"]
-            history.finish(redo)
             if operation.command:
                 if not redo and not window.command.text():
                     window.command.setText(operation.command)

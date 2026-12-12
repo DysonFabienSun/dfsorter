@@ -775,8 +775,8 @@ class Window(QMainWindow):
     def effective_memberships(self):
         return self.editing_page.effective_memberships()
 
-    def editing_history(self):
-        return self.editing_page.editing_history()
+    def editing_history(self, clip_id=None):
+        return self.editing_page.editing_history(clip_id)
 
     def editing_state(self, clip_id, atomic=None):
         return self.editing_page.editing_state(clip_id, atomic)
@@ -1530,6 +1530,10 @@ class Window(QMainWindow):
 
     def update_history_controls(self):
         return self.clip_actions.update_history_controls()
+
+    @editing_action
+    def set_lite_fields(self, clip_id, **patch):
+        return self.clip_actions.set_lite_fields(clip_id, patch)
 
     def undo(self, redo=False):
         return self.clip_actions.undo(redo)

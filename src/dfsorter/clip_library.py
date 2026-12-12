@@ -508,7 +508,20 @@ class ClipLibrary:
                     mapping = {clip["clip_id"]: clip for clip in clips}
                     clips = [mapping[clip_id] for clip_id in session["ids"]] if session else []
             else:
-                clips = window.filtered_clips(clips, window.current_panel)
+                all_clips = clips
+                clips = window.filtered_clips(all_clips, window.current_panel)
+                if window.current_panel == "Browse":
+                    if reset_selection:
+                        window.browse.retained_id = None
+                    retained = window.browse.retained_id
+                    if retained and all(clip["clip_id"] != retained for clip in clips):
+                        clip = next((clip for clip in all_clips if clip["clip_id"] == retained), None)
+                        if clip and retained not in window.catalogue.hidden_deleted_ids() and (
+                            window.settings.get("browse_show_unavailable_clips", False)
+                            or window.source_available(clip["source_path"])
+                        ):
+                            clips.append(clip)
+                            clips.sort(key=window.browse_sort_key, reverse=window.browse_newest)
             if window.current_panel == "Session":
                 window.update_session_scope_label(clips)
                 window.update_session_game_bar(clips)
@@ -610,6 +623,8 @@ class ClipLibrary:
                 clip = window.catalogue.clip(current) if current else None
                 window.browse.load(clip, prepared=window.take_prepared_clip("Browse", clip))
                 window.update_browse_navigation()
+                if window.lite:
+                    window.update_history_controls()
                 window.schedule_thumbnails()
             window.library_error.clear()
             window.library_error.hide()
@@ -625,10 +640,17 @@ class ClipLibrary:
         clip_id = item.data(Qt.ItemDataRole.UserRole)
         if window.current_panel == "Browse":
             window.cancel_space()
+            previous_retained = window.browse.retained_id
+            if previous_retained != clip_id:
+                window.browse.retained_id = None
             window.browse_id = clip_id
             window.browse_selected_id = clip_id
             window.browse.load(window.catalogue.clip(clip_id))
             window.update_browse_navigation()
+            if window.lite:
+                window.update_history_controls()
+            if previous_retained and previous_retained != clip_id:
+                window.refresh_library()
         elif window.current_panel == "Editing":
             window.switch_editing_clip(clip_id)
         elif window.current_panel == "Export":

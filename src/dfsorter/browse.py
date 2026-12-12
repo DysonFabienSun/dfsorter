@@ -45,6 +45,7 @@ class BrowsePage(QWidget):
             Qt.WidgetAttribute.WA_ShowWithoutActivating
         )
         self.clip = None
+        self.retained_id = None
         self.in_ms = self.out_ms = None
         self.initial_range = False
         layout = QVBoxLayout(self)
@@ -257,6 +258,9 @@ class BrowsePage(QWidget):
             == self.window.clip_load_key(self.player.loaded_clip)
         )
         if clip and self.clip and clip["clip_id"] == self.clip["clip_id"] and same_source:
+            if self.window.lite:
+                self.clip = deepcopy(clip)
+                self.render_title()
             return
         self.clip = deepcopy(clip)
         self.in_ms = clip["in_ms"] if clip else None
@@ -343,6 +347,7 @@ class BrowsePage(QWidget):
         self.window.thumbnails.retain(set())
 
     def prepare_enter(self, previous, *, export_entry=False):
+        self.retained_id = None
         self.window.browse_id = self.window.browse_selected_id
         self.window.browse_newest = True
 

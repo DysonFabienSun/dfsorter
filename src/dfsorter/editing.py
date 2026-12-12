@@ -36,17 +36,25 @@ from .ui_menus import ProjectMembershipMenu
 from .widgets import Rating, button, icon, page, tag_prefix, tool
 
 
+def editable_clip_id(window):
+    if window.current_panel == "Editing":
+        return window.current_id
+    if window.lite and window.current_panel == "Browse":
+        return window.browse_id
+    return None
+
+
 def editing_action(function):
     """Record one user action, including nested edits and navigation after a verdict."""
     @wraps(function)
     def record(self, *args, **kwargs):
-        enabled = self.current_panel == "Editing" and self.current_id is not None
-        outer = enabled and self._editing_action_depth == 0
+        clip_id = editable_clip_id(self)
+        outer = clip_id is not None and self._editing_action_depth == 0
         if outer and function.__name__ != "advance_review":
             self.completed_session_armed = False
         if outer:
-            clip_id, atomic = self.current_id, self.atomic_edit
-            history = self.editing_history()
+            atomic = self.atomic_edit
+            history = self.editing_history(clip_id)
             before = self.editing_state(clip_id, atomic)
             command = self.command.text() if function.__name__ == "submit" else None
         self._editing_action_depth += 1
@@ -94,9 +102,11 @@ class EditingPage:
     def __init__(self, window):
         self.window = window
 
-    def editing_history(self):
+    def editing_history(self, clip_id=None):
         window = self.window
-        return window.atomic_edit.edits if window.atomic_edit else window.editing_histories[window.current_id]
+        return window.atomic_edit.edits if window.atomic_edit else window.editing_histories[
+            clip_id if clip_id is not None else window.current_id
+        ]
 
     def editing_state(self, clip_id, atomic=None):
         window = self.window
@@ -108,7 +118,7 @@ class EditingPage:
         return deepcopy({
             "snapshot": ({key: snapshot[0][key] for key in fields}, snapshot[1]),
             "pending": (window.pending_in, window.pending_out)
-            if clip_id == window.current_id else (None, None),
+            if window.current_panel == "Editing" and clip_id == window.current_id else (None, None),
             "history": atomic.history if atomic else window.history[clip_id],
         })
 
