@@ -1,6 +1,6 @@
 # P13 — Lite: titles, Keep and Delete later in Browse
 
-Status: in progress
+Status: review
 Base: c7237af
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -125,14 +125,14 @@ Owner, 2026-12-12; `ok` means the recommended options:
   - the footer appears only when N > 0, and its count follows K/D;
   - Full still uses `delete_original`, and "Delete rejected originals…" is unchanged.
 - [x] S5 Driver-profile New game in Lite (Q21): `NewFolderGameDialog` in Lite shows a search field plus a list filtered from `driver_profile_index()` values, sorted case-insensitively and capped at about 200 visible results. Selecting an entry sets the name, and the code is generated as today. With an empty index it keeps the free-text field. Full is unchanged. — check: tests with a stubbed index of three names (search filters, a selection fills the name, Create stays disabled until a selection is made), with an empty index (free text), and Full unchanged.
-- [ ] S6 Spec and guide: extend §9.6 (Lite) with Q17–Q36, add the Recycle Bin exception to §19.1, and add layout-guide entries for the Lite Browse editor, the card glyphs and the footer. Add the index idea "Split Full's Discard into not-for-export and delete-later (P13 Q19)". — check: diff review, then `uv run pytest -q tests/test_lite_browse.py tests/test_interface_mode.py` → pass.
+- [x] S6 Spec and guide: extend §9.6 (Lite) with Q17–Q36, add the Recycle Bin exception to §19.1, and add layout-guide entries for the Lite Browse editor, the card glyphs and the footer. Add the index idea "Split Full's Discard into not-for-export and delete-later (P13 Q19)". — check: diff review, then `uv run pytest -q tests/test_lite_browse.py tests/test_interface_mode.py` → pass.
 
 ## Acceptance checks
-- [ ] `uv run pytest -q tests/test_lite_browse.py tests/test_interface_mode.py` → pass.
-- [ ] Full is unchanged: `uv run pytest -q tests/test_ui.py -k "browse_delete_confirmation or home_folder_hierarchy_and_summary or history_controls_availability or library_filter_menus"` → pass (Dark cases where parametrized).
-- [ ] `uv run pytest -q tests/test_core.py -k "delet"` → pass.
-- [ ] Lite Browse, Dark, with a titled Keep clip selected and two clips marked: `.scratch/2026-12-12-013-lite-browse/browse-editor-lite-dark.png` matches mockup V1 (title field typography = Editing working title, toggles in `keep`/`discard` roles, footer visible) per `specs/ui-layout-guide.md`.
-- [ ] `git grep -n "ITransferSource::RecycleItem" -- src` → only in `deletion.py`; `git grep -n "send2trash" -- src packaging pyproject.toml uv.lock` → no matches.
+- [x] `uv run pytest -q tests/test_lite_browse.py tests/test_interface_mode.py` → pass.
+- [x] Full is unchanged: `uv run pytest -q tests/test_ui.py -k "browse_delete_confirmation or home_folder_hierarchy_and_summary or history_controls_availability or library_filter_menus"` → pass (Dark cases where parametrized).
+- [x] `uv run pytest -q tests/test_core.py -k "delet"` → pass.
+- [x] Lite Browse, Dark, with a titled Keep clip selected and two clips marked: `.scratch/2026-12-12-013-lite-browse/browse-editor-lite-dark.png` matches mockup V1 (title field typography = Editing working title, toggles in `keep`/`discard` roles, footer visible) per `specs/ui-layout-guide.md`.
+- [x] `git grep -n "ITransferSource::RecycleItem" -- src` → only in `deletion.py`; `git grep -n "send2trash" -- src packaging pyproject.toml uv.lock` → no matches.
 
 ## Out of scope
 - Localization (P14).
@@ -146,8 +146,26 @@ Baseline: `8b6ff43`, 2026-12-12. The working tree was clean. Compared with Base 
 - S2 (`8b5f8a4`): `uv run pytest -q tests/test_lite_browse.py` → 6 passed. Compared the Dark editor with V1: title and game code share a row with the trash action, filename and verdict controls precede the divider, and Share follows it. Re-capture after the S4 footer lands.
 - S3 (`93db66d`): `uv run pytest -q tests/test_lite_browse.py -k 'filter or glyph'` → 7 passed, 6 deselected.
 - S4 (`5dffec0`): `uv run pytest -q tests/test_lite_browse.py -k 'recycl or footer or permanent'` → 5 passed, 13 deselected. `uv run pytest -q tests/test_deletion.py` → 14 passed. The Windows probe resolved the real source item, parent, Recycle Bin and transfer interface, then mocked the recycle vtable method, supplied a no-bin result and verified the source bytes were intact.
-- S5: `uv run pytest -q tests/test_lite_browse.py -k 'profiles or folder_game'` → 3 passed, 18 deselected. Existing Full Dark mapping checks `test_folder_mapping_choices_and_new_game_validation_dark` and `test_folder_mapping_save_add_dark[success]` → 2 passed.
+- S5 (`410b14f`): `uv run pytest -q tests/test_lite_browse.py -k 'profiles or folder_game'` → 3 passed, 18 deselected. Existing Full Dark mapping checks `test_folder_mapping_choices_and_new_game_validation_dark` and `test_folder_mapping_save_add_dark[success]` → 2 passed.
+- S1 follow-through (`04a0aa3`): stopped retaining cards that match normally again and preserved Full's pending-range snapshot condition. `uv run pytest -q tests/test_lite_browse.py -k 'history or verdict_keys or title_undo or share_title'` → 4 passed, 17 deselected.
+- S6 (`6f58a1a`): reviewed the spec, layout guide and idea-index diff. Lite and mode regression checks passed on this commit.
 
 Approved deviation: S4 uses the recycle-only `ITransferSource::RecycleItem` API. A successful volume query only reports Recycle Bin contents, and the former `FOF_ALLOWUNDO` flags requested recycling where possible. The coordinator also approved updating the Shell API grep and limiting the dependency grep to source, packaging and dependency manifests. No live recycle operation was performed. [SHQueryRecycleBinW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shqueryrecyclebinw), [SHFILEOPSTRUCTW flags](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-shfileopstructw), [ITransferSource::RecycleItem](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-itransfersource-recycleitem)
+
+Acceptance at `6f58a1a`:
+- `uv run pytest -q tests/test_lite_browse.py tests/test_interface_mode.py` → 31 passed.
+- With `PYTHONPATH` pointing at the evidence folder, `uv run pytest -q -p force_dark tests/test_ui.py -k 'browse_delete_confirmation or home_folder_hierarchy_and_summary or history_controls_availability or library_filter_menus'` → 5 passed, 388 deselected. The scratch fixture keeps the existing tests unmodified and starts their temporary applications in Full Dark.
+- `uv run pytest -q tests/test_core.py -k delet` → 1 passed, 137 deselected.
+- Inspected the native Windows Dark capture against V1. Verified the focused 14 px semibold title field and muted code, the red trash action, filename, checked Keep role and unchecked Delete later role, key hints, divider and Share prefill, plus the visible footer for two marked clips.
+- `git grep -n 'ITransferSource::RecycleItem' -- src` → one match in `src/dfsorter/deletion.py:239`. `git grep -n 'send2trash' -- src packaging pyproject.toml uv.lock` → no matches.
+- `git diff --check c7237af HEAD` → clean. Ruff on changed source and test files reported only the pre-existing `config.py:8` F401 for `GAME_CODE_MAX_LENGTH`, which `config_editor.py` imports as a re-export.
+
+Evidence: `.scratch/2026-12-12-013-lite-browse/browse-editor-lite-dark.png` and the non-destructive Shell binding probe `probe_recycle.py` in the same folder.
+
+Follow-ups: F23 tracks the separate Full Discard semantics idea. Browse's independent availability setting still applies to unavailable Home clips.
+
+Blocked: None.
+
+Summary: Lite Browse supports inline titles, exclusive verdicts and per-clip undo, plus immediate and bulk recycling. Home opens available clips across mismatched Clips, Games and Projects selections in both modes. Lite manual folder mappings offer canonical driver profiles when available. Evidence used a scratch catalogue and synthetic recordings. No live data was accessed.
 
 ## Review
