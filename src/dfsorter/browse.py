@@ -25,13 +25,14 @@ from .deletion import delete_original, delete_reviewed, preview, recycle_origina
 from .output import safe_stem, share_clip
 from .playback import Player
 from .share_profiles import share_quality
-from .theme import COLORS, role, title_styles
-from .widgets import ShortcutHintButton, set_icon, success_check_icon, tag_prefix, tool
+from .theme import COLORS, SIZES, role, title_styles
+from .widgets import PanelFrame, ShortcutHintButton, set_icon, success_check_icon, tag_prefix, tool
 
 
 class BrowsePage(QWidget):
     def __init__(self, window):
         super().__init__()
+        self.setObjectName("browsePanels")
         self.window = window
         self.fullscreen_state = None
         self.fullscreen_transitioning = False
@@ -50,15 +51,19 @@ class BrowsePage(QWidget):
         self.initial_range = False
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(SIZES["panel_gap"])
         self.player = Player(window.settings, pane="Browse")
         self.player.volume_changed.connect(window.set_playback_volume)
         self.player.previous.connect(lambda: window.navigate(-1))
         self.player.next.connect(lambda: window.navigate(1))
-        layout.addWidget(self.player, 1)
+        self.preview_panel = PanelFrame(self.player)
+        layout.addWidget(self.preview_panel, 1)
         self.details = QWidget()
-        layout.addWidget(self.details)
+        self.clip_panel = PanelFrame(self.details)
+        layout.addWidget(self.clip_panel)
         layout = QVBoxLayout(self.details)
-        layout.setContentsMargins(0, 0, 0, 0)
+        gap = SIZES["panel_gap"]
+        layout.setContentsMargins(gap, gap, gap, gap)
         self.working_title = QLabel()
         self.working_title.setWordWrap(True)
         self.working_title.setObjectName("workingTitle")
@@ -214,6 +219,7 @@ class BrowsePage(QWidget):
             window.central.layout().activate()
             window.splitter.parentWidget().layout().activate()
             self.layout().activate()
+            self.preview_panel.layout().activate()
             self.player.layout().activate()
         finally:
             self.player.video_container.layout_paused = False
@@ -233,7 +239,8 @@ class BrowsePage(QWidget):
         if enabled:
             if window.current_panel != "Browse":
                 return
-            widgets = [window.navigation_strip, window.left, window.statusBar(), self.details]
+            widgets = [window.navigation_strip, window.library_panel, window.left,
+                       window.statusBar(), self.clip_panel, self.details]
             layouts = [window.splitter.parentWidget().layout(), self.parentWidget().layout(),
                        self.layout(), self.player.layout()]
             self.fullscreen_state = (
@@ -245,6 +252,8 @@ class BrowsePage(QWidget):
                 widget.hide()
             for layout in layouts:
                 layout.setContentsMargins(0, 0, 0, 0)
+            self.preview_panel.set_framed(False)
+            window.panel_ground.show_drop = False
             window.showFullScreen()
             self.fullscreen_share_button.show()
             self.player.set_fullscreen_chrome(True, self.fullscreen_title())
@@ -257,6 +266,8 @@ class BrowsePage(QWidget):
                 widget.setVisible(visible)
             for layout, margins in layouts:
                 layout.setContentsMargins(margins)
+            self.preview_panel.set_framed(True)
+            window.panel_ground.show_drop = True
             window.setWindowState(state)
             window.restoreGeometry(geometry)
             window.splitter.setSizes(sizes)
@@ -266,6 +277,8 @@ class BrowsePage(QWidget):
         self.fullscreen_button.setToolTip(label)
         self.fullscreen_button.setAccessibleName(label)
         self.player.setFocus()
+        window.update_panel_focus(None, QApplication.focusWidget())
+        window.panel_ground.update()
 
     def show_share_form(self):
         self.set_fullscreen(False)

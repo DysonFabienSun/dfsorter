@@ -9,6 +9,7 @@ from PySide6.QtCore import (
     QEvent,
     QItemSelection,
     QItemSelectionModel,
+    QPoint,
     QPointF,
     QRect,
     QRectF,
@@ -19,6 +20,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import (
     QColor,
+    QFont,
     QFontMetrics,
     QIcon,
     QIconEngine,
@@ -81,6 +83,126 @@ def page():
     layout.setContentsMargins(*([SIZES["panel_padding"]] * 4))
     layout.setSpacing(8)
     return widget, layout
+
+
+class PanelHeader(QWidget):
+    def __init__(self, text="", parent=None):
+        super().__init__(parent)
+        self.setProperty("panelHeader", True)
+        self.setFixedHeight(SIZES["panel_header"])
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(8, 0, 8, 1)
+        layout.setSpacing(6)
+        self.label = QLabel(text)
+        self.label.setProperty("panelHeaderLabel", True)
+        heading_font = font("panel_label", "semibold")
+        heading_font.setCapitalization(QFont.Capitalization.AllUppercase)
+        heading_font.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 109)
+        self.label.setFont(heading_font)
+        layout.addWidget(self.label, 1)
+        self.summary = QLabel()
+        self.summary.setProperty("panelHeaderSummary", True)
+        layout.addWidget(self.summary)
+        self.actions = QHBoxLayout()
+        self.actions.setSpacing(4)
+        layout.addLayout(self.actions)
+
+
+class PanelFrame(QWidget):
+    """Paint docked panel edges outside the area occupied by child widgets."""
+
+    def __init__(self, content, *, framed=True):
+        super().__init__()
+        self.setObjectName("panelFrame")
+        self.active = False
+        self.framed = framed
+        self.header = PanelHeader(parent=self)
+        self.header_enabled = False
+        layout = QVBoxLayout(self)
+        layout.setSpacing(0)
+        layout.addWidget(self.header)
+        self.body = QVBoxLayout()
+        self.body.setContentsMargins(0, 0, 0, 0)
+        self.body.setSpacing(0)
+        self.body.addWidget(content)
+        layout.addLayout(self.body, 1)
+        self.set_framed(framed)
+
+    def set_framed(self, framed):
+        self.framed = framed
+        inset = 2 if framed else 0
+        self.layout().setContentsMargins(inset, inset, inset, inset)
+        self.header.setVisible(framed and self.header_enabled)
+        self.update()
+
+    def show_header(self, enabled):
+        self.header_enabled = enabled
+        self.header.setVisible(self.framed and enabled)
+
+    def set_active(self, active):
+        if active != self.active:
+            self.active = active
+            self.update()
+
+    def paintEvent(self, event):
+        if not self.framed:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        bounds = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        radius = RADII["structural"]
+        painter.setPen(QColor(COLORS["border_panel"]))
+        painter.setBrush(QColor(COLORS["surface_panel"]))
+        painter.drawRoundedRect(bounds, radius, radius)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+        painter.fillRect(2, 1, self.width() - 4, 1, QColor(COLORS["panel_highlight"]))
+        if self.active:
+            accent = QColor(COLORS["accent_default"])
+            width, height = self.width(), self.height()
+            painter.fillRect(0, 0, 12, 2, accent)
+            painter.fillRect(0, 0, 2, 12, accent)
+            painter.fillRect(width - 12, height - 2, 12, 2, accent)
+            painter.fillRect(width - 2, height - 12, 2, 12, accent)
+
+
+class PanelGround(QWidget):
+    """Paint panel shadows on the workspace without touching native video windows."""
+
+    def __init__(self):
+        super().__init__()
+        self.panels = []
+        self.show_drop = True
+
+    def track(self, *panels):
+        self.panels.extend(panels)
+        for panel in panels:
+            panel.installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if event.type() in {QEvent.Type.Move, QEvent.Type.Resize, QEvent.Type.Show, QEvent.Type.Hide}:
+            self.update()
+        return super().eventFilter(watched, event)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.fillRect(event.rect(), QColor(COLORS["surface_ground"]))
+        if not self.show_drop:
+            return
+        color = QColor(COLORS["panel_drop"])
+        extent = SIZES["panel_gap"]
+        radius = RADII["structural"]
+        for panel in self.panels:
+            if not panel.framed or not panel.isVisible():
+                continue
+            bounds = QRectF(QRect(panel.mapTo(self, QPoint()), panel.size()))
+            for distance in range(extent):
+                inner = bounds.adjusted(-distance, -distance, distance, distance)
+                ring = QPainterPath()
+                ring.addRoundedRect(inner.adjusted(-1, -1, 1, 1), radius + distance + 1,
+                                    radius + distance + 1)
+                ring.addRoundedRect(inner, radius + distance, radius + distance)
+                color.setAlphaF(COLORS["panel_drop_opacity"] * ((extent - distance) / extent) ** 2)
+                painter.fillPath(ring, color)
 
 
 def storage_gb(size):

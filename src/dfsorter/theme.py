@@ -175,7 +175,7 @@ FONT_SIZES = {
     "xs": 11, "sm": 12, "md": 13, "base": 14, "card_title": 14,
     "library_title": 15, "lg": 16, "xl": 20, "section_heading": 22,
     "pane_heading": 16, "xxl": 26, "fullscreen_title_small": 17,
-    "fullscreen_title": 21, "fullscreen_title_tag": 20,
+    "fullscreen_title": 21, "fullscreen_title_tag": 20, "panel_label": 11,
 }
 WEIGHTS = {"regular": 400, "medium": 500, "semibold": 600, "bold": 700}
 SPACING = (4, 8, 12, 16, 24, 32)
@@ -195,6 +195,8 @@ SIZES = {
     "card_padding": 7,
     "card_dot_space": 18,
     "panel_padding": 12,
+    "panel_gap": 6,
+    "panel_header": 26,
     "timeline": 7,
     "icon_xs": 12,
     "icon_sm": 14,
@@ -262,6 +264,16 @@ def stylesheet():
         """
         QWidget { background: %(surface_workspace)s; color: %(text_primary)s; }
         QMainWindow, QStatusBar { background: %(surface_ground)s; }
+        QWidget#panelFrame, QWidget#workspaceSplitter, QWidget#workspaceCenter, QWidget#workspacePages,
+        QWidget#browsePageContent, QWidget#browsePanels { background: transparent; }
+        QWidget[panelHeader="true"] {
+            background: %(surface_panel_header)s; border-bottom: 1px solid %(border_panel)s;
+        }
+        QLabel[panelHeaderLabel="true"], QLabel[panelHeaderSummary="true"] { color: %(text_muted)s; }
+        QLabel[panelHeaderSummary="true"] { font-size: %(font_sm)spx; }
+        QWidget[panelHeader="true"] QToolButton { background: transparent; border: none; padding: 0; }
+        QWidget[panelHeader="true"] QToolButton:hover { background: %(surface_raised)s; }
+        QWidget[panelHeader="true"] QToolButton:pressed { background: %(surface_pressed)s; }
         QWidget#videoSurface { background: %(surface_video)s; }
         QWidget#videoContainer { background: %(surface_canvas)s; }
         QWidget#fullscreenChromeContent { background: transparent; }

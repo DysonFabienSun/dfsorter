@@ -102,6 +102,8 @@ from .ui_menus import FilterMenuButton as FilterMenuButton
 from .ui_menus import ProjectMembershipMenu as ProjectMembershipMenu
 from .update_ui import UpdateController
 from .widgets import (
+    PanelFrame,
+    PanelGround,
     VerdictBar,
     icon,
     refresh_icons,
@@ -369,24 +371,32 @@ class Window(QMainWindow):
         outer.addWidget(self.navigation_strip)
         self.splitter = QSplitter()
         self.splitter.setObjectName("workspaceSplitter")
-        self.splitter.setHandleWidth(6)
-        workspace, workspace_layout = page()
-        workspace_layout.setContentsMargins(
-            13, SIZES["panel_padding"], SIZES["panel_padding"], SIZES["panel_padding"]
-        )
+        self.splitter.setHandleWidth(SIZES["panel_gap"])
+        self.panel_ground = PanelGround()
+        workspace_layout = QVBoxLayout(self.panel_ground)
+        gap = SIZES["panel_gap"]
+        workspace_layout.setContentsMargins(gap, gap, gap, gap)
         workspace_layout.setSpacing(0)
         workspace_layout.addWidget(self.splitter)
-        outer.addWidget(workspace, 1)
+        outer.addWidget(self.panel_ground, 1)
         self.clip_library.build()
+        self.library_panel = PanelFrame(self.left)
+        self.splitter.addWidget(self.library_panel)
         self.center_column = QWidget()
+        self.center_column.setObjectName("workspaceCenter")
         center_layout = QVBoxLayout(self.center_column)
         center_layout.setContentsMargins(0, 0, 0, 0)
         center_layout.setSpacing(0)
         self.center = CurrentPageStack()
+        self.center.setObjectName("workspacePages")
         center_layout.addWidget(self.center, 1)
-        self.splitter.addWidget(self.center_column)
+        self.content_panel = PanelFrame(self.center_column)
+        self.splitter.addWidget(self.content_panel)
         self.pages = {}
         self.build_pages()
+        self.panel_ground.track(self.library_panel, self.content_panel,
+                                self.browse.preview_panel, self.browse.clip_panel)
+        QApplication.instance().focusChanged.connect(self.update_panel_focus)
         self.game_config_watcher = GameConfigWatcher(self.root / "configs/games", self)
         self.game_config_watcher.checked.connect(self.check_external_game_configs)
         self.playback_keys = PlaybackKeys(self)
@@ -509,7 +519,10 @@ class Window(QMainWindow):
                 widget.setParent(self.center)
                 widget.hide()
         self.browse = BrowsePage(self)
-        self.pages["Browse"][1].addWidget(self.browse)
+        browse_content, browse_layout = self.pages["Browse"]
+        browse_content.setObjectName("browsePageContent")
+        browse_layout.setContentsMargins(0, 0, 0, 0)
+        browse_layout.addWidget(self.browse)
         self.folder_controller.build_home()
         if not self.lite:
             self.session_page.build()
@@ -527,6 +540,11 @@ class Window(QMainWindow):
         self.config_editor.sidebar_header.hide()
         self.left_layout.addWidget(self.config_editor.sidebar, 1)
         self.config_editor.sidebar.hide()
+
+    def update_panel_focus(self, _previous, current):
+        for panel in self.panel_ground.panels:
+            panel.set_active(panel.framed and panel.isVisible() and current is not None
+                             and (panel is current or panel.isAncestorOf(current)))
 
     def make_library_filter_buttons(self):
         return self.clip_library.make_library_filter_buttons()
@@ -1001,7 +1019,10 @@ class Window(QMainWindow):
         if name != "Editing":
             self.rating.command_preview = None
             self.rating.update()
+        self.content_panel.set_framed(name != "Browse")
         self.center.setCurrentWidget(self.pages[name][0])
+        self.update_panel_focus(None, QApplication.focusWidget())
+        self.panel_ground.update()
         if changing_panel:
             # Clearing the player changes Browse's layout; do it after the page is hidden.
             self.call_page_hook(previous, "leave", name)

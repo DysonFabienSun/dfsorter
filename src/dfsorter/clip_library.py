@@ -863,4 +863,3 @@ class ClipLibrary:
             left_layout.addWidget(window.browse_deletion_footer)
             window.browse_deletion_footer.hide()
         window.editing_page.build_footer(left_layout)
-        window.splitter.addWidget(window.left)
