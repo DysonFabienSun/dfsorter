@@ -1,6 +1,6 @@
 # P15 — Docked panels on the night ground, with a matching light palette
 
-Status: in progress
+Status: review
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -80,15 +80,15 @@ All other tokens keep their values. Header strip type: 11 px, weight 600, upperc
 - [x] S4 Caption colour. New module `src/dfsorter/window_chrome.py`: on Windows, call `DwmSetWindowAttribute` with `DWMWA_CAPTION_COLOR` (35) = `surface_ground`, `DWMWA_TEXT_COLOR` (36) = `text_primary`, `DWMWA_BORDER_COLOR` (34) = `surface_ground`, as COLORREF (0x00BBGGRR). Apply after the window is first shown and after every `apply_theme`. Any failure (non-Windows, Windows 10 without support, non-zero HRESULT) is logged at debug level and ignored. — check: `uv run pytest tests -k window_chrome` (new unit test with a stubbed `dwmapi` asserting attribute IDs and COLORREF packing for both schemes) passes; manual on Windows 11: caption and tabs show no seam in Dark and Light.
 - [x] S5 Extras (Q3). Selection token change; scan status chips with singular/plural in `folder_controller.py`; Home folder cards and game chips in `CaptureFolderDelegate`. — check: `uv run pytest tests/test_ui.py -k "capture_folder and not light"` and a new `test_scan_status_plural` (0, 1, 2 warnings) pass.
 - [x] S6 Specs. Rewrite `specs/ui-layout-guide.md` "Surface and border hierarchy" (docked panels on the ground, header strips, ticks, drop, sunken inputs, raised buttons, no flat-panel rule), the Dark and Light palette tables, navigation strip, Left pane (library panel and strip), Typography (section headings replaced by strips on Home/Session/Games), Clip cards selection value, Home / Capture folders (cards and chips), and add the caption rule. Keep every unrelated rule. — check: diff review only.
-- [ ] S7 Captures. Write a scratch capture script under `.scratch/2026-12-12-015-panels/` (model it on `tests/visual_design.py`) and capture the screens listed in Acceptance. — check: images present and reviewed against the board.
+- [x] S7 Captures. Write a scratch capture script under `.scratch/2026-12-12-015-panels/` (model it on `tests/visual_design.py`) and capture the screens listed in Acceptance. — check: images present and reviewed against the board.
 
 ## Acceptance checks
-- [ ] `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface or heading or fullscreen or capture_folder) and not light"` → all pass.
-- [ ] `uv run pytest tests/test_lite_browse.py` and `uv run pytest tests/test_config_editor.py -k "sidebar or header"` → all pass.
-- [ ] `uv run pytest tests -k "window_chrome or scan_status_plural"` → pass.
-- [ ] Captures at 1400 × 918 under `.scratch/2026-12-12-015-panels/`: Lite Browse Dark, Lite Browse Light, Lite Home Dark, Full Editing Dark, Full Export Dark, Games Dark, Browse fullscreen Dark. Each non-fullscreen capture shows the ground in 6 px gutters, outlined panels with header strips, and ticks on exactly one panel; Browse Dark matches board `#Q1d` apart from the below-player content (P16); Home Dark matches board `#Q1d-home`; fullscreen matches the pre-change fullscreen capture.
-- [ ] Theme toggle Dark ↔ Light with the window open: panels, caption and status bar all follow, with no leftover colours (manual, Windows 11).
-- [ ] Execution notes record the S2 playback measurement before/after and whether the drop was kept.
+- [x] `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface or heading or fullscreen or capture_folder) and not light"` → all pass.
+- [x] `uv run pytest tests/test_lite_browse.py` and `uv run pytest tests/test_config_editor.py -k "sidebar or header"` → all pass.
+- [x] `uv run pytest tests -k "window_chrome or scan_status_plural"` → pass.
+- [x] Captures at 1400 × 918 under `.scratch/2026-12-12-015-panels/`: Lite Browse Dark, Lite Browse Light, Lite Home Dark, Full Editing Dark, Full Export Dark, Games Dark, Browse fullscreen Dark. Each non-fullscreen capture shows the ground in 6 px gutters, outlined panels with header strips, and ticks on exactly one panel; Browse Dark matches board `#Q1d` apart from the below-player content (P16); Home Dark matches board `#Q1d-home`; fullscreen matches the pre-change fullscreen capture.
+- [x] Theme toggle Dark ↔ Light with the window open: panels, caption and status bar all follow, with no leftover colours (manual, Windows 11).
+- [x] Execution notes record the S2 playback measurement before/after and whether the drop was kept.
 
 ## Out of scope
 - Lite Browse below-player changes (Clip panel content, folded Share bar, one title, verdict switch): P16.
@@ -112,6 +112,23 @@ Coordinator clarification (Q2): Session's strip shows `Active session` or `No ac
 - S3 (`985482d`): `uv run pytest tests/test_ui.py -k "(heading or session_overview_scrolls or config_sidebar) and not light"` → 6 passed, 387 deselected. The single Config heading check also passed after tightening its assertion. `uv run pytest tests/test_config_editor.py -k "sidebar or header"` → 1 passed, 83 deselected.
 - S4 (`2f536e3`): `uv run pytest tests -k window_chrome` → 2 passed, 1126 deselected. Windows 11 build 26100, native window open: Dark → Light → Dark verified by matching pixel samples across the caption/navigation boundary and on the status bar. Inspected `caption-dark.png` and `caption-light.png` under the scratch directory.
 - S5 (`ef2181b`): `uv run pytest tests/test_ui.py -k "(capture_folder or scan_status_plural or nvidia_marker_dark) and not light"` → 8 passed, 388 deselected. The scan cases cover 0/1/2 warnings, the 12-second timer and replacement by ordinary status text. Folder coverage samples card borders and the 6 px gap and checks the full game-count tooltip. Scan errors retain their text alongside the chips, with a tooltip for long details.
-- S6: Reviewed the resumed edits in both specifications against the plan, implementation, and coordinator clarifications. `git diff --check` passed. Documentation only.
+- S6 (`91f36b7`): Reviewed the resumed edits in both specifications against the plan, implementation, and coordinator clarifications. `git diff --check` passed. Documentation only.
+- S7: `uv run python .scratch/2026-12-12-015-panels/capture_panels.py` produced all eight 1400 × 918 captures at `8f996a5`. The script checked the visible panel count, 6 px workspace gutter and splitter, and both tick pixels on exactly one panel per windowed capture. Reviewed Dark Browse and Home against the Q1d board references, and confirmed the Full captures show the prescribed shell structure, including the Session strip and Library overview. Compared fullscreen against the baseline for the title overlay, timeline, transport and action positions. The baseline and S2 geometry records match at the native 2560 × 1440 size. The 1400 × 918 capture sizes the borderless HWND after entering Browse fullscreen and keeps the fullscreen layout. Captures place the mpv fixture frame inside the real video surface bounds and include the separately rendered fullscreen overlays. Caption evidence is in the separate S4 captures.
+
+Deviation found during S7: The first Home capture showed the scan chips stretching to about 684 px each when scan details were absent. The coordinator approved `8f996a5` to keep the chips at content width. The final Home capture measured 174 px and 76 px. The extended scan test reproduced the stretch before the fix in the zero- and one-warning cases. `uv run pytest tests/test_ui.py -k "scan_status_plural and not light"` → 3 passed, 393 deselected after the fix. The coordinator requested only this focused rerun after the sizing change.
+
+Acceptance results at `91f36b7`, before the scan chip sizing correction:
+
+- `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface or heading or fullscreen or capture_folder) and not light"` → 17 passed, 6 native-window cases skipped by the offscreen selection, 373 deselected.
+- `uv run pytest tests/test_lite_browse.py` → 21 passed.
+- `uv run pytest tests/test_config_editor.py -k "sidebar or header"` → 1 passed, 83 deselected.
+- `uv run pytest tests -k "window_chrome or scan_status_plural"` → 5 passed, 1126 deselected.
+- Windows 11 Dark → Light → Dark caption and status-bar pixel checks were verified at S4. The S7 Browse captures show the panels and active scan chips following the theme in the same open window.
+
+Evidence under `.scratch/2026-12-12-015-panels/`: `lite-home-dark.png`, `lite-browse-dark.png`, `lite-browse-light.png`, `full-session-dark.png`, `full-editing-dark.png`, `full-export-dark.png`, `full-games-dark.png`, `browse-fullscreen-dark.png`, `caption-dark.png`, `caption-light.png`, `fullscreen-before.png`, `fullscreen-after.png`, `playback-before.json`, and `playback-after.json`. The capture script uses an isolated catalogue with synthetic media and seeded thumbnails of the fixture.
+
+Follow-ups: P16 covers Browse below the player after P15 review. F24 covers inner panels on Full pages. The planner owns the art-library palette entry after review.
+
+Summary: Docked panels, focus ticks, native caption colors, scan chips, folder cards and both palettes are implemented and captured. The panel drop stays after the 30-second playback check reported zero render and decoder drops both before and after. P15 is ready for review.
 
 ## Review
