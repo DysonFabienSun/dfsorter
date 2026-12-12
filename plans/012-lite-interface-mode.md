@@ -1,6 +1,6 @@
 # P12 — Lite interface mode: Home, Browse and a reduced Games page
 
-Status: in progress
+Status: review
 Base: 9f1c1eb
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -110,7 +110,7 @@ New for this plan, answered by the owner on 2026-12-12 (`ok` = the `*` options):
 - [x] `uv run pytest -q tests/test_ui.py -k "home_folder_hierarchy_and_summary or history_controls_availability"` → pass, so Full is unchanged.
 - [x] `uv run pytest -q tests/test_config_editor.py -k "identity and dark"` → pass.
 - [x] Lite, Dark, Home and Browse: the nav shows only Home, Browse and Games, and the window title is "DFSorter Lite dev source". Capture `.scratch/2026-12-12-012-lite-mode/home-lite-dark.png` and `browse-lite-dark.png`, compared against the layout guide's navigation strip and the Home and Browse entries.
-- [ ] Switching Lite → Full after a restart shows all six pages, and the catalogue is byte-identical before and after the switch on a scratch copy.
+- [x] Switching Lite → Full after a restart shows all six pages, and the catalogue is byte-identical before and after the switch on a scratch copy.
 
 ## Out of scope
 - Editing in Browse, verdict and delete UX, and the per-clip game choice (P13).
@@ -127,7 +127,10 @@ Baseline: `71d9d8a`, 2026-12-12. The only changes since Base were the F13 plans 
 - Acceptance at `0734108`: `uv run pytest -q tests/test_interface_mode.py` → 10 passed (application code unchanged from `c2bf672`). `uv run pytest -q tests/test_ui.py -k "home_folder_hierarchy_and_summary or history_controls_availability"` → 2 passed, 391 deselected. `uv run pytest -q tests/test_config_editor.py -k "identity and dark"` → 1 passed, 83 deselected. Ruff passed on the changed Python files.
 - Evidence: `.scratch/2026-12-12-012-lite-mode/{home,browse,games-learned,games-yaml}-lite-dark.png`. Compared the three-tab navigation strip, capture folder controls, Browse form and identity rows against the layout guide. The native video surface is blank in the Browse widget grab, while the thumbnail and player duration are visible. The capture script confirmed the window title on all four views.
 - Restart at `0734108`: `uv run python .scratch/2026-12-12-012-lite-mode/check_restart.py` used **Restart now** on an isolated source copy. The Full process had a new PID and showed all six pages. The catalogue bytes differed at zero-based offsets 27 and 95, as did a standalone reopen of an unchanged scratch catalogue. The hashes were `73d080e67136ff256d91a9f9a694d314f63d47f9008a6eb26fcd600c65e8d20c` in Lite and `c4f9569a8d5a88751d4fa57d8696c1474fcd9383194e59b815eec96d012278d8` in Full.
-- Blocked: The catalogue constructor unconditionally runs `PRAGMA user_version = 12` on an already-current database, updating SQLite header counters on reopen. Should P12 guard that pragma so it writes only for a migration, or should byte identity be assessed excluding SQLite's automatic header counter changes?
+- Accepted deviation: The coordinator approved identical logical catalogue content in place of file-byte identity. Existing catalogue initialization still writes `PRAGMA user_version = 12` on reopen. SQLite updates the header counters at offsets 27 and 95.
+- Restart rerun at `51a3b4c` (same application code): `uv run python .scratch/2026-12-12-012-lite-mode/check_restart.py` → pass. The Lite process (PID 8168) opened a new Full process (PID 36360) with all six pages. Read-only `sqlite3.Connection.iterdump()` comparisons produced identical 63-line dumps (SHA-256 `cb45e759f12aa11a142517232add93ccd850ae9bb0151de182a5a31eafea7bf1`) and `PRAGMA user_version` was 12 in both snapshots. Only bytes at offsets 27 and 95 differed. The SQL dumps are in `.scratch/2026-12-12-012-lite-mode/restart-a862c1bc/{lite,full}.sql`.
 - Follow-ups: Opening a Home clip in either mode still honors Browse's independent filters. If the clicked clip is excluded, Browse selects a matching clip instead. The existing filter behavior is preserved pending a separate UX decision.
+- Blocked: None.
+- Summary: P12 adds the restart-applied mode preference, first-run choice, Lite navigation and read-only YAML identities. Full navigation returns after restart. All acceptance checks passed with the approved logical catalogue comparison. Verification used scratch or pytest temporary data throughout.
 
 ## Review
