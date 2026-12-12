@@ -145,9 +145,12 @@ class ClipLibrary:
         previous = item.data(CLIP_ROLE) or {}
         compact_card = window.current_panel in {"Home", "Session", "Editing", "Export"}
         available = "" if window.source_available(clip["source_path"]) else " [unavailable]"
+        selected = ["mainline"] if window.lite else None
         card_title = tag_prefix(clip) + title(
             {**clip, "mainline": (clip.get("mainline") or "").strip()},
             window.registry,
+            selected=selected,
+            prefix_separator=" " if window.lite else "_",
             lowercase=window.settings.get("lowercase_generated_titles", True),
             mainline_separator=" | ",
         )
@@ -186,6 +189,8 @@ class ClipLibrary:
                 + title(
                     {**clip, "mainline": (clip.get("mainline") or "").strip()},
                     window.registry,
+                    selected=selected,
+                    prefix_separator=" " if window.lite else "_",
                     rich=True,
                     lowercase=window.settings.get("lowercase_generated_titles", True),
                     rich_styles=title_styles(

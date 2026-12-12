@@ -292,6 +292,7 @@ def title(
     mainline_separator: str = " ",
     *,
     lowercase: bool = True,
+    prefix_separator: str = "_",
     rich_styles: dict[str, str] | None = None,
     underline_first_mainline_word: bool = False,
     text_spans: list | None = None,
@@ -339,8 +340,7 @@ def title(
         previous_key = key
     fallback = source_fallback(clip, game if prefix else None)
     result = "".join(parts) or (html.escape(fallback) if rich else fallback)
-    return (
-        styled(html.escape(game.code + "_") if rich else game.code + "_", "prefix") + result
-        if game and prefix
-        else result
-    )
+    if game and prefix:
+        game_prefix = game.code + prefix_separator
+        return styled(html.escape(game_prefix) if rich else game_prefix, "prefix") + result
+    return result

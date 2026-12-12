@@ -110,7 +110,7 @@ Owner, 2026-12-12; `ok` means the recommended options:
   - a title save then Ctrl+Z restores the old title;
   - Keep then Delete later leaves triage `discard`, and undoing twice returns to NULL;
   - Full's Browse undo stays disabled.
-- [ ] S2 V1 editor in Lite Browse (Q23, Q28–Q30): the title line, toggles row, key hints, keys, focus behaviour and Share prefill. Hidden in Full. — check, Dark tests:
+- [x] S2 V1 editor in Lite Browse (Q23, Q28–Q30): the title line, toggles row, key hints, keys, focus behaviour and Share prefill. Hidden in Full. — check, Dark tests:
   - typing a title then pressing Enter saves `mainline` and the card shows `VAL <title>`;
   - Esc reverts;
   - K/D toggle and are ignored while the title field has focus;
@@ -143,7 +143,8 @@ Owner, 2026-12-12; `ok` means the recommended options:
 ## Execution notes
 Baseline: `8b6ff43`, 2026-12-12. The working tree was clean. Compared with Base `c7237af`, only P13 and the plans index changed. `uv run pytest -q tests/test_interface_mode.py` → 10 passed. The specified `tests/test_ui.py` selection → 5 passed, 388 deselected. `uv run pytest -q tests/test_core.py -k delet` → 1 passed, 137 deselected. `tests/test_lite_browse.py` does not yet exist. `git grep -n SHFileOperationW src` found no matches. `git grep -n send2trash -- .` matched only the acceptance check in this plan.
 
-- S1: `uv run pytest -q tests/test_lite_browse.py` → 3 passed.
+- S1 (`13d6cec`): `uv run pytest -q tests/test_lite_browse.py` → 3 passed.
+- S2: `uv run pytest -q tests/test_lite_browse.py` → 6 passed. Compared the Dark editor with V1: title and game code share a row with the trash action, filename and verdict controls precede the divider, and Share follows it. Re-capture after the S4 footer lands.
 
 Decision clarification: the coordinator approved replacing Q34's original Shell operation with a recycle-only API and reporting failures as skips. A successful volume query only reports Recycle Bin contents, and `FOF_ALLOWUNDO` requests recycling where possible. The coordinator also approved restricting the dependency grep to runtime source, packaging and dependency manifests. [SHQueryRecycleBinW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shqueryrecyclebinw), [SHFILEOPSTRUCTW flags](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-shfileopstructw)
 

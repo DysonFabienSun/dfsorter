@@ -1,4 +1,4 @@
-"""Read-only library preview and disposable share controls."""
+"""Library preview, Lite clip editing and disposable Share controls."""
 
 from copy import deepcopy
 from pathlib import Path
@@ -70,12 +70,40 @@ class BrowsePage(QWidget):
         title_row = QHBoxLayout()
         title_row.setSpacing(12)
         title_row.addWidget(self.working_title, 1)
+        self.working_title.setVisible(not window.lite)
+        if window.lite:
+            self.title_code = QLabel()
+            self.title_code.setObjectName("workingTitleCode")
+            title_row.addWidget(self.title_code)
+            self.title_input = QLineEdit()
+            self.title_input.setObjectName("workingTitle")
+            self.title_input.setPlaceholderText("Add a title")
+            self.title_input.setAccessibleName("Clip title")
+            self.title_input.editingFinished.connect(self.save_title)
+            title_row.addWidget(self.title_input, 1)
         self.delete_button = tool("trash-2", "Delete source…", self.delete_source)
         role(self.delete_button, "danger")
         set_icon(self.delete_button, "trash-2", "status_danger")
         title_row.addWidget(self.delete_button, 0, Qt.AlignmentFlag.AlignTop)
         layout.addLayout(title_row)
         layout.addWidget(self.filename)
+        if window.lite:
+            self.verdict_buttons = {}
+            verdict_row = QHBoxLayout()
+            for verdict, label, key in [("keep", "★ Keep", "K"), ("discard", "Delete later", "D")]:
+                button = QPushButton(label)
+                button.setCheckable(True)
+                role(button, verdict)
+                button.clicked.connect(lambda checked, value=verdict: self.toggle_verdict(value))
+                self.verdict_buttons[verdict] = button
+                verdict_row.addWidget(button)
+                hint = QLabel(key)
+                role(hint, "helper")
+                verdict_row.addWidget(hint)
+            note = QLabel("Unsorted when neither is on")
+            role(note, "muted")
+            verdict_row.addWidget(note, 1)
+            layout.addLayout(verdict_row)
         self.marker_buttons = []
         for icon_name, label, callback in [
             ("list-start", "Set In · I", lambda: self.mark("in")),
@@ -103,6 +131,10 @@ class BrowsePage(QWidget):
         self.custom_title.setPlaceholderText("Required; .mp4 is appended")
         self.custom_title.setAccessibleName("Custom title")
         self.custom_title.textChanged.connect(self.update_share)
+        self.auto_share_title = ""
+        self.custom_share_title_edited = False
+        if window.lite:
+            self.custom_title.textEdited.connect(self.mark_custom_share_title_edited)
         form.addWidget(QLabel("Custom title"), 0, 0)
         form.addWidget(self.custom_title, 0, 1, 1, 4)
         self.destination = QLineEdit(window.settings.get("share_folder", ""))
@@ -259,14 +291,21 @@ class BrowsePage(QWidget):
         )
         if clip and self.clip and clip["clip_id"] == self.clip["clip_id"] and same_source:
             if self.window.lite:
+                changed_title = clip["mainline"] != self.clip["mainline"]
                 self.clip = deepcopy(clip)
                 self.render_title()
+                if changed_title:
+                    self.update_share_title()
             return
         self.clip = deepcopy(clip)
         self.in_ms = clip["in_ms"] if clip else None
         self.out_ms = clip["out_ms"] if clip else None
         self.initial_range = bool(clip)
-        self.custom_title.clear()
+        if self.window.lite:
+            self.restore_title()
+            self.update_share_title()
+        else:
+            self.custom_title.clear()
         self.render_title()
         if not prepared and not same_source:
             self.player.load(clip)
@@ -279,6 +318,16 @@ class BrowsePage(QWidget):
             self.window.start_atomic_edit(self.clip["clip_id"], "Browse")
 
     def render_title(self):
+        if self.window.lite:
+            game = self.window.registry.game(self.clip["game"]) if self.clip else None
+            self.title_code.setVisible(bool(game))
+            self.title_code.setText(game.code if game else "")
+            if not self.title_input.hasFocus() or not self.title_input.isModified():
+                self.restore_title()
+            self.title_input.setEnabled(bool(self.clip))
+            for verdict, button in self.verdict_buttons.items():
+                button.setEnabled(bool(self.clip))
+                button.setChecked(bool(self.clip and self.clip["triage"] == verdict))
         self.working_title.setText(
             tag_prefix(self.clip, rich=True) + title(
                 self.clip, self.window.registry, rich=True, mainline_separator=" | ",
@@ -292,6 +341,65 @@ class BrowsePage(QWidget):
             self.player.chrome_title.setText(self.fullscreen_title())
             self.player.update_chrome_geometry()
 
+    def saved_title(self):
+        return (self.clip["mainline"] or "") if self.clip else ""
+
+    def restore_title(self):
+        saved = self.saved_title()
+        if self.title_input.text() != saved:
+            self.title_input.setText(saved)
+        self.title_input.setModified(False)
+
+    def save_title(self):
+        if self.clip:
+            value = self.title_input.text().strip()
+            if value != self.saved_title().strip():
+                self.window.set_lite_fields(self.clip["clip_id"], mainline=value or None)
+        self.restore_title()
+
+    def toggle_verdict(self, verdict):
+        if self.clip:
+            self.window.set_lite_fields(
+                self.clip["clip_id"], triage=None if self.clip["triage"] == verdict else verdict
+            )
+            self.render_title()
+
+    def mark_custom_share_title_edited(self, text):
+        self.custom_share_title_edited = bool(text)
+
+    def update_share_title(self):
+        current = self.custom_title.text()
+        if not current or (current == self.auto_share_title and not self.custom_share_title_edited):
+            self.auto_share_title = self.saved_title()
+            self.custom_share_title_edited = False
+            self.custom_title.setText(self.auto_share_title)
+
+    def handle_lite_key(self, event, focus, text_editing):
+        if not self.clip:
+            return False
+        key = event.key()
+        if event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
+            return False
+        enter = key in {Qt.Key.Key_Return, Qt.Key.Key_Enter}
+        if focus is self.title_input and (enter or key == Qt.Key.Key_Escape):
+            if enter:
+                self.save_title()
+            else:
+                self.restore_title()
+            self.player.setFocus()
+            return True
+        if text_editing:
+            return False
+        if self.fullscreen_state is None and (enter or key == Qt.Key.Key_F2):
+            if not event.isAutoRepeat():
+                self.title_input.setFocus()
+            return True
+        if key in {Qt.Key.Key_K, Qt.Key.Key_D}:
+            if not event.isAutoRepeat():
+                self.toggle_verdict("keep" if key == Qt.Key.Key_K else "discard")
+            return True
+        return False
+
     def handle_key(self, event, focus):
         window = self.window
         playback = window.playback_keys
@@ -301,6 +409,8 @@ class BrowsePage(QWidget):
         playback.clear_reject_enter(event, text_editing)
         if key == Qt.Key.Key_Escape and self.fullscreen_state is not None:
             self.set_fullscreen(False)
+            return True
+        if window.lite and self.handle_lite_key(event, focus, text_editing):
             return True
         if self.fullscreen_state is not None and not text_editing and not modifiers:
             if key in {Qt.Key.Key_Comma, Qt.Key.Key_Period}:
@@ -356,6 +466,8 @@ class BrowsePage(QWidget):
         self.clip = None
         self.in_ms = self.out_ms = None
         self.custom_title.clear()
+        self.auto_share_title = ""
+        self.custom_share_title_edited = False
         self.render_title()
         self.refresh_range()
         self.window.update_share_controls()

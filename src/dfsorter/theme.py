@@ -312,7 +312,8 @@ def stylesheet():
         QPushButton[periodSegment="true"][periodPosition="first"] { border-left: 1px solid %(border_subtle)s; border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
         QPushButton[periodSegment="true"][periodPosition="last"] { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
         QPushButton[periodSegment="true"]:checked { border: 1px solid %(accent_default)s; }
-        QLabel#workingTitle { font-size: %(font_lg)spx; font-weight: 600; }
+        QLabel#workingTitle, QLineEdit#workingTitle { font-size: %(font_lg)spx; font-weight: 600; }
+        QLabel#workingTitleCode { color: %(text_muted)s; font-size: %(font_md)spx; font-weight: 400; }
         QLineEdit, QPlainTextEdit, QTextEdit, QComboBox, QSpinBox {
             background: %(surface_control)s; border: 1px solid %(border_default)s;
             border-radius: 4px; padding: 4px 8px; selection-background-color: %(accent_selection)s;
