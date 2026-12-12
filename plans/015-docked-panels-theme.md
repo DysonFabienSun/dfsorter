@@ -208,3 +208,14 @@ Checks run:
 Findings:
 - **R3-A** [must] `src/dfsorter/ui.py` `navigate_panel` `left_layout` margins / Browse library list — on Browse the clip list's selection and hover fill starts 8 px right of the search field and filter row (x 30 vs x 22 in `lite-browse-dark.png`), while the right edges match; before S9 both started at x 16. Expected: the library list's card edge aligns with the search field's left edge on every page that shows the clip list (Home, Browse, Session, Editing, Export), with a test asserting the left edges match on Browse and Home.
 - **R3-B** [note] At the 1287 × 720 minimum the Browse video is about 200 px tall under the Clip panel (`lite-browse-small-dark.png`); P16's folded Share bar is expected to recover most of that height, and its small-size capture should confirm it.
+
+### R4 — 2026-12-12
+Verdict: pass
+Reviewed: 595c7e0..c86ceb2
+Checks run:
+- `uv run pytest tests/test_ui.py -k "library_card_edge_aligns_with_search"` at c86ceb2 → 2 passed, 397 deselected (run by the reviewer; new test)
+- Pixel rows of the refreshed `lite-browse-dark.png` / `lite-home-dark.png`: search field and Browse selected-card fill both start at x 22 (run by the reviewer)
+- Fullscreen selection after the delegate change: accepted from the Response to R3
+Earlier findings:
+- R3-A [must] fixed (44d8999): `ClipDelegate` card and content start share one edge with the search and filter row on every clip-list page
+- R3-B [note] stands for P16; R1-C and R1-D notes stand
