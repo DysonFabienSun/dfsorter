@@ -19,7 +19,7 @@ if (-not (Test-Path -LiteralPath $pythonwPath)) {
 }
 
 . (Join-Path $PSScriptRoot 'packaging/shortcut.ps1')
-$shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'DFSorter Dev.lnk'
+$shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'DFSuite\DFSorter Dev.lnk'
 $launcher = Join-Path $PSScriptRoot 'launch.pyw'
 Write-DFSorterShortcut -Path $shortcutPath -TargetPath $pythonwPath -WorkingDirectory $PSScriptRoot `
     -IconPath (Join-Path $PSScriptRoot 'resources/mascot/dfsorter-dev.ico') -AppId 'DFSorter.Dev' `

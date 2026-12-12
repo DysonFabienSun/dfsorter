@@ -10,6 +10,7 @@ function Write-DFSorterShortcut {
 
     # Publish the shortcut only after its AppUserModelID has been saved.
     $directory = Split-Path -Parent $Path
+    [void] [IO.Directory]::CreateDirectory($directory)
     $temporary = Join-Path $directory ('.dfsorter-' + [Guid]::NewGuid().ToString('N') + '.lnk')
     try {
         $shell = New-Object -ComObject WScript.Shell

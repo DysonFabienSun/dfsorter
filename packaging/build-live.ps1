@@ -189,7 +189,7 @@ try {
     Publish-Build $bundle $destination
     if (-not $verification) {
         . (Join-Path $PSScriptRoot 'shortcut.ps1')
-        $shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'DFSorter.lnk'
+        $shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'DFSuite\DFSorter.lnk'
         $executable = Join-Path $destination 'DFSorter.exe'
         Write-DFSorterShortcut -Path $shortcutPath -TargetPath $executable -WorkingDirectory $destination `
             -IconPath $executable -AppId 'DFSorter.Desktop'
