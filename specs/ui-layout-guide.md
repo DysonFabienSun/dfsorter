@@ -10,9 +10,9 @@ Browse and Editing are reference compositions. Inspect current implementations a
 
 Use restrained, slightly cool desktop styling in both light and dark modes: dense,
 low-saturation surfaces, subtle borders, quiet sidebars, strong alignment and a large video
-area. Light mode is the primary design reference; dark mode expresses the same hierarchy
-rather than inverting it mechanically. Avoid gradients, oversized controls, pill buttons,
-neon styling, large rounded cards, pervasive shadows and unnecessary panel borders. The
+area. Both modes use the same docked panel hierarchy. Use gradients where specified for panel
+shadows, playback overlays and scrolling. Avoid oversized controls, pill buttons, neon styling,
+large rounded cards, pervasive shadows and unnecessary panel borders. The
 result should resemble a polished productivity/media tool, not a consumer streaming app or
 web dashboard.
 
@@ -34,13 +34,18 @@ unambiguous form such as `surface_canvas`; do not maintain a second legacy vocab
 
 | Role | Value | Intended use |
 | --- | --- | --- |
-| `surface.canvas` | `#F3F5F7` | Window canvas behind the functional surfaces |
+| `surface.ground` | `#DCE1E6` | Window ground, gutters, splitter, navigation, status bar and caption |
+| `surface.canvas` | `#DCE1E6` | Window canvas and video letterbox |
 | `surface.workspace` | `#FFFFFF` | Primary page and working surface |
-| `surface.sidebar` | `#F8F9FA` | Library pane and top chrome |
-| `surface.panel` | `#FFFFFF` | Dialogs and important contained surfaces |
-| `surface.subtle` | `#F6F8FA` | Secondary panels and neutral button fill |
+| `surface.sidebar` | `#FFFFFF` | Library panel |
+| `surface.panel` | `#FFFFFF` | Docked panel bodies and dialogs |
+| `surface.panelHeader` | `#F3F5F7` | Panel header strips |
+| `surface.raised` | `#F8F9FA` | Folder cards, chips and header action hover |
+| `surface.subtle` | `#FFFFFF` | Neutral button fill and secondary groups |
 | `surface.prominentNeutral` | `#FFFFFF` | Brighter neutral fill for the leading Capture folders action |
-| `surface.control` | `#FFFFFF` | Inputs and neutral controls |
+| `surface.control` | `#F6F8FA` | Sunken inputs |
+| `component.libraryToolbar` | `#FFFFFF` | Library filter and search toolbar |
+| `component.librarySearch` | `#F6F8FA` | Library search input |
 | `surface.hover` | `#EDF1F3` | Ordinary hover state |
 | `surface.pressed` | `#E4E9ED` | Pressed and neutral checked state |
 | `surface.video` | `#000000` | Video surface only |
@@ -52,6 +57,11 @@ unambiguous form such as `surface_canvas`; do not maintain a second legacy vocab
 | `border.default` | `#C8D1D9` | Input and emphasized control boundaries |
 | `border.subtle` | `#DEE5EA` | Separators and quiet button boundaries |
 | `border.strong` | `#AEB8C1` | Emphasized neutral boundaries |
+| `border.panel` | `#C3CCD5` | Panel outline, strip and toolbar dividers, card and chip outlines |
+| `panel.highlight` | `#FFFFFF` | Inner top highlight |
+| `panel.drop` | `#101820` at 12% | Panel shadow at its inner edge |
+| `button.edgeLight` | `#C8D1D9` | Top edge of neutral buttons |
+| `button.edgeDark` | `#AEB8C1` | Bottom edge of neutral buttons |
 | `accent.default` | `#087F8C` | Primary action, active indicator and meaningful emphasis |
 | `accent.hover` | `#066E79` | Hover on strong accent controls |
 | `accent.pressed` | `#055E68` | Pressed strong accent controls |
@@ -85,30 +95,40 @@ unambiguous form such as `surface_canvas`; do not maintain a second legacy vocab
 
 | Role | Value | Intended use |
 | --- | --- | --- |
-| `surface.canvas` | `#181C21` | Window canvas behind the functional surfaces |
-| `surface.workspace` | `#1F242B` | Primary page and working surface |
-| `surface.sidebar` | `#1B2026` | Library pane and top chrome |
-| `surface.panel` | `#1F242B` | Dialogs and important contained surfaces |
-| `surface.subtle` | `#252B33` | Quiet grouped regions and alternating surfaces |
-| `surface.prominentNeutral` | `#2C333B` | Brighter neutral fill for the leading Capture folders action |
-| `surface.control` | `#20262D` | Inputs and neutral controls |
-| `surface.hover` | `#2A313A` | Ordinary hover state |
-| `surface.pressed` | `#303842` | Pressed and neutral checked state |
+| `surface.ground` | `#0B0E13` | Window ground, gutters, splitter, navigation, status bar and caption |
+| `surface.canvas` | `#0B0E13` | Window canvas and video letterbox |
+| `surface.workspace` | `#11151B` | Primary page and working surface |
+| `surface.sidebar` | `#11151B` | Library panel |
+| `surface.panel` | `#11151B` | Docked panel bodies and dialogs |
+| `surface.panelHeader` | `#141920` | Panel header strips |
+| `surface.raised` | `#171C23` | Folder cards, chips and header action hover |
+| `surface.subtle` | `#1E242D` | Neutral button fill and secondary groups |
+| `surface.prominentNeutral` | `#232A34` | Brighter neutral fill for the leading Capture folders action |
+| `surface.control` | `#0E1217` | Sunken inputs |
+| `component.libraryToolbar` | `#11151B` | Library filter and search toolbar |
+| `component.librarySearch` | `#0E1217` | Library search input |
+| `surface.hover` | `#1A2029` | Ordinary hover state |
+| `surface.pressed` | `#222933` | Pressed and neutral checked state |
 | `surface.video` | `#000000` | Video surface only |
-| `text.primary` | `#F1F4F6` | Primary content and control labels |
-| `text.secondary` | `#BEC6CD` | Supporting information |
-| `text.muted` | `#8E99A4` | Tertiary hints and metadata |
+| `text.primary` | `#EEF2F6` | Primary content and control labels |
+| `text.secondary` | `#C4CDD6` | Supporting information |
+| `text.muted` | `#8A96A3` | Tertiary hints and metadata |
 | `text.disabled` | `#626C76` | Disabled content |
 | `text.inverse` | `#111317` | Text on a strong accent fill |
-| `border.default` | `#39424C` | Control boundaries |
-| `border.subtle` | `#2D343D` | Separators and quiet card boundaries |
+| `border.default` | `#3A4552` | Control boundaries |
+| `border.subtle` | `#2A323D` | Separators and quiet card boundaries |
 | `border.strong` | `#515C67` | Emphasized neutral boundaries |
+| `border.panel` | `#2A323D` | Panel outline, strip and toolbar dividers, card and chip outlines |
+| `panel.highlight` | `#1C222B` | Inner top highlight |
+| `panel.drop` | `#000000` at 35% | Panel shadow at its inner edge |
+| `button.edgeLight` | `#46515F` | Top edge of neutral buttons |
+| `button.edgeDark` | `#2A323D` | Bottom edge of neutral buttons |
 | `accent.default` | `#43B6C3` | Primary action, active indicator and meaningful emphasis |
 | `accent.hover` | `#58C2CD` | Hover on strong accent controls |
 | `accent.pressed` | `#32A4B1` | Pressed strong accent controls |
 | `accent.soft` | `#173D43` | Quiet accent surface |
 | `accent.softHover` | `#1B4850` | Hover on a soft accent surface |
-| `accent.selection` | `#245E68` | Selected items and text selection |
+| `accent.selection` | `#192F36` | Selected items and text selection |
 | `focus` | `#4CC1CE` | Keyboard focus ring |
 | `status.success` | `#62C98D` | Keep and success foreground |
 | `status.successSoft` | `#1C3A2A` | Keep and success surface |
@@ -188,16 +208,16 @@ Use Segoe UI on Windows, then installed Inter, Arial and Qt's sans-serif fallbac
 | Tokens | Values |
 | --- | --- |
 | Font sizes xs / sm / md / base / card title / lg / xl / xxl | 11 / 12 / 13 / 14 / 14 / 16 / 20 / 26 |
-| Section / pane heading font sizes | 22 / 16 |
+| Panel strip label / strip summary / pane heading font sizes | 11 / 12 / 16 |
 | Weights regular / medium / semibold / bold | 400 / 500 / 600 / 700 |
 | Spacing 1–6 | 4 / 8 / 12 / 16 / 24 / 32 |
 | Radius none / structural / sm / md / lg | 0 / 2 / 3 / 5 / 7 |
 | Control radius | 4 |
 | Control compact / normal / large | 24 / 32 / 36 |
-| Toolbar / navigation height | 28 / 34 |
+| Toolbar / navigation / panel strip / strip action height | 28 / 34 / 26 / 22 |
 | Icons xs / sm / md / lg / xl | 12 / 14 / 16 / 20 / 24 |
 
-Ordinary controls and menus use 13 px regular; secondary metadata uses 12 px; card metadata uses 12 px. Editing working titles use 13 px regular metadata in `text.secondary`, 13 px regular game codes and separators in `text.muted`, and 16 px bold mainline in `text.primary`. Separate metadata and mainline with ` | ` only when both are present. Retain wrapping. When no populated field contributes to the configured title display order, show the original filename followed by a smaller, secondary-colored “— Working title not set” hint. Section headings use 22 px semibold text with a centered 24 px leading icon. Heading icons have no backing fill and use pure black in Light mode and pure white in Dark mode. Apply this shared style to Home, Session, and future section headings. Compact pane headings use 16 px semibold primary text. Raise icon-bearing heading text optically so its painted center aligns with the icon. The Session clips header uses the shared flat library toolbar surface, shows the numeric session position as secondary text beside its title, and keeps its right action near the pane edge. Avoid excessive bold text and bordered metadata boxes. Format multi-value metadata as readable comma-separated text, never Python list syntax.
+Ordinary controls and menus use 13 px regular. Secondary and card metadata use 12 px. Editing working titles use 13 px regular metadata in `text.secondary`, 13 px regular game codes and separators in `text.muted`, and 16 px bold mainline in `text.primary`. Separate metadata and mainline with ` | ` only when both are present. Retain wrapping. When no populated field contributes to the configured title display order, show the original filename followed by a smaller, secondary-colored “— Working title not set” hint. Home, Session and Games use the docked strip as the page heading. Compact pane headings use 16 px semibold primary text. Where icons accompany headings, align the painted text and icon centers. The Session clips header uses the shared library toolbar surface, shows the numeric session position as secondary text beside its title, and keeps its right action near the pane edge. Avoid excessive bold text and bordered metadata boxes. Format multi-value metadata as readable comma-separated text, never Python list syntax.
 
 Use 12 px panel padding, 4–8 px gaps within groups, 12–16 px between groups, and 24 px between large sections. Prefer 32 px ordinary actions, 36 px prominent commit actions, and 28 px icon toolbar controls. Button/input radius is 4 px; structural panels and grouped containers use at most 2 px. Avoid simultaneously visible nested rounded container contours within 16 logical pixels: remove redundant framing or square the inner container. This rule excludes ordinary controls, menus, tooltips and transient row highlights. Font metrics take precedence over dimensions where necessary to avoid clipping. Empty space may remain when a screen has little content; deliberate alignment and constrained group widths should keep content from appearing stranded.
 
@@ -279,25 +299,34 @@ as one prose label.
 
 ### Surface and border hierarchy
 
-Establish grouping in this order: surface, spacing, typography, then border. In light mode,
-the cool-gray canvas, faintly tinted sidebars/top chrome and white primary workspace must read
-as distinct functional layers. Secondary groups use `surface.subtle`; editable controls remain
-white. Do not manufacture that depth by wrapping every section in a bordered card. Use borders
-for control boundaries, major pane edges, meaningful section dividers and selected/focused
-state. Do not frame each label, statistic or small content group.
+Show `surface.ground` in 6 px gutters around the workspace and between docked panels. Each
+panel has a `surface.panel` body, a 1 px `border.panel` edge, 2 px corners and a 1 px
+`panel.highlight` just inside the top edge. Keep the existing layouts inside the panels.
+Use `surface.control` for sunken inputs and `surface.subtle` with lighter top and darker
+bottom edges for raised neutral buttons. Reserve interior borders for meaningful groups,
+dividers and control states. Leave individual labels and statistics unframed.
 
-Shadows are limited to menus, popovers, transient overlays and modal dialogs when Qt can
-render them consistently. Persistent panels and cards remain flat. Do not add decorative
-animation. Any inexpensive hover or selection transition must be short and must not delay
-input, theme switching or navigation.
+Use 26 px `surface.panelHeader` strips with a 1 px `border.panel` bottom rule. Labels use
+uppercase 11 px semibold `text.muted` with 0.09 em tracking. Summaries use 12 px regular
+`text.muted` in their original case. Strip actions use 22 px ghost buttons.
+
+The panel containing keyboard focus has 12 px by 2 px `accent.default` corner ticks at the
+top left and bottom right. Focus outside the panels leaves all corners quiet. Keep the ticks
+within the panel frame. Paint a soft 6 px shadow on the workspace ground behind each panel.
+Keep native video free of ancestor graphics effects. Hide workspace gutters, strips,
+panel borders, ticks and shadows in Browse fullscreen. Menus, popovers, transient overlays
+and modal dialogs may use shadows when Qt renders them consistently. Avoid decorative
+animation. Ordinary hover or selection transitions must remain short and preserve immediate
+input, theme switching and navigation.
 
 
 ### Controls and visual states
 
 
-- Neutral buttons use the lightly tinted `surface.subtle`, neutral hover/pressed colors, a quiet `border.subtle` boundary and 5 px vertical / 9 px horizontal padding. Inputs remain `surface.control`, so buttons and editable fields do not collapse into the same stock-control treatment. Primary buttons use a filled `accent.default` surface with `text.inverse`, and are limited to the singular commit action in a local context. Secondary actions remain neutral. Ghost/icon toolbar buttons have no visible border at rest. Destructive buttons use danger text with a danger-soft surface; strong red fill is reserved for confirmation-level emphasis. Disabled controls retain the subtle neutral fill, subtle border and disabled text/icon colors; avoid fading whole widgets into illegibility.
-- Navigation sits at the top of the application with no menu bar or outer top gap; the workspace beneath it has its own 12 px inset. Navigation uses a continuous `surface.panel` strip with a subtle bottom divider and compact rectangular text-only tabs. Labels are 14 px medium; active labels are semibold. Inactive tabs use secondary text, transparent backgrounds and a neutral hover surface. The active tab uses primary text and a straight 2 px `accent.default` bottom indicator; it may use an extremely subtle active surface but must not also use strong side borders or accent text. Theme and Settings remain right-aligned utilities.
-- Inputs use `surface.control`, a subtle border, primary text, muted placeholders, a quiet neutral hover and an unmistakable focus treatment. Use a 2 px focus ring where QSS and geometry permit without layout movement; otherwise use an equivalently clear inset/outline treatment. The command bar uses the same idle styling and `component.commandValid` when valid. No neon glow or native dotted focus rectangles. **All text boxes on every page and in every application-owned dialog must release keyboard focus when clicking outside the box**, including labels, blank surfaces and controls that do not accept focus. This includes Browse custom title/output folder fields, command/search fields, multiline editors, inline table editors, editable combo boxes and spin-box text inputs. Retain entered text and existing save/validation behavior; the clicked control still performs its normal action. Clicking inside the field or its own child controls retains normal editing; popup menus keep their own focus. Restore applicable page shortcuts once text input loses focus. Focus behavior follows main specs §13.2.
+- Neutral buttons use `surface.subtle`, neutral hover and pressed colors, a `border.subtle` boundary with `button.edgeLight` at the top and `button.edgeDark` at the bottom, and 5 px vertical / 9 px horizontal padding. Primary buttons use a filled `accent.default` surface with `text.inverse` for the singular commit action in a local context. Secondary actions remain neutral. Ghost/icon toolbar buttons have no visible border at rest. Destructive buttons use danger text with a danger-soft surface. Reserve strong red fill for confirmation-level emphasis. Disabled controls retain the subtle neutral fill, subtle border and disabled text/icon colors. Avoid fading whole widgets into illegibility.
+- Navigation sits at the top of the application on a continuous `surface.ground` strip, with compact rectangular text-only tabs and no menu bar, outer top gap or bottom border. The workspace begins below it with a 6 px gutter. Labels are 14 px medium, with semibold active labels. Inactive tabs use secondary text, transparent backgrounds and a neutral hover surface. The active tab uses primary text and a straight 2 px `accent.default` bottom indicator. An extremely subtle active surface is permitted. Keep side borders quiet and accent on the indicator. Theme and Settings remain right-aligned utilities.
+- On Windows versions that support caption coloring, the native caption and border use `surface.ground` and the title uses `text.primary`. Apply these colors when the window appears and after theme changes. Keep the system caption and controls on every platform.
+- Inputs use `surface.control`, a `border.default` boundary, primary text, muted placeholders, a quiet neutral hover and an unmistakable focus treatment. Use a 2 px focus ring where QSS and geometry permit without layout movement; otherwise use an equivalently clear inset/outline treatment. The command bar uses the same idle styling and `component.commandValid` when valid. No neon glow or native dotted focus rectangles. **All text boxes on every page and in every application-owned dialog must release keyboard focus when clicking outside the box**, including labels, blank surfaces and controls that do not accept focus. This includes Browse custom title/output folder fields, command/search fields, multiline editors, inline table editors, editable combo boxes and spin-box text inputs. Retain entered text and existing save/validation behavior; the clicked control still performs its normal action. Clicking inside the field or its own child controls retains normal editing; popup menus keep their own focus. Restore applicable page shortcuts once text input loses focus. Focus behavior follows main specs §13.2.
 - Optional ghost-expanded command aliases use the input's primary text color for matched typed letters and `text.muted` for decorative letters in both themes. Preserve the command bar's existing input, selection, focus, and validation styling.
 - Triage controls are neutral unless active: Keep uses success-muted/success; Discard uses danger-muted/danger; Pending uses pressed-surface/strong-border/secondary-text.
 - Project management uses the Export selector and More menu (Rename and Delete), with New project… as the final action in the selector. Editing uses compact current-clip membership and review controls. Keep destructive actions in the management menu; project deletion behavior follows main specs §14. Every icon action has a tooltip and accessible name.
@@ -305,7 +334,7 @@ input, theme switching or navigation.
 - Rating uses 18 px SVG stars with 4 px spacing, gray unfilled stars for a populated rating, gold filled stars and lighter gold hover preview. Keep small `x` clear action visually adjacent; a valid drafted rating shows static dull-yellow stars and a disabled clock in its place. Keep interaction guidance in the stars' tooltip; rating interactions follow main specs §13.7.
 - Metadata-style clip lists show game, an optional bold `R1`–`R5` label, capture-folder name, an optional yellow HDR label and verdict in that order. Rating uses the theme's five-step low-to-high scale; unrated clips omit that segment. Reserve space for HDR before eliding long folder names in the middle. Browse retains capture time and folder on its second line, followed by the same HDR label. The full tooltip includes HDR when present. HDR thumbnails use SDR tone mapping and refreshed cache keys.
 - Video is black. Use a **7 px timeline groove** with a larger hit area, pale teal remainder and strong teal elapsed section/playhead. Use focus-cyan saved I/O markers with bold I/O labels and accent range tint at 18% opacity. Pending In and Out have distinct bold labels (·I and ·O). Timeline and volume slider widget backgrounds are transparent so only their grooves, handles and markers are painted. The volume slider uses an 18 px widget height, 3 px groove, 10 px handle, quiet teal remainder and medium-teal level; center it optically with the volume icon and time text. Transport/audio/time controls remain directly below.
-- Scrollbars are 8 px, transparent-track, neutral-thumb with lighter hover and no arrow buttons. Splitters have a 1 px visual divider and a wider interaction region, with stronger hover color.
+- Scrollbars are 8 px, transparent-track, neutral-thumb with lighter hover and no arrow buttons. The workspace splitter uses a 6 px `surface.ground` handle and a 1 px centered hover line.
 - Tooltips appear after a 200 ms hover delay throughout the application. They use `component.tooltip`, 12 px text, a default border, theme-appropriate tooltip text, compact 3 px horizontal padding and optical vertical padding of 0 px above / 2 px below, with 4 px corners. Secondary metadata recedes; populated title tag prefixes use the theme's gold/tag role in bold at 1 px below the surrounding title size and remain hidden when empty. Valid commands use `component.commandValid`; incomplete, invalid and briefly saved commands use warning, danger and success bottom borders respectively. Keyboard focus retains its teal outline; other command backgrounds stay neutral. Unset rating uses the existing danger color for star outlines only, with no background highlight.
 - In the command checklist, YAML-inferred fields use `◇` in `accent.default` while previewing. Recent command history renders inference provenance after the normal command in the 11 px muted helper style.
 - Checklist field tooltips retain the shared tooltip styling. Show long enum value lists in compact columns, with aliases beside their canonical values and enough width to keep each value readable. Italicize alias text only; keep its parentheses upright.
@@ -328,6 +357,12 @@ Left pane: shared list and filters | Main content: page/player and information
 
 Use two resizable columns on every page. There is no right Projects pane or hanging tab. Preserve the library width as navigation changes; recovered space and window growth go to main content. Normal and maximized windows use the same composition. Utilities use shared icon styling, tooltips and accessible names. Follow main specs §9.4 for reset and persistence behavior.
 
+The library occupies one panel. Home, Session, Editing, Export and Games each use a single
+center panel. Browse stacks Preview and Clip panels in the center with a 6 px gutter.
+The status bar uses the window ground. Scan summaries show a green-dot chip with
+`Scan: N cached, M inspected` and an amber-dot chip for a positive warning count.
+Use `1 warning` or `N warnings` as appropriate and clear the chips after 12 seconds.
+
 Output Jobs sits between Redo and Theme as an icon-only 26 px navigation utility with no menu arrow. Its icon and outline share a vertical center; the icon turns cyan while output jobs are active, and its tooltip gives the outstanding count. Its compact dropdown shows each job's name, phase, progress bar and Cancel, Resume or Dismiss action. Failures use danger text. A successfully submitted Share briefly uses the shared success palette on its initiating control.
 
 Populated Output Jobs uses compact cards with a subtle surface and border. Each card shows Share and the clip's game or Export and the project name, followed by the planned Share filename or the Export clip count in secondary text. Actions align at the top right. A colored status dot, state and percentage precede the current phase and a thin full-width progress bar. An icon button to the right of the phase opens the output folder; completed Share jobs show a distinct file-search icon and select their generated file in Explorer. Project Export jobs show a folder-open icon and open the export folder without selecting a file. Running uses the accent color, completion uses success, failure uses danger, and queued or cancelled states use muted gray. Cards stack with a small gap.
@@ -336,13 +371,13 @@ The dropdown has a compact heading and a top-right Close icon. An automatic open
 
 ### Left pane
 
-Order search/filter controls, compact heading/action row where required, expanding clip list, then page-specific footer. Home and Browse place Clips, Games and Projects menu buttons in one row beneath search, followed by availability and capture-time sort icon actions at the right. Browse uses independent dropdown selections and an independent saved availability preference while retaining the same filter button styling, spacing and states as Home/Session. Session Editing uses a Session clips heading with Next pending action. Atomic single-clip Editing replaces that heading with **Single clip**, hides Next pending and the progress footer, and shows exactly one card. Position the Editing header title and count at a 14 px inset; align its action to the card edge and footer text to the card title. Library controls sit on a flat toolbar surface slightly darker than the list, spanning the full pane width from its top edge without a divider; use equal 8 px top and horizontal padding, 8 px between search and filters, and aligned search/filter edges. Metadata clip rows shift their title text right to make room for the standalone verdict dot. The list body retains an 8 px right and 4 px bottom margin. Home, Browse and Session have no top margin between the toolbar and clip list; other panes retain a 4 px top margin. The sidebar uses shared 2 px structural corners. These are component-specific offsets, not general panel-padding replacements.
+The Library strip shows the count of clips in the current list at the right. Below it, order search and filters, the compact heading/action row when required, the expanding clip list, then the page-specific footer. Home and Browse place Clips, Games and Projects menu buttons in one row beneath search, followed by availability and capture-time sort icon actions at the right. Browse uses independent dropdown selections and an independent saved availability preference while retaining the same filter button styling, spacing and states as Home/Session. Session Editing uses a Session clips heading with Next pending action. Atomic single-clip Editing replaces that heading with **Single clip**, hides Next pending and the progress footer, and shows exactly one card. Position the Editing header title and count at a 14 px inset. Align its action to the card edge and footer text to the card title. Library search and filters sit on the panel surface above a 1 px `border.panel` divider. Use equal 8 px top and horizontal padding, 8 px between search and filters, and aligned search/filter edges. Metadata clip rows shift their title text right to make room for the standalone verdict dot. The list body retains an 8 px right and 4 px bottom margin. Home, Browse and Session have no top gap between the divider and the clip list. Other clip-list panes retain a 4 px top margin. Keep these offsets local to the library components.
 
-Keep lists tall; command area belongs below center, not across entire window. Hide empty error rows. The Editing header uses the same flat toolbar surface across the pane width, with equal visible top and left insets for its title. Center the title, numeric position, and right icon vertically; lower the position text optically by about 1 px to align its writing line with the title. Session progress text sits at the bottom left with an 8 px inset rather than aligning to clip titles. Filters and footer visibility follow page requirements.
+Keep lists tall and keep the command area in the center panel. Hide empty error rows. The Editing header uses the same toolbar surface across the pane width, with equal visible top and left insets for its title. Center the title, numeric position and right icon vertically. Lower the position text optically by about 1 px to align its writing line with the title. Session progress text sits at the bottom left with an 8 px inset. Filters and footer visibility follow page requirements.
 
 When the final-clip pending reminder is active, outline Next pending clip in `status.danger` with a 2 px stroke inset by 1 px, the shared control radius and a smooth three-second opacity pulse from full to 25% and back. Preserve its normal icon, hover, pressed and focus styling. Append ` · N still pending` to the footer, using danger color only for the pending text and retaining the existing secondary font. Stop the animation while the button is hidden; atomic Editing has neither reminder nor footer.
 
-The Games sidebar heading uses the same full-width flat toolbar surface and compact pane-heading role as Session clips, with a 14 px title inset, separated from the list by a subtle bottom divider. Put compact New game and Reload icon actions at its right edge, with accessible labels and tooltips; leave the bottom of the pane empty. The game list sits directly beneath the header on the continuous sidebar surface, flush with both side edges of the pane. The first row's painted surface meets the header edge without a top gap, and adjacent row surfaces have no vertical gap. Each row shows the canonical game name in primary text above a muted display code and total configured field count, including reserved fields. Invalid YAML uses its filename and an **Invalid configuration** secondary line. Center the two-line text block vertically with roughly 8 px of space above and below it. Follow the shared library-list treatment for a subtle selected surface spanning the list width, a 3 px cyan left accent flush with the list background's left edge, a quiet hover surface, and keyboard focus; size rows to contain all painted content without overlap.
+The Games sidebar replaces the Library strip with a Games strip. Put the New game and Reload icon actions at its right edge in Full and keep Reload in Lite. Give the actions accessible labels and tooltips. Place Search games in its own toolbar directly below the strip with the shared 8 px inset and a bottom divider. Leave the bottom of the pane empty. The game list meets the search toolbar and both side edges of the pane. Adjacent row surfaces have no vertical gap. Each row shows the canonical game name in primary text above a muted display code and total configured field count, including reserved fields. Invalid YAML uses its filename and an **Invalid configuration** secondary line. Center the two-line text block vertically with roughly 8 px of space above and below it. Follow the shared library-list treatment for a subtle selected surface spanning the list width, a 3 px cyan left accent flush with the list background's left edge, a quiet hover surface, and keyboard focus. Size rows to contain all painted content without overlap.
 
 Search is the primary filter entry. The three filter menu buttons beneath it share height,
 radius, padding, border treatment and arrow placement. Menus use persistent checkboxes for
@@ -361,7 +396,7 @@ Grow only as required by font metrics.
 
 Home, Session, Editing and Export line one uses 13 px regular muted game codes and structured metadata, with a 14 px semibold primary mainline or filename fallback. Their second line uses 11 px for the canonical game name (or Unassigned), optional rating and capture-folder name. Browse retains 13 px regular codes and metadata, 14 px bold mainline and fallback, and 12 px details. Export matches Editing card typography, including rich-text codes, metadata, mainlines and filename fallbacks. A quiet folder icon and In project / Outside project text occupy its third line, followed by any blocking reason; retain complete text in the tooltip and accessible description. Separate structured metadata and mainline with a muted ` | ` when both exist. Do not repeat Keep, Discard or Pending as text. Keep the two lines together with a 3 px gap on Home, Session, Editing and Export, or 2 px on Browse, and center their actual rendered height in the row. On Home, Session and Editing, position the text block 1 logical px below its former optical offset and the verdict dot 2 px lower to align it with the visible capture time; keep the Home/Session time at its current offset. Export uses the same text and verdict-dot alignment as Editing. Put the 8 px verdict dot on its own at the left of the text block, with roughly 9 px between the dot edge and text; Home and Session keep a compact relative capture time right-aligned in the row with no overflow control following it. Browse keeps the dot beside line two. Reserve metadata width for the folder and an amber Unavailable label before eliding the game name. Long titles elide based on their rendered rich-text spans; no horizontal scrollbar. Tooltips show the complete title, metadata and source path.
 
-Hover uses `surface.hover` with rounded corners on every clip row. Selection uses `accent.selection`; Home, Session, Editing and Export add a full-height 2 px `accent.default` left indicator, while Browse uses a thin cyan outline on the thumbnail without an outer left indicator. Browse hover and selection fills begin on the 8 px control guide, with the thumbnail inset another 8 px. Home, Session, Editing and Export selection and focus boundaries have square corners; Browse keeps rounded right corners. In every clip view, hover and selection fills cover the row's top separator and reach the bottom row boundary; the next row omits its separator while the preceding row is active. Both Export membership views retain accent selection. The selected fill must remain soft rather than becoming a saturated color block. Keyboard focus uses a distinct focus boundary. Presentation data must use explicit roles, not substring matching against visible text.
+Hover uses `surface.hover` with rounded corners on every clip row. Selection uses `accent.selection` (`#192F36` Dark, `#C9E9ED` Light). Home, Session, Editing and Export add a full-height 2 px `accent.default` left indicator. Browse uses a thin cyan outline on the thumbnail without an outer left indicator. Browse hover and selection fills begin on the 8 px control guide, with the thumbnail inset another 8 px. Home, Session, Editing and Export selection and focus boundaries have square corners. Browse keeps rounded right corners. In every clip view, hover and selection fills cover the row's top separator and reach the bottom row boundary. The next row omits its separator while the preceding row is active. Both Export membership views retain accent selection. Keyboard focus uses a distinct focus boundary. Use explicit data roles for presentation.
 
 When additional cards exist beyond a visible list edge, overlay a non-interactive 16 px vertical gradient at that edge, fading from `surface.sidebar` to transparent toward the content. The fade sits above card content without consuming layout space and disappears completely at the corresponding start or end of the list. Do not add chevrons or borders. On the first opening of each applicable navigation page, position a selected card that is not first with only the bottom third of the immediately preceding card visible above it. Preserve the viewport on later selection and navigation changes.
 
@@ -393,14 +428,17 @@ Export setup is an application-owned modal dialog with unboxed Destination, File
 
 ### Home / Capture folders
 
-Align the Capture folders heading with the Session overview at a 4 px top inset. Preserve Capture Folders behavior and all existing information. Each watched folder is a
-compact typographic group rather than raw diagnostic-looking text. The folder path is primary;
-scanning state, total clips, and folder size are secondary; detected-game counts are tertiary.
-Show newly discovered clip size in the same cyan accent as new clip counts. Align labels and
-values consistently and use spacing before introducing containers.
-Show per-game removed-entry counts since launch in `status.danger`, separate from cyan new counts.
-A quiet surface group is acceptable when multiple folders need stronger separation, but do not
-turn every statistic into a card. The explanatory sentence remains tertiary and wraps.
+Place **Capture folders** and the folder/clip totals in the panel strip. Each folder is a
+raised `surface.raised` card with a 1 px `border.panel` outline, 2 px corners and a 6 px gap
+from the next card.
+The selected card uses an `accent.default` border and a 7% accent tint over `surface.raised`.
+The folder path is primary. Scanning state, total clips and folder size are secondary.
+Show each game count in a `surface.raised` chip with a 1 px `border.panel` outline, 2 px
+corners, 6 px horizontal padding and `text.secondary` text. Elide at the right and retain the
+complete list in the tooltip. Show newly discovered clip size in the same cyan accent as new
+clip counts. Show per-game removed-entry counts since launch in `status.danger`, next to the
+corresponding game count. Align labels and values consistently. Keep the explanation tertiary
+and allow it to wrap.
 Place Games… immediately after Add folder… in the capture-folder control row. Give all
 four controls the same outer height and padding. Add folder… has a slightly brighter neutral
 surface (`surface.prominentNeutral`), a 1 px `border.default` outline, semibold primary text,
@@ -434,7 +472,7 @@ area. Align both setup-state layouts to the top.
 For First N, overlay a square-cornered 3 px `session.scopeOutline` bright cyan
 (`#00DFFF` in both themes) outline inside
 the bar bounds, spanning the first N segments (or all available segments if fewer).
-Give the setup heading more space above than below. In the active state, show a distinct,
+In the active state, show a distinct,
 square-cornered, thicker bar divided into equal segments in frozen Session order, one per
 clip. Keep is green, Discard red, Pending muted gray, and an unavailable source overrides
 the visible verdict with striped warning yellow. A cursor and attached processed count and
@@ -449,12 +487,11 @@ the bar's left and right limits; shift the body within the bar at those limits w
 the pointer continues to target the cursor. Paint segments flush together without
 outlines or gaps.
 
-Place the library overview above Session setup on an open workspace surface with no enclosing
-boxes. A subtle 1 px horizontal divider separates the pinned setup area. Use 12 px horizontal
-padding and 4 px top/bottom insets. Keep the overview heading row at the shared
-4 px top inset, 4 px above the search row's 8 px toolbar inset. Allow the 22 px overview heading
-its full 32 px height.
-Retain 22 px section headings. Session preserves the current library width and uses the available main column; there is no forced-open project pane.
+Show **Active session** or **No active session** in the Session strip. Place the icon-free
+**Library overview** label in the shared 13 px semibold form-heading role above its description
+and verdict breakdown. An internal 1 px horizontal divider separates the pinned setup area.
+Use 12 px horizontal padding and 4 px top and bottom insets inside the panel. Session preserves
+the current library width and uses the available main column.
 Scroll the overview vertically when its rows exceed the available height while keeping Session
 setup visible at the bottom. Use visible compact segmented period controls, a 16 px full-width aggregate verdict bar and 12 px variable-length game verdict bars, exact text counts, and represented source size beneath each bar. Keep uses success green, Discard danger red and Pending
 muted gray; color is never the only state indicator. The aggregate row is visually stronger
@@ -596,13 +633,9 @@ Place the **Open YAML folder** split button immediately before Revert in the foo
 Match Revert's neutral styling, height, text alignment and interaction states. Use a
 trailing chevron and divider for the menu section. Show prompt confirmations and pending
 external changes in the existing secondary status line above the footer.
-The Games workspace heading uses the shared 22 px section-heading row with a
-24 px file-cog icon, aligned to the Home and Session workspace heading inset.
-The Games navigator places the Games heading, New game, Reload and Search games in one flat
-toolbar surface above the list. Use the shared 8 px search inset on both sides and
-6 px top inset, an
-8 px gap between the heading row and search, and a subtle bottom divider. Align the
-search with game-row content and keep the list rows and selection styling unchanged.
+The center Games panel uses the shared Games strip. Align it with the Home and Session
+strips. The Games navigator uses the sidebar strip and search toolbar described in Left pane.
+Align search with game-row content and preserve the shared list-row and selection styling.
 New game uses a compact application-owned modal dialog with Canonical game name and Display code inputs, concise muted requirements, an inline error, and right-aligned Cancel / Create draft actions. Reuse shared form typography, 16 px outer padding, 8 px spacing, and the primary action role. Temporary game rows reuse the existing list delegate, displaying the name above code · field count · Unsaved; update the count as fields change, and select and reveal the new row immediately. Discard removes it; Save replaces Unsaved with YAML size.
 
 Game fields Revert changes in place to a red Confirm revert button while confirmation is armed, using the shared danger role. Outside interaction restores its secondary appearance.

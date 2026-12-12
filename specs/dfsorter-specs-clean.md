@@ -375,6 +375,11 @@ toolbar switches immediately between explicit Light and Dark modes. When the sav
 System, the quick toggle selects the explicit mode opposite the currently resolved system
 appearance. Settings provides all three choices under Appearance.
 
+On supported Windows versions, the main window keeps its native caption and applies the
+current theme's ground color to the caption and border and its primary text color to the
+title. Update the caption with open-window theme changes. Unsupported environments retain
+the system caption.
+
 Page and clip transitions keep the native video surface hidden until the surrounding controls are prepared and the first frame is ready (or loading fails). Page changes reveal the prepared page and video together. Within Browse and Editing, clip changes cover only the clip details/player area (and Editing command area); the library and navigation remain visible and usable. Reveal the new details and video together. Within Export, clip and Assigned / Available changes cover only the video surface while loading; project selection, readiness, titles, membership controls, library and navigation remain visible and usable. Clip selection must not rebuild the library or unrelated controls or restart an already selected clip. The first time each applicable navigation page opens, place the selected clip at the top when it is the first clip. Otherwise, show only the bottom third of the immediately preceding card above it. Successfully creating or replacing a Session re-arms this one-time placement for Editing so the first queued clip receives it; ordinary Resume Session entries preserve the Editing viewport. Later mouse selection, keyboard navigation, library rebuilds, page returns and window resizes do not reapply this prescribed placement. When cards exist beyond a visible list edge, overlay a non-interactive 16 px gradient that fades from the list background at that edge to transparent toward the content. The gradient consumes no layout space and disappears completely at the corresponding scroll boundary; do not add chevrons or borders. Necessary library rebuilds retain surviving selections and the viewport anchor where possible when no clip is selected. User-initiated library sorting and filtering select only the first visible clip and scroll to the start of the list. Show a quiet Loading… indicator only when the transition lasts longer than 1000 ms. Media errors and missing sources reveal the details with an error instead of leaving them covered; a preview that has not produced a frame within 15 seconds stops waiting and offers retry through Play. Stale transition callbacks must not reveal a newer page prematurely.
 
 ### 9.2 Settings and Actions
@@ -409,6 +414,13 @@ Lite limits navigation to Home, Browse and Games. See [§9.6](#96-lite-interface
 ### 9.4 Pane Layout
 
 All pages use a two-column library-and-content composition. The library starts at roughly 30% of the normal window width and remains resizable; recovered width and window growth go to the main content. Widths are retained during the run, not across restarts. Reset Layout restores a normal 1400 × 918 window and the default library width. There is no right Projects pane, hanging tab, activation UI, maximized visibility override, or Session forced-open behavior.
+
+Use one docked panel for the library and one for each page's main content, with Preview and Clip
+as separate stacked panels in Browse. The panel containing keyboard focus shows corner ticks.
+Focus outside the panels clears the ticks. The Library strip shows the current visible clip
+count. On Games, the left strip shows Games with Reload and the Full-mode New game action.
+Home displays Capture folders with its folder and clip totals, Session displays its current
+active state, and Editing, Export and Games use their page names.
 
 | Panel | Left pane | Main area | Command bar |
 | --- | --- | --- | --- |
@@ -489,7 +501,7 @@ For Home and Browse availability in Lite, see [§9.6](#96-lite-interface-mode).
 
 Home owns capture-folder management. The settings cog retains its action menu: **Capture folders…** opens Home, while **Settings…** opens the General/Appearance dialog (General selected initially).
 
-Show a folder list with readable scanning state, clip/game counts, the total logical size in GB of all regular files recursively inside each capture folder, and the size in GB of newly discovered clips since application launch. Use the same since-launch baseline as the new clip counts. The controls are **Add folder…**, **Games…**, **Rescan**, and a text-only **More…** menu, in that order. Games… opens the Games page. More contains selected-folder **Pause scanning / Resume scanning**, **Edit capture folder…**, and the advanced global **Rebuild media information…** action. Relinking and removal are available inside the capture-folder manager. Disable selected-folder actions without a valid selection. No capture-folder controls are duplicated in Settings. Hide the inactive command bar on Home.
+Show folder cards with readable scanning state, clip counts, the total logical size in GB of all regular files recursively inside each capture folder, and the size in GB of newly discovered clips since application launch. Use the same since-launch baseline as the new clip counts. Each detected game count appears in a chip. Keep the full text in the folder tooltip when space is limited. The controls are **Add folder…**, **Games…**, **Rescan**, and a text-only **More…** menu, in that order. Games… opens the Games page. More contains selected-folder **Pause scanning / Resume scanning**, **Edit capture folder…**, and the advanced global **Rebuild media information…** action. Relinking and removal are available inside the capture-folder manager. Disable selected-folder actions without a valid selection. No capture-folder controls are duplicated in Settings. Hide the inactive command bar on Home.
 
 List NVIDIA folders first and sort by path within each kind. Place an accent-colored Lucide radar icon and **NVIDIA** label immediately after the path on the title line. Use the summary font size for the label. The marker tooltip reads “Found automatically from NVIDIA App settings”. The summary for these folders starts with **Automatic**.
 
@@ -508,6 +520,9 @@ Browse alone shows a cached still thumbnail before each card's title. Decode nea
 Only Browse provides player fullscreen. Its transport-row Fullscreen button, F or F11 toggles fullscreen; Esc exits. Plain F does not trigger while editing text. In fullscreen, [ and ] select the previous and next visible clips without wrapping, and Up and Down move volume to the next higher or lower 5% mark; outside fullscreen, Browse Up and Down navigate clips. Hide navigation, library, status bar, below-video titles and Share form. Show the current working title in a compact, near-white top overlay. Anchor the timeline and the existing playback/range controls in a dark bottom overlay, with transport, mute and time clustered left and I/O, Edit clip, Share and Fullscreen clustered right. Fullscreen Share exits fullscreen and focuses the existing Share form. Both overlays appear on entry, mouse motion, playback toggles, progress changes and control interaction, then fade together after 2.5 seconds of inactivity even while paused. Up and Down do not reveal the overlays. Clicking the video or pressing Space toggles playback; clicks on controls perform only their own actions. Playback toggles and volume keys briefly show a large centered icon on a translucent dark circle, which fades out. Preserve the loaded clip, playback position/state and temporary range. Restore prior window geometry, normal/maximized state and pane sizes on exit; entering and leaving fullscreen reveal only the settled layout and video, without intermediate reshuffles. Leaving Browse exits fullscreen. Editing and Export have no fullscreen action.
 
 Fullscreen Left and Right seeks show centered rewind and fast-forward icons with the same brief fade as playback feedback. While paused in fullscreen, comma and period step backward and forward by one source frame per key press, including repeated presses when held, and leave playback paused. They have no effect while playing or outside fullscreen. Fullscreen Up and Down volume feedback also shows the current percentage centered about one fifth of the way down the video. The percentage appears on a lightly translucent rectangle fitted to its font height and vertical padding, and fades with the volume icon.
+
+Fullscreen hides docked panel chrome and gutters while retaining the existing overlay layout
+and controls. The video letterbox and overlay buttons follow the shared theme.
 
 Browse follows Home in navigation; Home remains the startup and capture-folder page. Browse is a session-free, read-only viewer of the main library, including clips from paused capture folders. It never changes catalogue metadata, saved I/O, projects, sessions, or catalogue undo history. Startup scanning remains independent.
 
@@ -557,6 +572,11 @@ The import workflow is managed from Home and discovers source media while adding
 Capture folders are persisted across application runs. Successful scheduled or focus-triggered scans do not post status-bar messages; failures still do.
 
 On each application startup, automatically rescan all enabled capture folders once, after the UI is initialized, using the existing cancellable background scan. Disabled folders remain excluded. Preserve existing clip identities, metadata, protected missing-source entries and surviving Session membership/order. Report folder errors without preventing other folders from being scanned. With no enabled folders, do nothing. Manual Refresh/Rescan remains available. Additionally, request quiet incremental scans every 30 seconds and when the application regains focus. Coalesce requests and defer while another background operation or modal dialog is active; retry after it finishes. Quiet scans use the same inspection cache and enabled-folder rules without modal progress or error dialogs. Report failures in the status bar. Preserve selection, viewport anchor, playback, temporary Browse fields and surviving Session membership/order when refreshing results.
+
+The scan summary uses a green-dot status chip for **Scan: N cached, M inspected** and an
+amber-dot chip only when warnings exist. Write **1 warning** for one or **N warnings** for more.
+Keep scan error details available and clear the summary after 12 seconds or when another
+status message replaces it. Quiet scan failures and other status messages use ordinary text.
 
 A Windows close request (taskbar Close, main-window X, or WM_CLOSE) blocked by an application modal popup is retained. Keep the popup open; after all blocking popups close, immediately resume normal application exit, including existing unsaved game fields and output-job confirmations and background cleanup. Repeated requests do not duplicate exit handling. Declining an exit confirmation clears the retained request. Settings retains its existing immediate-exit behavior.
 
@@ -632,6 +652,9 @@ Pause scanning retains all catalogue data and existing sessions, skips startup/m
 ---
 
 ## 12. Session Panel
+
+The Session strip displays **Active session** or **No active session**. The shared
+**Library overview** subheading and its description identify the verdict breakdown above setup.
 
 Above Session setup, show a library overview of the current Keep, Discard and Pending states for all retained catalogue clips. Include an aggregate All games row plus represented games and Uncategorized, ordered by total clip count descending with Uncategorized last. Each row shows total and processed counts, processed percentage, exact verdict counts, the logical size in GB of available source files represented by that row and selected period, and a stacked Keep/Discard/Pending bar using the shared semantic colors. The aggregate bar fills the available width; each game bar's length is proportional to its total clips relative to All games in the selected period, while its colors show verdict proportions within that game. Nonzero game bars remain visible at a minimum of three logical pixels. The overview is informational and does not change Session library filters.
 
