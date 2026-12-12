@@ -1,6 +1,6 @@
 # P12 — Lite interface mode: Home, Browse and a reduced Games page
 
-Status: review
+Status: done
 Base: 9f1c1eb
 Created: 2026-12-12 · Approved: 2026-12-12
 
