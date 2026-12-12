@@ -448,7 +448,9 @@ class ShortcutHintButton(QPushButton):
         option = QStyleOptionButton()
         self.initStyleOption(option)
         label = option.text
+        glyph, icon_size = option.icon, option.iconSize
         option.text = ""
+        option.icon = QIcon()
         painter = QStylePainter(self)
         painter.drawControl(QStyle.ControlElement.CE_PushButton, option)
 
@@ -456,8 +458,18 @@ class ShortcutHintButton(QPushButton):
         hint_font = self.hint_font()
         hint_width = QFontMetrics(hint_font).horizontalAdvance(self.shortcut_hint)
         label_width = self.fontMetrics().horizontalAdvance(label)
-        group_width = label_width + self.hint_gap + hint_width
+        icon_gap = 4
+        icon_width = icon_size.width() + icon_gap if not glyph.isNull() else 0
+        group_width = icon_width + label_width + self.hint_gap + hint_width
         left = contents.x() + (contents.width() - group_width) // 2
+        if icon_width:
+            glyph.paint(
+                painter, QRect(left, contents.center().y() - icon_size.height() // 2,
+                               icon_size.width(), icon_size.height()),
+                Qt.AlignmentFlag.AlignCenter,
+                QIcon.Mode.Normal if self.isEnabled() else QIcon.Mode.Disabled,
+            )
+            left += icon_width
         option.text = label
         option.rect = QRect(left, contents.y(), label_width, contents.height())
         painter.drawControl(QStyle.ControlElement.CE_PushButtonLabel, option)

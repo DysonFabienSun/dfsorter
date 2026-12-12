@@ -103,15 +103,18 @@ def test_title_keys_and_focus_save(browse):
 def test_verdict_keys_and_buttons(browse, application):
     page = browse.browse
     clip_id = browse.browse_id
+    assert page.verdict_buttons[None].isChecked()
     page.title_input.setFocus()
-    QTest.keyClicks(page.title_input, "kd")
-    assert page.title_input.text() == "kd"
+    QTest.keyClicks(page.title_input, "kdu")
+    assert page.title_input.text() == "kdu"
     assert page.clip["triage"] is None
     QTest.keyClick(page.title_input, Qt.Key.Key_Escape)
 
     QTest.keyClick(page.player, Qt.Key.Key_K)
     assert page.verdict_buttons["keep"].isChecked()
-    repeated = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_K, Qt.KeyboardModifier.NoModifier, "k", True)
+    assert browse.library.currentItem().data(CLIP_ROLE)["verdict_glyph"] == "star"
+    QTest.keyClick(page.player, Qt.Key.Key_K)
+    repeated = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_D, Qt.KeyboardModifier.NoModifier, "d", True)
     application.sendEvent(page.player, repeated)
     assert page.clip["triage"] == "keep"
     QTest.keyClick(page.player, Qt.Key.Key_D)
@@ -120,7 +123,24 @@ def test_verdict_keys_and_buttons(browse, application):
     assert page.clip["triage"] == "discard"
     assert browse.browse_id == clip_id
     assert browse.library.currentItem().data(Qt.ItemDataRole.UserRole) == clip_id
+    assert browse.library.currentItem().data(CLIP_ROLE)["verdict_glyph"] == "trash-2"
     page.verdict_buttons["discard"].click()
+    assert page.clip["triage"] == "discard"
+    QTest.keyClick(page.player, Qt.Key.Key_U)
+    assert page.clip["triage"] is None
+    assert page.verdict_buttons[None].isChecked()
+    assert browse.library.currentItem().data(CLIP_ROLE)["verdict_glyph"] == "dot"
+    QTest.keyClick(page.player, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+    assert page.verdict_buttons["discard"].isChecked()
+    browse.undo_button.click()
+    assert page.verdict_buttons["keep"].isChecked()
+    browse.undo_button.click()
+    assert page.verdict_buttons[None].isChecked()
+    assert not browse.undo_button.isEnabled()
+
+    page.verdict_buttons["keep"].click()
+    assert page.clip["triage"] == "keep"
+    page.verdict_buttons[None].click()
     assert page.clip["triage"] is None
 
 

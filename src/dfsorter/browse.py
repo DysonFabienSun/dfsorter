@@ -3,9 +3,10 @@
 from copy import deepcopy
 from pathlib import Path
 
-from PySide6.QtCore import QEventLoop, Qt
+from PySide6.QtCore import QEventLoop, QSize, Qt
 from PySide6.QtWidgets import (
     QApplication,
+    QButtonGroup,
     QComboBox,
     QFileDialog,
     QFrame,
@@ -100,17 +101,28 @@ class BrowsePage(QWidget):
         layout.addWidget(self.filename)
         if window.lite:
             self.verdict_buttons = {}
+            self.verdict_group = QButtonGroup(self)
             verdict_row = QHBoxLayout()
-            for verdict, label, key in [("keep", "★ Keep", "K"), ("discard", "Delete later", "D")]:
+            verdict_row.setSpacing(0)
+            for verdict, label, key, position in (
+                (None, "Unsorted", "U", "first"),
+                ("keep", "★ Keep", "K", "middle"),
+                ("discard", "Delete later", "D", "last"),
+            ):
                 button = ShortcutHintButton(label, key)
                 button.setCheckable(True)
-                role(button, verdict)
-                button.clicked.connect(lambda checked, value=verdict: self.toggle_verdict(value))
+                button.setProperty("periodSegment", True)
+                button.setProperty("periodPosition", position)
+                button.setToolTip(f"{label.removeprefix('★ ')} · {key}")
+                role(button, verdict or "undefined")
+                if verdict == "discard":
+                    set_icon(button, "trash-2")
+                    button.setIconSize(QSize(14, 14))
+                button.clicked.connect(lambda checked, value=verdict: self.set_verdict(value))
+                self.verdict_group.addButton(button)
                 self.verdict_buttons[verdict] = button
                 verdict_row.addWidget(button)
-            note = QLabel("Unsorted when neither is on")
-            role(note, "muted")
-            verdict_row.addWidget(note, 1)
+            verdict_row.addStretch()
             layout.addLayout(verdict_row)
         self.marker_buttons = []
         for icon_name, label, callback in [
@@ -341,9 +353,14 @@ class BrowsePage(QWidget):
             if not self.title_input.hasFocus() or not self.title_input.isModified():
                 self.restore_title()
             self.title_input.setEnabled(bool(self.clip))
-            for verdict, button in self.verdict_buttons.items():
+            for button in self.verdict_buttons.values():
                 button.setEnabled(bool(self.clip))
-                button.setChecked(bool(self.clip and self.clip["triage"] == verdict))
+            if self.clip:
+                self.verdict_buttons[self.clip["triage"]].setChecked(True)
+            elif checked := self.verdict_group.checkedButton():
+                self.verdict_group.setExclusive(False)
+                checked.setChecked(False)
+                self.verdict_group.setExclusive(True)
         self.working_title.setText(
             tag_prefix(self.clip, rich=True) + title(
                 self.clip, self.window.registry, rich=True, mainline_separator=" | ",
@@ -373,11 +390,9 @@ class BrowsePage(QWidget):
                 self.window.set_lite_fields(self.clip["clip_id"], mainline=value or None)
         self.restore_title()
 
-    def toggle_verdict(self, verdict):
-        if self.clip:
-            self.window.set_lite_fields(
-                self.clip["clip_id"], triage=None if self.clip["triage"] == verdict else verdict
-            )
+    def set_verdict(self, verdict):
+        if self.clip and self.clip["triage"] != verdict:
+            self.window.set_lite_fields(self.clip["clip_id"], triage=verdict)
             self.render_title()
 
     def mark_custom_share_title_edited(self, text):
@@ -410,9 +425,10 @@ class BrowsePage(QWidget):
             if not event.isAutoRepeat():
                 self.title_input.setFocus()
             return True
-        if key in {Qt.Key.Key_K, Qt.Key.Key_D}:
+        verdicts = {Qt.Key.Key_U: None, Qt.Key.Key_K: "keep", Qt.Key.Key_D: "discard"}
+        if key in verdicts:
             if not event.isAutoRepeat():
-                self.toggle_verdict("keep" if key == Qt.Key.Key_K else "discard")
+                self.set_verdict(verdicts[key])
             return True
         return False
 
