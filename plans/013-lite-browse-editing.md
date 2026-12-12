@@ -1,6 +1,6 @@
 # P13 — Lite: titles, Keep and Delete later in Browse
 
-Status: in progress
+Status: review
 Base: c7237af
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -167,6 +167,13 @@ Follow-ups: F23 tracks the separate Full Discard semantics idea. Browse's indepe
 Blocked: None.
 
 Summary: Lite Browse supports inline titles, exclusive verdicts and per-clip undo, plus immediate and bulk recycling. Home opens available clips across mismatched Clips, Games and Projects selections in both modes. Lite manual folder mappings offer canonical driver profiles when available. Evidence used a scratch catalogue and synthetic recordings. No live data was accessed.
+
+### Response to R1 — 2026-12-12
+
+- R1-A [must] fixed in `a743a93`. All Shell checks accept nonnegative signed 32-bit HRESULTs. The recycle operation still requires a returned item and reports missing or disabled bins as skips. `uv run pytest -q tests/test_deletion.py -k recycle_item_hresult` → 2 passed, 14 deselected. `uv run pytest -q tests/test_lite_browse.py -k 'recycl or changed_signature'` → 3 passed, 18 deselected.
+- R1-A live probe: the approved `probe.py` run used the application's `Worker` and recycled one fresh scratch file. The worker reported success, the source left its folder, and `Shell.Application` found exactly one matching filename and original folder in the Recycle Bin. Evidence: `.scratch/2026-12-12-013-recycle-probe/r1a-live-result.txt`. The probe left the dummy item in the bin.
+- R1-B [must] fixed in `303b0af`. The shared button paints K and D as muted trailing hints inside their respective toggles, preserving the checked roles and keyboard behavior. `uv run pytest -q tests/test_lite_browse.py -k 'verdict or footer'` → 4 passed, 17 deselected. Re-captured and inspected `.scratch/2026-12-12-013-lite-browse/browse-editor-lite-dark.png` on native Windows in Dark mode.
+- Ruff passed for the changed source and test files. No blockers.
 
 ## Review
 
