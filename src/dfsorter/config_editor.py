@@ -55,6 +55,7 @@ GAME_SIZE_ROLE = Qt.ItemDataRole.UserRole + 2
 GAME_ADDITIONS_ROLE = Qt.ItemDataRole.UserRole + 3
 GAME_SOURCE_ROLE = Qt.ItemDataRole.UserRole + 4
 GAME_IDENTITY_ROLE = Qt.ItemDataRole.UserRole + 5
+YAML_IDENTITY_ROLE = Qt.ItemDataRole.UserRole + 6
 MATCHING_HELP_TITLE = "How matching works"
 AGENT_PROMPT_COPIED = "Agent prompt copied."
 EXTERNAL_CHANGE_NOTICE = (
@@ -764,9 +765,10 @@ class ConfigEditor(QWidget):
         role(self.games_heading, "paneHeading")
         heading_row.addWidget(self.games_heading, 0, Qt.AlignmentFlag.AlignVCenter)
         heading_row.addStretch()
-        self.new_game_button = tool("plus", "New game", lambda: self.new_game())
+        if not window.lite:
+            self.new_game_button = tool("plus", "New game", lambda: self.new_game())
+            heading_row.addWidget(self.new_game_button)
         self.reload_button = tool("refresh-cw", "Reload game configurations", self.reload)
-        heading_row.addWidget(self.new_game_button)
         heading_row.addWidget(self.reload_button)
         header_layout.addLayout(heading_row)
         self.game_search = QLineEdit()
@@ -791,10 +793,14 @@ class ConfigEditor(QWidget):
         body.addLayout(heading_row)
         self.content = QStackedWidget()
         body.addWidget(self.content, 1)
-        self.fields_editor = QWidget()
+        self.fields_editor = GameIdentityPane(window, read_only=True) if window.lite else QWidget()
         self.content.addWidget(self.fields_editor)
-        self.learned_identity = GameIdentityPane(window, self.identity_changed, self.new_game)
+        self.learned_identity = GameIdentityPane(
+            window, self.identity_changed, None if window.lite else self.new_game,
+        )
         self.content.addWidget(self.learned_identity)
+        if window.lite:
+            return
         body = QVBoxLayout(self.fields_editor)
         body.setContentsMargins(0, 0, 0, 0)
         description = QLabel("Edit game fields stored in configs/games.")
@@ -905,12 +911,16 @@ class ConfigEditor(QWidget):
             self.message("")
 
     def clear_save_confirmation(self):
+        if self.window.lite:
+            return
         if self.save_button.property("role") == "completed":
             self.save_button.setText("Save")
             self.save_button.setIcon(QIcon())
             role(self.save_button, "primary")
 
     def refresh_theme(self):
+        if self.window.lite:
+            return
         if self.save_button.property("role") == "completed":
             self.save_button.setIcon(success_check_icon(16))
         if self.source is not None and self.tabs.currentWidget() is not self.recovery:
@@ -1352,6 +1362,10 @@ class ConfigEditor(QWidget):
         self.games.blockSignals(True)
         self.games.clear()
         items = []
+        overlays = (
+            {row["game_id"]: row["aliases"] for row in self.window.catalogue.game_overlays()}
+            if self.window.lite else {}
+        )
         for path in self.directory.glob("*.yaml"):
             try:
                 size = path.stat().st_size
@@ -1359,9 +1373,11 @@ class ConfigEditor(QWidget):
                 continue
             errors = [error for error in self.window.registry.errors if error.startswith(path.name + ":")]
             game = None
+            draft = {}
             if not errors:
                 try:
-                    game = self.window.registry.game(GameFile(path).draft()["name"])
+                    draft = GameFile(path).draft()
+                    game = self.window.registry.game(draft["name"])
                 except (OSError, ValueError, TypeError, KeyError, AttributeError):
                     pass
             item = QListWidgetItem(game.name if game else path.stem)
@@ -1373,6 +1389,14 @@ class ConfigEditor(QWidget):
             item.setData(GAME_SIZE_ROLE, yaml_size_text(size))
             item.setData(GAME_SOURCE_ROLE, GAME_SOURCES["config"])
             item.setData(Qt.ItemDataRole.UserRole, path.name)
+            if self.window.lite:
+                aliases = [*draft.get("aliases", ()), *overlays.get(game.game_id, ())] if game else []
+                item.setData(YAML_IDENTITY_ROLE, {
+                    "game_id": path.name,
+                    "name": item.text(),
+                    "code": game.code if game else "",
+                    "aliases": list(dict.fromkeys(aliases)),
+                })
             self.set_named_value_row(item, game.name if game else None)
             items.append(item)
         items.extend(self.learned_rows())
@@ -1387,6 +1411,9 @@ class ConfigEditor(QWidget):
         self.filter_games()
         if self.games.currentItem():
             self.load_selected(self.games.currentItem())
+        elif self.window.lite:
+            self.fields_editor.load_identity({"game_id": None, "name": "", "code": "", "aliases": []})
+            self.content.setCurrentWidget(self.fields_editor)
         else:
             self.source = None
             self.dirty = False
@@ -1396,11 +1423,18 @@ class ConfigEditor(QWidget):
             self.revert_button.setEnabled(False)
             self.content.setCurrentWidget(self.fields_editor)
         self.files_loaded = True
-        self.update_yaml_menu()
+        if not self.window.lite:
+            self.update_yaml_menu()
 
     def refresh_after_external_reload(self):
         selected = self.source.path.name if self.source and self.source.digest is not None else None
         current = self.games.currentItem()
+        if self.window.lite:
+            if current is not None:
+                self.refresh_files(select=current.data(Qt.ItemDataRole.UserRole), game_name=current.text())
+            else:
+                self.refresh_files()
+            return
         identity = current.data(GAME_IDENTITY_ROLE) if current else None
         selected_game = self.window.registry.game(identity["name"]) if identity else None
         tab = self.tabs.currentIndex()
@@ -1473,6 +1507,8 @@ class ConfigEditor(QWidget):
             raise ValueError("This game code is already used.")
 
     def show_external_change_notice(self, visible):
+        if self.window.lite:
+            return
         if visible:
             self.message(EXTERNAL_CHANGE_NOTICE)
         elif self.status.text() == EXTERNAL_CHANGE_NOTICE:
@@ -1538,6 +1574,8 @@ class ConfigEditor(QWidget):
             item.setHidden(bool(query) and not any(query in value.casefold() for value in searchable))
 
     def confirm_discard(self):
+        if self.window.lite:
+            return True
         self.cancel_revert()
         self.commit_table_edit()
         if not self.dirty:
@@ -1586,6 +1624,9 @@ class ConfigEditor(QWidget):
     def select_game(self, item, previous):
         if item is None:
             return
+        if self.window.lite:
+            self.load_selected(item)
+            return
         filename = item.data(Qt.ItemDataRole.UserRole)
         if self.source and self.source.path.name == filename:
             return
@@ -1610,6 +1651,11 @@ class ConfigEditor(QWidget):
 
     def load_selected(self, item):
         identity = item.data(GAME_IDENTITY_ROLE)
+        if self.window.lite:
+            pane = self.learned_identity if identity else self.fields_editor
+            self.content.setCurrentWidget(pane)
+            pane.load_identity(identity or item.data(YAML_IDENTITY_ROLE))
+            return
         if identity:
             self.source = self.draft = None
             self.promoting_game_id = None
@@ -1954,7 +2000,7 @@ class ConfigEditor(QWidget):
         return "\n".join(affected)
 
     def save(self):
-        if self.source is None:
+        if self.window.lite or self.source is None:
             return False
         try:
             self.commit_table_edit()
@@ -2062,7 +2108,7 @@ class ConfigEditor(QWidget):
         self.refresh_after_external_reload()
 
     def new_game(self, identity=None):
-        if not self.confirm_discard():
+        if self.window.lite or not self.confirm_discard():
             return
         dialog = NewGameDialog(
             self.directory, self, identity=identity, validate_identity=self.validate_game_identity,

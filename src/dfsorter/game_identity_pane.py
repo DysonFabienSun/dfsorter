@@ -52,17 +52,22 @@ def add_identity_rows(form, name, code, aliases, *, example=None, source=None, c
 
 
 class GameIdentityPane(QWidget):
-    def __init__(self, window, changed, add_fields):
+    def __init__(self, window, changed=None, add_fields=None, *, read_only=False):
         super().__init__()
         self.window = window
         self.changed = changed
         self.add_fields = add_fields
+        self.read_only = read_only
         self.identity = None
         self.loading = False
 
         body = QVBoxLayout(self)
         body.setContentsMargins(0, 0, 0, 0)
-        description = QLabel("Game identity stored in the catalogue.")
+        description = QLabel(
+            "Game fields are edited in Full mode." if read_only
+            else "Game identity stored in the catalogue."
+        )
+        description.setWordWrap(read_only)
         role(description, "secondary")
         body.addWidget(description)
         self.tabs = QTabWidget()
@@ -75,17 +80,22 @@ class GameIdentityPane(QWidget):
         identity_layout.addStretch(1)
         self.tabs.addTab(identity, "Identity")
         self.name = QLineEdit()
+        self.name.setReadOnly(read_only or window.lite)
         self.code = QLineEdit()
+        self.code.setReadOnly(read_only)
         self.aliases = QListWidget()
         self.aliases.setProperty("contentSurface", "secondary")
-        self.source = QLabel()
-        self.clip_count = QLabel()
+        self.source = None if read_only else QLabel()
+        self.clip_count = None if read_only else QLabel()
         for value in (self.source, self.clip_count):
-            role(value, "muted")
-            value.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+            if value is not None:
+                role(value, "muted")
+                value.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         add_identity_rows(
             form, self.name, self.code, self.aliases, source=self.source, clip_count=self.clip_count,
         )
+        if read_only:
+            return
         self.error = QLabel()
         self.error.setWordWrap(True)
         self.error.setTextFormat(Qt.TextFormat.PlainText)
@@ -97,16 +107,17 @@ class GameIdentityPane(QWidget):
         actions.addWidget(self.merge_button)
         form.addRow(actions)
 
-        fields = QWidget()
-        layout = QVBoxLayout(fields)
-        description = QLabel("Fields add structured metadata such as maps, agents and weapons.")
-        description.setWordWrap(True)
-        role(description, "muted")
-        layout.addWidget(description)
-        self.fields_button = button("Add fields…", self.add_game_fields)
-        layout.addWidget(self.fields_button, alignment=Qt.AlignmentFlag.AlignLeft)
-        layout.addStretch()
-        self.tabs.addTab(fields, "Fields")
+        if add_fields is not None:
+            fields = QWidget()
+            layout = QVBoxLayout(fields)
+            description = QLabel("Fields add structured metadata such as maps, agents and weapons.")
+            description.setWordWrap(True)
+            role(description, "muted")
+            layout.addWidget(description)
+            self.fields_button = button("Add fields…", self.add_game_fields)
+            layout.addWidget(self.fields_button, alignment=Qt.AlignmentFlag.AlignLeft)
+            layout.addStretch()
+            self.tabs.addTab(fields, "Fields")
 
         for control in (self.name, self.code):
             control.textChanged.connect(self.validate)
@@ -124,8 +135,9 @@ class GameIdentityPane(QWidget):
         if not keep:
             self.name.setText(identity["name"])
             self.code.setText(identity["code"])
-        self.source.setText(GAME_SOURCES[identity["source"]])
-        self.clip_count.setText(str(self.count_clips()))
+        if not self.read_only:
+            self.source.setText(GAME_SOURCES[identity["source"]])
+            self.clip_count.setText(str(self.count_clips()))
         self.aliases.clear()
         self.aliases.addItems(identity["aliases"])
         self.aliases.setEnabled(bool(identity["aliases"]))
@@ -145,20 +157,25 @@ class GameIdentityPane(QWidget):
         self.error.setVisible(bool(message))
 
     def validate(self):
-        if self.loading or self.identity is None:
+        if self.read_only or self.loading or self.identity is None:
             return False
-        name, code = normalize_label(self.name.text()), self.code.text()
+        name, code = self.editable_identity()
         registry = self.window.registry
         error = identity_error(name, code, registry, own_id=self.identity["game_id"])
         self.show_error(error)
-        self.fields_button.setEnabled(not error)
+        if self.add_fields is not None:
+            self.fields_button.setEnabled(not error)
         self.merge_button.setEnabled(not error and len(registry.games) > 1)
         return not error
+
+    def editable_identity(self):
+        name = self.identity["name"] if self.name.isReadOnly() else normalize_label(self.name.text())
+        return name, self.code.text()
 
     def save(self):
         if not self.validate():
             return False
-        name, code = normalize_label(self.name.text()), self.code.text()
+        name, code = self.editable_identity()
         if (name, code) == (self.identity["name"], self.identity["code"]):
             return True
         try:

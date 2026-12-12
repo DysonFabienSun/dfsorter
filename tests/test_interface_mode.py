@@ -4,7 +4,7 @@ import pytest
 import yaml
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
+from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton, QToolButton, QWidget
 
 from dfsorter.app_paths import ROOT
 from dfsorter.catalogue import Catalogue
@@ -173,3 +173,48 @@ def test_home_opens_selected_clip_in_browse(open_window, application, app_root, 
     assert window.current_panel == "Browse"
     assert window.browse_id == clip_id
     assert window.selected_id(window.library) == clip_id
+
+
+def test_lite_game_identities(open_window, application, app_root):
+    (app_root / "data/settings.yaml").write_text("theme: dark\ninterface_mode: lite\n", encoding="utf-8")
+    catalogue = Catalogue(app_root / "data/dfsorter.db")
+    catalogue.learn_game("example", "Example Game", aliases=("Recording label",), code="EG")
+    path = app_root / "configs/games/VALORANT.yaml"
+    original = path.read_bytes()
+    configured_aliases = yaml.safe_load(original).get("aliases", [])
+    window = open_window()
+    window.game_configs_button.click()
+    application.processEvents()
+    editor = window.config_editor
+
+    learned_item, = editor.games.findItems("Example Game", Qt.MatchFlag.MatchExactly)
+    editor.games.setCurrentItem(learned_item)
+    learned = editor.learned_identity
+    assert learned.isVisible()
+    assert learned.tabs.count() == 1 and learned.tabs.tabText(0) == "Identity"
+    assert learned.name.isReadOnly()
+    assert not learned.code.isReadOnly()
+    assert learned.merge_button.isVisible() and learned.merge_button.isEnabled()
+    learned.code.setFocus()
+    learned.code.selectAll()
+    QTest.keyClicks(learned.code, "EX")
+    QTest.keyClick(learned.code, Qt.Key.Key_Return)
+    assert catalogue.games()[0]["name"] == "Example Game"
+    assert catalogue.games()[0]["code"] == "EX"
+
+    yaml_item, = editor.games.findItems("VALORANT", Qt.MatchFlag.MatchExactly)
+    editor.games.setCurrentItem(yaml_item)
+    application.processEvents()
+    yaml_view = editor.fields_editor
+    assert yaml_view.isVisible()
+    assert yaml_view.tabs.count() == 1 and yaml_view.tabs.tabText(0) == "Identity"
+    assert yaml_view.name.isReadOnly() and yaml_view.name.text() == "VALORANT"
+    assert yaml_view.code.isReadOnly() and yaml_view.code.text() == "VAL"
+    assert [yaml_view.aliases.item(i).text() for i in range(yaml_view.aliases.count())] == configured_aliases
+    assert any(label.isVisible() and label.text() == "Game fields are edited in Full mode."
+               for label in yaml_view.findChildren(QLabel))
+    assert not {"Save", "Revert"} & {button.text() for button in editor.findChildren(QPushButton)}
+    assert not any(button.text() == "Open YAML folder" for button in editor.findChildren(QToolButton))
+    assert not any(button.toolTip() == "New game" for button in editor.sidebar_header.findChildren(QToolButton))
+    assert not editor.save()
+    assert path.read_bytes() == original

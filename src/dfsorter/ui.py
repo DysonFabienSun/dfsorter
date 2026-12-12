@@ -108,7 +108,6 @@ from .widgets import (
     set_icon,
     tool,
 )
-
 from .widgets import (
     button as button,
 )
