@@ -11,11 +11,13 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QListWidget,
     QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
 
+from . import nvidia_profiles
 from .folder_mapping import effective_game, folder_decision, game_folder_rows, rule_key
 from .game_identity import generate_code, identity_error, normalize_label, slug
 from .theme import font, role
@@ -23,7 +25,7 @@ from .widgets import button
 
 
 class NewFolderGameDialog(QDialog):
-    def __init__(self, folder_name, registry, pending, parent):
+    def __init__(self, folder_name, registry, pending, parent, *, lite=False, profiles=None):
         super().__init__(parent)
         self.registry = registry
         self.pending = pending
@@ -32,16 +34,25 @@ class NewFolderGameDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(8)
+        self.profile_names = []
+        if lite:
+            index = nvidia_profiles.driver_profile_index() if profiles is None else profiles
+            self.profile_names = sorted(set(index.values()), key=str.casefold)
+        if self.profile_names:
+            self.profile_search = QLineEdit()
+            self.profile_search.setPlaceholderText("Search driver profiles")
+            self.profile_search.setAccessibleName("Search driver profiles")
+            layout.addWidget(self.profile_search)
+            self.profile_list = QListWidget()
+            self.profile_list.setAccessibleName("Driver profiles")
+            layout.addWidget(self.profile_list, 1)
         form = QFormLayout()
-        self.name = QLineEdit(normalize_label(folder_name))
-        taken = {game.code for game in registry.games.values()} | {
+        self.name = QLineEdit("" if self.profile_names else normalize_label(folder_name))
+        self.name.setReadOnly(bool(self.profile_names))
+        self.taken_codes = {game.code for game in registry.games.values()} | {
             game["code"] for game in pending
         }
-        try:
-            code = generate_code(self.name.text(), taken)
-        except ValueError:
-            code = ""
-        self.code = QLineEdit(code)
+        self.code = QLineEdit(self.generated_code(self.name.text()) if not self.profile_names else "")
         form.addRow("&Name", self.name)
         form.addRow("&Code", self.code)
         layout.addLayout(form)
@@ -59,15 +70,44 @@ class NewFolderGameDialog(QDialog):
         layout.addLayout(actions)
         self.name.textChanged.connect(self.validate)
         self.code.textChanged.connect(self.validate)
+        if self.profile_names:
+            self.profile_search.textChanged.connect(self.filter_profiles)
+            self.profile_list.itemSelectionChanged.connect(self.select_profile)
+            self.filter_profiles("")
+            self.profile_search.setFocus()
         self.validate()
 
+    def generated_code(self, name):
+        try:
+            return generate_code(name, self.taken_codes)
+        except ValueError:
+            return ""
+
+    def filter_profiles(self, text):
+        query = text.strip().casefold()
+        names = [name for name in self.profile_names if query in name.casefold()][:200]
+        previous = self.name.text()
+        with QSignalBlocker(self.profile_list):
+            self.profile_list.clear()
+            self.profile_list.addItems(names)
+            if previous in names:
+                self.profile_list.setCurrentRow(names.index(previous))
+        self.select_profile()
+
+    def select_profile(self):
+        selected = self.profile_list.selectedItems()
+        name = selected[0].text() if selected else ""
+        if name != self.name.text():
+            self.name.setText(name)
+            self.code.setText(self.generated_code(name) if name else "")
+
     def validate(self):
-        error = identity_error(
-            normalize_label(self.name.text()), self.code.text(), self.registry, pending=self.pending,
-        )
+        name = normalize_label(self.name.text())
+        has_identity = bool(name) or not self.profile_names
+        error = identity_error(name, self.code.text(), self.registry, pending=self.pending) if has_identity else ""
         self.error.setText(error)
         self.error.setVisible(bool(error))
-        self.create.setEnabled(not error)
+        self.create.setEnabled(has_identity and not error)
 
     def candidate(self):
         name = normalize_label(self.name.text())
@@ -83,12 +123,13 @@ class NewFolderGameDialog(QDialog):
 class FolderMappingTable(QWidget):
     changed = Signal()
 
-    def __init__(self, root, found, registry, rules, profiles=None):
+    def __init__(self, root, found, registry, rules, profiles=None, *, lite=False):
         super().__init__()
         self.root = Path(root)
         self.found = found
         self.registry = registry
         self.profiles = profiles
+        self.lite = lite
         self.rules = dict(rules)
         self.new_games = []
         self.rows = game_folder_rows(found, self.root, registry, rules, profiles)
@@ -174,7 +215,9 @@ class FolderMappingTable(QWidget):
     def choose(self, row, combo, index):
         choice, game = combo.itemData(index)
         if choice == "new":
-            dialog = NewFolderGameDialog(row.folder.name, self.registry, self.new_games, self)
+            dialog = NewFolderGameDialog(
+                row.folder.name, self.registry, self.new_games, self, lite=self.lite, profiles=self.profiles
+            )
             accepted = dialog.exec() == QDialog.DialogCode.Accepted
             if accepted:
                 candidate = dialog.candidate()

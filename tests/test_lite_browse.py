@@ -13,6 +13,8 @@ from test_interface_mode import open_window as open_window
 from dfsorter.catalogue import Catalogue
 from dfsorter.deletion import delete_reviewed, preview, recycle_original
 from dfsorter.deletion_dialog import DeletionDialog
+from dfsorter.folder_mapping_table import NewFolderGameDialog
+from dfsorter.folder_preview_dialog import FolderPreviewDialog
 from dfsorter.widgets import CLIP_ROLE
 
 
@@ -312,3 +314,53 @@ def test_full_browse_uses_permanent_delete(browse, synchronous_deletion, monkeyp
     assert calls[0][0] == source
     assert len(calls) == 1
     assert not Path(source).exists()
+
+
+def test_lite_folder_mapping_new_game_uses_driver_profiles(browse, monkeypatch):
+    monkeypatch.setattr("dfsorter.nvidia_profiles.driver_profile_index", lambda: {
+        "zulu": "Zulu Hero", "beta": "beta Player", "alpha": "Alpha Sky",
+    })
+    clip = browse.browse.clip
+    folder = Path(clip["source_path"]).parent
+    preview_dialog = FolderPreviewDialog(
+        str(folder), [clip], browse.registry.games, browse, registry=browse.registry, lite=True
+    )
+    mapping = preview_dialog.mapping
+    combo, = mapping.combos
+
+    def select_name(dialog):
+        assert [dialog.profile_list.item(row).text() for row in range(dialog.profile_list.count())] == [
+            "Alpha Sky", "beta Player", "Zulu Hero",
+        ]
+        assert dialog.name.isReadOnly()
+        assert not dialog.create.isEnabled()
+        dialog.profile_search.setText("PlAy")
+        assert dialog.profile_list.count() == 1
+        assert not dialog.create.isEnabled()
+        dialog.profile_list.setCurrentRow(0)
+        assert dialog.name.text() == "beta Player"
+        assert dialog.code.text() == "BP"
+        assert dialog.create.isEnabled()
+        QTest.keyClicks(dialog.name, "changed")
+        assert dialog.name.text() == "beta Player"
+        dialog.code.setText("BET")
+        assert dialog.create.isEnabled()
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(NewFolderGameDialog, "exec", select_name)
+    combo.activated.emit(combo.findText("New game…"))
+    assert mapping.new_games == [{"game_id": "beta_player", "name": "beta Player", "code": "BET"}]
+    assert list(mapping.rules.values()) == ["beta Player"]
+
+
+@pytest.mark.parametrize("browse, profiles", [("lite", {}), ("full", {"alpha": "Alpha Sky"})], indirect=["browse"])
+def test_folder_game_free_text_without_profiles_or_in_full(browse, monkeypatch, profiles):
+    monkeypatch.setattr("dfsorter.nvidia_profiles.driver_profile_index", lambda: profiles)
+    dialog = NewFolderGameDialog("Example folder", browse.registry, [], browse, lite=browse.lite)
+    assert not hasattr(dialog, "profile_search")
+    assert not dialog.name.isReadOnly()
+    assert dialog.name.text() == "Example folder"
+    assert dialog.code.text() == "EF"
+    dialog.name.setText("Custom game")
+    assert dialog.create.isEnabled()
+    assert dialog.candidate()["name"] == "Custom game"

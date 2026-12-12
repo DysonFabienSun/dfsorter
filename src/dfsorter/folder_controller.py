@@ -92,7 +92,7 @@ class FolderController:
                 game_folder=bool(window.registry.resolve(Path(directory).name)
                                  or nvidia_profiles.profile_key(Path(directory).name) in profiles),
                 assignment_mode=assignment_mode, selected_game=selected_game,
-                registry=window.registry, profiles=profiles,
+                registry=window.registry, profiles=profiles, lite=window.lite,
             )
             accepted = dialog.exec() == QDialog.DialogCode.Accepted
             forced_game = dialog.forced_game
@@ -213,7 +213,7 @@ class FolderController:
         dialog = FolderPreviewDialog(
             folder["path"], clips, window.registry.games, window, folder=folder,
             assignment_mode=folder["assignment_mode"], selected_game=folder["forced_game"],
-            registry=window.registry,
+            registry=window.registry, lite=window.lite,
             rules=window.catalogue.folder_rules(folder["folder_id"]) if folder["kind"] == "manual" else None,
             save_handler=save,
             remove_handler=lambda: window.remove_folder(saved_folder_id=folder["folder_id"]),
