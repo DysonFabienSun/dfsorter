@@ -1,6 +1,6 @@
 # P13 — Lite: titles, Keep and Delete later in Browse
 
-Status: review
+Status: in progress
 Base: c7237af
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -171,7 +171,7 @@ Summary: Lite Browse supports inline titles, exclusive verdicts and per-clip und
 ## Review
 
 ### R1 — 2026-12-12
-Verdict: pass
+Verdict: fix needed (revised after the owner-approved live probe; see the addendum)
 Reviewed: c7237af..92a0087
 Checks run:
 - `uv run pytest -q tests/test_lite_browse.py` → 21 passed (reviewer, at 92a0087; new tests).
@@ -190,3 +190,23 @@ Findings:
 - **R1-B** [note] The K/D key hints sit immediately after each toggle with little spacing ("★ Keep K Delete later D"), denser than the mockup. Consider an 8 px gap before each next control in a polish pass.
 - **R1-C** [note] Card titles in Lite use `CODE title` with a space (new `title(prefix_separator=…)`), while Full keeps `CODE_title`. This is intended by Q23, but generated filenames and Share outputs should keep their current rules. They do: `prefix_separator` defaults to `_`.
 - **R1-D** [note] Executor follow-ups: F23 (Full Discard semantics), and Browse's independent availability setting still hides unavailable Home clips.
+
+**Addendum (2026-12-12, after the owner's OK and request):**
+- Live probe `.scratch/2026-12-12-013-recycle-probe/probe.py` (reviewer): `recycle_original` was run on dummy files from a `QThread` and from a plain thread.
+  - Both files left the folder and appear in the Recycle Bin. `Shell.Application` NameSpace(10) lists `dfsorter-recycle-probe-{qthread,thread}.txt` with the original folder.
+  - Both calls raised `OSError: Moving video to Recycle Bin failed (0x00270008)`.
+- **R1-A** [must], replacing the earlier [should]: `deletion._check_recycle_result` treats every non-zero HRESULT as failure. `ITransferSource::RecycleItem` returned `0x00270008` (COPYENGINE_S_DONT_PROCESS_CHILDREN), a success code. The file is recycled, but the clip is reported as failed and never marked deleted.
+
+  Expected:
+  - treat `SUCCEEDED(hr)`, meaning the signed 32-bit value is ≥ 0, as success for every Shell call;
+  - keep the `ppsiNewDest` confirmation;
+  - keep mapping the FORCE_NUKE and BIN_NOT_FOUND failures to "No Recycle Bin on this drive".
+
+  Add a unit test where the mocked RecycleItem returns `0x00270008` and assert success, and one where it returns `0x8027003A` and assert the file is skipped. Rerun the live probe once, after the fix, on a new dummy file. The owner has approved it, and it should report success.
+- **R1-B** [must], promoted by the owner: the K and D key hints belong inside the toggle buttons, not after them.
+  - Render each hint as a muted trailing part of the button's own content, for example "★ Keep" followed by a muted "K".
+  - Reuse an existing in-button shortcut-hint pattern if the app has one; otherwise add a small shared helper.
+  - Both checked and unchecked states keep the `keep`/`discard` roles. The hint uses `text.muted`, or the role's foreground at reduced emphasis when checked.
+  - Remove the separate hint labels.
+
+  Re-capture `browse-editor-lite-dark.png`.
