@@ -1,6 +1,6 @@
 # P15 — Docked panels on the night ground, with a matching light palette
 
-Status: review
+Status: done
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
