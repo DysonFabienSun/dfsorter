@@ -3,9 +3,10 @@ from hashlib import sha256
 
 from PySide6.QtCore import QLocale, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
-from PySide6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QProxyStyle, QStyle
+from PySide6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QMainWindow, QProxyStyle, QStyle
 
 from .app_paths import resource_path
+from .window_chrome import apply_caption_colors
 
 THEMES = {
     "light": {
@@ -619,6 +620,9 @@ def apply_theme(application, mode="light"):
     application.setStyleSheet(stylesheet())
     # The first application stylesheet can install a native font for item views.
     application.setFont(font(base=application_font))
+    for window in application.topLevelWidgets():
+        if isinstance(window, QMainWindow) and window.isVisible():
+            apply_caption_colors(window, COLORS)
     return ACTIVE_SCHEME
 
 

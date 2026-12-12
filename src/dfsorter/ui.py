@@ -101,6 +101,7 @@ from .ui_menus import CheckMenu as CheckMenu
 from .ui_menus import FilterMenuButton as FilterMenuButton
 from .ui_menus import ProjectMembershipMenu as ProjectMembershipMenu
 from .update_ui import UpdateController
+from .window_chrome import apply_caption_colors
 from .widgets import (
     PanelFrame,
     PanelGround,
@@ -491,6 +492,10 @@ class Window(QMainWindow):
         QTimer.singleShot(0, self.rescan)
         if installed_release():
             QTimer.singleShot(0, lambda: self.check_for_updates(quiet=True))
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        apply_caption_colors(self, COLORS)
 
     def choose_interface(self):
         prompt = QMessageBox(self)
