@@ -43,3 +43,4 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F20 Resolved in P9 and P11. Use `No game` in capture-folder dialog and Home per-folder counts (P9 R1-B, P10 R1-C).
 - F21 Share the label column width between the learned-game Identity tab and the fields editor's Identity tab, so inputs don't shift when switching games (P10 R1-D). → P11
 - F22 Rewrite clips, folder mappings and single-game folders when a YAML game's canonical name is renamed in the editor, or keep the old name as an alias, so no restored learned game splits off (P11 R1-A).
+- F23 Split Full's Discard into not-for-export and delete-later (P13 Q19).

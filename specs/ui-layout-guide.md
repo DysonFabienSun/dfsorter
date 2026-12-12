@@ -251,6 +251,8 @@ List **Detected: &lt;game&gt;** or **Detected: no game**, then a separator, exis
 alphabetical order, **New game…**, and **No game**. Mark pending games with “(new)”.
 Open **New game…** in a compact modal with Name and Code inputs, inline validation,
 and right-aligned Cancel and primary Create actions.
+In Lite with driver profiles available, place the search field and scrolling profile list above
+the read-only Name and editable Code fields. Keep the same action placement and validation.
 
 Reuse this dialog for **Manage capture folder**, replacing Edit folder… with **Relink folder…**
 and Add folder with **Save**. Show current scanning status in secondary text beneath the
@@ -364,6 +366,8 @@ Hover uses `surface.hover` with rounded corners on every clip row. Selection use
 When additional cards exist beyond a visible list edge, overlay a non-interactive 16 px vertical gradient at that edge, fading from `surface.sidebar` to transparent toward the content. The fade sits above card content without consuming layout space and disappears completely at the corresponding start or end of the list. Do not add chevrons or borders. On the first opening of each applicable navigation page, position a selected card that is not first with only the bottom third of the immediately preceding card visible above it. Preserve the viewport on later selection and navigation changes.
 
 Browse uses a 64 px row with an 84 × 48 px letterboxed thumbnail before the two text lines. It shows relative capture time and capture-folder name on line two instead of game/triage text and retains the shared verdict dot. Unavailable adds a separate amber warning icon beside its label. Neutral thumbnails appear while loading or when extraction fails. Content and selection behavior remain governed by main specs §§9.5, 10.1 and 12.2.
+
+Lite reuses the verdict-dot position for an 11 px star in `status.success` on Keep and an 11 px trash icon in `status.danger` on Delete later. Use muted title text for Delete later, including its code and filename fallback. Unsorted uses the existing gray verdict dot.
 
 ### Project controls
 
@@ -518,6 +522,17 @@ Video remains the dominant visual element. Below it, the working title is primar
 information and Share controls are secondary; codec and explanatory text are tertiary. The
 tertiary tier must not compete with Share or Delete. Playback uses the same neutral ghost-icon
 language as the rest of the application, while the seek/progress role may retain teal.
+
+In Lite, put the muted 13 px game code, stretching title input and existing square danger trash
+action on the working-title row. Give the input the shared 14 px semibold working-title font and
+primary text color. Keep the source filename on the next row. Below it put the **★ Keep** and
+**Delete later** buttons with their K and D helper-sized hints and the muted **Unsorted when
+neither is on** note. Use the shared `keep` and `discard` checked roles. Keep the divider
+immediately above Share.
+
+The Lite Browse library footer uses one row under the list, with the muted marked count left
+and the danger **Delete marked…** action right. Collapse the row when the count is zero.
+In the Recycle Bin preview, keep the space-recovery note muted above the confirmation buttons.
 
 ### Editing reference
 
