@@ -1574,6 +1574,42 @@ def test_library_toolbar_surface_and_alignment(window, application, scheme):
     assert window.library_toolbar.isHidden()
 
 
+@pytest.mark.parametrize("panel", ["Home", "Browse"])
+def test_library_card_edge_aligns_with_search(window, application, tmp_path, panel):
+    add_clips(window, tmp_path)
+    window.set_theme("dark", persist=False)
+    window.panel(panel)
+    window.refresh_library()
+    application.processEvents()
+    search = window.browse_search if panel == "Browse" else window.search
+    window.library.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+    window.library.setCurrentRow(0)
+    item = window.library.item(0)
+    item.setSelected(True)
+    application.processEvents()
+    assert window.library.selectedItems() == [item]
+
+    viewport = window.library.viewport()
+    row = window.library.visualItemRect(item)
+    search_x = search.mapTo(window, QPoint()).x() - viewport.mapTo(window, QPoint()).x()
+    selected_color = QColor(COLORS["accent_selection" if panel == "Browse" else "accent_default"])
+    image = viewport.grab().toImage()
+    assert image.pixelColor(search_x, row.center().y()) == selected_color
+
+    window.library.clearSelection()
+    point = row.center()
+    QCoreApplication.sendEvent(
+        viewport,
+        QMouseEvent(
+            QEvent.Type.MouseMove, QPointF(point), QPointF(viewport.mapToGlobal(point)),
+            Qt.MouseButton.NoButton, Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
+        ),
+    )
+    application.processEvents()
+    image = viewport.grab().toImage()
+    assert image.pixelColor(search_x, row.center().y()) == QColor(COLORS["surface_hover"])
+
+
 def test_home_session_first_visible_clip_meets_toolbar(window, application, tmp_path):
     captures = tmp_path / "captures"
     captures.mkdir()
@@ -7728,17 +7764,17 @@ def test_library_selection_reaches_both_row_boundaries(
         assert image.pixelColor(x, rect.bottom()) == QColor(COLORS["accent_selection"])
         next_rect = window.library.visualItemRect(window.library.item(2))
         assert image.pixelColor(x, next_rect.top()) != QColor(COLORS["border_subtle"])
-        indicator_x = rect.left() + 2
+        indicator_x = rect.left() + 1
         if panel == "Browse":
             for y in (rect.top(), rect.center().y(), rect.bottom()):
                 assert image.pixelColor(indicator_x, y) != QColor(COLORS["accent_default"])
-            assert image.pixelColor(indicator_x, rect.center().y()) != QColor(
+            assert image.pixelColor(indicator_x, rect.center().y()) == QColor(
                 COLORS["accent_selection"]
             )
-            assert image.pixelColor(rect.left() + 8, rect.center().y()) == QColor(
+            assert image.pixelColor(rect.left() + 7, rect.center().y()) == QColor(
                 COLORS["accent_selection"]
             )
-            thumbnail_left = rect.left() + 16
+            thumbnail_left = rect.left() + 8
             assert image.pixelColor(thumbnail_left, rect.center().y()) != image.pixelColor(
                 thumbnail_left,
                 window.library.visualItemRect(window.library.item(0)).center().y(),
@@ -7746,7 +7782,7 @@ def test_library_selection_reaches_both_row_boundaries(
         else:
             for y in (rect.top(), rect.top() + 3, rect.bottom() - 3, rect.bottom()):
                 assert image.pixelColor(indicator_x, y) == QColor(COLORS["accent_default"])
-            assert image.pixelColor(rect.left() + 1, rect.top()) == QColor(COLORS["accent_default"])
+            assert image.pixelColor(rect.left(), rect.top()) == QColor(COLORS["accent_default"])
         assert image.pixelColor(rect.left() + 3, rect.center().y()) != QColor(
             COLORS["accent_default"]
         )
@@ -7781,7 +7817,7 @@ def test_library_selection_reaches_both_row_boundaries(
         COLORS["border_subtle"]
     )
     for y in (rect.top(), rect.bottom()):
-        assert image.pixelColor(rect.left() + 2, y) == QColor(COLORS["accent_default"])
+        assert image.pixelColor(rect.left() + 1, y) == QColor(COLORS["accent_default"])
     assert image.pixelColor(rect.left() + 3, rect.center().y()) != QColor(
         COLORS["accent_default"]
     )
@@ -7849,10 +7885,10 @@ def test_library_hover_covers_owned_separator(window, application, tmp_path, the
         for y in (rect.top(), rect.bottom()):
             assert image.pixelColor(x, y) == QColor(COLORS["surface_hover"])
         if panel == "Browse":
-            assert image.pixelColor(rect.left() + 2, rect.center().y()) != QColor(
+            assert image.pixelColor(rect.left(), rect.center().y()) == QColor(
                 COLORS["surface_hover"]
             )
-            assert image.pixelColor(rect.left() + 8, rect.center().y()) == QColor(
+            assert image.pixelColor(rect.left() + 7, rect.center().y()) == QColor(
                 COLORS["surface_hover"]
             )
         assert image.pixelColor(x, window.library.visualItemRect(window.library.item(2)).top()) != QColor(

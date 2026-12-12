@@ -1211,13 +1211,14 @@ class ClipDelegate(QStyledItemDelegate):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         data = index.data(CLIP_ROLE) or {}
         browse = data.get("browse_details") is not None
-        card = option.rect.adjusted(1, 1, -1, -SIZES["card_gap"] - 1)
+        card = option.rect.adjusted(0, 1, -1, -SIZES["card_gap"] - 1)
+        content_start = card.left() + SIZES["card_padding"] + 1
         selected = bool(option.state & QStyle.StateFlag.State_Selected)
         danger_selection = data.get("danger_selection", False)
         hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
         focused = bool(option.state & QStyle.StateFlag.State_HasFocus)
         compact_card = data.get("compact_card", False)
-        active_card = option.rect.adjusted(8 if browse else 1, 0, -1, 0)
+        active_card = option.rect.adjusted(0, 0, -1, 0)
         previous_index = index.siblingAtRow(index.row() - 1)
         previous_active = previous_index.isValid() and (
             self.parent().selectionModel().isSelected(previous_index)
@@ -1236,7 +1237,7 @@ class ClipDelegate(QStyledItemDelegate):
         elif index.row() > 0 and not previous_active:
             painter.setPen(QColor(COLORS["border_subtle"]))
             painter.drawLine(
-                card.left() + SIZES["card_padding"] + (8 if browse else 0),
+                content_start,
                 option.rect.top(),
                 card.right() - SIZES["card_padding"],
                 option.rect.top(),
@@ -1260,7 +1261,7 @@ class ClipDelegate(QStyledItemDelegate):
         detail_font = font("xs" if compact_card else "sm", base=option.font)
         title_metrics = QFontMetrics(title_font)
         detail_metrics = QFontMetrics(detail_font)
-        content_left = card.left() + SIZES["card_padding"] + (8 if browse else 0)
+        content_left = content_start
         if browse:
             thumbnail = QRect(content_left, card.top() + (card.height() - SIZES["thumbnail_height"]) // 2,
                               SIZES["thumbnail_width"], SIZES["thumbnail_height"])
@@ -1496,7 +1497,7 @@ class ClipDelegate(QStyledItemDelegate):
             )
         if metadata_row:
             center = QPointF(
-                card.left() + SIZES["card_padding"] + 4,
+                content_start + 4,
                 card.center().y() + optical_y + (2 if compact_card else 0),
             )
         else:
