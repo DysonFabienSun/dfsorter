@@ -233,6 +233,7 @@ class ScanStatusBar(QStatusBar):
         self.scan_details.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         role(self.scan_details, "secondary")
         row.addWidget(self.scan_details, 1)
+        row.addStretch()
         self.addWidget(self.scan_summary, 1)
         self.scan_summary.hide()
         self.scan_timer = QTimer(self)

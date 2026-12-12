@@ -7274,22 +7274,27 @@ def test_folder_assignment_persists_for_future_discoveries(
 
 
 @pytest.mark.parametrize("warnings, warning_label", [(0, ""), (1, "1 warning"), (2, "2 warnings")])
-def test_scan_status_plural(window, monkeypatch, warnings, warning_label):
+def test_scan_status_plural(window, application, monkeypatch, warnings, warning_label):
     from dfsorter.scanning import ScanCoordinator
 
     window.set_theme("dark", persist=False)
-    errors = ["Details from the scan"] if warnings else []
+    errors = ["Details from the scan"] if warnings == 2 else []
     metrics = dict(deleted=[], learned_games=False, hits=6, probes=2, warnings=warnings)
     monkeypatch.setattr(ScanCoordinator, "run", lambda self, folders: ([], errors, metrics))
     monkeypatch.setattr(window, "background", lambda run, done, **_: done(run(None, None)))
 
     window.folder_controller.scan_folders([])
+    application.processEvents()
     bar = window.status_bar
     assert bar.scan_summary.isVisible()
     assert bar.metrics_label.text() == "Scan: 6 cached, 2 inspected"
     assert bar.scan_warnings.isVisible() == bool(warnings)
     assert bar.warnings_label.text() == warning_label
     assert bar.scan_details.toolTip() == " · ".join(errors)
+    assert bar.scan_metrics.width() == bar.scan_metrics.sizeHint().width()
+    if warnings:
+        assert bar.scan_warnings.width() == bar.scan_warnings.sizeHint().width()
+        assert bar.scan_warnings.x() == bar.scan_metrics.geometry().right() + 7
     assert bar.scan_timer.isActive() and bar.scan_timer.interval() == 12_000
     if warnings:
         bar.showMessage("Other status message")
