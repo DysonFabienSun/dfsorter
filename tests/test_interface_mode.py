@@ -1,0 +1,103 @@
+import shutil
+
+import pytest
+import yaml
+from PySide6.QtWidgets import QApplication, QMessageBox
+
+from dfsorter.app_paths import ROOT
+from dfsorter.catalogue import Catalogue
+from dfsorter.interface_mode import is_lite
+from dfsorter.ui import Window
+
+
+@pytest.fixture
+def application():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def app_root(tmp_path, monkeypatch):
+    monkeypatch.delenv("DFSORTER_INTERFACE", raising=False)
+    monkeypatch.setattr(Window, "rescan", lambda self: None)
+    shutil.copytree(ROOT / "configs/shipped", tmp_path / "configs/games")
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data/settings.yaml").write_text("theme: dark\n", encoding="utf-8")
+    return tmp_path
+
+
+@pytest.fixture
+def open_window(application, app_root, close_window):
+    windows = []
+
+    def open_app(**kwargs):
+        window = Window(app_root, **kwargs)
+        window.show()
+        application.processEvents()
+        windows.append(window)
+        return window
+
+    yield open_app
+    for window in reversed(windows):
+        close_window(window, application)
+
+
+def test_mode_override(monkeypatch):
+    settings = {"interface_mode": "full"}
+    monkeypatch.setenv("DFSORTER_INTERFACE", "lite")
+    assert is_lite(settings)
+    monkeypatch.setattr("sys.frozen", True, raising=False)
+    assert not is_lite(settings)
+    monkeypatch.delattr("sys.frozen")
+    monkeypatch.setenv("DFSORTER_INTERFACE", "full")
+    assert not is_lite({"interface_mode": "lite"})
+    monkeypatch.setenv("DFSORTER_INTERFACE", "invalid")
+    assert is_lite({"interface_mode": "lite"})
+    assert not is_lite({"interface_mode": ["lite"]})
+
+
+def test_mode_setting_applies_on_restart(open_window, app_root, monkeypatch):
+    settings_path = app_root / "data/settings.yaml"
+    settings_path.write_text("theme: dark\ninterface_mode: invalid\n", encoding="utf-8")
+    window = open_window()
+    assert not window.lite
+    window.open_settings()
+    dialog = window.settings_dialog
+    assert dialog.interface_mode.currentData() == "full"
+    prompts = []
+    monkeypatch.setattr(QMessageBox, "exec", lambda prompt: prompts.append(prompt.windowTitle()))
+    dialog.interface_mode.setCurrentIndex(dialog.interface_mode.findData("lite"))
+    assert prompts == ["Restart DFSorter"]
+    assert yaml.safe_load(settings_path.read_text(encoding="utf-8"))["interface_mode"] == "lite"
+    assert not window.lite
+    dialog.reject()
+    assert open_window(choose_first_run=True).lite
+
+
+@pytest.mark.parametrize("populated", [False, True], ids=["empty", "populated"])
+def test_first_run_chooser(open_window, app_root, monkeypatch, populated):
+    if populated:
+        catalogue = Catalogue(app_root / "data/dfsorter.db")
+        folder = catalogue.add_folder(app_root)
+        catalogue.ingest(folder, [{"path": str(app_root / "sample.mp4"), "game": None}])
+    choices = []
+
+    def choose_lite(window):
+        choices.append(window)
+        return "lite"
+
+    monkeypatch.setattr(Window, "choose_interface", choose_lite)
+    window = open_window(choose_first_run=True)
+    assert window.lite is not populated
+    assert choices == ([] if populated else [window])
+    assert open_window(choose_first_run=True).lite is not populated
+    assert choices == ([] if populated else [window])
+
+
+def test_source_override_is_not_saved(open_window, app_root, monkeypatch):
+    monkeypatch.setenv("DFSORTER_INTERFACE", "lite")
+    window = open_window(choose_first_run=True)
+    assert window.lite
+    window.save_settings()
+    assert "interface_mode" not in yaml.safe_load(
+        (app_root / "data/settings.yaml").read_text(encoding="utf-8")
+    )

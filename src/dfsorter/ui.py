@@ -73,6 +73,7 @@ from .editing import FieldReminder as FieldReminder
 from .folder_controller import FolderController
 from .folder_controller import folder_storage as folder_storage
 from .history import EditHistory
+from .interface_mode import is_lite, source_override, valid_mode
 from .nvidia import detect_root as detect_nvidia_root
 from .output import share_clip as share_clip
 from .overview import (
@@ -194,7 +195,7 @@ class BlockedCloseBell:
 
 
 class Window(QMainWindow):
-    def __init__(self, root=ROOT):
+    def __init__(self, root=ROOT, *, choose_first_run=False):
         super().__init__()
         self.editing_page = EditingPage(self)
         self.clip_actions = ClipActions(self)
@@ -205,6 +206,7 @@ class Window(QMainWindow):
         self.named_value_additions = Counter()
         self.named_value_error = ""
         self.close_requested = False
+        self.restart_requested = False
         self.deferred_close_requested = False
         self.root = Path(root)
         self.external_game_configs_pending = False
@@ -234,6 +236,15 @@ class Window(QMainWindow):
             self.settings["theme"] = "light"
         apply_theme(QApplication.instance(), self.settings["theme"])
         self.opening_clip_ids = {clip["clip_id"] for clip in self.catalogue.clips()}
+        if (
+            choose_first_run
+            and not self.opening_clip_ids
+            and not source_override()
+            and not valid_mode(self.settings.get("interface_mode"))
+        ):
+            self.settings["interface_mode"] = self.choose_interface()
+            self.save_settings()
+        self.lite = is_lite(self.settings)
         self.deleted_clip_counts = Counter()
         self.current_id = None
         self.current_panel = "Home"
@@ -460,6 +471,22 @@ class Window(QMainWindow):
         QTimer.singleShot(0, self.rescan)
         if installed_release():
             QTimer.singleShot(0, lambda: self.check_for_updates(quiet=True))
+
+    def choose_interface(self):
+        prompt = QMessageBox(self)
+        prompt.setWindowTitle("Choose interface")
+        prompt.setText("Choose an interface for DFSorter.")
+        lite = prompt.addButton("Lite (recommended for new users)", QMessageBox.ButtonRole.AcceptRole)
+        full = prompt.addButton("Full", QMessageBox.ButtonRole.RejectRole)
+        prompt.setDefaultButton(lite)
+        prompt.setEscapeButton(full)
+        prompt.exec()
+        return "lite" if prompt.clickedButton() is lite else "full"
+
+    def request_restart(self):
+        self.restart_requested = True
+        if not self.close() and not self.close_requested:
+            self.restart_requested = False
 
     def build_pages(self):
         for name in ["Home", "Browse", "Session", "Editing", "Export", "Config"]:
@@ -1608,7 +1635,8 @@ class Window(QMainWindow):
         temporary = self.settings_path.with_suffix(".tmp")
         temporary.write_text(yaml.safe_dump(self.settings, allow_unicode=True), encoding="utf-8")
         temporary.replace(self.settings_path)
-        self.schedule_preload()
+        if hasattr(self, "page_transitions"):
+            self.schedule_preload()
 
     def rotate_tip(self):
         return self.editing_page.rotate_tip()
@@ -1890,7 +1918,7 @@ def main():
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(app_id)
     application = QApplication(sys.argv)
     application.setWindowIcon(QIcon(str(icon_path)))
-    window = Window()
+    window = Window(choose_first_run=True)
     window.show()
     if config_notices:
         QTimer.singleShot(
@@ -1904,9 +1932,19 @@ def main():
             ),
         )
     try:
-        return application.exec()
+        result = application.exec()
     finally:
         instance_lock.unlock()
+    if window.restart_requested:
+        command = [sys.executable]
+        if not getattr(sys, "frozen", False):
+            command.extend(("-m", "dfsorter.ui"))
+        try:
+            subprocess.Popen(command)
+        except OSError as error:
+            logging.exception("Could not restart DFSorter")
+            QMessageBox.critical(None, "Restart failed", f"Could not restart DFSorter.\n\n{error}")
+    return result
 
 
 if __name__ == "__main__":

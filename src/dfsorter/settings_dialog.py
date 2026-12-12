@@ -1,4 +1,4 @@
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from .color import HDR_MAPPINGS, HDR_RANGES, ColorPolicy
+from .interface_mode import valid_mode
 from .playback import playback_start_settings, start_offset_seconds
 from .release_update import DEFAULT_DOWNLOAD_SOURCE, DOWNLOAD_SOURCES, download_source
 from .share_profiles import SHARE_QUALITY_CHOICES, share_quality
@@ -46,6 +47,21 @@ class SettingsDialog(QDialog):
         general = QWidget()
         preferences = QVBoxLayout(general)
         preferences.setSpacing(12)
+        interface_row = QHBoxLayout()
+        interface_label = QLabel("&Interface")
+        self.interface_mode = QComboBox()
+        self.interface_mode.addItem("Full", "full")
+        self.interface_mode.addItem("Lite", "lite")
+        self.interface_mode.setToolTip("Lite shows Home, Browse and Games only.")
+        interface_label.setBuddy(self.interface_mode)
+        self.interface_mode.setCurrentIndex(
+            self.interface_mode.findData(valid_mode(window.settings.get("interface_mode")) or "full")
+        )
+        self.interface_mode.currentIndexChanged.connect(self.save_interface_mode)
+        interface_row.addWidget(interface_label)
+        interface_row.addWidget(self.interface_mode)
+        interface_row.addStretch()
+        preferences.addLayout(interface_row)
         playback_group, playback = self.preference_group("Browse · Editing · Export")
         self.start_near_end = QCheckBox("Start this many seconds from the end:")
         self.start_near_end.setToolTip(
@@ -350,6 +366,22 @@ class SettingsDialog(QDialog):
         self.window.settings["nvidia_hdr_override"] = self.nvidia_hdr_override.isChecked()
         self.window.save_settings()
         self.window.refresh_video_preferences()
+
+    def save_interface_mode(self):
+        mode = self.interface_mode.currentData()
+        self.window.settings["interface_mode"] = mode
+        self.window.save_settings()
+        if (mode == "lite") == self.window.lite:
+            return
+        prompt = QMessageBox(self)
+        prompt.setWindowTitle("Restart DFSorter")
+        prompt.setText("The interface will change after DFSorter restarts.")
+        restart = prompt.addButton("Restart now", QMessageBox.ButtonRole.AcceptRole)
+        later = prompt.addButton("Later", QMessageBox.ButtonRole.RejectRole)
+        prompt.setDefaultButton(later)
+        prompt.exec()
+        if prompt.clickedButton() is restart:
+            QTimer.singleShot(0, self.window.request_restart)
 
     def save_update_source(self):
         self.window.settings["update_download_source"] = self.update_download_source.currentData()

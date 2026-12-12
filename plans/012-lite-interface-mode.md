@@ -1,6 +1,6 @@
 # P12 — Lite interface mode: Home, Browse and a reduced Games page
 
-Status: ready
+Status: in progress
 Base: 9f1c1eb
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -96,7 +96,7 @@ New for this plan, answered by the owner on 2026-12-12 (`ok` = the `*` options):
 - **Live data.** Never touch the owner's live `data/dfsorter.db` or `data/settings.yaml`.
 
 ## Steps
-- [ ] S1 `interface_mode.py` (Q16). Settings → General gains an **Interface** row with the selector Full / Lite, placed above the playback group. Changing it saves the setting and applies Q12. The first-run chooser applies Q13. Add the impersonal tooltip "Lite shows Home, Browse and Games only." — check: new `tests/test_interface_mode.py`, covering:
+- [x] S1 `interface_mode.py` (Q16). Settings → General gains an **Interface** row with the selector Full / Lite, placed above the playback group. Changing it saves the setting and applies Q12. The first-run chooser applies Q13. Add the impersonal tooltip "Lite shows Home, Browse and Games only." — check: new `tests/test_interface_mode.py`, covering:
   - settings round-trip and invalid-value handling;
   - the env override;
   - the first-run chooser on an empty catalogue, but not on a populated one.
@@ -118,5 +118,6 @@ New for this plan, answered by the owner on 2026-12-12 (`ok` = the `*` options):
 - A separate Lite build, ZIP, icon or data folder (dropped by Q2b).
 
 ## Execution notes
+Baseline: `71d9d8a`, 2026-12-12. The only changes since Base were the F13 plans and index. The worktree was clean. The specified `test_ui.py` selection passed (2 passed, 391 deselected) and the `test_config_editor.py` selection passed (1 passed, 83 deselected). No interface-mode tests or Lite views existed.
 
 ## Review
