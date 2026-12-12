@@ -217,3 +217,17 @@ Findings:
   - Remove the separate hint labels.
 
   Re-capture `browse-editor-lite-dark.png`.
+
+### R2 — 2026-12-12
+Verdict: pass
+Reviewed: 4f6dd2d..f6ed3d5
+Checks run:
+- `uv run pytest -q tests/test_deletion.py tests/test_lite_browse.py` → 37 passed (reviewer, at f6ed3d5).
+- `.scratch/2026-12-12-013-recycle-probe/r1a-live-result.txt` (reviewer read): the app `Worker` recycled a fresh dummy file and reported success. The source left its folder, and the Recycle Bin lists it with its original folder.
+- Screenshot `browse-editor-lite-dark.png` re-inspected (reviewer): "★ Keep K" and "Delete later D" each carry their muted hint inside the button, the checked Keep keeps its success role, and the layout otherwise matches V1.
+Earlier findings:
+- R1-A [must] fixed (a743a93): `_check_recycle_result` accepts non-negative signed HRESULTs, `ppsiNewDest` is still required, and the no-bin codes still skip. Verified by the two HRESULT unit tests and the live Worker probe above.
+- R1-B [must] fixed (303b0af): the shared `ShortcutHintButton` in `widgets.py` paints the hint inside, and the separate labels are gone. Verified by screenshot and `-k 'verdict or footer'`.
+- R1-C, R1-D [note]: unchanged and tracked as F23.
+Findings:
+- **R2-A** [note] `CoInitializeEx` now fails the operation on any negative result, including `RPC_E_CHANGED_MODE` on a thread already in the MTA. It is safe because it skips rather than deletes, but such a thread could never recycle. Today's callers (the main thread, `Worker`/QThread and plain threads) all succeeded in probes.

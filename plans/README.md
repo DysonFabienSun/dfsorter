@@ -16,7 +16,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P10 | [Canonical game names from NVIDIA driver profiles, NVIDIA folder marker, consistent learned-game panel](010-nvidia-profiles-and-markers.md) | done | 2026-12-11 | R2 pass, owner accepted; profiles only at the immediate parent (ce6bbee), PB-style codes (1c6c1ad); MEDAL 16 of 34 filled |
 | P11 | [Restore orphaned games, "No game" Home counts, aligned game identity panels](011-games-cleanup.md) | done | 2026-12-12 | R1 pass, owner accepted; orphaned names restored as learned games, No game last on Home, identity panes aligned; R1-A → F22 |
 | P12 | [Lite interface mode: Home, Browse and a reduced Games page](012-lite-interface-mode.md) | done | 2026-12-12 | R1 pass, owner accepted; Lite mode with restart switch, first-run chooser, reduced Games; R1-A placeholder → P13, R1-B → F6 |
-| P13 | [Lite: titles, Keep and Delete later in Browse](013-lite-browse-editing.md) | review | 2026-12-12 | R1-A and R1-B fixed; live recycle probe passed |
+| P13 | [Lite: titles, Keep and Delete later in Browse](013-lite-browse-editing.md) | review | 2026-12-12 | R2 pass: success HRESULTs fixed and live-probed (a743a93), hints inside buttons (303b0af) |
 | P14 | [Lite localization: wrapped strings, language setting, zh-CN](014-lite-localization.md) | draft | 2026-12-12 | F13 part 3; after P13; Q24–Q27 answered |
 
 ## Ideas
