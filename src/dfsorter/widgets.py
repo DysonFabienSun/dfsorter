@@ -90,6 +90,7 @@ def page():
 class PanelHeader(QWidget):
     def __init__(self, text="", parent=None):
         super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setProperty("panelHeader", True)
         self.setFixedHeight(SIZES["panel_header"])
         layout = QHBoxLayout(self)

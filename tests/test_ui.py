@@ -1644,7 +1644,13 @@ def test_config_sidebar_uses_continuous_surfaces(window, application, scheme):
     assert header.geometry().left() == header.geometry().top() == 2
     assert header.width() == window.left.width()
     assert sidebar.mapTo(window.left, QPoint()).x() == 0
-    assert header.grab().toImage().pixelColor(2, 2) == QColor(COLORS["surface_panel_header"])
+    panel_image = window.library_panel.grab().toImage()
+    strip = header.geometry()
+    strip_x = strip.left() + 2
+    assert panel_image.pixelColor(strip_x, strip.bottom() - 1) == QColor(
+        COLORS["surface_panel_header"]
+    )
+    assert panel_image.pixelColor(strip_x, strip.bottom()) == QColor(COLORS["border_panel"])
     assert not window.library_strip.isVisible()
     image = window.left.grab().toImage()
     sidebar_top = sidebar.mapTo(window.left, QPoint()).y()
