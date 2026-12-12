@@ -1,59 +1,144 @@
-# P13 — Lite: titles, verdicts and deletion in Browse
+# P13 — Lite: titles, Keep and Delete later in Browse
 
-Status: draft
-Base: 9f1c1eb
-Created: 2026-12-12 · Approved:
+Status: ready
+Base: c7237af
+Created: 2026-12-12 · Approved: 2026-12-12
 
 > **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
 
 ## Goal
 In Lite mode (P12), clips are named, sorted and cleaned up without leaving Browse:
 - give a clip a plain title;
-- mark what to keep and what to get rid of;
-- delete unwanted recordings, one at a time or in bulk.
+- mark it **★ Keep** or **Delete later**;
+- move unwanted recordings to the Windows Recycle Bin, one at a time or all marked clips at once.
 
-The design of verdicts, deletion and game choice is still open (Q17–Q22). Steps are written after the owner answers.
+New games added in Lite take canonical NVIDIA driver-profile names. Full mode is unchanged.
 
 ## Context
-Verified at 9f1c1eb.
+Verified at c7237af.
 
-### Titles
-- `clips.mainline` already holds a free-text title. For games without fields the working title is `<CODE> <mainline>`, the existing "mainline only" mode (`editing.py:291-301`, spec §6 `:127`).
-- No catalogue change is needed.
+### Lite mode (P12)
+- `Window.lite` and `Window.interface_pages` (`src/dfsorter/ui.py`), `interface_mode.py`.
+- Browse's Edit clip… is hidden in Lite (`browse.py:91`).
+- Full's Browse is read-only by spec §10.1 (`specs/dfsorter-specs-clean.md:486`). The new Lite spec section is §9.6, added by P12-S5.
 
-### Verdicts and deletion
-- **Verdicts.** `clips.triage` is NULL/`keep`/`discard`, shown as Pending/Keep/Discard. They are set in Session and Editing (spec §13.6 `:865`). The Browse library filter defaults to Pending + Keep (`:420`).
-- **Browse is read-only** (spec §10.1 `:486`): catalogue undo is off, and editing actions are disabled.
-- **Delete source…** (`browse.py:442`) permanently deletes the selected clip's file after confirmation, with the catalogue entry kept as unavailable.
-- **Delete rejected originals…** (`clip_actions.py:22`, spec §19.1 `:1252`) permanently deletes every Discard clip's file after a grouped preview. It bypasses the Recycle Bin and is disabled while Browse is open (`clip_actions.py:24`).
+### Clip data
+- `clips.mainline` is free text. `clips.triage` is NULL/`keep`/`discard`, checked in `catalogue.py:52`.
+- For games without fields the working title is `<CODE> <mainline>`, with a filename fallback (`config.title`/`source_fallback`, `config.py:269-300`).
+- Edits go through `Catalogue.draft_snapshot(snapshot, patch, …)` (`catalogue.py:1005`) and are restored by `_restore`.
 
-### Game detection
-- NVIDIA labels, folder names, folder mappings (P9) and driver profiles (P10, 8,063 names on an NVIDIA machine).
-- `nvidia_profiles.driver_profile_index()` provides the profile list.
-- Learned games are created by detection or by **New game…** in the capture-folder mapping table (`folder_mapping_table.py`), which takes free text.
+### Undo
+- Per-clip history: `EditHistory` (`history.py`), `window.editing_histories[clip_id]` and `editing_page.editing_state` (`editing.py:97-110`).
+- `editing_action` (`editing.py:39-66`) records one user action and is gated on `current_panel == "Editing"`.
+- `ClipActions.undo` (`clip_actions.py`) and `Window.update_history_controls` manage the Undo/Redo buttons, which are disabled in Browse today.
 
-## Open questions
-Answered by the owner on 2026-12-12 (`ok`): the `*` option is chosen for Q17–Q22. Q23 still needs the mockup review.
-- Q17 What Lite's verdicts are for. In Full, Discard means two things: "not for export" (editorial) and "don't need, delete later" (cleanup). Lite has no export, so:
-  - a) **Keep ★ + Delete later 🗑:** two toggles on the clip; neither set means unsorted. They map to the existing `keep`/`discard`, so Full sees the same data. "Delete marked (N)…" runs the existing bulk preview and deletion. The immediate Delete source… stays for one-off deletions.*
-  - b) Three buttons, Pending/Keep/Discard, as in Full, plus Delete rejected originals… allowed in Browse.
-  - c) No verdicts: a Keep ★ toggle and the immediate Delete source… only, with no bulk marking.
-- Q18 Deletion safety in Lite: a) to the Windows Recycle Bin, so space returns when it is emptied* b) permanent, as in Full. Lite users come from forums and expect Recycle Bin behaviour, and Full keeps its permanent deletion.
-- Q19 The Full edition's Discard ambiguity: a) record a separate idea to split "not for export" from "delete later" in Full, and leave Full unchanged here* b) redesign both editions in this plan.
-- Q20 Per-clip game choice in Browse (Lite): a) none. A clip's game comes from detection, and corrections are made per folder (capture-folder mapping) or on the Games page (merge)* b) choose from games already known only c) include New game….
-- Q21 New game names in Lite, in the capture-folder mapping table and on the Games page: a) chosen from a searchable list of NVIDIA driver-profile names; free text only when no NVIDIA driver is present* b) free text, as in Full.
-- Q22 Renaming games in Lite: a) the canonical name is fixed, while the code is editable and Merge into… is available* b) name and code are editable, as in Full. Answering this settles P12-Q14.
-- Q23 Editor layout (after Q17): a Title field and the verdict controls under the player and above the Share panel. Changes save immediately and are undoable with Ctrl+Z, with catalogue undo turned on for Lite's Browse. A mockup goes to DFDesigner for the owner before Steps are written.
+### Browse (`src/dfsorter/browse.py`)
+- `load(clip)` (`:251`), `render_title` (`:276`), `handle_key(event, focus)` (`:290`).
+- Delete source… is `delete_source` (`:442`): permanent, using `deletion.delete_original`.
+- Inline Share uses `self.custom_title` (`:100`).
+
+### Library (`src/dfsorter/clip_library.py`)
+- The Clips filter options are `[("Pending", None), ("Keep", "keep"), ("Discard", "discard")]` (`:44`), filtered at `:345`.
+- The card's verdict dot is painted by the shared clip-card painter, `theme.py`/`widgets.py` (search `triage`/`verdict`).
+- The Home search placeholder "Search or game:VAL agent:Jett kill:>=4" is at `:695` (P12 R1-A).
+- Opening a Home clip in Browse picks another clip when Browse's filters exclude it (P12 R1-D).
+
+### Bulk deletion
+- `ClipActions.delete_rejected` and `review_deletion` (`clip_actions.py:22-70`) are blocked while Browse is current.
+- `deletion.preview`, `delete_original` and `delete_reviewed` (`deletion.py:62-200`) delete permanently through a verified handle (spec §19.1, `:1252`).
+- `DeletionDialog` shows the grouped preview.
+
+### New game in capture-folder mapping
+- `folder_mapping_table.NewFolderGameDialog` (`folder_mapping_table.py:25`) takes a free-text name and a generated code.
+- Driver profile names come from `nvidia_profiles.driver_profile_index()`, a key → name dict that is empty without an NVIDIA driver. Tests stub it to `{}` in `tests/conftest.py`.
+
+### Mockup and verdict styles
+- The approved mockup is `.scratch/2026-12-12-013-browse-editor/index.html`, variant **V1**.
+- Theme roles `keep`/`discard` for checked buttons exist (`theme.py:366-367`), along with tokens `status.success`/`successSoft` and `status.danger`/`dangerSoft` (`specs/ui-layout-guide.md`, dark palette).
+
+## Decisions
+Owner, 2026-12-12; `ok` means the recommended options:
+- Q17 Verdicts in Lite: **★ Keep** and **Delete later** toggles. Neither set means unsorted. They map to `keep`/`discard` and are mutually exclusive, so turning one on turns the other off. The immediate Delete stays as well (owner: Q17a).
+- Q18 Lite deletion goes to the Windows Recycle Bin, for the immediate Delete and for Delete marked… alike. Full keeps permanent deletion (owner: Q18a).
+- Q19 Full mode is unchanged. Splitting "not for export" from "delete later" in Full is recorded as a new idea (owner: Q19a).
+- Q20 No per-clip game selector in Lite. Games come from detection, folder mappings and Merge (owner: Q20a).
+- Q21 New game in Lite's capture-folder mapping table picks from a searchable list of driver-profile names. The name can't be typed, and the code is generated and editable. With no NVIDIA driver (empty index), the existing free-text field is used. The Games page "+" stays hidden in Lite, per P12-Q14 (owner: Q21a).
+- Q22 Names are fixed in Lite; codes stay editable (owner: Q22a). P12 already implements this.
+- Q23 Layout V1, inline (owner: Q23a), below the player:
+  - **Title line:** a muted game-code label, then a title `QLineEdit` with the Editing working-title typography (14 px semibold, primary), then the existing red trash button on the right.
+  - The filename line below, unchanged.
+  - **Toggles row:** `★ Keep` and `Delete later`, checkable buttons using the existing `keep`/`discard` roles, each with a muted key hint (`K`, `D`), followed by a muted note "Unsorted when neither is on".
+  - Then the existing divider and Share.
+
+  The placeholder for an empty title is "Add a title".
+- Q28 Keys in Lite Browse:
+  - **K** toggles Keep and **D** toggles Delete later. Both ignore auto-repeat.
+  - **F2** or **Enter** focuses the title field when no text field has focus.
+  - In the title field, **Enter** saves and returns focus to the player, **Esc** reverts the field to the saved value and returns focus, and losing focus saves.
+  - K and D type normally while any text field has focus.
+
+  (owner: Q28a)
+- Q29 After K or D, stay on the current clip (owner: Q29a).
+- Q30 Share's custom title prefill: when a clip loads, or its title is saved, and the Share custom title is empty or still equals the previous auto-prefill, set it to the clip's title. Never overwrite text typed there by hand (owner: Q30a).
+- Q31 Lite filter labels: the Clips menu shows **Unsorted / Keep / Delete later**, with the same values None/keep/discard. The default stays Unsorted + Keep, so clips marked for deletion are hidden until selected (owner: Q31a). The Clips button text uses the same labels. Full keeps Pending/Keep/Discard.
+- Q32 Bulk deletion in Lite: a footer under Browse's library appears only when at least one clip is marked, reading "N marked for deletion" with a danger-styled **Delete marked…** button.
+  - Clicking it runs the existing preview flow, now allowed while Browse is current in Lite.
+  - The preview's confirm button reads "Move N files to Recycle Bin", plus the muted note "Space is freed when the Recycle Bin is emptied."
+  - The settings-menu item is renamed **Delete marked clips…** in Lite and runs the same flow.
+
+  (owner: Q32a)
+- Q33 Home → Browse: when Browse's filters would exclude the opened clip, widen Browse's Clips/Games/Projects selections just enough to include it and show a status-bar message, "Filters widened to show this clip". This applies in both modes, because it fixes P12 R1-D (owner: Q33a).
+- Q34 Recycle Bin mechanics, decided by the planner within Q18:
+  - New `deletion.recycle_original(path, expected)` re-checks `signature(source_stat(path)) == expected`, then calls `SHQueryRecycleBinW` on the file's volume root.
+  - If no Recycle Bin exists there (S_OK not returned), it raises `OSError("No Recycle Bin on this drive")`, so the clip is reported as skipped. Lite never falls back to permanent deletion.
+  - Otherwise it moves the file with `SHFileOperationW(FO_DELETE, FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI)` through `ctypes`, with no new dependency. A non-zero return or `fAnyOperationsAborted` raises `OSError`.
+  - After a successful move, the existing explicit-deletion marker and the unavailable-media behaviour apply exactly as for permanent deletion.
+  - `delete_reviewed` takes a `remove=` callable, defaulting to `delete_original`, so Lite passes `recycle_original`.
+- Q35 Undo in Lite Browse: title and verdict changes are recorded in the clip's `editing_histories` entry, one undo step per saved title, per K/D press and per toggle click, so Ctrl+Z and the nav Undo/Redo work in Lite's Browse. Generalise `editing_action`'s gate to "Editing, or Browse in Lite"; don't duplicate it. Full's Browse keeps undo disabled. Deletions are not undoable, as today.
+- Q36 Card states in Lite: Keep shows a `status.success` ★ glyph in place of the verdict dot; Delete later shows a `status.danger` trash glyph and a muted title; unsorted keeps the grey dot. Full cards are unchanged.
+
+## Constraints
+- **Full mode** is pixel- and behaviour-identical to Base. The existing test selections named in the Acceptance checks pass unchanged.
+- **Storage:** no catalogue or settings schema change. Lite writes only `mainline` and `triage`.
+- **Dependencies:** none new. The Recycle Bin goes through `ctypes`.
+- **Tests never move real files to the Recycle Bin.** Mock `SHFileOperationW`/`SHQueryRecycleBinW` at the `deletion` module boundary.
+- **Style:** theme tokens and shared widgets only; Dark-only UI tests; impersonal text.
+- **Live data:** never touch the owner's live `data/`.
 
 ## Steps
-To be written after Q17–Q23.
+- [ ] S1 Lite clip edits and undo (Q17, Q35): a small Browse-side API, for example `ClipActions.set_lite_fields(clip_id, **patch)` with `mainline` and/or `triage`, built on `draft_snapshot` and recorded through the generalised `editing_action` gate. The Undo/Redo controls are enabled in Lite's Browse. — check: new `tests/test_lite_browse.py` covering:
+  - a title save then Ctrl+Z restores the old title;
+  - Keep then Delete later leaves triage `discard`, and undoing twice returns to NULL;
+  - Full's Browse undo stays disabled.
+- [ ] S2 V1 editor in Lite Browse (Q23, Q28–Q30): the title line, toggles row, key hints, keys, focus behaviour and Share prefill. Hidden in Full. — check, Dark tests:
+  - typing a title then pressing Enter saves `mainline` and the card shows `VAL <title>`;
+  - Esc reverts;
+  - K/D toggle and are ignored while the title field has focus;
+  - the clip doesn't change after K/D;
+  - the Share prefill follows the rules and never overwrites typed text.
+
+  Capture `.scratch/2026-12-12-013-lite-browse/browse-editor-lite-dark.png` and compare it with mockup V1.
+- [ ] S3 Library (Q31, Q33, Q36, P12 R1-A): the Lite Clips labels and button text; the Lite card glyphs; the Home search placeholder in Lite becomes "Search clips"; Home → Browse filter widening in both modes, with the status message. — check: tests for the Lite filter labels and default, a card glyph state per verdict (painter data or an accessible description), the widened filters selecting the opened clip, and the Full labels unchanged.
+- [ ] S4 Recycle Bin and bulk deletion (Q18, Q32, Q34): `recycle_original`, the `delete_reviewed(remove=…)` parameter, the immediate Delete in Lite using Recycle Bin wording ("Move to Recycle Bin…" confirmation), the footer, the renamed menu item, and the preview button text and note in Lite. Allow the flow while Browse is current in Lite only. — check, with mocked shell calls:
+  - a successful recycle marks the clip deleted and unavailable;
+  - a missing Recycle Bin is reported as skipped and the file is untouched;
+  - a changed signature is skipped;
+  - the footer appears only when N > 0, and its count follows K/D;
+  - Full still uses `delete_original`, and "Delete rejected originals…" is unchanged.
+- [ ] S5 Driver-profile New game in Lite (Q21): `NewFolderGameDialog` in Lite shows a search field plus a list filtered from `driver_profile_index()` values, sorted case-insensitively and capped at about 200 visible results. Selecting an entry sets the name, and the code is generated as today. With an empty index it keeps the free-text field. Full is unchanged. — check: tests with a stubbed index of three names (search filters, a selection fills the name, Create stays disabled until a selection is made), with an empty index (free text), and Full unchanged.
+- [ ] S6 Spec and guide: extend §9.6 (Lite) with Q17–Q36, add the Recycle Bin exception to §19.1, and add layout-guide entries for the Lite Browse editor, the card glyphs and the footer. Add the index idea "Split Full's Discard into not-for-export and delete-later (P13 Q19)". — check: diff review, then `uv run pytest -q tests/test_lite_browse.py tests/test_interface_mode.py` → pass.
 
 ## Acceptance checks
-To be written with the Steps.
+- [ ] `uv run pytest -q tests/test_lite_browse.py tests/test_interface_mode.py` → pass.
+- [ ] Full is unchanged: `uv run pytest -q tests/test_ui.py -k "browse_delete_confirmation or home_folder_hierarchy_and_summary or history_controls_availability or library_filter_menus"` → pass (Dark cases where parametrized).
+- [ ] `uv run pytest -q tests/test_core.py -k "delet"` → pass.
+- [ ] Lite Browse, Dark, with a titled Keep clip selected and two clips marked: `.scratch/2026-12-12-013-lite-browse/browse-editor-lite-dark.png` matches mockup V1 (title field typography = Editing working title, toggles in `keep`/`discard` roles, footer visible) per `specs/ui-layout-guide.md`.
+- [ ] `git grep -n "SHFileOperationW" src` → only in `deletion.py`; `git grep -n "send2trash" .` → no matches.
 
 ## Out of scope
-- String wrapping and zh-CN (P14).
-- Any change to Full mode's Session, Editing or Export (subject to Q19).
+- Localization (P14).
+- Full's Discard semantics (new idea under Q19), rating, tag, description and the command bar in Lite.
+- The Games page "+" in Lite.
 
 ## Execution notes
 
