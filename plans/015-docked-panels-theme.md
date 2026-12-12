@@ -154,3 +154,15 @@ Findings:
 - **R1-B** [should] Editing — the library panel now shows the `LIBRARY · 11 clips` strip directly above the existing `Session clips 1 / 11` pane heading, two labels for one panel (`full-editing-dark.png`). Q2 names the strip `Library` everywhere, so this follows the plan; options are to leave it for F24, or to let the Editing strip read `Session clips` with `1 / 11` on the right and drop the body heading's title (keeping its action). Owner's call.
 - **R1-C** [note] The Preview strip's right slot is empty; the board shows the playback position there (`01:19 / 01:59`). Not in Q2; candidate for P16 or an idea.
 - **R1-D** [note] Suggested `standards/patterns.md` row: "Docked panels beside a native video surface: panel edges and ticks painted by the panel in its own 2 px inset, drop painted by the ground widget, no `QGraphicsEffect`; caption colour through `DwmSetWindowAttribute` 34/35/36 with silent fallback" (DFSorter P15, `widgets.py` `PanelFrame`/`PanelGround`, `window_chrome.py`).
+
+### R2 — 2026-12-12
+Verdict: pass
+Reviewed: d1fd094..fd7d6a8
+Checks run:
+- `uv run pytest tests/test_ui.py -k "config_sidebar_uses_continuous_surfaces and not light"` at fd7d6a8 → 1 passed, 395 deselected (run by the reviewer; the test changed)
+- `uv run python .scratch/2026-12-12-015-review/strip_probe.py` → strip `#141920`, bottom line `#2a323d` inside the panel grab (run by the reviewer)
+- Pixel columns of the refreshed `lite-browse-dark.png` / `lite-browse-light.png` at x 300 and 900: strip rows `#141920` / `#F3F5F7` from y 42 to 66, panel body below (run by the reviewer); refreshed Browse Dark inspected against board `Q1d-Q2c-Q4c.png`
+Earlier findings:
+- R1-A [must] fixed (95d806b): `WA_StyledBackground` on `PanelHeader`; the test now samples fill and divider from the parent panel grab
+- R1-B [should] open, owner's call (Editing library strip above the `Session clips` heading)
+- R1-C [note] and R1-D [note] stand
