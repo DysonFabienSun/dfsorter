@@ -37,7 +37,8 @@ From design pass D1 (owner, 2026-12-12: `picks` → Q2c, Q3b, Q4b; follow-up "Ex
 
 ### Clip panel (Lite)
 - Header strip **Clip** (from P15). Strip action: a ⋯ ghost tool button (the `ellipsis` icon already in `resources/icons`; tooltip and accessible name **More clip actions**) opening a menu with one item, **Move to Recycle Bin…**, which calls the existing `delete_source` flow unchanged. The item is disabled when the source is unavailable or activities are busy (same rule as today's button). The square danger trash button is removed in Lite.
-- Row 1: muted game code + title input (unchanged behaviour: Enter saves and returns focus to the player, Esc restores, focus-out saves, F2/Enter focuses).
+- Spacing (owner Q12a, 2026-12-12, after "immensely claustrophobic"): the Clip panel body uses P15's amended 12 px padding on all sides and 8 px between rows; the Share bar's expanded body uses the same 12 px padding and 8 px row gaps.
+- Row 1: muted game code + title input (unchanged behaviour: Enter saves and returns focus to the player, Esc restores, focus-out saves, F2/Enter focuses). The title reads as a heading editable in place (Q12a): 15 px semibold, no border or fill at rest (transparent background, 1 px transparent border so text does not shift), `border_default` border with `surface_control` fill on hover, the 2 px `focus` border on focus; placeholder **Add a title** muted. Styled through a shared QSS role in `theme.py` (e.g. `QLineEdit[inlineTitle="true"]`), not a local stylesheet.
 - Row 2: source filename (`secondary`).
 - Row 3: verdict switch: three checkable segments in an exclusive group, styled with the `periodSegment` pattern (shared radius on the outer ends, no gaps). Labels and hints: **Unsorted** U, **★ Keep** K, **Delete later** D, via `ShortcutHintButton`. **Delete later** has a 14 px `trash-2` icon before its label. Checked styles reuse the existing roles: Unsorted = pending treatment (pressed surface, strong border, secondary text), Keep = `keep`, Delete later = `discard`. Disabled when no clip is loaded. Tooltips: **Unsorted · U**, **Keep · K**, **Delete later · D**.
 
@@ -67,7 +68,7 @@ From design pass D1 (owner, 2026-12-12: `picks` → Q2c, Q3b, Q4b; follow-up "Ex
 ## Acceptance checks
 - [ ] `uv run pytest tests/test_lite_browse.py` → all pass.
 - [ ] `uv run pytest tests/test_ui.py -k "browse and not light"` → all pass (Full Browse unchanged).
-- [ ] Captures, Lite Browse, Dark, 1400 × 918: (a) Share folded, clip titled, Keep active; (b) Share expanded with Clip folded to its title row; (c) rename active with override and ↺ shown; (d) untitled clip, **No title** in the bar and Share disabled. Light capture of (a). Each matches board `#Q1d-Q2c-Q3b-Q4b` for structure, with the exact text above.
+- [ ] Captures, Lite Browse, Dark, 1400 × 918: (a) Share folded, clip titled, Keep active; (b) Share expanded with Clip folded to its title row; (c) rename active with override and ↺ shown; (d) untitled clip, **No title** in the bar and Share disabled. Light capture of (a). Capture (a) also with the pointer over the title and with the title focused, showing the at-rest, hover and focus states of the inline title (Q12a). Each matches board `#Q1d-Q2c-Q3b-Q4b` for structure, with the exact text above.
 - [ ] Lite Browse at a 1100 × 720 window: the folded bar elides the folder first, then the name; `share_button` and the chevron are never clipped; the verdict switch is not clipped.
 - [ ] Keyboard only, Lite Browse: U, K and D change the verdict and card glyph; Tab reaches the chevron and Space toggles the bar; Ctrl+Z undoes the last verdict change.
 

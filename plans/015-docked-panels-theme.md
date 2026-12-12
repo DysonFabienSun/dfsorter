@@ -1,6 +1,6 @@
 # P15 — Docked panels on the night ground, with a matching light palette
 
-Status: review
+Status: in progress
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -34,6 +34,14 @@ From design pass D1 (owner, 2026-12-12, `picks` → Q1d, Q5b) and planning quest
 - Panel drop: painted by the ground widget behind each panel (a soft 6 px dark gradient around the panel rectangle), never with `QGraphicsEffect`, so the native mpv surface is unaffected. If S2's frame-time check shows a regression it is removed and the ticks stay (planner decision, follows D1-Q1d's "dropped if it costs too much").
 - Ticks: 12 px long, 2 px thick, `accent_default`, at the top-left and bottom-right outer corners of the panel that contains `QApplication.focusWidget()`. No panel has ticks when focus is outside every panel (e.g. on the navigation strip). Ticks are painted by the panel itself and never cover the video surface (planner decision from the identity rule).
 - Fullscreen Browse is unchanged: gutters, strips, borders and drop are hidden along with the rest of the chrome, and the existing fullscreen layout and overlays are pixel-for-pixel the same.
+
+### Amendment after R2 (owner, 2026-12-12: "claustrophobic … lacking padding … things feel a bit big"; `ok` to Q10a, Q11a, Q13a, R1-B option 2)
+These supersede the gutter, strip and inset values above where they differ.
+- R1-B Editing library strip: on Editing the library panel's strip shows the Session header's content instead of `Library · N clips`: label = `window.session_heading` text (`Session clips`, or `Single clip` in atomic edit, `editing.py:1338`), right-side text = `window.session_position` text (`1 / 11`), action = `next_undefined_button` (22 px strip action, keeps its pulsing). The body `sessionHeader` row (`editing.py:1074–1098`) no longer shows on Editing, so the panel has one heading. Built like Games' `configSidebarHeader`: a dedicated `PanelHeader` swapped in by `navigate_panel`. Other pages keep `Library · N clips`.
+- Q10a Spacing: gutters around and between panels 6 → 8 px (`SIZES["panel_gap"]`, body margins, splitter handle 8 px with the 1 px hover line centred). Header strips 26 → 28 px, 10 px side insets. Every panel body has a uniform 12 px inner padding on all sides below its strip: Browse Clip panel 6 → 12; Home, Session, Games and Export page tops 4 → 12; the library toolbar's search/filter block 8 → 12 at the sides and top, with list rows keeping their own card geometry. Rows of controls inside panels sit 8 px apart vertically (Home actions, Session setup, Games form rows, Browse details rows until P16 replaces them). Panel drop extent follows the gutter (8 px).
+- Q11a Control size: neutral buttons, tool buttons and single-line inputs/combos/spin boxes become 2 px shorter app-wide through `theme.py` only — buttons `padding: 5px 9px` → `4px 8px`, inputs `4px 8px` → `3px 8px`, `role="primary"/"prominentNeutral"/"completed"` min-height 24 → 22 — target about 26 px for a standard button or input at 100 % scaling. Text sizes are unchanged. Clip cards, the player (timeline, transport, overlays), navigation-strip utility buttons, `playbackOffset` spin boxes and the Editing command line keep their current sizes.
+- Q13a Verification: no new board; the full capture set is retaken and the owner judges it at review.
+- Q12a (the Lite title box and Clip panel interior) belongs to P16, which replaces that area.
 
 ### Tokens
 New tokens are added to both schemes in `THEMES`; existing names keep their meaning. Values (dark / light):
@@ -81,6 +89,9 @@ All other tokens keep their values. Header strip type: 11 px, weight 600, upperc
 - [x] S5 Extras (Q3). Selection token change; scan status chips with singular/plural in `folder_controller.py`; Home folder cards and game chips in `CaptureFolderDelegate`. — check: `uv run pytest tests/test_ui.py -k "capture_folder and not light"` and a new `test_scan_status_plural` (0, 1, 2 warnings) pass.
 - [x] S6 Specs. Rewrite `specs/ui-layout-guide.md` "Surface and border hierarchy" (docked panels on the ground, header strips, ticks, drop, sunken inputs, raised buttons, no flat-panel rule), the Dark and Light palette tables, navigation strip, Left pane (library panel and strip), Typography (section headings replaced by strips on Home/Session/Games), Clip cards selection value, Home / Capture folders (cards and chips), and add the caption rule. Keep every unrelated rule. — check: diff review only.
 - [x] S7 Captures. Write a scratch capture script under `.scratch/2026-12-12-015-panels/` (model it on `tests/visual_design.py`) and capture the screens listed in Acceptance. — check: images present and reviewed against the board.
+- [ ] S8 Editing library strip (R1-B). Per the amendment. Update the Editing header tests that read `session_heading`, `session_position` or `next_undefined_button` geometry to read the strip. — check: `uv run pytest tests/test_ui.py -k "(session_header or next_undefined or atomic or heading) and not light"` passes; the Editing capture shows one heading on the library panel.
+- [ ] S9 Breathing room (Q10a, Q11a). Spacing and control-size values per the amendment, in `theme.py` `SIZES`/QSS and the listed layouts only; update the tests that pin the old 6 px gutter, 26 px strip, 4 px page insets or control heights to the new values (update, never delete). — check: the full Acceptance pytest selection below passes.
+- [ ] S10 Recapture. Retake every Acceptance capture plus Session Dark with the existing script (update its 6 px / 26 px geometry checks to 8 px / 28 px), and add a 1100 × 720 Lite Browse Dark capture to show nothing important clips at the small size. — check: images present; record measured gutter, strip height, panel padding and a standard button/input height in Execution notes.
 
 ## Acceptance checks
 - [x] `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface or heading or fullscreen or capture_folder) and not light"` → all pass.
@@ -89,6 +100,7 @@ All other tokens keep their values. Header strip type: 11 px, weight 600, upperc
 - [x] Captures at 1400 × 918 under `.scratch/2026-12-12-015-panels/`: Lite Browse Dark, Lite Browse Light, Lite Home Dark, Full Editing Dark, Full Export Dark, Games Dark, Browse fullscreen Dark. Each non-fullscreen capture shows the ground in 6 px gutters, outlined panels with header strips, and ticks on exactly one panel; Browse Dark matches board `#Q1d` apart from the below-player content (P16); Home Dark matches board `#Q1d-home`; fullscreen matches the pre-change fullscreen capture.
 - [x] Theme toggle Dark ↔ Light with the window open: panels, caption and status bar all follow, with no leftover colours (manual, Windows 11).
 - [x] Execution notes record the S2 playback measurement before/after and whether the drop was kept.
+- [ ] After S8–S10: the first pytest selection above with `or session_header or next_undefined or atomic` added passes; captures show 8 px gutters, 28 px strips, 12 px panel padding, ~26 px standard controls, and a single heading on Editing's library panel.
 
 ## Out of scope
 - Lite Browse below-player changes (Clip panel content, folded Share bar, one title, verdict switch): P16.
