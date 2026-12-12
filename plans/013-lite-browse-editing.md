@@ -169,3 +169,24 @@ Blocked: None.
 Summary: Lite Browse supports inline titles, exclusive verdicts and per-clip undo, plus immediate and bulk recycling. Home opens available clips across mismatched Clips, Games and Projects selections in both modes. Lite manual folder mappings offer canonical driver profiles when available. Evidence used a scratch catalogue and synthetic recordings. No live data was accessed.
 
 ## Review
+
+### R1 — 2026-12-12
+Verdict: pass
+Reviewed: c7237af..92a0087
+Checks run:
+- `uv run pytest -q tests/test_lite_browse.py` → 21 passed (reviewer, at 92a0087; new tests).
+- Diff reviewed against Q17–Q36 (reviewer):
+  - **Editing gate:** `editing_action` is generalised through `editable_clip_id`, so Browse in Lite records per-clip history and Full's Browse stays disabled.
+  - **Browse editor:** the V1 title line, the exclusive toggles in the `keep`/`discard` roles, and K/D/F2/Enter/Esc with auto-repeat ignored and text fields respected.
+  - **Share prefill:** never overwrites typed text.
+  - **Card glyphs:** Lite only (`verdict_glyph`); Full keeps the dot.
+  - **Deletion:** `delete_reviewed(remove=…)` with `recycle_original` in Lite.
+  - **Recycle Bin:** `ITransferSource::RecycleItem` through ctypes COM. The vtable slots check out: IShellItem::BindToHandler 3 and GetParent 4; ITransferSource::RecycleItem 8. "No Recycle Bin" results (COPYENGINE_E_RECYCLE_FORCE_NUKE / BIN_NOT_FOUND) raise `OSError`, so the file is skipped. There is no permanent fallback, and the signature is re-checked before the call.
+  - **Full:** keeps `delete_original`.
+- `.scratch/2026-12-12-013-lite-browse/browse-editor-lite-dark.png`, inspected (reviewer): it matches mockup V1, with the muted VAL code, the focused title field, the red trash button, checked ★ Keep, "Delete later", the hints, the Share custom title prefilled, and the "2 marked for deletion · Delete marked…" footer.
+- Lite and mode 31 passed, the Full Dark selection 5 passed, core `delet` 1 passed, `test_deletion.py` 14 passed, both greps and the Shell binding probe (recycle call mocked): accepted from Execution notes at 6f58a1a. Only plan-file commits follow.
+Findings:
+- **R1-A** [should] `ITransferSource::RecycleItem` has only been exercised with its call mocked. No real file has ever been moved to the Recycle Bin, so the live COM call is unverified: apartment state on the worker thread, success HRESULT handling, and the returned item. Before Lite ships, run one live probe: create a dummy file under `.scratch/`, call `recycle_original` on it, then confirm it left the folder and appears in the Recycle Bin. This needs the owner's OK, because it adds one item to their Recycle Bin. Also run the probe from a `Worker` thread, the path that bulk deletion uses.
+- **R1-B** [note] The K/D key hints sit immediately after each toggle with little spacing ("★ Keep K Delete later D"), denser than the mockup. Consider an 8 px gap before each next control in a polish pass.
+- **R1-C** [note] Card titles in Lite use `CODE title` with a space (new `title(prefix_separator=…)`), while Full keeps `CODE_title`. This is intended by Q23, but generated filenames and Share outputs should keep their current rules. They do: `prefix_separator` defaults to `_`.
+- **R1-D** [note] Executor follow-ups: F23 (Full Discard semantics), and Browse's independent availability setting still hides unavailable Home clips.
