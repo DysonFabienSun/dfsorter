@@ -220,3 +220,23 @@ def test_lite_game_identities(open_window, application, app_root):
     assert not any(button.toolTip() == "New game" for button in editor.sidebar_header.findChildren(QToolButton))
     assert not editor.save()
     assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    ("frozen", "orig_argv", "expected"),
+    [
+        (False, ["pythonw.exe", r"E:\app\launch.pyw"], ["PY", r"E:\app\launch.pyw"]),
+        (False, ["python.exe", "-m", "dfsorter.ui"], ["PY", "-m", "dfsorter.ui"]),
+        (True, [r"D:\DFSorter\DFSorter.exe"], ["PY"]),
+    ],
+)
+def test_restart_command_repeats_the_original_launch(monkeypatch, frozen, orig_argv, expected):
+    from dfsorter import ui
+
+    monkeypatch.setattr(ui.sys, "executable", "PY")
+    monkeypatch.setattr(ui.sys, "orig_argv", orig_argv)
+    if frozen:
+        monkeypatch.setattr(ui.sys, "frozen", True, raising=False)
+    else:
+        monkeypatch.delattr(ui.sys, "frozen", raising=False)
+    assert ui.restart_command() == expected

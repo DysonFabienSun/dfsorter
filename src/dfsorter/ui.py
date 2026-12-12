@@ -1923,6 +1923,13 @@ def style_application(application):
     apply_theme(application)
 
 
+def restart_command():
+    """Relaunch the way this process started: the frozen exe, launch.pyw, -m or a script."""
+    if getattr(sys, "frozen", False):
+        return [sys.executable]
+    return [sys.executable, *sys.orig_argv[1:]]
+
+
 def main():
     from logging.handlers import RotatingFileHandler
 
@@ -1970,11 +1977,8 @@ def main():
     finally:
         instance_lock.unlock()
     if window.restart_requested:
-        command = [sys.executable]
-        if not getattr(sys, "frozen", False):
-            command.extend(("-m", "dfsorter.ui"))
         try:
-            subprocess.Popen(command)
+            subprocess.Popen(restart_command())
         except OSError as error:
             logging.exception("Could not restart DFSorter")
             QMessageBox.critical(None, "Restart failed", f"Could not restart DFSorter.\n\n{error}")
