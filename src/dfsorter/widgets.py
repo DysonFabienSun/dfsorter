@@ -255,6 +255,48 @@ class TrailingIconButton(QPushButton):
         )
 
 
+class ShortcutHintButton(QPushButton):
+    """Show a key hint alongside the styled button label."""
+
+    hint_gap = 8
+
+    def __init__(self, text, shortcut_hint, parent=None):
+        super().__init__(text, parent)
+        self.shortcut_hint = shortcut_hint
+        self.setAccessibleDescription(f"Shortcut {shortcut_hint}")
+
+    def hint_font(self):
+        return font("xs", base=self.font())
+
+    def sizeHint(self):
+        size = super().sizeHint()
+        hint_width = QFontMetrics(self.hint_font()).horizontalAdvance(self.shortcut_hint)
+        return size + QSize(self.hint_gap + hint_width, 0)
+
+    def paintEvent(self, event):
+        option = QStyleOptionButton()
+        self.initStyleOption(option)
+        label = option.text
+        option.text = ""
+        painter = QStylePainter(self)
+        painter.drawControl(QStyle.ControlElement.CE_PushButton, option)
+
+        contents = self.style().subElementRect(QStyle.SubElement.SE_PushButtonContents, option, self)
+        hint_font = self.hint_font()
+        hint_width = QFontMetrics(hint_font).horizontalAdvance(self.shortcut_hint)
+        label_width = self.fontMetrics().horizontalAdvance(label)
+        group_width = label_width + self.hint_gap + hint_width
+        left = contents.x() + (contents.width() - group_width) // 2
+        option.text = label
+        option.rect = QRect(left, contents.y(), label_width, contents.height())
+        painter.drawControl(QStyle.ControlElement.CE_PushButtonLabel, option)
+
+        hint_rect = QRect(left + label_width + self.hint_gap, contents.y(), hint_width, contents.height())
+        painter.setFont(hint_font)
+        painter.setPen(QColor(COLORS["text_muted" if self.isEnabled() else "text_disabled"]))
+        painter.drawText(hint_rect, Qt.AlignmentFlag.AlignCenter, self.shortcut_hint)
+
+
 class VerdictBar(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)

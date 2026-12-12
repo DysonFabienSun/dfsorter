@@ -526,8 +526,9 @@ language as the rest of the application, while the seek/progress role may retain
 In Lite, put the muted 13 px game code, stretching title input and existing square danger trash
 action on the working-title row. Give the input the shared 14 px semibold working-title font and
 primary text color. Keep the source filename on the next row. Below it put the **★ Keep** and
-**Delete later** buttons with their K and D helper-sized hints and the muted **Unsorted when
-neither is on** note. Use the shared `keep` and `discard` checked roles. Keep the divider
+**Delete later** buttons with trailing, muted K and D hints inside their respective buttons.
+Follow the buttons with the muted **Unsorted when neither is on** note. Use the shared
+`keep` and `discard` checked roles. Keep the divider
 immediately above Share.
 
 The Lite Browse library footer uses one row under the list, with the muted marked count left

@@ -26,7 +26,7 @@ from .output import safe_stem, share_clip
 from .playback import Player
 from .share_profiles import share_quality
 from .theme import COLORS, role, title_styles
-from .widgets import set_icon, success_check_icon, tag_prefix, tool
+from .widgets import ShortcutHintButton, set_icon, success_check_icon, tag_prefix, tool
 
 
 class BrowsePage(QWidget):
@@ -93,15 +93,12 @@ class BrowsePage(QWidget):
             self.verdict_buttons = {}
             verdict_row = QHBoxLayout()
             for verdict, label, key in [("keep", "★ Keep", "K"), ("discard", "Delete later", "D")]:
-                button = QPushButton(label)
+                button = ShortcutHintButton(label, key)
                 button.setCheckable(True)
                 role(button, verdict)
                 button.clicked.connect(lambda checked, value=verdict: self.toggle_verdict(value))
                 self.verdict_buttons[verdict] = button
                 verdict_row.addWidget(button)
-                hint = QLabel(key)
-                role(hint, "helper")
-                verdict_row.addWidget(hint)
             note = QLabel("Unsorted when neither is on")
             role(note, "muted")
             verdict_row.addWidget(note, 1)
