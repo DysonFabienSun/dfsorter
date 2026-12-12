@@ -16,16 +16,16 @@ Verified at 9f1c1eb.
 - No strings are wrapped today, and there is no translation infrastructure.
 - Qt tooling is already in the venv: `.venv/Scripts/pyside6-lupdate.exe`, `pyside6-lrelease.exe` and `pyside6-linguist.exe`.
 - Lite's screens draw on about 550 capitalised string literals in 12 modules, a rough count to be redone after P13: `ui`, `folder_controller`, `folder_preview_dialog`, `folder_mapping_table`, `browse`, `clip_library`, `playback`, `settings_dialog`, `clip_actions`, `widgets`, `activities` and `overview`.
-- The workflow is the `dfs-localization` skill. In Orca, its §2 audit runs as an Antigravity worker on Gemini, with Claude judging the result; this was added 2026-12-12. The project glossary goes in `AGENTS.md → ## Localization`.
+- The workflow is the `dfs-localization` skill. Claude does the review and translation itself. The project glossary goes in `AGENTS.md → ## Localization`.
 
 ## Decisions
 - Q10 Mechanism: Qt `tr()` with a bundled zh-CN `.qm`. The language follows Windows by default, with Settings → General → Language offering System / English / 简体中文. Translation goes through the dfs-localization review (owner: Q10a).
 
-Answered by the owner on 2026-12-12 (`ok`): the `*` option is chosen for Q24–Q27.
+Answered by the owner on 2026-12-12 (`ok`): the `*` option is chosen for Q24–Q26. Q27 is superseded (see below).
 - Q24 Scope: a) strings visible in Lite only. Full-only pages stay English, and their strings are wrapped later on demand* b) the whole app.
 - Q25 `.qm` handling: a) commit the `.ts` file and generate the `.qm` in `packaging/build-release.ps1` and in tests with the venv's `pyside6-lrelease`* b) commit both.
 - Q26 Language change: a) applies after restart, like P12-Q12* b) live retranslation.
-- Q27 The audit model: the owner chose Gemini 4 Neon, but this machine's Antigravity currently lists only `gemini-4-hydrogen`. a) wait for Neon* b) use Hydrogen for the first audit.
+- Q27 The audit model: superseded. Gemini 4 Hydrogen was tested blind on dflow's pre-review strings and caught 24 of 48 known issues, missing most meaning problems (`.scratch/2026-12-12-l10n-calibration/results.md`). The owner dropped Antigravity entirely, so Claude does the audit and translation (owner, 2026-12-12).
 
 ## Steps
 To be written after P13 lands and Q24–Q27 are answered:
