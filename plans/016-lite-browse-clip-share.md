@@ -1,0 +1,81 @@
+# P16 — Lite Browse: Clip panel, folded Share bar, one title, three-way verdict
+
+Status: ready
+Base: f1025e6
+Created: 2026-12-12 · Approved: 2026-12-12
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+Lite Browse stops being cramped and confusing below the player. A clip has one title, which is also its share name. The verdict is one visible three-way choice (Unsorted, Keep, Delete later) with a key for each. Share folds into a single line that still has its Share button; clicking that line opens the full Share options and folds the clip details out of the way.
+
+This plan runs after P15, which provides `PanelFrame`, header strips and the Browse Preview/Clip panels.
+
+## Context
+Verified at f1025e6; P15 changes the surrounding shell but not these controls.
+- Design source: art library `D:/1. Workflow/2. Resources (for Projects)/DFS/DFDesign/art/app-themes/dfsorter/`, board `passes/01-surfaces-browse/board.html` (`#Q1d-Q2c-Q3b-Q4b`) and `FEEDBACK.md` → D1 (D1-Q2c, D1-Q3b, D1-Q4b, D1-share-bar, D1-U).
+- `BrowsePage.__init__` (`src/dfsorter/browse.py:30–182`). Lite builds `title_code` + `title_input` (`workingTitle`, placeholder **Add a title**, saves on `editingFinished`), a danger `delete_button` (tooltip **Move to Recycle Bin…** in Lite, `delete_source`), and `verdict_buttons` (`ShortcutHintButton` **★ Keep** K and **Delete later** D, roles `keep`/`discard`) plus the note **Unsorted when neither is on**. The Share form is a `QGridLayout`: `custom_title` (row 0), `destination` (480 px) + folder picker + **Share** label + `mode` (140 px) (row 1), then `range_status`, `color_summary`, the encoding line and `share_button`.
+- Title ↔ Share coupling: `update_share_title` / `mark_custom_share_title_edited` / `auto_share_title` / `custom_share_title_edited` implement spec §9.6's prefill-and-preserve rule. `share()` (`browse.py:613`) passes `custom=self.custom_title.text().strip()` to `share_clip` and `subtitle=f"{safe_stem(custom)}.mp4"`. `update_share()` (`browse.py:517`) enables Share only with a non-empty custom title, a folder and a valid range.
+- Verdict: `toggle_verdict` sets `triage` through `window.set_lite_fields`, toggling off when the same verdict is pressed; `handle_lite_key` maps K and D (ignoring auto-repeat) and Enter/F2 to the title. `Key_U` is unused anywhere in `src/`.
+- Fullscreen: `fullscreen_share_button` → `show_share_form()` exits fullscreen and focuses `custom_title`.
+- Segmented-control precedent: `periodSegment` QSS (`theme.py`, used in `session_page.py:253`, `settings_dialog.py:153`, `project_export_dialog.py:166`).
+- Spec: `specs/dfsorter-specs-clean.md` §9.6 (lines 470–478: title, verdict, filter, deletion) and §10.1 (line 524, inline Share with a required custom title); `specs/ui-layout-guide.md` → "Browse reference" (Lite paragraph, lines around 191–200).
+- Tests coupled to these internals: `tests/test_lite_browse.py` (12 references to `custom_title` / `verdict_buttons`; `test_verdict_keys_and_buttons`, `test_share_title_prefill_preserves_manual_text`, `test_lite_immediate_recycle`), `tests/test_ui.py` (28 references, mostly Full Browse `custom_title`, which stays).
+
+## Decisions
+From design pass D1 (owner, 2026-12-12: `picks` → Q2c, Q3b, Q4b; follow-up "Expands on click anywhere in that area except the button … fold the main metadata above"; U = yes) and planning questions (owner: `ok` to all recommendations). Numbering continues from P15.
+- D1-Q2c Layout: full-width **Clip** panel, then a separate **Share** bar panel, below the Preview panel.
+- D1-Q3b One title: Lite has no separate custom-title field. Share's name is the clip title, with a one-off rename.
+- D1-Q4b Verdict: one three-way switch **Unsorted · ★ Keep · Delete later** with U, K and D hints inside; the "Unsorted when neither is on" note is removed; immediate delete moves to the Clip panel's ⋯ menu.
+- D1-share-bar: a click anywhere on the folded bar except its Share button expands it; expanding folds the Clip panel's details.
+- D1-U: U sets Unsorted.
+- Q5 Clip fold (owner: Q5a): while Share is expanded, the Clip panel shows only its title row (code + title input, still editable); the filename row and the verdict switch are hidden. They return when Share folds.
+- Q6 Fold back and memory (owner: Q6a): clicking the bar's top row again (anywhere except the Share button) folds it; a successful Share submission folds it. The expanded state persists across clip changes and page switches for the running session and starts folded at every application start. It is not saved to settings.
+- Q7 Untitled clips (owner: Q7a): Share requires a name. The effective share name is the rename override if set, otherwise the title input's current text, trimmed. If it is empty, Share is disabled with tooltip **Add a title or rename** and the folded bar shows **No title** in muted text where the name goes.
+- Q8 Verdict keys (owner: Q8a): K sets Keep, D sets Delete later, U sets Unsorted. Pressing the key or clicking the segment for the current verdict does nothing (no history entry). Auto-repeat is ignored. Each change records one edit in the clip's existing undo history, as today. Keys work with focus outside text fields only, as today.
+- Q9 Full Browse (owner: Q9a): unchanged apart from P15's panels; it keeps its trash button, custom title and form.
+
+### Clip panel (Lite)
+- Header strip **Clip** (from P15). Strip action: a ⋯ ghost tool button (the `ellipsis` icon already in `resources/icons`; tooltip and accessible name **More clip actions**) opening a menu with one item, **Move to Recycle Bin…**, which calls the existing `delete_source` flow unchanged. The item is disabled when the source is unavailable or activities are busy (same rule as today's button). The square danger trash button is removed in Lite.
+- Row 1: muted game code + title input (unchanged behaviour: Enter saves and returns focus to the player, Esc restores, focus-out saves, F2/Enter focuses).
+- Row 2: source filename (`secondary`).
+- Row 3: verdict switch: three checkable segments in an exclusive group, styled with the `periodSegment` pattern (shared radius on the outer ends, no gaps). Labels and hints: **Unsorted** U, **★ Keep** K, **Delete later** D, via `ShortcutHintButton`. **Delete later** has a 14 px `trash-2` icon before its label. Checked styles reuse the existing roles: Unsorted = pending treatment (pressed surface, strong border, secondary text), Keep = `keep`, Delete later = `discard`. Disabled when no clip is loaded. Tooltips: **Unsorted · U**, **Keep · K**, **Delete later · D**.
+
+### Share bar (Lite)
+- Its own panel, no header strip; the top row is the header. Height 40 px. Contents left to right: label **SHARE** (strip type: 11 px / 600 / uppercase / muted), range text (**Whole clip** or **Selected range · mm:ss–mm:ss**), a muted →, the output folder elided in the middle (full path in the tooltip), a muted ·, the effective name in 12 px mono (JetBrains Mono when installed, else Consolas; no bundled fonts) with a muted `.mp4` (or **No title** muted), stretch, the existing `share_button` (primary, existing states: Share / Share in progress / Shared), and a 16 px chevron (down when folded, up when expanded; accessible name **Show share options** / **Hide share options**).
+- The whole top row except `share_button` is one click target that toggles expansion; the chevron is a focusable tool button doing the same, so the bar works from the keyboard (Space/Enter on the chevron).
+- Expanded body, in rows with shared label column (labels `text_secondary`, 84 px column): **Folder** [`destination`, stretching] [folder picker]; **Range** [`mode`, 150 px] [`range_status` text]; **Saves as** [effective name, mono 12 px, `.mp4` muted] [pencil tool button **Rename this share**] and, while an override is active, [↺ tool button **Use clip title**]; then `color_summary` (HDR only) and the encoding line **H.264 MP4 · All audio tracks mixed to stereo AAC**, both tertiary (`muted`, 12 px). The fixed 480 px folder width does not apply in Lite.
+- Rename: the pencil swaps the name label for a `QLineEdit` prefilled with the effective name, focused with all text selected. Enter or focus-out commits: a value that is empty or equal to the current title clears the override, otherwise it becomes the override. Esc cancels. The override is cleared on clip change. It is never written to the catalogue.
+- The fullscreen Share button in Lite exits fullscreen, expands the bar and focuses `share_button`.
+- Share submission uses the effective name exactly where `custom` is used today (`share_clip(custom=…)`, job subtitle). Saving the title first: clicking Share while the title input is modified saves the title (as focus-out does today) before submitting.
+
+## Constraints
+- Full Browse behaviour and tests stay as they are (Q9a).
+- Catalogue schema, undo history format, Share encoding, filename sanitisation, collision handling and the Delete marked footer are unchanged.
+- Card glyphs and the Clips filter terms (Unsorted / Keep / Delete later) are unchanged.
+- Use P15's `PanelFrame` and theme tokens; no local colour stylesheets.
+- Application language stays impersonal (AGENTS.md).
+
+## Steps
+- [ ] S1 Verdict switch. Build the three-way switch in place of `verdict_buttons` and the note; add U; change K/D to set-only (Q8a); keep `verdict_buttons` as a dict keyed `None`/`"keep"`/`"discard"` so tests can address segments. Update `test_verdict_keys_and_buttons` and add cases for U, repeated K (no history entry) and segment clicks. — check: `uv run pytest tests/test_lite_browse.py -k "verdict"` passes.
+- [ ] S2 Clip panel actions. ⋯ menu with **Move to Recycle Bin…**; remove the Lite trash button; enabling rules as today. Update `test_lite_immediate_recycle` to trigger the menu action. — check: `uv run pytest tests/test_lite_browse.py -k "recycle"` passes.
+- [ ] S3 One title. Remove Lite's `custom_title` row and the prefill/preserve state (`auto_share_title`, `custom_share_title_edited`, `update_share_title`, `mark_custom_share_title_edited`) from the Lite path; add the effective-name logic, the rename override and the Q7 rule; route `share()` and `update_share()` through the effective name in Lite. Replace `test_share_title_prefill_preserves_manual_text` with tests for: name follows the title live, override sticks across title edits, override clears on clip change, empty name disables Share with the tooltip, Esc cancels a rename. — check: `uv run pytest tests/test_lite_browse.py -k "share or title"` passes; `uv run pytest tests/test_ui.py -k "browse and share and not light"` still passes (Full).
+- [ ] S4 Share bar. Folded row, expanded body, toggle targets, Clip fold (Q5a), fold after a successful submission, session-only memory (Q6a), fullscreen Share path. Add tests: click on the row expands, click on `share_button` does not toggle, successful submission folds, state survives a clip change, Clip filename/verdict hidden while expanded. — check: `uv run pytest tests/test_lite_browse.py -k "share_bar"` passes.
+- [ ] S5 Specs. Rewrite `specs/dfsorter-specs-clean.md` §9.6 lines 470–478 (title is the Share name with a one-off rename; three-way verdict with U/K/D set semantics; Share bar) and add a Lite exception to §10.1's inline Share paragraph; rewrite `specs/ui-layout-guide.md` → Browse reference Lite paragraph to the Clip panel / Share bar layout above. — check: diff review only.
+- [ ] S6 Captures under `.scratch/2026-12-12-016-lite-browse/`. — check: images present and reviewed.
+
+## Acceptance checks
+- [ ] `uv run pytest tests/test_lite_browse.py` → all pass.
+- [ ] `uv run pytest tests/test_ui.py -k "browse and not light"` → all pass (Full Browse unchanged).
+- [ ] Captures, Lite Browse, Dark, 1400 × 918: (a) Share folded, clip titled, Keep active; (b) Share expanded with Clip folded to its title row; (c) rename active with override and ↺ shown; (d) untitled clip, **No title** in the bar and Share disabled. Light capture of (a). Each matches board `#Q1d-Q2c-Q3b-Q4b` for structure, with the exact text above.
+- [ ] Lite Browse at a 1100 × 720 window: the folded bar elides the folder first, then the name; `share_button` and the chevron are never clipped; the verdict switch is not clipped.
+- [ ] Keyboard only, Lite Browse: U, K and D change the verdict and card glyph; Tab reaches the chevron and Space toggles the bar; Ctrl+Z undoes the last verdict change.
+
+## Out of scope
+- Full Browse redesign.
+- Saving the Share bar state across restarts.
+- Localization of the new strings (P14 wraps them afterwards).
+
+## Execution notes
+
+## Review

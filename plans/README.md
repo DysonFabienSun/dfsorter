@@ -17,7 +17,9 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P11 | [Restore orphaned games, "No game" Home counts, aligned game identity panels](011-games-cleanup.md) | done | 2026-12-12 | R1 pass, owner accepted; orphaned names restored as learned games, No game last on Home, identity panes aligned; R1-A → F22 |
 | P12 | [Lite interface mode: Home, Browse and a reduced Games page](012-lite-interface-mode.md) | done | 2026-12-12 | R1 pass, owner accepted; Lite mode with restart switch, first-run chooser, reduced Games; R1-A placeholder → P13, R1-B → F6 |
 | P13 | [Lite: titles, Keep and Delete later in Browse](013-lite-browse-editing.md) | done | 2026-12-12 | R2 pass, owner accepted: success HRESULTs fixed and live-probed (a743a93), hints inside buttons (303b0af) |
-| P14 | [Lite localization: wrapped strings, language setting, zh-CN](014-lite-localization.md) | draft | 2026-12-12 | F13 part 3; after P13; Q24–Q27 answered |
+| P14 | [Lite localization: wrapped strings, language setting, zh-CN](014-lite-localization.md) | draft | 2026-12-12 | F13 part 3; after P16 (string count after the UI round); Q24–Q27 answered |
+| P15 | [Docked panels on the night ground, with a matching light palette](015-docked-panels-theme.md) | ready | 2026-12-12 | Design pass D1 (Q1d, Q5b); Q1–Q4 answered |
+| P16 | [Lite Browse: Clip panel, folded Share bar, one title, three-way verdict](016-lite-browse-clip-share.md) | ready | 2026-12-12 | D1 (Q2c, Q3b, Q4b); Q5–Q9 answered; after P15 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -44,3 +46,4 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F21 Share the label column width between the learned-game Identity tab and the fields editor's Identity tab, so inputs don't shift when switching games (P10 R1-D). → P11
 - F22 Rewrite clips, folder mappings and single-game folders when a YAML game's canonical name is renamed in the editor, or keep the old name as an alias, so no restored learned game splits off (P11 R1-A).
 - F23 Split Full's Discard into not-for-export and delete-later (P13 Q19).
+- F24 Sector the inside of Full pages (Editing, Export, Session, Games) into docked panels like Browse (P15 Q1a).

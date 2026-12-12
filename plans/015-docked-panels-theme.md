@@ -1,0 +1,102 @@
+# P15 — Docked panels on the night ground, with a matching light palette
+
+Status: ready
+Base: f1025e6
+Created: 2026-12-12 · Approved: 2026-12-12
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+DFSorter stops looking flat and blended. The window sits on a much darker ground, and every working area (library, page, player, details) is a distinct docked panel with its own edge and a small header naming it, like Photoshop's panels. The panel being worked in is marked with the DFS corner ticks. The Windows title bar matches the ground, so caption and tabs read as one bar. Light mode gets the same structure. Layout, clip cards and the player stay as they are.
+
+## Context
+Verified at f1025e6.
+- Design source: DFS art library `D:/1. Workflow/2. Resources (for Projects)/DFS/DFDesign/art/app-themes/dfsorter/`. Board `passes/01-surfaces-browse/board.html` (open in DFDesigner, or `board.html#Q1d` / `#Q1d-home` in a browser) is the visual reference. `FEEDBACK.md` → D1 holds the owner's decisions (D1-Q1d, D1-Q5b). Family tokens: `DFDesign/design/tokens.json` → `color.night`; identity rules (corner ticks, 2 px corners): `DFDesign/design/identity.md`.
+- Theme: `src/dfsorter/theme.py` (615 lines). `THEMES["light"|"dark"]` hold the colour tokens; `stylesheet()` builds one global QSS from them (`QWidget { background: surface_workspace }` is the default surface); `apply_theme()` swaps `COLORS` in place and calls `application.setStyleSheet`. Custom painters read `COLORS` directly (`widgets.py:1057`, `widgets.py:1425`, `ui_menus.py:37`, `ghost_input.py:130` use `accent_selection`).
+- Shell: `Window.__init__` in `src/dfsorter/ui.py:309–400`. `navigationStrip` (QSS `theme.py:398`) above a `workspace` page whose layout has margins `13, 12, 12, 12` and holds `self.splitter` (`workspaceSplitter`, handle width 5). Splitter children: the library pane `window.left` (`clipLibraryPane`, role `sidebar`, built in `clip_library.py:747`) and `self.center_column` (page stack `CurrentPageStack` plus Editing's command area). `navigate_panel` (`ui.py` around 1005–1040) toggles library toolbar, filters and margins per page.
+- Library pane: `libraryToolbar` (background `bg_library_toolbar`) with search and filter row, then `library_body`.
+- Section headings: `widgets.heading()` (`widgets.py:189`) used by Home `folder_controller.py:623` ("Capture folders"), Session `session_page.py:292` (dynamic text), Games `config_editor.py:792`. The Games sidebar header is `config_editor.sidebar_header` (`configSidebarHeader`), inserted into the library pane.
+- Browse: `BrowsePage` (`browse.py:30`) is one `QVBoxLayout`: `Player` (stretch 1) then `self.details` (title, filename, Share form). Fullscreen (`BrowsePage._set_fullscreen`) hides navigation, library, status bar and details.
+- Home folder list: `window.folders` (`QListWidget`) painted by `CaptureFolderDelegate` (`widgets.py:1370`); game counts are one run of text.
+- Status: scan result string at `folder_controller.py:479–480` (`"… {warnings} warnings. "`, shown via `statusBar().showMessage(…, 12000)`).
+- No DWM calls exist (`grep -r Dwm src` → none).
+- Spec: `specs/ui-layout-guide.md` → "Surface and border hierarchy" ("Persistent panels and cards remain flat", no bordered section cards), "Controls and visual states" (navigation strip), "Left pane", "Clip cards" (selection), "Typography, spacing and dimensions" (22 px section headings), "Home / Capture folders". These rules are what made the app flat and are rewritten here.
+- Test coupling: `tests/test_ui.py` samples surface pixels and token equality (14 references to `surface_canvas`, `surface_sidebar`, `bg_library_toolbar`, `surface_workspace`, e.g. lines 1564, 1648–1672, 3729–3769, 4066). These expectations move with the tokens; they are updated, not deleted.
+
+## Decisions
+From design pass D1 (owner, 2026-12-12, `picks` → Q1d, Q5b) and planning questions (owner: `ok` to all recommendations).
+- D1-Q1d Surfaces: docked panels on the night ground for the whole app, with corner ticks on the panel holding keyboard focus.
+- D1-Q5b Title bar: native Windows caption painted in the ground colour. No frameless window.
+- Q1 Scope in Full: shell level (owner: Q1a). The library is one panel; each page's centre content is one panel, except Browse (both modes), which is a Preview panel plus a separate panel for the content below the player. Inner layouts of Editing, Export, Session and Games are unchanged. Finer sectoring of Full pages is follow-up F24.
+- Q2 Header strips (owner: Q2a): every panel has one. Labels: Library (`Library`, right side `N clips` = visible list count), Home (`Capture folders`, right side the existing folder summary text, e.g. `3 folders · 331 clips`), Session (the current session heading text), Editing (`Editing`), Export (`Export`), Games page (`Games`), Browse Preview (`Preview`), Browse details (`Clip`). The 22 px section headings with icons on Home, Session and Games are removed from the page bodies; their text lives in the strip. On the Games page the library pane's existing `configSidebarHeader` (title and New game / Reload actions) is restyled as that panel's strip instead of adding a second one.
+- Q3 Extras from the D1 mock (owner: Q3a): (1) softer selection: dark `accent_selection` becomes `#192F36` (16 % `#43B6C3` over the panel), light stays `#C9E9ED`; the Browse thumbnail keeps its cyan outline. (2) scan status as chips: the scan summary shows as small status chips in the status bar (green dot `Scan: N cached, M inspected`; amber dot `N warning(s)` only when N > 0, with correct singular/plural), cleared after the same 12 s; other status messages are unchanged text. (3) Home capture folders as cards: each folder row painted as a raised card (panel-raised fill, 1 px `border_panel`, 2 px corners, 6 px gap between cards, selected card `accent_default` border plus 7 % accent tint) and each `Game: count` as a small chip (`surface_raised` fill, 1 px border, 2 px corners, 6 px horizontal padding, `text_secondary`), eliding at the right with the full list in the tooltip.
+- Q4 Light palette: specified in this plan (owner: Q4a), reviewed through the acceptance captures.
+- Panel drop: painted by the ground widget behind each panel (a soft 6 px dark gradient around the panel rectangle), never with `QGraphicsEffect`, so the native mpv surface is unaffected. If S2's frame-time check shows a regression it is removed and the ticks stay (planner decision, follows D1-Q1d's "dropped if it costs too much").
+- Ticks: 12 px long, 2 px thick, `accent_default`, at the top-left and bottom-right outer corners of the panel that contains `QApplication.focusWidget()`. No panel has ticks when focus is outside every panel (e.g. on the navigation strip). Ticks are painted by the panel itself and never cover the video surface (planner decision from the identity rule).
+- Fullscreen Browse is unchanged: gutters, strips, borders and drop are hidden along with the rest of the chrome, and the existing fullscreen layout and overlays are pixel-for-pixel the same.
+
+### Tokens
+New tokens are added to both schemes in `THEMES`; existing names keep their meaning. Values (dark / light):
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `surface_ground` (new) | `#0B0E13` | `#DCE1E6` | window ground, gutters, splitter handle, navigation strip, status bar, caption |
+| `surface_canvas` | `#0B0E13` | `#DCE1E6` | QMainWindow, video letterbox (follows ground) |
+| `surface_panel` | `#11151B` | `#FFFFFF` | panel body |
+| `surface_workspace` | `#11151B` | `#FFFFFF` | default `QWidget` background (now the panel colour) |
+| `surface_sidebar` | `#11151B` | `#FFFFFF` | library panel (same as panels) |
+| `bg_library_toolbar` | `#11151B` | `#FFFFFF` | library toolbar sits on the panel, separated by a bottom `border_panel` line |
+| `surface_panel_header` (new) | `#141920` | `#F3F5F7` | 26 px header strip |
+| `border_panel` (new) | `#2A323D` | `#C3CCD5` | panel outline and strip bottom line |
+| `panel_highlight` (new) | `#1C222B` | `#FFFFFF` | 1 px line just inside a panel's top edge |
+| `panel_drop` (new) | `#000000` at 35 % | `#101820` at 12 % | drop gradient colour (alpha applied by the painter) |
+| `surface_control` | `#0E1217` | `#F6F8FA` | inputs: sunken below the panel |
+| `bg_library_search` | `#0E1217` | `#F6F8FA` | search input |
+| `surface_subtle` | `#1E242D` | `#FFFFFF` | neutral buttons: raised |
+| `button_edge_light` (new) | `#46515F` | `#C8D1D9` | top border of raised buttons (highlight) |
+| `button_edge_dark` (new) | `#2A323D` | `#AEB8C1` | bottom border of raised buttons |
+| `surface_raised` (new) | `#171C23` | `#F8F9FA` | Home folder cards, chips, header-strip hover |
+| `surface_hover` | `#1A2029` | `#EDF1F3` | |
+| `surface_pressed` | `#222933` | `#E4E9ED` | |
+| `surface_prominent_neutral` | `#232A34` | `#FFFFFF` | |
+| `border_default` | `#3A4552` | `#C8D1D9` | |
+| `border_subtle` | `#2A323D` | `#DEE5EA` | |
+| `text_primary` / `text_secondary` / `text_muted` | `#EEF2F6` / `#C4CDD6` / `#8A96A3` | unchanged | dark values from DFS night |
+| `accent_selection` | `#192F36` | `#C9E9ED` | Q3 (1) |
+
+All other tokens keep their values. Header strip type: 11 px, weight 600, uppercase, letter-spacing 0.09 em (`QFont.setLetterSpacing(PercentageSpacing, 109)` or absolute 1 px), `text_muted`; right-side text 12 px regular `text_muted`, no uppercase; strip actions are 22 px ghost tool buttons. Panels: 1 px `border_panel`, 2 px corner radius (`RADII["structural"]`). Gutters: 6 px on all sides of the body and between panels; splitter handle width 6 px painted `surface_ground` with the existing hover colour on its 1 px centre line.
+
+## Constraints
+- Keep the two-column pane system, splitter behaviour and persisted pane sizes, clip card geometry (Browse 64 px rows, 84 × 48 thumbnails; others 53 px), and the player (timeline, transport, icons, overlays).
+- No change to catalogue, settings files, game configs or output behaviour. Do not touch `configs/games/` or `configs/shipped/`.
+- Theme switching stays one `apply_theme` call; do not add per-widget stylesheets for colours that tokens cover (AGENTS.md style rules).
+- No `QGraphicsEffect` on any ancestor of the video surface.
+- Text contrast stays at least 4.5:1 for primary/secondary text on `surface_panel` and `surface_control` in both schemes.
+
+## Steps
+- [ ] S1 Tokens and QSS. Add and change the tokens in the table; switch the shell surfaces to `surface_ground` (QMainWindow, `navigationStrip` without its bottom border, status bar, splitter handle 6 px); inputs use `surface_control` with `border_default`; neutral buttons use `surface_subtle` with `border-top-color: button_edge_light` and `border-bottom-color: button_edge_dark`; library toolbar gets a bottom `border_panel` line. Update the `tests/test_ui.py` surface expectations to the new tokens. — check: `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface) and not light"` passes; app starts in Dark and Light.
+- [ ] S2 Panels and ground. Add a shared `PanelFrame` widget in `src/dfsorter/widgets.py`: optional header strip (label, right-side text slot, action slot), body layout, 1 px `border_panel` outline with 2 px corners and the `panel_highlight` top line, and a `active` property that paints the corner ticks. Add a ground widget for the body that paints the panel drop behind its child panels. Wrap `window.left` and `center_column` in panels with 6 px gutters; Browse's centre column becomes transparent and `BrowsePage` uses two panels (Preview around `Player`, Clip around `details`). Track `QApplication.focusChanged` to set exactly one active panel (or none). Hide all panel chrome in Browse fullscreen. Measure a 30 s Browse playback before and after (frame drops reported by mpv stats or `Player` timing log) and record both; remove the drop painting if it regresses. — check: `uv run pytest tests/test_ui.py -k "fullscreen and not light"` and `uv run pytest tests/test_lite_browse.py` pass; manual: ticks follow Tab/clicks between library, Preview and Clip.
+- [ ] S3 Header strips. Strip labels and right-side text per Q2; remove the 22 px headings from Home, Session and Games bodies and move their text into the strips (Session strip text follows `session_setup_heading` updates); Library strip count updates with list refreshes; the Games library pane uses the restyled `configSidebarHeader` as its strip. — check: `uv run pytest tests/test_ui.py -k "heading and not light"` and `uv run pytest tests/test_config_editor.py -k "sidebar or header"` pass, with heading tests updated to read the strip.
+- [ ] S4 Caption colour. New module `src/dfsorter/window_chrome.py`: on Windows, call `DwmSetWindowAttribute` with `DWMWA_CAPTION_COLOR` (35) = `surface_ground`, `DWMWA_TEXT_COLOR` (36) = `text_primary`, `DWMWA_BORDER_COLOR` (34) = `surface_ground`, as COLORREF (0x00BBGGRR). Apply after the window is first shown and after every `apply_theme`. Any failure (non-Windows, Windows 10 without support, non-zero HRESULT) is logged at debug level and ignored. — check: `uv run pytest tests -k window_chrome` (new unit test with a stubbed `dwmapi` asserting attribute IDs and COLORREF packing for both schemes) passes; manual on Windows 11: caption and tabs show no seam in Dark and Light.
+- [ ] S5 Extras (Q3). Selection token change; scan status chips with singular/plural in `folder_controller.py`; Home folder cards and game chips in `CaptureFolderDelegate`. — check: `uv run pytest tests/test_ui.py -k "capture_folder and not light"` and a new `test_scan_status_plural` (0, 1, 2 warnings) pass.
+- [ ] S6 Specs. Rewrite `specs/ui-layout-guide.md` "Surface and border hierarchy" (docked panels on the ground, header strips, ticks, drop, sunken inputs, raised buttons, no flat-panel rule), the Dark and Light palette tables, navigation strip, Left pane (library panel and strip), Typography (section headings replaced by strips on Home/Session/Games), Clip cards selection value, Home / Capture folders (cards and chips), and add the caption rule. Keep every unrelated rule. — check: diff review only.
+- [ ] S7 Captures. Write a scratch capture script under `.scratch/2026-12-12-015-panels/` (model it on `tests/visual_design.py`) and capture the screens listed in Acceptance. — check: images present and reviewed against the board.
+
+## Acceptance checks
+- [ ] `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface or heading or fullscreen or capture_folder) and not light"` → all pass.
+- [ ] `uv run pytest tests/test_lite_browse.py` and `uv run pytest tests/test_config_editor.py -k "sidebar or header"` → all pass.
+- [ ] `uv run pytest tests -k "window_chrome or scan_status_plural"` → pass.
+- [ ] Captures at 1400 × 918 under `.scratch/2026-12-12-015-panels/`: Lite Browse Dark, Lite Browse Light, Lite Home Dark, Full Editing Dark, Full Export Dark, Games Dark, Browse fullscreen Dark. Each non-fullscreen capture shows the ground in 6 px gutters, outlined panels with header strips, and ticks on exactly one panel; Browse Dark matches board `#Q1d` apart from the below-player content (P16); Home Dark matches board `#Q1d-home`; fullscreen matches the pre-change fullscreen capture.
+- [ ] Theme toggle Dark ↔ Light with the window open: panels, caption and status bar all follow, with no leftover colours (manual, Windows 11).
+- [ ] Execution notes record the S2 playback measurement before/after and whether the drop was kept.
+
+## Out of scope
+- Lite Browse below-player changes (Clip panel content, folded Share bar, one title, verdict switch): P16.
+- Sectoring inside Full pages (Editing, Export, Session, Games): F24.
+- Frameless or custom title bar (D1-Q5c was not chosen).
+- Moving Home's action buttons into the header strip.
+- Updating the art-library palette entry `art/app-themes/dfsorter.md` (the planner does this after review).
+
+## Execution notes
+
+## Review
