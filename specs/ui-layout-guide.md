@@ -160,6 +160,9 @@ General's Updates group follows the same arrangement for **Download source:**, w
 General playback settings use the existing grouped controls. Indent **Use separate start positions for Browse, Editing, and Export** 12 px beneath the unified start-position row, with a compact 4 px vertical gap. Separate start positions show an
 outlined group with aligned Browse, Editing and Export enable and seconds controls; the unified
 enable and seconds controls are hidden while that group is shown.
+
+Place the **Interface** label and Full / Lite dropdown in one row above the playback group in General. Use the same form typography, alignment and dropdown styling as the Theme row.
+
 Use 8 px between controls within Settings groups and 12 px between groups. The playback seconds
 fields are 52 px wide, with compact arrows, and fit the full `999 s` value. Use a compact
 spin-box height with a 1 px top and 3 px bottom margin so each complete frame sits slightly
@@ -568,6 +571,9 @@ Games uses a game list in the left pane. Each saved row shows a muted source mar
 YAML-backed games use compact Identity, Fields, and Title & review tabs in the center. The
 single Save action is primary; Revert, Reload and row actions remain secondary. Keep structured
 tables legible in Light and Dark without adding decorative cards merely to occupy space.
+
+In Lite, use the shared Identity tab and form alignment for YAML-backed games. Use selectable, read-only name and code fields and the same read-only aliases list as learned games. Place **Game fields are edited in Full mode.** above the tab in the shared secondary-text role and leave the footer empty.
+
 Learned games use an unboxed form with the same input and label typography and compact row spacing. Keep aliases in a read-only list and place Merge into… and Add fields… together under the form.
 After a successful save, the action shows **Saved** with a leading checkmark and uses the shared success colors while disabled.
 Place the **Open YAML folder** split button immediately before Revert in the footer.

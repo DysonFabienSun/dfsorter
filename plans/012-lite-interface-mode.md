@@ -103,7 +103,7 @@ New for this plan, answered by the owner on 2026-12-12 (`ok` = the `*` options):
 - [x] S2 Navigation gating in Lite (Q15): hidden nav buttons and pages, `navigate_panel` refusals, the command bar hidden, the Settings menu items hidden, the Settings dialog preferences hidden, and the window title (Q9) via `app_identity` plus the mode. — check: tests for the visible nav set `{Home, Browse, Games}`, that `navigate_panel("Editing")` is a no-op, the hidden menu actions, the title, and that Full has the full nav set.
 - [x] S3 Lite Home (Q11): the Session overview and Start/Resume are hidden, and opening a clip from Home's list goes to Browse with that clip selected. — check: a Dark UI test opens a Home clip in Lite and lands on Browse with it selected; the same action in Full is unchanged.
 - [x] S4 Lite Games page (Q14): learned games editable per Q14 (a), YAML games read-only with the note, no fields tabs, no Save/Revert, no YAML menu, no "+". — check: a Dark UI test that selects a learned game (the code saves, the name is read-only) and a YAML game (read-only, note shown, no Save). Capture `.scratch/2026-12-12-012-lite-mode/games-{learned,yaml}-lite-dark.png`.
-- [ ] S5 Spec: add a new §9.6 "Lite interface mode" describing Q2/Q9/Q11–Q16, with one-line cross-references from §9.3, §10 and §17. Add a UI layout guide entry for the Interface row and the read-only YAML game state. — check: diff review. Run `uv run pytest -q tests/test_interface_mode.py` → pass.
+- [x] S5 Spec: add a new §9.6 "Lite interface mode" describing Q2/Q9/Q11–Q16, with one-line cross-references from §9.3, §10 and §17. Add a UI layout guide entry for the Interface row and the read-only YAML game state. — check: diff review. Run `uv run pytest -q tests/test_interface_mode.py` → pass.
 
 ## Acceptance checks
 - [ ] `uv run pytest -q tests/test_interface_mode.py` → pass.
@@ -122,5 +122,6 @@ Baseline: `71d9d8a`, 2026-12-12. The only changes since Base were the F13 plans 
 - S1: `40da2ff`. `uv run pytest -q tests/test_interface_mode.py` → 5 passed.
 - S2: `de38272`. `uv run pytest -q tests/test_interface_mode.py` → 7 passed.
 - S3: `a072eb9`. `uv run pytest -q tests/test_interface_mode.py -k home_opens` → 2 passed, 7 deselected. Home already opened clips in Browse. The same double-click path is shared, with the existing Browse filters in effect. The overview and Session setup already lived on Session, which Lite omits.
+- S4: `c2bf672`. `uv run pytest -q tests/test_interface_mode.py -k lite_game_identities` → 1 passed, 9 deselected. The existing Dark Games identity alignment check passed (1 passed, 83 deselected). Captured both Games views with Dark native Windows UI using a scratch catalogue.
 
 ## Review

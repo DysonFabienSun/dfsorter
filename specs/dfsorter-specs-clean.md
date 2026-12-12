@@ -404,6 +404,8 @@ At the top of the window, provide a restrained six-destination navigation strip 
 
 The panel-navigation row and settings cog are present on every panel except during Browse player fullscreen.
 
+Lite limits navigation to Home, Browse and Games. See [§9.6](#96-lite-interface-mode).
+
 ### 9.4 Pane Layout
 
 All pages use a two-column library-and-content composition. The library starts at roughly 30% of the normal window width and remains resizable; recovered width and window growth go to the main content. Widths are retained during the run, not across restarts. Reset Layout restores a normal 1400 × 918 window and the default library width. There is no right Projects pane, hanging tab, activation UI, maximized visibility override, or Session forced-open behavior.
@@ -453,9 +455,25 @@ Search/filter parsing is case-insensitive and resolves canonical aliases using t
 
 Rating remains an editorial reference and optional export-grouping value; rating searches do not change triage or clip order.
 
+### 9.6 Lite interface mode
+
+Full and Lite use the same installation, update asset, catalogue, settings and game configurations. Lite names the window **DFSorter Lite** or **DFSorter Lite dev source** when run from source. The application icon stays the same.
+
+Settings → General has a Full / Lite selector above the playback preferences. Its tooltip reads **Lite shows Home, Browse and Games only.** Save changes immediately and offer **Restart now** and **Later**. Apply the saved choice on the next application start. Restart now uses the normal shutdown flow.
+
+Store the selection as `interface_mode: full | lite` in settings. Treat missing or invalid values as unset. For an unset mode with an empty catalogue, ask once with **Lite (recommended for new users)** and **Full** and save the answer. Existing populated catalogues with an unset mode start in Full. Source runs may read the `DFSORTER_INTERFACE=lite|full` override at startup without saving it or showing the first-run chooser.
+
+Lite provides Home, Browse and Games. Session, Editing and Export pages, shortcuts and entry points are unavailable, including the command bar and **Edit clip…**. Settings omits **Reset clip metadata…** and **Edit tag…**. Existing **Delete rejected originals…** and **Manage unavailable clips…** actions retain their behavior. The General tab hides paused command typing, ghost alias expansions, rotating Editing tips and the separate-start-positions option. Show only the applicable Browse start position controls.
+
+Lite Home retains capture folders, the NVIDIA suggestion and the clip list. Opening a clip goes to Browse. Session overview and Start/Resume session are unavailable. **Games…** opens the reduced Games page.
+
+The Lite Games page lists learned and YAML-backed games. Learned games expose an Identity tab, an editable display code, a read-only canonical name and **Merge into…**. YAML-backed games continue to load from the same game configurations. Show their names, codes and aliases as read-only identity information with the note **Game fields are edited in Full mode.** Omit Fields, Title & review, Save, Revert, the YAML menu and New game in Lite. Game configuration editing is available in Full.
+
 ---
 
 ## 10. Home Panel
+
+For Home and Browse availability in Lite, see [§9.6](#96-lite-interface-mode).
 
 Home owns capture-folder management. The settings cog retains its action menu: **Capture folders…** opens Home, while **Settings…** opens the General/Appearance dialog (General selected initially).
 
@@ -1098,6 +1116,8 @@ Recovery verifies an output published before its manifest update once and credit
 ---
 
 ## 17. Games Page
+
+For the reduced Games page in Lite, see [§9.6](#96-lite-interface-mode).
 
 Games lists all registered games by name, with a muted Fields, NVIDIA or Folder source marker. The list also keeps invalid YAML files available for repair. Opening Games focuses Search games and selects any existing query so typing immediately starts a new search.
 
