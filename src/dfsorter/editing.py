@@ -115,10 +115,11 @@ class EditingPage:
             "clip_id", "game", "triage", "rating", "tag", "mainline", "description",
             "metadata", "in_ms", "out_ms",
         )
+        browsing = window.lite and window.current_panel == "Browse"
         return deepcopy({
             "snapshot": ({key: snapshot[0][key] for key in fields}, snapshot[1]),
             "pending": (window.pending_in, window.pending_out)
-            if window.current_panel == "Editing" and clip_id == window.current_id else (None, None),
+            if not browsing and clip_id == window.current_id else (None, None),
             "history": atomic.history if atomic else window.history[clip_id],
         })
 

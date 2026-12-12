@@ -561,14 +561,19 @@ class ClipLibrary:
                     if reset_selection:
                         window.browse.retained_id = None
                     retained = window.browse.retained_id
-                    if retained and all(clip["clip_id"] != retained for clip in clips):
-                        clip = next((clip for clip in all_clips if clip["clip_id"] == retained), None)
-                        if clip and retained not in window.catalogue.hidden_deleted_ids() and (
-                            window.settings.get("browse_show_unavailable_clips", False)
-                            or window.source_available(clip["source_path"])
-                        ):
-                            clips.append(clip)
-                            clips.sort(key=window.browse_sort_key, reverse=window.browse_newest)
+                    if retained:
+                        if any(clip["clip_id"] == retained for clip in clips):
+                            window.browse.retained_id = None
+                        else:
+                            clip = next((clip for clip in all_clips if clip["clip_id"] == retained), None)
+                            if clip and retained not in window.catalogue.hidden_deleted_ids() and (
+                                window.settings.get("browse_show_unavailable_clips", False)
+                                or window.source_available(clip["source_path"])
+                            ):
+                                clips.append(clip)
+                                clips.sort(key=window.browse_sort_key, reverse=window.browse_newest)
+                            else:
+                                window.browse.retained_id = None
             if window.current_panel == "Session":
                 window.update_session_scope_label(clips)
                 window.update_session_game_bar(clips)
