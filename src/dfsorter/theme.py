@@ -9,17 +9,26 @@ from .app_paths import resource_path
 
 THEMES = {
     "light": {
-        "surface_canvas": "#F3F5F7",
+        "surface_ground": "#DCE1E6",
+        "surface_canvas": "#DCE1E6",
         "game_segment_base": "#538C99",
         "session_scope_outline": "#00DFFF",
         "surface_workspace": "#FFFFFF",
-        "surface_sidebar": "#F8F9FA",
-        "bg_library_toolbar": "#F1F3F5",
-        "bg_library_search": "#F8F9FA",
+        "surface_sidebar": "#FFFFFF",
+        "bg_library_toolbar": "#FFFFFF",
+        "bg_library_search": "#F6F8FA",
         "surface_panel": "#FFFFFF",
-        "surface_subtle": "#F6F8FA",
+        "surface_panel_header": "#F3F5F7",
+        "border_panel": "#C3CCD5",
+        "panel_highlight": "#FFFFFF",
+        "panel_drop": "#101820",
+        "panel_drop_opacity": 0.12,
+        "surface_raised": "#F8F9FA",
+        "surface_subtle": "#FFFFFF",
+        "button_edge_light": "#C8D1D9",
+        "button_edge_dark": "#AEB8C1",
         "surface_prominent_neutral": "#FFFFFF",
-        "surface_control": "#FFFFFF",
+        "surface_control": "#F6F8FA",
         "surface_hover": "#EDF1F3",
         "surface_pressed": "#E4E9ED",
         "surface_video": "#000000",
@@ -78,23 +87,32 @@ THEMES = {
         "hdr_label": "#A66A00",
     },
     "dark": {
-        "surface_canvas": "#181C21",
+        "surface_ground": "#0B0E13",
+        "surface_canvas": "#0B0E13",
         "game_segment_base": "#70ADB8",
         "session_scope_outline": "#00DFFF",
-        "surface_workspace": "#1F242B",
-        "surface_sidebar": "#1B2026",
-        "bg_library_toolbar": "#171B20",
-        "bg_library_search": "#1D2329",
-        "surface_panel": "#1F242B",
-        "surface_subtle": "#252B33",
-        "surface_prominent_neutral": "#2C333B",
-        "surface_control": "#20262D",
-        "surface_hover": "#2A313A",
-        "surface_pressed": "#303842",
+        "surface_workspace": "#11151B",
+        "surface_sidebar": "#11151B",
+        "bg_library_toolbar": "#11151B",
+        "bg_library_search": "#0E1217",
+        "surface_panel": "#11151B",
+        "surface_panel_header": "#141920",
+        "border_panel": "#2A323D",
+        "panel_highlight": "#1C222B",
+        "panel_drop": "#000000",
+        "panel_drop_opacity": 0.35,
+        "surface_raised": "#171C23",
+        "surface_subtle": "#1E242D",
+        "button_edge_light": "#46515F",
+        "button_edge_dark": "#2A323D",
+        "surface_prominent_neutral": "#232A34",
+        "surface_control": "#0E1217",
+        "surface_hover": "#1A2029",
+        "surface_pressed": "#222933",
         "surface_video": "#000000",
-        "text_primary": "#F1F4F6",
-        "text_secondary": "#BEC6CD",
-        "text_muted": "#8E99A4",
+        "text_primary": "#EEF2F6",
+        "text_secondary": "#C4CDD6",
+        "text_muted": "#8A96A3",
         "text_disabled": "#626C76",
         "text_inverse": "#111317",
         "heading_icon_foreground": "#FFFFFF",
@@ -102,8 +120,8 @@ THEMES = {
         "player_chrome_secondary": "#E0E5E9",
         "player_chrome_muted": "#CDD5DC",
         "player_chrome_tag": "#E8C45A",
-        "border_default": "#39424C",
-        "border_subtle": "#2D343D",
+        "border_default": "#3A4552",
+        "border_subtle": "#2A323D",
         "border_strong": "#515C67",
         "accent_default": "#43B6C3",
         "accent_hover": "#58C2CD",
@@ -243,7 +261,7 @@ def stylesheet():
     return (
         """
         QWidget { background: %(surface_workspace)s; color: %(text_primary)s; }
-        QMainWindow { background: %(surface_canvas)s; }
+        QMainWindow, QStatusBar { background: %(surface_ground)s; }
         QWidget#videoSurface { background: %(surface_video)s; }
         QWidget#videoContainer { background: %(surface_canvas)s; }
         QWidget#fullscreenChromeContent { background: transparent; }
@@ -268,7 +286,8 @@ def stylesheet():
         QWidget[role="panel"] { background: %(surface_panel)s; }
         QWidget[role="sidebar"] { background: %(surface_sidebar)s; }
         QWidget#libraryToolbar, QWidget#projectWorkspaceToolbar { background: %(bg_library_toolbar)s; }
-        QLineEdit[librarySearch="true"] { background: %(bg_library_search)s; border-color: %(border_subtle)s; }
+        QWidget#libraryToolbar { border-bottom: 1px solid %(border_panel)s; }
+        QLineEdit[librarySearch="true"] { background: %(bg_library_search)s; border-color: %(border_default)s; }
         QLineEdit[librarySearch="true"]:hover { border-color: %(border_strong)s; }
         QLineEdit[librarySearch="true"]:focus { border: 2px solid %(focus)s; padding: 3px 7px; }
         QWidget#clipLibraryPane { border-radius: %(radius_structural)spx; }
@@ -351,7 +370,11 @@ def stylesheet():
         QLineEdit#command[validationState="incomplete"] { border-bottom: 2px solid %(status_warning)s; }
         QLineEdit#command[validationState="invalid"] { border-bottom: 2px solid %(status_danger)s; }
         QLineEdit#command[validationState="saved"] { border-bottom: 2px solid %(status_success)s; }
-        QPushButton, QToolButton, QToolButton#configYamlButton { background: %(surface_subtle)s; border: 1px solid %(border_subtle)s; border-radius: 4px; padding: 5px 9px; min-height: 20px; }
+        QPushButton, QToolButton, QToolButton#configYamlButton {
+            background: %(surface_subtle)s; border: 1px solid %(border_subtle)s;
+            border-top-color: %(button_edge_light)s; border-bottom-color: %(button_edge_dark)s;
+            border-radius: 4px; padding: 5px 9px; min-height: 20px;
+        }
         QPushButton[role="primary"], QPushButton[role="prominentNeutral"], QPushButton[role="completed"] { min-height: 24px; }
         QPushButton:hover, QToolButton:hover, QToolButton#configYamlButton:hover { background: %(surface_hover)s; }
         QPushButton:pressed, QToolButton:pressed, QToolButton#configYamlButton:pressed { background: %(surface_pressed)s; }
@@ -395,7 +418,7 @@ def stylesheet():
         QToolButton#captureFolderMenuButton:hover { background: %(surface_hover)s; border-color: %(border_subtle)s; }
         QToolButton#captureFolderMenuButton:focus { border-color: %(focus)s; }
         QToolButton#captureFolderMenuButton:pressed { background: %(surface_pressed)s; }
-        QWidget#navigationStrip { background: %(surface_sidebar)s; border-bottom: 1px solid %(border_subtle)s; }
+        QWidget#navigationStrip { background: %(surface_ground)s; }
         QPushButton[navUtility="true"] { min-height: 24px; max-height: 24px; padding: 1px 6px; }
         QToolButton[navUtility="true"] { min-height: 22px; max-height: 22px; padding: 3px 2px 1px 2px; }
         QPushButton[navUtilityStyle="framed"], QToolButton[navUtilityStyle="framed"] { background: %(surface_subtle)s; border: 1px solid %(border_subtle)s; }
@@ -467,8 +490,12 @@ def stylesheet():
         QTabBar::tab { background: transparent; color: %(text_secondary)s; padding: 6px 12px; border-bottom: 2px solid transparent; }
         QTabBar::tab:hover { background: %(surface_hover)s; color: %(text_primary)s; }
         QTabBar::tab:selected { color: %(text_primary)s; font-weight: 600; border-bottom-color: %(accent_default)s; }
-        QSplitter#workspaceSplitter::handle { background: transparent; }
-        QSplitter#workspaceSplitter::handle:hover { background: %(border_subtle)s; }
+        QSplitter#workspaceSplitter::handle { background: %(surface_ground)s; }
+        QSplitter#workspaceSplitter::handle:hover {
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                stop:0.499 %(surface_ground)s, stop:0.5 %(border_subtle)s,
+                stop:0.666 %(border_subtle)s, stop:0.667 %(surface_ground)s);
+        }
         QSlider#timeline, QSlider#volume { background: transparent; border: none; }
         QSlider::groove:horizontal { height: 4px; background: %(component_volume_track)s; border-radius: 2px; }
         QSlider::sub-page:horizontal { background: %(component_volume_progress)s; border-radius: 2px; }

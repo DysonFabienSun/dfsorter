@@ -1,6 +1,6 @@
 # P15 — Docked panels on the night ground, with a matching light palette
 
-Status: ready
+Status: in progress
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -74,7 +74,7 @@ All other tokens keep their values. Header strip type: 11 px, weight 600, upperc
 - Text contrast stays at least 4.5:1 for primary/secondary text on `surface_panel` and `surface_control` in both schemes.
 
 ## Steps
-- [ ] S1 Tokens and QSS. Add and change the tokens in the table; switch the shell surfaces to `surface_ground` (QMainWindow, `navigationStrip` without its bottom border, status bar, splitter handle 6 px); inputs use `surface_control` with `border_default`; neutral buttons use `surface_subtle` with `border-top-color: button_edge_light` and `border-bottom-color: button_edge_dark`; library toolbar gets a bottom `border_panel` line. Update the `tests/test_ui.py` surface expectations to the new tokens. — check: `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface) and not light"` passes; app starts in Dark and Light.
+- [x] S1 Tokens and QSS. Add and change the tokens in the table; switch the shell surfaces to `surface_ground` (QMainWindow, `navigationStrip` without its bottom border, status bar, splitter handle 6 px); inputs use `surface_control` with `border_default`; neutral buttons use `surface_subtle` with `border-top-color: button_edge_light` and `border-bottom-color: button_edge_dark`; library toolbar gets a bottom `border_panel` line. Update the `tests/test_ui.py` surface expectations to the new tokens. — check: `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface) and not light"` passes; app starts in Dark and Light.
 - [ ] S2 Panels and ground. Add a shared `PanelFrame` widget in `src/dfsorter/widgets.py`: optional header strip (label, right-side text slot, action slot), body layout, 1 px `border_panel` outline with 2 px corners and the `panel_highlight` top line, and a `active` property that paints the corner ticks. Add a ground widget for the body that paints the panel drop behind its child panels. Wrap `window.left` and `center_column` in panels with 6 px gutters; Browse's centre column becomes transparent and `BrowsePage` uses two panels (Preview around `Player`, Clip around `details`). Track `QApplication.focusChanged` to set exactly one active panel (or none). Hide all panel chrome in Browse fullscreen. Measure a 30 s Browse playback before and after (frame drops reported by mpv stats or `Player` timing log) and record both; remove the drop painting if it regresses. — check: `uv run pytest tests/test_ui.py -k "fullscreen and not light"` and `uv run pytest tests/test_lite_browse.py` pass; manual: ticks follow Tab/clicks between library, Preview and Clip.
 - [ ] S3 Header strips. Strip labels and right-side text per Q2; remove the 22 px headings from Home, Session and Games bodies and move their text into the strips (Session strip text follows `session_setup_heading` updates); Library strip count updates with list refreshes; the Games library pane uses the restyled `configSidebarHeader` as its strip. — check: `uv run pytest tests/test_ui.py -k "heading and not light"` and `uv run pytest tests/test_config_editor.py -k "sidebar or header"` pass, with heading tests updated to read the strip.
 - [ ] S4 Caption colour. New module `src/dfsorter/window_chrome.py`: on Windows, call `DwmSetWindowAttribute` with `DWMWA_CAPTION_COLOR` (35) = `surface_ground`, `DWMWA_TEXT_COLOR` (36) = `text_primary`, `DWMWA_BORDER_COLOR` (34) = `surface_ground`, as COLORREF (0x00BBGGRR). Apply after the window is first shown and after every `apply_theme`. Any failure (non-Windows, Windows 10 without support, non-zero HRESULT) is logged at debug level and ignored. — check: `uv run pytest tests -k window_chrome` (new unit test with a stubbed `dwmapi` asserting attribute IDs and COLORREF packing for both schemes) passes; manual on Windows 11: caption and tabs show no seam in Dark and Light.
@@ -98,5 +98,11 @@ All other tokens keep their values. Header strip type: 11 px, weight 600, upperc
 - Updating the art-library palette entry `art/app-themes/dfsorter.md` (the planner does this after review).
 
 ## Execution notes
+
+Baseline: `3765cb3`, 2026-12-12, clean `main`. Only plan documents changed since `f1025e6`. `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface or heading or fullscreen or capture_folder) and not light"` → 16 passed, 6 desktop skips, 371 deselected.
+
+Coordinator clarification: Fullscreen uses the new shared letterbox and button colors. Compare the capture against the baseline for overlay and player geometry and controls, and verify that no gutters, strips, borders, ticks or drop appear.
+
+- S1: `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface) and not light"` → 9 passed, 2 desktop skips, 382 deselected. Native startup at 1400 × 918 verified in both schemes. The selection color is applied in S5, where the plan also lists it.
 
 ## Review

@@ -369,7 +369,7 @@ class Window(QMainWindow):
         outer.addWidget(self.navigation_strip)
         self.splitter = QSplitter()
         self.splitter.setObjectName("workspaceSplitter")
-        self.splitter.setHandleWidth(5)
+        self.splitter.setHandleWidth(6)
         workspace, workspace_layout = page()
         workspace_layout.setContentsMargins(
             13, SIZES["panel_padding"], SIZES["panel_padding"], SIZES["panel_padding"]

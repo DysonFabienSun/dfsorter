@@ -1563,7 +1563,9 @@ def test_library_toolbar_surface_and_alignment(window, application):
             toolbar_image = toolbar.grab().toImage()
             toolbar_color = QColor(THEMES[scheme]["bg_library_toolbar"])
             assert toolbar_image.pixelColor(2, 2) == toolbar_color
-            assert toolbar_image.pixelColor(toolbar.width() - 2, toolbar.height() - 1) == toolbar_color
+            assert toolbar_image.pixelColor(toolbar.width() - 2, toolbar.height() - 1) == QColor(
+                THEMES[scheme]["border_panel"]
+            )
             toolbar_bottom = toolbar.mapTo(window, QPoint(0, toolbar.height())).y()
             assert window.library.viewport().mapTo(window, QPoint()).y() == toolbar_bottom
         window.panel("Config")
@@ -3727,16 +3729,9 @@ def test_theme_switching_and_persistence(window, application):
     settings = SettingsDialog(window)
     assert settings.theme.currentData() == "light"
     assert COLORS["surface_canvas"] == THEMES["light"]["surface_canvas"]
-    assert (
-        len(
-            {
-                COLORS["surface_canvas"],
-                COLORS["surface_workspace"],
-                COLORS["surface_sidebar"],
-            }
-        )
-        == 3
-    )
+    assert COLORS["surface_canvas"] == COLORS["surface_ground"]
+    assert COLORS["surface_workspace"] == COLORS["surface_sidebar"] == COLORS["surface_panel"]
+    assert COLORS["surface_panel"] != COLORS["surface_ground"]
     assert window.left.property("role") == "sidebar"
     assert window.splitter.count() == 2
     assert window.shortcut_hint.property("role") == "helper"
