@@ -1,8 +1,12 @@
+import ctypes
 import os
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
+from dfsorter import deletion
 from dfsorter.catalogue import Catalogue
 from dfsorter.deletion import delete_original, delete_reviewed, preview
 
@@ -10,6 +14,56 @@ from dfsorter.deletion import delete_original, delete_reviewed, preview
 def discard(catalogue, clips):
     for clip in clips:
         catalogue.patch(clip["clip_id"], {"triage": "discard"})
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows Shell recycling")
+@pytest.mark.parametrize(
+    "hresult, status",
+    [
+        (0x00270008, "Deleted"),
+        (0x8027003A, "Skipped / failed: No Recycle Bin on this drive"),
+    ],
+    ids=["success-with-status", "bin-not-found"],
+)
+def test_recycle_item_hresult(catalogue, clips, monkeypatch, hresult, status):
+    clip = clips[0]
+    path = Path(clip["source_path"])
+    original = path.read_bytes()
+    discard(catalogue, [clip])
+
+    def return_shell_item(*args):
+        ctypes.cast(args[-1], ctypes.POINTER(ctypes.c_void_p))[0] = 1
+        return 0
+
+    def recycle_item(*args):
+        if hresult == 0x00270008:
+            path.unlink()
+            return_shell_item(*args)
+        return hresult
+
+    recycle = Mock(side_effect=recycle_item)
+    methods = {2: Mock(), 3: return_shell_item, 4: return_shell_item, 8: recycle}
+    libraries = {
+        "ole32": SimpleNamespace(CoInitializeEx=Mock(return_value=1), CoUninitialize=Mock()),
+        "shell32": SimpleNamespace(
+            SHCreateItemFromParsingName=Mock(side_effect=return_shell_item),
+            SHGetKnownFolderItem=Mock(side_effect=return_shell_item),
+        ),
+    }
+    monkeypatch.setattr(deletion.ctypes, "WinDLL", libraries.__getitem__)
+    monkeypatch.setattr(deletion, "_com_method", lambda interface, slot, *types: methods[slot])
+
+    assert delete_reviewed(catalogue, preview(catalogue), remove=deletion.recycle_original) == [
+        (str(path), status)
+    ]
+    recycle.assert_called_once()
+    libraries["ole32"].CoUninitialize.assert_called_once()
+    if status == "Deleted":
+        assert not path.exists()
+        assert catalogue.hidden_deleted_ids() == {clip["clip_id"]}
+    else:
+        assert path.read_bytes() == original
+        assert not catalogue.hidden_deleted_ids()
 
 
 def test_preview_whole_library_and_retains_references(catalogue, clips):

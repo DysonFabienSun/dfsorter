@@ -178,7 +178,7 @@ def _release(interface):
 
 
 def _check_recycle_result(result, action):
-    if result == 0:
+    if ctypes.c_int32(result).value >= 0:
         return
     status = result & 0xFFFFFFFF
     if status in {0x80270036, 0x8027003A}:  # COPYENGINE_E_RECYCLE_FORCE_NUKE / BIN_NOT_FOUND
@@ -207,9 +207,9 @@ def _shell_recycle(path):
     known_folder.restype = hresult
 
     with ExitStack() as cleanup:
-        result = initialize(None, 2)  # COINIT_APARTMENTTHREADED
-        if result not in {0, 1}:  # S_OK and S_FALSE both require CoUninitialize.
-            _check_recycle_result(result, "Windows Shell initialization")
+        _check_recycle_result(
+            initialize(None, 2), "Windows Shell initialization"  # COINIT_APARTMENTTHREADED
+        )
         cleanup.callback(ole.CoUninitialize)
 
         source = pointer()
