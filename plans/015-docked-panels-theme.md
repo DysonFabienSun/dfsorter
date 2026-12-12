@@ -1,6 +1,6 @@
 # P15 — Docked panels on the night ground, with a matching light palette
 
-Status: in progress
+Status: review
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -91,7 +91,7 @@ All other tokens keep their values. Header strip type: 11 px, weight 600, upperc
 - [x] S7 Captures. Write a scratch capture script under `.scratch/2026-12-12-015-panels/` (model it on `tests/visual_design.py`) and capture the screens listed in Acceptance. — check: images present and reviewed against the board.
 - [x] S8 Editing library strip (R1-B). Per the amendment. Update the Editing header tests that read `session_heading`, `session_position` or `next_undefined_button` geometry to read the strip. — check: `uv run pytest tests/test_ui.py -k "(session_header or next_undefined or atomic or heading) and not light"` passes; the Editing capture shows one heading on the library panel.
 - [x] S9 Breathing room (Q10a, Q11a). Spacing and control-size values per the amendment, in `theme.py` `SIZES`/QSS and the listed layouts only; update the tests that pin the old 6 px gutter, 26 px strip, 4 px page insets or control heights to the new values (update, never delete). — check: the full Acceptance pytest selection below passes.
-- [ ] S10 Recapture. Retake every Acceptance capture plus Session Dark with the existing script (update its 6 px / 26 px geometry checks to 8 px / 28 px), and add a 1100 × 720 Lite Browse Dark capture to show nothing important clips at the small size. — check: images present; record measured gutter, strip height, panel padding and a standard button/input height in Execution notes.
+- [x] S10 Recapture. Retake every Acceptance capture plus Session Dark with the existing script (update its 6 px / 26 px geometry checks to 8 px / 28 px), and add a 1100 × 720 Lite Browse Dark capture to show nothing important clips at the small size. — check: images present; record measured gutter, strip height, panel padding and a standard button/input height in Execution notes.
 
 ## Acceptance checks
 - [x] `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface or heading or fullscreen or capture_folder) and not light"` → all pass.
@@ -100,7 +100,7 @@ All other tokens keep their values. Header strip type: 11 px, weight 600, upperc
 - [x] Captures at 1400 × 918 under `.scratch/2026-12-12-015-panels/`: Lite Browse Dark, Lite Browse Light, Lite Home Dark, Full Editing Dark, Full Export Dark, Games Dark, Browse fullscreen Dark. Each non-fullscreen capture shows the ground in 6 px gutters, outlined panels with header strips, and ticks on exactly one panel; Browse Dark matches board `#Q1d` apart from the below-player content (P16); Home Dark matches board `#Q1d-home`; fullscreen matches the pre-change fullscreen capture.
 - [x] Theme toggle Dark ↔ Light with the window open: panels, caption and status bar all follow, with no leftover colours (manual, Windows 11).
 - [x] Execution notes record the S2 playback measurement before/after and whether the drop was kept.
-- [ ] After S8–S10: the first pytest selection above with `or session_header or next_undefined or atomic` added passes; captures show 8 px gutters, 28 px strips, 12 px panel padding, ~26 px standard controls, and a single heading on Editing's library panel.
+- [x] After S8–S10: the first pytest selection above with `or session_header or next_undefined or atomic` added passes; captures show 8 px gutters, 28 px strips, 12 px panel padding, ~26 px standard controls, and a single heading on Editing's library panel.
 
 ## Out of scope
 - Lite Browse below-player changes (Clip panel content, folded Share bar, one title, verdict switch): P16.
@@ -156,7 +156,10 @@ Summary: Docked panels, focus ticks, native caption colors, scan chips, folder c
 
 Coordinator clarification (Q11a): Keep the 20 px neutral-button content minimum and apply the specified 2 px reduction. At 100% scaling the standard neutral button measures 32 → 30 px and the standard input 28 → 26 px. The estimated 26 px button target assumed a 28 px baseline and was corrected by measurement.
 
-- S9: `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface or heading or fullscreen or capture_folder or session_header or next_undefined or atomic) and not light" --tb=short` → 38 passed, 6 native-window skips, 353 deselected. A native probe measured an 8 px splitter, 28 px strips, 12 px body margins, 26 px toolbar icons and 28 px protected player/navigation actions. The library search measures 27 px with the installed font, and its CSS minimum is 26 px. Fullscreen geometry matched the S2 baseline at 2560 × 1440. The Clip panel's existing controls and row spacing are preserved for P16, with the requested 12 px body padding applied.
+- S9 (`4f597f2`): `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface or heading or fullscreen or capture_folder or session_header or next_undefined or atomic) and not light" --tb=short` → 38 passed, 6 native-window skips, 353 deselected. A native probe measured an 8 px splitter, 28 px strips, 12 px body margins, 26 px toolbar icons and 28 px protected player/navigation actions. The library search measures 27 px with the installed font, and its CSS minimum is 26 px. Fullscreen geometry matched the S2 baseline at 2560 × 1440. The Clip panel's existing controls and row spacing are preserved for P16, with the requested 12 px body padding applied.
+- S10: `uv run python .scratch/2026-12-12-015-panels/capture_panels.py` recaptured and verified all eight 1400 × 918 views, including Session Dark, and `lite-browse-small-dark.png` at 1287 × 720. The capture checks verified 8 px gutters, 28 px strips with 10 px side insets, their fill and divider colors, and one focused panel per windowed image. Preview and Clip body margins measured 12 px on each side. Standard neutral buttons and inputs measured 30 px and 26 px. Editing shows one Session clips strip, and the small capture keeps the search, title, Share and playback controls fully visible.
+
+Coordinator-approved S10 deviation: Capture at the actual minimum. `measure_browse_minimum.py` used the same Lite catalogue, clip fixture, Windows display and mpv runtime for both revisions. A request for 1100 × 720 produced 1283 × 720 at `3765cb3` and 1287 × 720 at `4f597f2`, an increase of 4 px in minimum width. The library/center widths at the minimum changed from 433/820 px to 439/824 px. Both revisions keep the output folder at 480 px and the Share selector at 140 px. The 1100 px capture waits for P16, which removes the fixed folder width in Lite. The two measurement records are `browse-minimum-baseline-3765cb3.json` and `browse-minimum-amended.json` under the capture directory.
 
 ## Review
 
