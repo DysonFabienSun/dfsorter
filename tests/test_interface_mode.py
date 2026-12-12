@@ -2,7 +2,9 @@ import shutil
 
 import pytest
 import yaml
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
 
 from dfsorter.app_paths import ROOT
 from dfsorter.catalogue import Catalogue
@@ -139,3 +141,35 @@ def test_navigation_and_settings(open_window, application, app_root, mode):
         assert control.isVisible() is not lite
     assert dialog.pane_start_controls["Browse"][0].isVisible()
     dialog.reject()
+
+
+@pytest.mark.parametrize("mode", ["lite", "full"])
+def test_home_opens_selected_clip_in_browse(open_window, application, app_root, mode):
+    (app_root / "data/settings.yaml").write_text(
+        f"theme: dark\ninterface_mode: {mode}\n", encoding="utf-8",
+    )
+    catalogue = Catalogue(app_root / "data/dfsorter.db")
+    captures = app_root / "captures"
+    captures.mkdir()
+    folder_id = catalogue.add_folder(captures)
+    sources = [captures / name for name in ("first.mp4", "second.mp4")]
+    for source in sources:
+        source.touch()
+    catalogue.ingest(folder_id, [{"path": str(source), "game": None} for source in sources])
+    window = open_window()
+    assert window.folders.count() == 1
+    assert window.library.count() == 2
+    for name in ("sessionOverview", "sessionSetup"):
+        session_control = window.findChild(QWidget, name)
+        if mode == "lite":
+            assert session_control is None
+        else:
+            assert not session_control.isVisible()
+    item = window.library.item(0)
+    clip_id = item.data(Qt.ItemDataRole.UserRole)
+    QTest.mouseDClick(window.library.viewport(), Qt.MouseButton.LeftButton,
+                      pos=window.library.visualItemRect(item).center())
+    application.processEvents()
+    assert window.current_panel == "Browse"
+    assert window.browse_id == clip_id
+    assert window.selected_id(window.library) == clip_id

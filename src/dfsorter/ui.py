@@ -499,6 +499,8 @@ class Window(QMainWindow):
 
     def build_pages(self):
         for name in FULL_PAGES:
+            if self.lite and name == "Session":
+                continue
             widget, layout = page()
             self.pages[name] = (widget, layout)
             if name in self.interface_pages:
@@ -510,7 +512,8 @@ class Window(QMainWindow):
         self.browse = BrowsePage(self)
         self.pages["Browse"][1].addWidget(self.browse)
         self.folder_controller.build_home()
-        self.session_page.build()
+        if not self.lite:
+            self.session_page.build()
         self.editing_page.build()
         self.workspace = ProjectWorkspace(self, self.pages["Export"][1])
         self.export_project = self.workspace.selector
@@ -1069,6 +1072,8 @@ class Window(QMainWindow):
         return self.session_page.set_overview_period(period)
 
     def refresh_library_overview(self, clips=None):
+        if self.lite:
+            return
         return self.session_page.refresh_library_overview(clips)
 
     def add_overview_row(self, name, counts, size, *, emphasized=False, reference_total=None):
