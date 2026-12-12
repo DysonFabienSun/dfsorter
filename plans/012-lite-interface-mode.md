@@ -100,7 +100,7 @@ New for this plan, answered by the owner on 2026-12-12 (`ok` = the `*` options):
   - settings round-trip and invalid-value handling;
   - the env override;
   - the first-run chooser on an empty catalogue, but not on a populated one.
-- [ ] S2 Navigation gating in Lite (Q15): hidden nav buttons and pages, `navigate_panel` refusals, the command bar hidden, the Settings menu items hidden, the Settings dialog preferences hidden, and the window title (Q9) via `app_identity` plus the mode. — check: tests for the visible nav set `{Home, Browse, Games}`, that `navigate_panel("Editing")` is a no-op, the hidden menu actions, the title, and that Full has the full nav set.
+- [x] S2 Navigation gating in Lite (Q15): hidden nav buttons and pages, `navigate_panel` refusals, the command bar hidden, the Settings menu items hidden, the Settings dialog preferences hidden, and the window title (Q9) via `app_identity` plus the mode. — check: tests for the visible nav set `{Home, Browse, Games}`, that `navigate_panel("Editing")` is a no-op, the hidden menu actions, the title, and that Full has the full nav set.
 - [ ] S3 Lite Home (Q11): the Session overview and Start/Resume are hidden, and opening a clip from Home's list goes to Browse with that clip selected. — check: a Dark UI test opens a Home clip in Lite and lands on Browse with it selected; the same action in Full is unchanged.
 - [ ] S4 Lite Games page (Q14): learned games editable per Q14 (a), YAML games read-only with the note, no fields tabs, no Save/Revert, no YAML menu, no "+". — check: a Dark UI test that selects a learned game (the code saves, the name is read-only) and a YAML game (read-only, note shown, no Save). Capture `.scratch/2026-12-12-012-lite-mode/games-{learned,yaml}-lite-dark.png`.
 - [ ] S5 Spec: add a new §9.6 "Lite interface mode" describing Q2/Q9/Q11–Q16, with one-line cross-references from §9.3, §10 and §17. Add a UI layout guide entry for the Interface row and the read-only YAML game state. — check: diff review. Run `uv run pytest -q tests/test_interface_mode.py` → pass.
@@ -119,5 +119,6 @@ New for this plan, answered by the owner on 2026-12-12 (`ok` = the `*` options):
 
 ## Execution notes
 Baseline: `71d9d8a`, 2026-12-12. The only changes since Base were the F13 plans and index. The worktree was clean. The specified `test_ui.py` selection passed (2 passed, 391 deselected) and the `test_config_editor.py` selection passed (1 passed, 83 deselected). No interface-mode tests or Lite views existed.
+- S1: `40da2ff`. `uv run pytest -q tests/test_interface_mode.py` → 5 passed.
 
 ## Review

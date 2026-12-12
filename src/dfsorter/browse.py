@@ -88,6 +88,7 @@ class BrowsePage(QWidget):
         self.edit_button.setAccessibleName("Edit clip")
         self.edit_button.setEnabled(False)
         self.player.controls.addWidget(self.edit_button)
+        self.edit_button.setVisible(not window.lite)
         self.fullscreen_share_button = tool("share-2", "Share clip…", self.show_share_form)
         self.fullscreen_share_button.hide()
         self.player.controls.addWidget(self.fullscreen_share_button)

@@ -62,7 +62,8 @@ class SettingsDialog(QDialog):
         interface_row.addWidget(self.interface_mode)
         interface_row.addStretch()
         preferences.addLayout(interface_row)
-        playback_group, playback = self.preference_group("Browse · Editing · Export")
+        playback_title = "Browse" if window.lite else "Browse · Editing · Export"
+        playback_group, playback = self.preference_group(playback_title)
         self.start_near_end = QCheckBox("Start this many seconds from the end:")
         self.start_near_end.setToolTip(
             "Applies to videos without a valid I/O range. Saved ranges start at the In point."
@@ -86,6 +87,7 @@ class SettingsDialog(QDialog):
         start_options.addLayout(offset_row)
         self.separate_start = QCheckBox("Use separate start positions for Browse, Editing, and Export")
         self.separate_start.setChecked(window.settings.get("start_near_end_separate", False))
+        self.separate_start.setVisible(not window.lite)
         separate_row = QHBoxLayout()
         separate_row.setContentsMargins(12, 0, 0, 0)
         separate_row.addWidget(self.separate_start)
@@ -117,6 +119,9 @@ class SettingsDialog(QDialog):
             row.addStretch()
             separate_layout.addLayout(row)
             self.pane_start_controls[pane] = (check, offset)
+            if window.lite and pane != "Browse":
+                check.hide()
+                offset.hide()
             check.toggled.connect(self.save_playback_preferences)
             offset.valueChanged.connect(self.save_playback_preferences)
         playback.addWidget(self.separate_start_group)
@@ -157,7 +162,8 @@ class SettingsDialog(QDialog):
         size_row.addStretch()
         editing.addLayout(size_row)
         preferences.addWidget(editing_group)
-        titles_group, titles = self.preference_group("Browse · Editing · Export")
+        editing_group.setVisible(not window.lite)
+        titles_group, titles = self.preference_group(playback_title)
         self.lowercase_titles = QCheckBox("Lowercase working titles and generated filenames")
         self.lowercase_titles.setChecked(window.settings.get("lowercase_generated_titles", True))
         self.lowercase_titles.setToolTip(

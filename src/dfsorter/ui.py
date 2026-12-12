@@ -73,7 +73,7 @@ from .editing import FieldReminder as FieldReminder
 from .folder_controller import FolderController
 from .folder_controller import folder_storage as folder_storage
 from .history import EditHistory
-from .interface_mode import is_lite, source_override, valid_mode
+from .interface_mode import LITE_PAGES, is_lite, source_override, valid_mode
 from .nvidia import detect_root as detect_nvidia_root
 from .output import share_clip as share_clip
 from .overview import (
@@ -108,12 +108,15 @@ from .widgets import (
     set_icon,
     tool,
 )
+
 from .widgets import (
     button as button,
 )
 from .widgets import (
     page as page,
 )
+
+FULL_PAGES = ("Home", "Browse", "Session", "Editing", "Export", "Config")
 
 
 class Worker(QThread):
@@ -245,6 +248,7 @@ class Window(QMainWindow):
             self.settings["interface_mode"] = self.choose_interface()
             self.save_settings()
         self.lite = is_lite(self.settings)
+        self.interface_pages = LITE_PAGES if self.lite else FULL_PAGES
         self.deleted_clip_counts = Counter()
         self.current_id = None
         self.current_panel = "Home"
@@ -299,7 +303,7 @@ class Window(QMainWindow):
         self.refreshing = False
         self.positioned_clip_pages = set()
         self.prepared_clips = {}
-        _, icon_path, title = app_identity()
+        _, icon_path, title = app_identity(lite=self.lite)
         self.setWindowTitle(title)
         self.setWindowIcon(QIcon(str(icon_path)))
         self.resize(1400, 918)
@@ -315,7 +319,7 @@ class Window(QMainWindow):
         navigation.setContentsMargins(SIZES["panel_padding"], 0, 4, 0)
         navigation.setSpacing(0)
         self.nav = {}
-        for name in ["Home", "Browse", "Session", "Editing", "Export", "Config"]:
+        for name in self.interface_pages:
             self.nav[name] = button("Games" if name == "Config" else name,
                                     lambda checked=False, name=name: self.navigate_panel(name))
             self.nav[name].setObjectName("navigation")
@@ -391,6 +395,10 @@ class Window(QMainWindow):
             "Browse": self.browse, "Editing": self.editing_page,
             "Export": self.workspace, "Config": self.config_editor,
         }
+        self.page_lifecycle = {
+            name: controller for name, controller in self.page_lifecycle.items()
+            if name in self.interface_pages
+        }
         self.share_controller.build_spinner()
         self.activities.changed.connect(self.update_share_controls)
         self.splitter.setStretchFactor(0, 0)
@@ -465,7 +473,8 @@ class Window(QMainWindow):
         self.panel("Home")
         self.reset_layout()
         self.schedule_preload()
-        self.restore_export_jobs()
+        if not self.lite:
+            self.restore_export_jobs()
         if self.registry.errors:
             self.statusBar().showMessage("Configuration errors — see Games")
         QTimer.singleShot(0, self.rescan)
@@ -489,10 +498,15 @@ class Window(QMainWindow):
             self.restart_requested = False
 
     def build_pages(self):
-        for name in ["Home", "Browse", "Session", "Editing", "Export", "Config"]:
+        for name in FULL_PAGES:
             widget, layout = page()
             self.pages[name] = (widget, layout)
-            self.center.addWidget(widget)
+            if name in self.interface_pages:
+                self.center.addWidget(widget)
+            else:
+                # Shared controllers still reference these widgets, which stay off the stack.
+                widget.setParent(self.center)
+                widget.hide()
         self.browse = BrowsePage(self)
         self.pages["Browse"][1].addWidget(self.browse)
         self.folder_controller.build_home()
@@ -525,9 +539,11 @@ class Window(QMainWindow):
             ("Settings…", self.open_settings, None),
             ("Check for updates…", self.check_for_updates, None),
             ("Capture folders…", lambda: self.panel("Home"), None),
-            None,
-            ("Reset clip metadata…", self.reset_metadata, None),
-            ("Edit tag…", self.edit_tag, None),
+            *([] if self.lite else [
+                None,
+                ("Reset clip metadata…", self.reset_metadata, None),
+                ("Edit tag…", self.edit_tag, None),
+            ]),
             None,
             ("Delete rejected originals…", self.delete_rejected, None),
             ("Manage unavailable clips…", self.manage_unavailable_clips, None),
@@ -779,6 +795,8 @@ class Window(QMainWindow):
         return self.clip_library.open_context_file_location()
 
     def start_atomic_edit(self, clip_id, origin=None):
+        if self.lite:
+            return False
         return self.editing_page.start_atomic_edit(clip_id, origin)
 
     def atomic_changed(self):
@@ -829,6 +847,8 @@ class Window(QMainWindow):
             self.statusBar().showMessage("Loading…")
 
     def navigate_panel(self, name):
+        if name not in self.interface_pages:
+            return
         if name == self.current_panel:
             self.cancel_pending_navigation()
             self.panel(name, export_entry=name == "Export")
@@ -888,6 +908,8 @@ class Window(QMainWindow):
             return method(*args, **kwargs)
 
     def panel(self, name, *, export_entry=False):
+        if name not in self.interface_pages:
+            return
         self.cancel_pending_navigation()
         stamp = self.catalogue_stamp()
         previous = self.current_panel
@@ -1036,6 +1058,8 @@ class Window(QMainWindow):
         return self.folder_controller.request_folder_sizes(folders, force=force)
 
     def refresh_session_status(self, clips=None):
+        if self.lite:
+            return
         return self.editing_page.refresh_session_status(clips)
 
     def update_session_game_bar(self, clips=None):

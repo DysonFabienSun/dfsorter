@@ -131,7 +131,8 @@ class ClipLibrary:
             games.set_options(
                 [("Uncategorized", ""), *((name, name) for name in window.registry.games)]
             )
-        window.workspace.refresh_references()
+        if not window.lite:
+            window.workspace.refresh_references()
         clips = window.folder_controller.refresh_folders()
         window.refresh_library_overview(list(clips.values()))
         window.refresh_session_status(clips)
@@ -765,8 +766,9 @@ class ClipLibrary:
         window.library.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         window.library.customContextMenuRequested.connect(window.show_clip_context_menu)
         window.clip_context_menu = QMenu(window.library)
-        window.edit_clip_action = window.clip_context_menu.addAction("Edit clip…")
-        window.edit_clip_action.triggered.connect(window.edit_context_clip)
+        if not window.lite:
+            window.edit_clip_action = window.clip_context_menu.addAction("Edit clip…")
+            window.edit_clip_action.triggered.connect(window.edit_context_clip)
         window.open_file_location_action = window.clip_context_menu.addAction("Open file location")
         window.open_file_location_action.triggered.connect(window.open_context_file_location)
         window.context_clip_id = None

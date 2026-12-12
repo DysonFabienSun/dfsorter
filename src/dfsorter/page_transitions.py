@@ -324,13 +324,14 @@ class PageTransitions:
         for player in (window.player, window.browse.player, window.export_player):
             if player.loaded_clip is not None:
                 window.source_stats.pop(player.loaded_clip["source_path"], None)
-        for panel, player, clip in (
-            ("Browse", window.browse.player, window.expected_browse_clip()),
-            ("Editing", window.player, window.expected_editing_clip()),
-            ("Export", window.export_player, window.expected_export_clip()),
+        for panel, player, expected_clip in (
+            ("Browse", window.browse.player, window.expected_browse_clip),
+            ("Editing", window.player, window.expected_editing_clip),
+            ("Export", window.export_player, window.expected_export_clip),
         ):
-            if window.current_panel == panel:
+            if panel not in window.interface_pages or window.current_panel == panel:
                 continue
+            clip = expected_clip()
             key = window.clip_load_key(clip, panel)
             if panel in window.prepared_clips and window.prepared_clips[panel] == key:
                 continue

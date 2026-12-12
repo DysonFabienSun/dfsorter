@@ -76,12 +76,13 @@ def resource_path(path: str) -> Path:
     return RESOURCE_ROOT / path
 
 
-def app_identity() -> tuple[str, Path, str]:
+def app_identity(*, lite: bool = False) -> tuple[str, Path, str]:
     """Return the Windows app ID, icon path and window title."""
     mascot = resource_path("resources/mascot")
+    title = "DFSorter Lite" if lite else "DFSorter"
     if getattr(sys, "frozen", False):
-        return "DFSorter.Desktop", mascot / "dfsorter.ico", "DFSorter"
-    return "DFSorter.Dev", mascot / "dfsorter-dev.ico", "DFSorter dev source"
+        return "DFSorter.Desktop", mascot / "dfsorter.ico", title
+    return "DFSorter.Dev", mascot / "dfsorter-dev.ico", f"{title} dev source"
 
 
 def tool(name: str) -> str | None:

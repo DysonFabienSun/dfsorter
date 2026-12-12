@@ -101,3 +101,41 @@ def test_source_override_is_not_saved(open_window, app_root, monkeypatch):
     assert "interface_mode" not in yaml.safe_load(
         (app_root / "data/settings.yaml").read_text(encoding="utf-8")
     )
+
+
+@pytest.mark.parametrize("mode", ["lite", "full"])
+def test_navigation_and_settings(open_window, application, app_root, mode):
+    (app_root / "data/settings.yaml").write_text(
+        f"theme: dark\ninterface_mode: {mode}\nstart_near_end_separate: true\n",
+        encoding="utf-8",
+    )
+    window = open_window()
+    lite = mode == "lite"
+    tabs = ["Home", "Browse", "Games"] if lite else [
+        "Home", "Browse", "Session", "Editing", "Export", "Games",
+    ]
+    assert [button.text() for button in window.nav.values() if button.isVisible()] == tabs
+    assert window.center.count() == len(tabs)
+    assert window.windowTitle() == ("DFSorter Lite dev source" if lite else "DFSorter dev source")
+    if lite:
+        window.navigate_panel("Editing")
+        window.panel("Export")
+        assert window.current_panel == "Home"
+        assert not window.start_atomic_edit("irrelevant")
+    assert window.command_area.isHidden()
+    actions = {action.text() for action in window.settings_menu.actions()}
+    assert ("Reset clip metadata…" in actions) is not lite
+    assert ("Edit tag…" in actions) is not lite
+    assert {"Delete rejected originals…", "Manage unavailable clips…"} <= actions
+    assert ("Edit clip…" in {action.text() for action in window.clip_context_menu.actions()}) is not lite
+    window.panel("Browse")
+    assert window.browse.edit_button.isVisible() is not lite
+    window.open_settings()
+    application.processEvents()
+    dialog = window.settings_dialog
+    for control in (dialog.separate_start, dialog.paused_typing, dialog.ghost_autocomplete,
+                    dialog.editing_tips, dialog.pane_start_controls["Editing"][0],
+                    dialog.pane_start_controls["Export"][0]):
+        assert control.isVisible() is not lite
+    assert dialog.pane_start_controls["Browse"][0].isVisible()
+    dialog.reject()
