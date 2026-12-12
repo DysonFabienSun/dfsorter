@@ -1,6 +1,6 @@
 # P15 — Docked panels on the night ground, with a matching light palette
 
-Status: review
+Status: in progress
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -132,3 +132,19 @@ Follow-ups: P16 covers Browse below the player after P15 review. F24 covers inne
 Summary: Docked panels, focus ticks, native caption colors, scan chips, folder cards and both palettes are implemented and captured. The panel drop stays after the 30-second playback check reported zero render and decoder drops both before and after. P15 is ready for review.
 
 ## Review
+
+### R1 — 2026-12-12
+Verdict: fix needed
+Reviewed: f1025e6..1630d19 (code range 3765cb3..1630d19; clean tree)
+Checks run:
+- `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface or heading or fullscreen or capture_folder or scan_status_plural) and not light"` at 1630d19 → 20 passed, 6 desktop skips, 370 deselected (run by the reviewer: the recorded acceptance run was at 91f36b7, before the code change in 8f996a5)
+- `uv run python .scratch/2026-12-12-015-review/strip_probe.py` → Dark: a `PanelHeader` inside a `PanelFrame`, grabbed with its parent, shows `#11151b` (panel) for the strip and `#11151b` at its bottom line; the same header grabbed alone shows `#141920` (run by the reviewer)
+- Pixel samples of `lite-browse-dark.png` / `lite-browse-light.png`: strip rows y 42–74 are all `#11151B` / `#FFFFFF`, ground `#0B0E13` / `#DCE1E6`, search `#0E1217` / `#F6F8FA`, raised Share button `#1E242D` (run by the reviewer)
+- `uv run pytest tests/test_lite_browse.py` → 21 passed; `uv run pytest tests/test_config_editor.py -k "sidebar or header"` → 1 passed; `uv run pytest tests -k "window_chrome or scan_status_plural"` → 5 passed, accepted from Execution notes at 91f36b7 (8f996a5 changes only the scan bar row, covered by the reviewer's run above)
+- S2 playback 0/0 drops before and after, fullscreen geometry, Dark ↔ Light caption pixel checks: accepted from Execution notes (S2, S4)
+- Visual: all eight captures plus `fullscreen-before/after.png` and `caption-dark/light.png` inspected against board checks `Q1d-home.png` and `Q1d-Q2c-Q4c.png`. Gutters, outlines, drop, ticks on exactly one panel, sunken inputs, raised buttons, Home cards and chips, scan chips, softer selection, Session strip with the `formHeading` Library overview, and the Games strip with its two 22 px actions all match. Fullscreen keeps its geometry and adds no chrome; only the letterbox and overlay fills changed, per the coordinator clarification. The caption has no seam with the navigation strip.
+Findings:
+- **R1-A** [must] `src/dfsorter/widgets.py` `PanelHeader` — the `QWidget[panelHeader="true"]` background and bottom border are never painted inside a window, because a Python `QWidget` subclass needs `Qt.WA_StyledBackground` (or a `PE_Widget` paint) for QSS backgrounds. Every header strip in every capture shows the panel colour with no divider (Dark `#11151B`, Light `#FFFFFF`), where the plan specifies `surface_panel_header` (`#141920` / `#F3F5F7`) and a 1 px `border_panel` line; the board's strips read as a distinct band. `test_config_sidebar_uses_continuous_surfaces` samples `header.grab()` alone, which fills from the palette, so it passes on broken output. Expected: strips paint their fill and bottom line in the live window; the test samples a grab of the window or panel at the strip and at its bottom line; Lite Browse Dark/Light and Lite Home Dark recaptured.
+- **R1-B** [should] Editing — the library panel now shows the `LIBRARY · 11 clips` strip directly above the existing `Session clips 1 / 11` pane heading, two labels for one panel (`full-editing-dark.png`). Q2 names the strip `Library` everywhere, so this follows the plan; options are to leave it for F24, or to let the Editing strip read `Session clips` with `1 / 11` on the right and drop the body heading's title (keeping its action). Owner's call.
+- **R1-C** [note] The Preview strip's right slot is empty; the board shows the playback position there (`01:19 / 01:59`). Not in Q2; candidate for P16 or an idea.
+- **R1-D** [note] Suggested `standards/patterns.md` row: "Docked panels beside a native video surface: panel edges and ticks painted by the panel in its own 2 px inset, drop painted by the ground widget, no `QGraphicsEffect`; caption colour through `DwmSetWindowAttribute` 34/35/36 with silent fallback" (DFSorter P15, `widgets.py` `PanelFrame`/`PanelGround`, `window_chrome.py`).
