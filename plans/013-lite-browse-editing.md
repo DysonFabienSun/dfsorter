@@ -1,6 +1,6 @@
 # P13 — Lite: titles, Keep and Delete later in Browse
 
-Status: review
+Status: done
 Base: c7237af
 Created: 2026-12-12 · Approved: 2026-12-12
 
