@@ -128,7 +128,9 @@ def test_navigation_and_settings(open_window, application, app_root, mode):
     actions = {action.text() for action in window.settings_menu.actions()}
     assert ("Reset clip metadata…" in actions) is not lite
     assert ("Edit tag…" in actions) is not lite
-    assert {"Delete rejected originals…", "Manage unavailable clips…"} <= actions
+    assert ("Delete marked clips…" in actions) is lite
+    assert ("Delete rejected originals…" in actions) is not lite
+    assert "Manage unavailable clips…" in actions
     assert ("Edit clip…" in {action.text() for action in window.clip_context_menu.actions()}) is not lite
     window.panel("Browse")
     assert window.browse.edit_button.isVisible() is not lite

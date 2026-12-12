@@ -88,10 +88,9 @@ Owner, 2026-12-12; `ok` means the recommended options:
 
   (owner: Q32a)
 - Q33 Home → Browse: when Browse's filters would exclude the opened clip, widen Browse's Clips/Games/Projects selections just enough to include it and show a status-bar message, "Filters widened to show this clip". This applies in both modes, because it fixes P12 R1-D (owner: Q33a).
-- Q34 Recycle Bin mechanics, decided by the planner within Q18:
-  - New `deletion.recycle_original(path, expected)` re-checks `signature(source_stat(path)) == expected`, then calls `SHQueryRecycleBinW` on the file's volume root.
-  - If no Recycle Bin exists there (S_OK not returned), it raises `OSError("No Recycle Bin on this drive")`, so the clip is reported as skipped. Lite never falls back to permanent deletion.
-  - Otherwise it moves the file with `SHFileOperationW(FO_DELETE, FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI)` through `ctypes`, with no new dependency. A non-zero return or `fAnyOperationsAborted` raises `OSError`.
+- Q34 Recycle Bin mechanics, revised with coordinator approval within Q18:
+  - New `deletion.recycle_original(path, expected)` re-checks `signature(source_stat(path)) == expected`, then binds the Windows Shell's `ITransferSource::RecycleItem` through a `ctypes` COM vtable and targets the Recycle Bin known folder. No new dependency is required.
+  - A Shell failure or a result without a recycled item is reported as skipped. When the Shell reports an absent or disabled Recycle Bin, the reason is `No Recycle Bin on this drive`. Lite never falls back to permanent deletion.
   - After a successful move, the existing explicit-deletion marker and the unavailable-media behaviour apply exactly as for permanent deletion.
   - `delete_reviewed` takes a `remove=` callable, defaulting to `delete_original`, so Lite passes `recycle_original`.
 - Q35 Undo in Lite Browse: title and verdict changes are recorded in the clip's `editing_histories` entry, one undo step per saved title, per K/D press and per toggle click, so Ctrl+Z and the nav Undo/Redo work in Lite's Browse. Generalise `editing_action`'s gate to "Editing, or Browse in Lite"; don't duplicate it. Full's Browse keeps undo disabled. Deletions are not undoable, as today.
@@ -101,7 +100,7 @@ Owner, 2026-12-12; `ok` means the recommended options:
 - **Full mode** is pixel- and behaviour-identical to Base. The existing test selections named in the Acceptance checks pass unchanged.
 - **Storage:** no catalogue or settings schema change. Lite writes only `mainline` and `triage`.
 - **Dependencies:** none new. The Recycle Bin goes through `ctypes`.
-- **Tests never move real files to the Recycle Bin.** Mock `SHFileOperationW`/`SHQueryRecycleBinW` at the `deletion` module boundary.
+- **Tests never move real files to the Recycle Bin.** Mock the recycle call at the `deletion` module boundary.
 - **Style:** theme tokens and shared widgets only; Dark-only UI tests; impersonal text.
 - **Live data:** never touch the owner's live `data/`.
 
@@ -119,7 +118,7 @@ Owner, 2026-12-12; `ok` means the recommended options:
 
   Capture `.scratch/2026-12-12-013-lite-browse/browse-editor-lite-dark.png` and compare it with mockup V1.
 - [x] S3 Library (Q31, Q33, Q36, P12 R1-A): the Lite Clips labels and button text; the Lite card glyphs; the Home search placeholder in Lite becomes "Search clips"; Home → Browse filter widening in both modes, with the status message. — check: tests for the Lite filter labels and default, a card glyph state per verdict (painter data or an accessible description), the widened filters selecting the opened clip, and the Full labels unchanged.
-- [ ] S4 Recycle Bin and bulk deletion (Q18, Q32, Q34): `recycle_original`, the `delete_reviewed(remove=…)` parameter, the immediate Delete in Lite using Recycle Bin wording ("Move to Recycle Bin…" confirmation), the footer, the renamed menu item, and the preview button text and note in Lite. Allow the flow while Browse is current in Lite only. — check, with mocked shell calls:
+- [x] S4 Recycle Bin and bulk deletion (Q18, Q32, Q34): `recycle_original`, the `delete_reviewed(remove=…)` parameter, the immediate Delete in Lite using Recycle Bin wording ("Move to Recycle Bin…" confirmation), the footer, the renamed menu item, and the preview button text and note in Lite. Allow the flow while Browse is current in Lite only. — check, with mocked shell calls:
   - a successful recycle marks the clip deleted and unavailable;
   - a missing Recycle Bin is reported as skipped and the file is untouched;
   - a changed signature is skipped;
@@ -133,7 +132,7 @@ Owner, 2026-12-12; `ok` means the recommended options:
 - [ ] Full is unchanged: `uv run pytest -q tests/test_ui.py -k "browse_delete_confirmation or home_folder_hierarchy_and_summary or history_controls_availability or library_filter_menus"` → pass (Dark cases where parametrized).
 - [ ] `uv run pytest -q tests/test_core.py -k "delet"` → pass.
 - [ ] Lite Browse, Dark, with a titled Keep clip selected and two clips marked: `.scratch/2026-12-12-013-lite-browse/browse-editor-lite-dark.png` matches mockup V1 (title field typography = Editing working title, toggles in `keep`/`discard` roles, footer visible) per `specs/ui-layout-guide.md`.
-- [ ] `git grep -n "SHFileOperationW" src` → only in `deletion.py`; `git grep -n "send2trash" .` → no matches.
+- [ ] `git grep -n "ITransferSource::RecycleItem" -- src` → only in `deletion.py`; `git grep -n "send2trash" -- src packaging pyproject.toml uv.lock` → no matches.
 
 ## Out of scope
 - Localization (P14).
@@ -145,8 +144,9 @@ Baseline: `8b6ff43`, 2026-12-12. The working tree was clean. Compared with Base 
 
 - S1 (`13d6cec`): `uv run pytest -q tests/test_lite_browse.py` → 3 passed.
 - S2 (`8b5f8a4`): `uv run pytest -q tests/test_lite_browse.py` → 6 passed. Compared the Dark editor with V1: title and game code share a row with the trash action, filename and verdict controls precede the divider, and Share follows it. Re-capture after the S4 footer lands.
-- S3: `uv run pytest -q tests/test_lite_browse.py -k 'filter or glyph'` → 7 passed, 6 deselected.
+- S3 (`93db66d`): `uv run pytest -q tests/test_lite_browse.py -k 'filter or glyph'` → 7 passed, 6 deselected.
+- S4: `uv run pytest -q tests/test_lite_browse.py -k 'recycl or footer or permanent'` → 5 passed, 13 deselected. `uv run pytest -q tests/test_deletion.py` → 14 passed. The Windows probe resolved the real source item, parent, Recycle Bin and transfer interface, then mocked the recycle vtable method, supplied a no-bin result and verified the source bytes were intact.
 
-Decision clarification: the coordinator approved replacing Q34's original Shell operation with a recycle-only API and reporting failures as skips. A successful volume query only reports Recycle Bin contents, and `FOF_ALLOWUNDO` requests recycling where possible. The coordinator also approved restricting the dependency grep to runtime source, packaging and dependency manifests. [SHQueryRecycleBinW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shqueryrecyclebinw), [SHFILEOPSTRUCTW flags](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-shfileopstructw)
+Approved deviation: S4 uses the recycle-only `ITransferSource::RecycleItem` API. A successful volume query only reports Recycle Bin contents, and the former `FOF_ALLOWUNDO` flags requested recycling where possible. The coordinator also approved updating the Shell API grep and limiting the dependency grep to source, packaging and dependency manifests. No live recycle operation was performed. [SHQueryRecycleBinW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shqueryrecyclebinw), [SHFILEOPSTRUCTW flags](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-shfileopstructw), [ITransferSource::RecycleItem](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-itransfersource-recycleitem)
 
 ## Review

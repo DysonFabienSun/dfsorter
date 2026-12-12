@@ -1,12 +1,18 @@
+import sys
+from pathlib import Path
+
 import pytest
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QDialog, QLabel, QMessageBox, QPushButton
 from test_interface_mode import app_root as app_root
 from test_interface_mode import application as application
 from test_interface_mode import open_window as open_window
 
 from dfsorter.catalogue import Catalogue
+from dfsorter.deletion import delete_reviewed, preview, recycle_original
+from dfsorter.deletion_dialog import DeletionDialog
 from dfsorter.widgets import CLIP_ROLE
 
 
@@ -192,3 +198,117 @@ def test_home_opens_clip_by_widening_browse_filters(browse, assigned):
     assert projects.selected_values() == {unrelated, selected_project}
     assert projects.all_selected() is not assigned
     assert browse.statusBar().currentMessage() == "Filters widened to show this clip"
+
+
+@pytest.fixture
+def synchronous_deletion(browse, monkeypatch):
+    monkeypatch.setattr(
+        browse, "background", lambda operation, done: done(operation(lambda: False, lambda message: None))
+    )
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="The recycle operation is available on Windows")
+@pytest.mark.parametrize("outcome", ["success", "missing-bin"])
+def test_lite_immediate_recycle(browse, synchronous_deletion, monkeypatch, outcome):
+    clip_id = browse.browse_id
+    source = Path(browse.browse.clip["source_path"])
+    shell_calls = []
+
+    def recycle(path):
+        shell_calls.append(path)
+        if outcome == "missing-bin":
+            raise OSError("No Recycle Bin on this drive")
+        path.unlink()
+
+    def confirm(parent, title, text, buttons, default):
+        assert title == "Move to Recycle Bin…"
+        assert "Move this video to the Recycle Bin?" in text
+        return QMessageBox.StandardButton.Yes
+
+    monkeypatch.setattr("dfsorter.deletion._shell_recycle", recycle)
+    monkeypatch.setattr(QMessageBox, "warning", confirm)
+    browse.browse.delete_button.click()
+    assert shell_calls == [source]
+    assert browse.catalogue.clip(clip_id)["clip_id"] == clip_id
+    if outcome == "success":
+        assert not source.exists()
+        assert clip_id in browse.catalogue.hidden_deleted_ids()
+        assert not browse.source_available(str(source))
+        assert browse.statusBar().currentMessage() == "Moved to Recycle Bin"
+    else:
+        assert source.exists()
+        assert clip_id not in browse.catalogue.hidden_deleted_ids()
+        assert "No Recycle Bin on this drive" in browse.statusBar().currentMessage()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="The recycle operation is available on Windows")
+def test_changed_signature_is_skipped_before_recycling(browse, monkeypatch):
+    clip_id = browse.browse_id
+    source = Path(browse.browse.clip["source_path"])
+    candidates = preview(browse.catalogue, clip_id=clip_id)
+    source.write_bytes(b"changed")
+    monkeypatch.setattr("dfsorter.deletion._shell_recycle", lambda path: pytest.fail("Unexpected Shell call"))
+    assert "File changed since preview" in delete_reviewed(
+        browse.catalogue, candidates, remove=recycle_original, require_discard=False
+    )[0][1]
+    with pytest.raises(ValueError, match="File changed since preview"):
+        recycle_original(source, candidates[0].signature)
+    assert source.read_bytes() == b"changed"
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="The recycle operation is available on Windows")
+def test_lite_delete_marked_footer_preview_and_result(browse, synchronous_deletion, application, monkeypatch):
+    page = browse.browse
+    footer = browse.browse_deletion_footer
+    action = next(action for action in browse.settings_menu.actions() if action.text() == "Delete marked clips…")
+    assert action.isEnabled()
+    assert not footer.isVisible()
+    QTest.keyClick(page.player, Qt.Key.Key_D)
+    assert footer.isVisible()
+    assert browse.browse_deletion_count.text() == "1 marked for deletion"
+    QTest.keyClick(page.player, Qt.Key.Key_K)
+    assert not footer.isVisible()
+    QTest.keyClick(page.player, Qt.Key.Key_D)
+    marked = {Path(page.clip["source_path"])}
+    second = next(clip for clip in browse.catalogue.clips() if clip["clip_id"] != browse.browse_id)
+    browse.catalogue.patch(second["clip_id"], {"triage": "discard"})
+    browse.refresh_library()
+    marked.add(Path(second["source_path"]))
+    assert browse.browse_deletion_count.text() == "2 marked for deletion"
+
+    def confirm(dialog):
+        assert dialog.delete_button.text() == "Move 2 files to Recycle Bin"
+        assert any(label.text() == "Space is freed when the Recycle Bin is emptied."
+                   for label in dialog.findChildren(QLabel))
+        assert {Path(candidate.path) for candidate in dialog.candidates} == marked
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(DeletionDialog, "exec", confirm)
+    monkeypatch.setattr(QDialog, "exec", lambda dialog: QDialog.DialogCode.Accepted)
+    monkeypatch.setattr("dfsorter.deletion._shell_recycle", Path.unlink)
+    footer.findChild(QPushButton).click()
+    application.processEvents()
+    assert all(not path.exists() for path in marked)
+    assert not footer.isVisible()
+    assert len(browse.catalogue.hidden_deleted_ids()) == 2
+
+
+@pytest.mark.parametrize("browse", ["full"], indirect=True)
+def test_full_browse_uses_permanent_delete(browse, synchronous_deletion, monkeypatch):
+    action = next(action for action in browse.settings_menu.actions() if action.text() == "Delete rejected originals…")
+    assert not action.isEnabled()
+    assert not hasattr(browse, "browse_deletion_footer")
+    source = browse.browse.clip["source_path"]
+    calls = []
+
+    def permanent(path, expected):
+        calls.append((path, expected))
+        Path(path).unlink()
+
+    monkeypatch.setattr("dfsorter.browse.delete_original", permanent)
+    monkeypatch.setattr("dfsorter.deletion._shell_recycle", lambda path: pytest.fail("Unexpected Shell call"))
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: QMessageBox.StandardButton.Yes)
+    browse.browse.delete_button.click()
+    assert calls[0][0] == source
+    assert len(calls) == 1
+    assert not Path(source).exists()

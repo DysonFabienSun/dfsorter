@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 
 from .color import ColorPolicy
 from .config import title
-from .deletion import delete_reviewed, preview
+from .deletion import delete_original, delete_reviewed, preview, recycle_original
 from .output import safe_stem, share_clip
 from .playback import Player
 from .share_profiles import share_quality
@@ -81,7 +81,9 @@ class BrowsePage(QWidget):
             self.title_input.setAccessibleName("Clip title")
             self.title_input.editingFinished.connect(self.save_title)
             title_row.addWidget(self.title_input, 1)
-        self.delete_button = tool("trash-2", "Delete source…", self.delete_source)
+        self.delete_button = tool(
+            "trash-2", "Move to Recycle Bin…" if window.lite else "Delete source…", self.delete_source
+        )
         role(self.delete_button, "danger")
         set_icon(self.delete_button, "trash-2", "status_danger")
         title_row.addWidget(self.delete_button, 0, Qt.AlignmentFlag.AlignTop)
@@ -560,6 +562,9 @@ class BrowsePage(QWidget):
     def delete_source(self):
         if not self.clip or self.window.worker is not None or self.window.atomic_edit:
             return
+        if self.window.lite and self.window.activities.busy():
+            self.window.error("Wait for the current operation to finish")
+            return
         candidates = preview(self.window.catalogue, self.window.media_info, clip_id=self.clip["clip_id"])
         if not candidates:
             return
@@ -567,11 +572,17 @@ class BrowsePage(QWidget):
         if candidate.problem:
             self.window.error(candidate.problem)
             return
+        path = candidate.display_path or candidate.path
+        title, message = (
+            ("Move to Recycle Bin…", f"Move this video to the Recycle Bin?\n{path}\n\n"
+             "The catalogue record remains as unavailable.")
+            if self.window.lite else
+            ("Delete source permanently?", f"Permanently delete this video?\n{path}\n\n"
+             "Bypasses the Recycle Bin and cannot be undone. "
+             "Catalogue records and project/session references remain as unavailable.")
+        )
         answer = QMessageBox.warning(
-            self, "Delete source permanently?",
-            f"Permanently delete this video?\n{candidate.display_path or candidate.path}\n\n"
-            "Bypasses the Recycle Bin and cannot be undone. "
-            "Catalogue records and project/session references remain as unavailable.",
+            self, title, message,
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         )
@@ -584,11 +595,15 @@ class BrowsePage(QWidget):
         def done(results):
             self.leave()
             self.window.refresh_library()
-            self.window.statusBar().showMessage(results[0][1], 12000)
+            status = results[0][1]
+            if self.window.lite and status == "Deleted":
+                status = "Moved to Recycle Bin"
+            self.window.statusBar().showMessage(status, 12000)
 
         self.window.background(
             lambda cancelled, progress: delete_reviewed(
-                self.window.catalogue, candidates, cancelled=cancelled,
+                self.window.catalogue, candidates,
+                remove=recycle_original if self.window.lite else delete_original, cancelled=cancelled,
                 progress=progress, require_discard=False,
             ), done,
         )

@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from .deletion import delete_reviewed, preview
+from .deletion import delete_original, delete_reviewed, preview, recycle_original
 from .deletion_dialog import DeletionDialog
 from .editing import editable_clip_id
 from .unavailable_dialog import UnavailableClipsDialog
@@ -22,7 +22,7 @@ class ClipActions:
 
     def delete_rejected(self):
         window = self.window
-        if window.current_panel == "Browse" or window.atomic_edit:
+        if (window.current_panel == "Browse" and not window.lite) or window.atomic_edit:
             return
         if window.worker is not None:
             window.error("Wait for the current operation to finish")
@@ -47,19 +47,24 @@ class ClipActions:
 
     def review_deletion(self, candidates):
         window = self.window
-        if window.current_panel == "Browse":
+        if window.current_panel == "Browse" and not window.lite:
             return
         if window.worker is not None:
             QTimer.singleShot(25, lambda: window.review_deletion(candidates))
             return
-        dialog = DeletionDialog(candidates, window)
+        dialog = DeletionDialog(candidates, window, recycle=window.lite)
         accepted = dialog.exec() == QDialog.DialogCode.Accepted
         reviewed = dialog.candidates
         dialog.deleteLater()
         if not accepted:
             return
+        if window.lite and window.activities.busy():
+            window.error("Wait for the current operation to finish")
+            return
         window.player.load(None)
         window.export_player.load(None)
+        if window.lite and window.current_panel == "Browse":
+            window.browse.player.load(None)
 
         def done(results):
             window.refresh_references()
@@ -69,19 +74,21 @@ class ClipActions:
                 window.render_clip()
             window.export_selection()
             report = QDialog(window)
-            report.setWindowTitle("Deletion results")
+            report.setWindowTitle("Recycle Bin results" if window.lite else "Deletion results")
             report.resize(850, 500)
             layout = QVBoxLayout(report)
             count = sum(status == "Deleted" for path, status in results)
-            layout.addWidget(
-                QLabel(
-                    f"Deleted {count} of {len(results)} reviewed originals. "
-                    "Catalogue records remain."
-                )
+            summary = (
+                f"Moved {count} of {len(results)} reviewed originals to the Recycle Bin."
+                if window.lite else f"Deleted {count} of {len(results)} reviewed originals."
             )
+            layout.addWidget(QLabel(f"{summary} Catalogue records remain."))
             details = QPlainTextEdit()
             details.setReadOnly(True)
-            details.setPlainText("\n".join(f"{status}: {path}" for path, status in results))
+            details.setPlainText("\n".join(
+                f"{'Moved to Recycle Bin' if window.lite and status == 'Deleted' else status}: {path}"
+                for path, status in results
+            ))
             layout.addWidget(details)
             close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
             close.rejected.connect(report.reject)
@@ -91,7 +98,8 @@ class ClipActions:
 
         window.background(
             lambda cancelled, progress: delete_reviewed(
-                window.catalogue, reviewed, cancelled=cancelled, progress=progress
+                window.catalogue, reviewed, remove=recycle_original if window.lite else delete_original,
+                cancelled=cancelled, progress=progress,
             ),
             done,
         )

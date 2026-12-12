@@ -547,7 +547,7 @@ class Window(QMainWindow):
                 ("Edit tag…", self.edit_tag, None),
             ]),
             None,
-            ("Delete rejected originals…", self.delete_rejected, None),
+            ("Delete marked clips…" if self.lite else "Delete rejected originals…", self.delete_rejected, None),
             ("Manage unavailable clips…", self.manage_unavailable_clips, None),
             ("Reset window and panes", self.reset_layout, None),
             None,
@@ -1011,6 +1011,8 @@ class Window(QMainWindow):
         self.search.setVisible(name not in {"Browse", "Editing", "Export", "Config"})
         self.filters.setVisible(name not in {"Editing", "Export", "Config"})
         self.browse_filters.setVisible(name == "Browse")
+        if self.lite and name != "Browse":
+            self.browse_deletion_footer.hide()
         self.library_toolbar.setVisible(name not in {"Editing", "Export", "Config"})
         self.workspace.controls.setVisible(name == "Export")
         self.workspace.list_footer.setVisible(name == "Export")

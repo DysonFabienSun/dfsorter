@@ -19,13 +19,16 @@ def size_text(size):
 
 
 class DeletionDialog(QDialog):
-    def __init__(self, candidates, parent=None):
+    def __init__(self, candidates, parent=None, *, recycle=False):
         super().__init__(parent)
-        self.setWindowTitle("Permanently delete rejected originals")
+        self.setWindowTitle("Move marked clips to Recycle Bin" if recycle else "Permanently delete rejected originals")
         self.resize(1050, 620)
         self.candidates = tuple(item for item in candidates if not item.problem)
         layout = QVBoxLayout(self)
         warning = QLabel(
+            "Includes all clips marked for deletion, even from disabled or removed capture folders. "
+            "Current filters do not apply. Catalogue records and sidecars remain."
+            if recycle else
             "All discarded clips known to the library, including disabled or removed capture "
             "folders. Current filters do not apply. Only original video files are deleted; "
             "catalogue records, project/session references and sidecars remain.\n"
@@ -35,8 +38,9 @@ class DeletionDialog(QDialog):
         layout.addWidget(warning)
         count = len(self.candidates)
         total = sum(item.size for item in self.candidates)
+        verb = "move" if recycle else "delete"
         summary = QLabel(
-            f"{count} videos to delete · Estimated total: {size_text(total)}\n"
+            f"{count} videos to {verb} · Estimated total: {size_text(total)}\n"
             f"{len(candidates) - count} unavailable / unsafe files excluded. "
             "Sizes are logical file sizes; disk space recovered may differ."
         )
@@ -53,7 +57,8 @@ class DeletionDialog(QDialog):
                 self.tree,
                 [
                     folder,
-                    f"{len(eligible)} to delete / {len(items)} rejected",
+                    f"{len(eligible)} to move / {len(items)} marked" if recycle
+                    else f"{len(eligible)} to delete / {len(items)} rejected",
                     "",
                     size_text(sum(item.size for item in eligible)),
                 ],
@@ -77,9 +82,14 @@ class DeletionDialog(QDialog):
         self.tree.setColumnWidth(1, 160)
         self.tree.setColumnWidth(2, 260)
         layout.addWidget(self.tree, 1)
+        if recycle:
+            note = QLabel("Space is freed when the Recycle Bin is emptied.")
+            role(note, "muted")
+            layout.addWidget(note)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         self.delete_button = buttons.addButton(
-            "Permanently delete originals", QDialogButtonBox.ButtonRole.AcceptRole
+            f"Move {count} files to Recycle Bin" if recycle else "Permanently delete originals",
+            QDialogButtonBox.ButtonRole.AcceptRole,
         )
         role(self.delete_button, "danger")
         self.delete_button.setEnabled(count > 0)

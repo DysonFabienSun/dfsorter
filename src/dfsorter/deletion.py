@@ -1,8 +1,12 @@
+import ctypes
 import os
 import stat
+from contextlib import ExitStack
+from ctypes import wintypes
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from uuid import UUID
 
 
 @dataclass(frozen=True)
@@ -106,9 +110,7 @@ def preview(catalogue, media_info=None, cancelled=lambda: False, progress=lambda
 def delete_original(path, expected):
     if os.name != "nt":
         raise OSError("Safe permanent deletion currently requires Windows")
-    import ctypes
     import msvcrt
-    from ctypes import wintypes
 
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.CreateFileW.argtypes = [
@@ -150,10 +152,112 @@ def delete_original(path, expected):
         os.close(descriptor)
 
 
+class _GUID(ctypes.Structure):
+    _fields_ = [
+        ("data1", ctypes.c_uint32),
+        ("data2", ctypes.c_uint16),
+        ("data3", ctypes.c_uint16),
+        ("data4", ctypes.c_ubyte * 8),
+    ]
+
+
+_IID_ISHELLITEM = _GUID.from_buffer_copy(UUID("43826d1e-e718-42ee-bc55-a1e261c37bfe").bytes_le)
+_IID_ITRANSFERSOURCE = _GUID.from_buffer_copy(UUID("00adb003-bde9-45c6-8e29-d09f9353e108").bytes_le)
+_BHID_TRANSFER = _GUID.from_buffer_copy(UUID("d5e346a1-f753-4932-b403-4574800e2498").bytes_le)
+_FOLDERID_RECYCLEBIN = _GUID.from_buffer_copy(UUID("b7534046-3ecb-4c18-be4e-64cd4cb7d6ac").bytes_le)
+
+
+def _com_method(interface, slot, result, *parameters):
+    vtable = ctypes.cast(interface, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p)))[0]
+    return ctypes.WINFUNCTYPE(result, ctypes.c_void_p, *parameters)(vtable[slot])
+
+
+def _release(interface):
+    if interface:
+        _com_method(interface, 2, wintypes.ULONG)(interface)
+
+
+def _check_recycle_result(result, action):
+    if result == 0:
+        return
+    status = result & 0xFFFFFFFF
+    if status in {0x80270036, 0x8027003A}:  # COPYENGINE_E_RECYCLE_FORCE_NUKE / BIN_NOT_FOUND
+        raise OSError("No Recycle Bin on this drive")
+    raise OSError(f"{action} failed (0x{status:08X})")
+
+
+def _shell_recycle(path):
+    shell = ctypes.WinDLL("shell32")
+    ole = ctypes.WinDLL("ole32")
+    hresult = ctypes.c_long
+    pointer = ctypes.c_void_p
+    guid_pointer = ctypes.POINTER(_GUID)
+    output_pointer = ctypes.POINTER(pointer)
+
+    initialize = ole.CoInitializeEx
+    initialize.argtypes = [pointer, wintypes.DWORD]
+    initialize.restype = hresult
+    ole.CoUninitialize.argtypes = []
+    ole.CoUninitialize.restype = None
+    create_item = shell.SHCreateItemFromParsingName
+    create_item.argtypes = [wintypes.LPCWSTR, pointer, guid_pointer, output_pointer]
+    create_item.restype = hresult
+    known_folder = shell.SHGetKnownFolderItem
+    known_folder.argtypes = [guid_pointer, wintypes.DWORD, wintypes.HANDLE, guid_pointer, output_pointer]
+    known_folder.restype = hresult
+
+    with ExitStack() as cleanup:
+        result = initialize(None, 2)  # COINIT_APARTMENTTHREADED
+        if result not in {0, 1}:  # S_OK and S_FALSE both require CoUninitialize.
+            _check_recycle_result(result, "Windows Shell initialization")
+        cleanup.callback(ole.CoUninitialize)
+
+        source = pointer()
+        parent = pointer()
+        recycle_bin = pointer()
+        transfer = pointer()
+        recycled = pointer()
+        for interface in (source, parent, recycle_bin, transfer, recycled):
+            cleanup.callback(_release, interface)
+        iid_shell_item = ctypes.byref(_IID_ISHELLITEM)
+        _check_recycle_result(
+            create_item(str(path), None, iid_shell_item, ctypes.byref(source)),
+            "Opening video in the Windows Shell",
+        )
+        get_parent = _com_method(source, 4, hresult, output_pointer)  # IShellItem::GetParent
+        _check_recycle_result(get_parent(source, ctypes.byref(parent)), "Opening source folder")
+        _check_recycle_result(
+            known_folder(ctypes.byref(_FOLDERID_RECYCLEBIN), 0, None, iid_shell_item, ctypes.byref(recycle_bin)),
+            "Opening Recycle Bin",
+        )
+        bind = _com_method(parent, 3, hresult, pointer, guid_pointer, guid_pointer, output_pointer)
+        _check_recycle_result(
+            bind(parent, None, ctypes.byref(_BHID_TRANSFER), ctypes.byref(_IID_ITRANSFERSOURCE),
+                 ctypes.byref(transfer)),
+            "Opening recycle operation",
+        )
+        # ITransferSource::RecycleItem has a distinct vtable slot from RemoveItem.
+        recycle_item = _com_method(transfer, 8, hresult, pointer, pointer, ctypes.c_int, output_pointer)
+        _check_recycle_result(
+            recycle_item(transfer, source, recycle_bin, 0, ctypes.byref(recycled)),
+            "Moving video to Recycle Bin",
+        )
+        if not recycled:
+            raise OSError("Windows Shell did not confirm recycling the video")
+
+
+def recycle_original(path, expected):
+    if os.name != "nt":
+        raise OSError("Moving videos to the Recycle Bin requires Windows")
+    if signature(source_stat(path)) != expected:
+        raise ValueError("File changed since preview; review again")
+    _shell_recycle(Path(path).absolute())
+
+
 def delete_reviewed(
     catalogue,
     candidates,
-    delete_file=delete_original,
+    remove=delete_original,
     cancelled=lambda: False,
     progress=lambda text: None,
     *,
@@ -187,7 +291,7 @@ def delete_reviewed(
                     raise ValueError("Source path changed; review again")
                 if signature(source_stat(candidate.path)) != candidate.signature:
                     raise ValueError("File changed since preview; review again")
-                delete_file(candidate.path, candidate.signature)
+                remove(candidate.path, candidate.signature)
                 database.execute(
                     "INSERT OR IGNORE INTO deleted_sources VALUES (?)", (candidate.clip_id,)
                 )

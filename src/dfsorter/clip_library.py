@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMenu,
     QMessageBox,
+    QPushButton,
     QVBoxLayout,
     QWidget,
 )
@@ -519,6 +520,13 @@ class ClipLibrary:
         window = self.window
         window.refresh_library(reset_selection=True)
 
+    def update_browse_deletion_footer(self, clips):
+        window = self.window
+        deleted = window.catalogue.hidden_deleted_ids()
+        count = sum(clip["triage"] == "discard" and clip["clip_id"] not in deleted for clip in clips)
+        window.browse_deletion_count.setText(f"{count} marked for deletion")
+        window.browse_deletion_footer.setVisible(count > 0)
+
     def refresh_library(self, *, reset_selection=False):
         window = self.window
         if window.current_panel == "Export":
@@ -537,6 +545,8 @@ class ClipLibrary:
         try:
             window.clip_folder_names = window.catalogue.clip_folder_names()
             clips = window.catalogue.clips()
+            if window.lite and window.current_panel == "Browse":
+                self.update_browse_deletion_footer(clips)
             if window.current_panel == "Editing":
                 if window.atomic_edit:
                     clips = [window.atomic_edit.draft[0]]
@@ -834,5 +844,18 @@ class ClipLibrary:
         window.open_file_location_action.triggered.connect(window.open_context_file_location)
         window.context_clip_id = None
         left_layout.addWidget(window.library, 1)
+        if window.lite:
+            window.browse_deletion_footer = QWidget()
+            footer = QHBoxLayout(window.browse_deletion_footer)
+            footer.setContentsMargins(8, 0, 0, 0)
+            window.browse_deletion_count = QLabel()
+            role(window.browse_deletion_count, "muted")
+            footer.addWidget(window.browse_deletion_count, 1)
+            delete_marked = QPushButton("Delete marked…")
+            role(delete_marked, "danger")
+            delete_marked.clicked.connect(window.delete_rejected)
+            footer.addWidget(delete_marked)
+            left_layout.addWidget(window.browse_deletion_footer)
+            window.browse_deletion_footer.hide()
         window.editing_page.build_footer(left_layout)
         window.splitter.addWidget(window.left)
