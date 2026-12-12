@@ -33,7 +33,7 @@ from .playback import Player
 from .theme import COLORS, role, symbol_text, title_styles
 from .tips import TipWidget
 from .ui_menus import ProjectMembershipMenu
-from .widgets import Rating, button, icon, page, tag_prefix, tool
+from .widgets import PanelHeader, Rating, button, icon, page, tag_prefix, tool
 
 
 def editable_clip_id(window):
@@ -1071,20 +1071,11 @@ class EditingPage:
             clip = window.effective_clip()
             window.render_field_reminder(clip, window.registry.game(clip["game"]))
 
-    def build_header(self, outer_left_layout):
+    def build_header(self):
         window = self.window
-        window.session_header = QWidget()
-        session_header_layout = QHBoxLayout(window.session_header)
-        window.session_header.setObjectName("sessionHeader")
-        session_header_layout.setContentsMargins(14, 5, 8, 9)
-        window.session_heading = QLabel("Session clips")
-        role(window.session_heading, "paneHeading")
-        session_header_layout.addWidget(window.session_heading, 0, Qt.AlignmentFlag.AlignVCenter)
-        window.session_position = QLabel()
-        role(window.session_position, "secondary")
-        window.session_position.setContentsMargins(0, 2, 0, 0)
-        session_header_layout.addWidget(window.session_position, 0, Qt.AlignmentFlag.AlignVCenter)
-        session_header_layout.addStretch()
+        window.session_header = PanelHeader("Session clips", window.library_panel)
+        window.session_heading = window.session_header.label
+        window.session_position = window.session_header.summary
         window.next_undefined_button = tool(
             "list-todo",
             "Next pending clip",
@@ -1092,11 +1083,8 @@ class EditingPage:
             pulsing=True,
         )
         window.next_undefined_button.setProperty("sessionAction", True)
-        session_header_layout.addWidget(
-            window.next_undefined_button, 0, Qt.AlignmentFlag.AlignVCenter
-        )
+        window.session_header.add_action(window.next_undefined_button)
         window.session_header.hide()
-        outer_left_layout.insertWidget(1, window.session_header)
 
     def build_footer(self, left_layout):
         window = self.window
@@ -1334,7 +1322,6 @@ class EditingPage:
             and not window.atomic_edit
         )
         window.atomic_edit_notice.setVisible(visible and bool(window.atomic_edit))
-        window.session_header.setVisible(visible)
         window.session_heading.setText("Single clip" if window.atomic_edit else "Session clips")
         window.next_undefined_button.setVisible(not window.atomic_edit)
         window.atomic_save_button.setVisible(bool(window.atomic_edit))

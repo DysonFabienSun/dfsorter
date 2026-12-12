@@ -386,6 +386,7 @@ class Window(QMainWindow):
         self.clip_library.build()
         self.library_strip = PanelHeader("Library")
         self.library_panel = PanelFrame(self.left, header=self.library_strip)
+        self.editing_page.build_header()
         self.splitter.addWidget(self.library_panel)
         self.center_column = QWidget()
         self.center_column.setObjectName("workspaceCenter")
@@ -1045,7 +1046,9 @@ class Window(QMainWindow):
         self.content_panel.set_framed(name != "Browse")
         self.content_panel.set_header(self.page_strips.get(name))
         self.library_panel.set_header(
-            self.config_editor.sidebar_header if name == "Config" else self.library_strip
+            {"Config": self.config_editor.sidebar_header, "Editing": self.session_header}.get(
+                name, self.library_strip
+            )
         )
         self.center.setCurrentWidget(self.pages[name][0])
         self.update_panel_focus(None, QApplication.focusWidget())

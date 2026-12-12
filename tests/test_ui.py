@@ -1667,40 +1667,27 @@ def test_config_sidebar_uses_continuous_surfaces(window, application, scheme):
     )
 
 
-def test_editing_header_uses_compact_left_inset(window, application, tmp_path):
+def test_editing_session_header_uses_panel_strip(window, application, tmp_path):
     add_clips(window, tmp_path)
     window.set_theme("dark", persist=False)
     window.panel("Editing")
     application.processEvents()
-    assert window.session_header.geometry().left() == 0
-    assert window.session_header.width() == window.left.width()
-    assert window.session_header.grab().toImage().pixelColor(2, 2) == QColor(
-        COLORS["bg_library_toolbar"]
-    )
-    heading = window.session_heading
-    assert heading.mapTo(window.left, QPoint()).x() == 14
-    heading_top = heading.mapTo(window.session_header, QPoint()).y()
-    heading_center = heading_top + heading.height() / 2
-    position_center = (
-        window.session_position.mapTo(window.session_header, QPoint()).y()
-        + window.session_position.height() / 2
-    )
-    action_center = (
-        window.next_undefined_button.mapTo(window.session_header, QPoint()).y()
-        + window.next_undefined_button.height() / 2
-    )
-    ink = heading.grab().toImage()
-    ink_top = next(
-        y for y in range(ink.height())
-        if any(ink.pixelColor(x, y).alpha() > 128 for x in range(ink.width()))
-    )
-    assert abs(heading_top + ink_top / ink.devicePixelRatio() - 14) <= 1
-    assert abs(heading_center - position_center) <= 1
-    assert abs(heading_center - action_center) <= 1
-    assert window.session_position.text() == "1 / 1"
-    position_x = window.session_position.mapTo(window.session_header, QPoint()).x()
-    action_x = window.next_undefined_button.mapTo(window.session_header, QPoint()).x()
-    assert heading.x() + heading.width() < position_x < action_x
+    strip = window.session_header
+    assert window.library_panel.header is strip
+    assert not window.library_strip.isVisible()
+    assert strip.geometry().left() == strip.geometry().top() == 2
+    assert strip.width() == window.left.width()
+    assert strip.grab().toImage().pixelColor(2, 2) == QColor(COLORS["surface_panel_header"])
+    heading, position = strip.label, strip.summary
+    action = window.next_undefined_button
+    assert heading.text() == "Session clips"
+    assert position.text() == "1 / 1"
+    assert heading.x() == 8
+    assert heading.geometry().right() < position.x() < action.x()
+    assert abs(heading.geometry().center().y() - position.geometry().center().y()) <= 1
+    assert abs(heading.geometry().center().y() - action.geometry().center().y()) <= 1
+    assert action.size() == QSize(22, 22)
+    assert strip.isAncestorOf(action)
 
 
 def test_session_overview_scrolls_above_pinned_setup(
@@ -2235,7 +2222,9 @@ def test_atomic_single_clip_edit_save_revert_and_session_preservation(
     window.start_atomic_edit(ids[1], "Home")
     application.processEvents()
     assert window.current_panel == "Editing"
+    assert window.library_panel.header is window.session_header
     assert window.session_heading.text() == "Single clip"
+    assert window.session_header.summary.text() == ""
     assert window.library.count() == 1
     assert not window.next_undefined_button.isVisible()
     assert not window.player.previous_button.isEnabled()
@@ -4771,8 +4760,8 @@ def test_editing_session_counts_and_list_height(window, application, tmp_path):
     assert window.splitter.handleWidth() == 5
     assert window.next_undefined_button.property("sessionAction") is True
     assert (
-        window.session_header.mapTo(window.left, QPoint(0, window.session_header.height())).y()
-        <= window.library.mapTo(window.left, QPoint()).y()
+        window.session_header.geometry().bottom()
+        < window.library.mapTo(window.library_panel, QPoint()).y()
     )
     assert window.left.height() == window.center_column.height()
     assert (
@@ -4781,9 +4770,9 @@ def test_editing_session_counts_and_list_height(window, application, tmp_path):
     )
     assert window.left.mapTo(window, QPoint(0, 0)).x() == 13
     heading = window.session_header.findChild(QLabel)
-    heading_x = heading.mapTo(window.left, QPoint(0, 0)).x()
+    heading_x = heading.mapTo(window.session_header, QPoint(0, 0)).x()
     footer_x = window.session_counts.mapTo(window.left, window.session_counts.contentsRect().topLeft()).x()
-    assert heading_x == 14
+    assert heading_x == 8
     assert footer_x == 8
     artifact = ROOT / "cache/verification/session-counts"
     artifact.mkdir(parents=True, exist_ok=True)
@@ -7795,9 +7784,9 @@ def test_library_selection_reaches_both_row_boundaries(
     assert image.pixelColor(rect.left() + 3, rect.center().y()) != QColor(
         COLORS["accent_default"]
     )
-    heading_x = window.session_heading.mapTo(window.left, QPoint(0, 0)).x()
+    heading_x = window.session_header.label.x()
     footer_x = window.session_counts.mapTo(window.left, window.session_counts.contentsRect().topLeft()).x()
-    assert heading_x == 14
+    assert heading_x == 8
     assert footer_x == 8
 
     project = window.catalogue.save_project("Card alignment")

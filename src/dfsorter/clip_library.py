@@ -814,7 +814,6 @@ class ClipLibrary:
         window.library_error.setWordWrap(True)
         window.library_error.hide()
         left_layout.addWidget(window.library_error)
-        window.editing_page.build_header(outer_left_layout)
         window.library = ClipList()
         window.library.library_hover_row = -1
         window.library.setObjectName("clipLibrary")

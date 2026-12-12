@@ -347,7 +347,6 @@ def stylesheet():
         QPushButton[role="statusCounter"][statusEmphasis="error"]:checked { border: 2px solid %(focus)s; padding: 0px 3px; }
         QPushButton[role="statusCounter"][statusEmphasis="warning"]:focus,
         QPushButton[role="statusCounter"][statusEmphasis="error"]:focus { border-color: %(focus)s; }
-        QWidget#sessionHeader { background: %(bg_library_toolbar)s; }
         QWidget#overviewSummary { border-bottom: 1px solid %(border_subtle)s; }
         QPushButton[periodSegment="true"] { border-radius: 0px; margin: 0px; border-left: none; }
         QPushButton[periodSegment="true"][periodPosition="first"] { border-left: 1px solid %(border_subtle)s; border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
