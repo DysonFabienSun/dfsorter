@@ -107,37 +107,48 @@ class PanelHeader(QWidget):
         self.actions.setSpacing(4)
         layout.addLayout(self.actions)
 
+    def add_action(self, action):
+        action.setFixedSize(SIZES["panel_action"], SIZES["panel_action"])
+        self.actions.addWidget(action)
+
 
 class PanelFrame(QWidget):
     """Paint docked panel edges outside the area occupied by child widgets."""
 
-    def __init__(self, content, *, framed=True):
+    def __init__(self, content, *, header=None):
         super().__init__()
         self.setObjectName("panelFrame")
         self.active = False
-        self.framed = framed
-        self.header = PanelHeader(parent=self)
-        self.header_enabled = False
+        self.framed = True
+        self.header = None
         layout = QVBoxLayout(self)
         layout.setSpacing(0)
-        layout.addWidget(self.header)
         self.body = QVBoxLayout()
         self.body.setContentsMargins(0, 0, 0, 0)
         self.body.setSpacing(0)
         self.body.addWidget(content)
         layout.addLayout(self.body, 1)
-        self.set_framed(framed)
+        self.set_header(header)
+        self.set_framed(True)
 
     def set_framed(self, framed):
         self.framed = framed
         inset = 2 if framed else 0
         self.layout().setContentsMargins(inset, inset, inset, inset)
-        self.header.setVisible(framed and self.header_enabled)
+        if self.header is not None:
+            self.header.setVisible(framed)
         self.update()
 
-    def show_header(self, enabled):
-        self.header_enabled = enabled
-        self.header.setVisible(self.framed and enabled)
+    def set_header(self, header):
+        if self.header is header:
+            return
+        if self.header is not None:
+            self.layout().removeWidget(self.header)
+            self.header.hide()
+        self.header = header
+        if header is not None:
+            self.layout().insertWidget(0, header)
+            header.setVisible(self.framed)
 
     def set_active(self, active):
         if active != self.active:
@@ -306,35 +317,6 @@ class ClipList(QListWidget):
             if not self.preview_guard(index.data(Qt.ItemDataRole.UserRole)):
                 return
         super().setCurrentIndex(index)
-
-
-def heading(text, icon_name, heading_role="sectionHeading", row_height=None):
-    row = QHBoxLayout()
-    row.setSpacing(8)
-    section = heading_role == "sectionHeading"
-    icon_size = SIZES["icon_xl"] if section else SIZES["icon_md"]
-    box_size = SIZES["normal"] if section else icon_size + 4
-    glyph = QLabel()
-    glyph.setProperty("headingIcon", icon_name)
-    glyph.setProperty("headingIconSize", icon_size)
-    glyph.setProperty("headingIconColorRole", "heading_icon_foreground")
-    glyph.setFixedSize(box_size, min(box_size, row_height or box_size))
-    glyph.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    glyph.setPixmap(
-        icon(icon_name, COLORS["heading_icon_foreground"], size=icon_size).pixmap(
-            icon_size, icon_size
-        )
-    )
-    label = QLabel(text)
-    role(label, heading_role)
-    label.setAlignment(Qt.AlignmentFlag.AlignVCenter)
-    label.setContentsMargins(0, 0, 0, 4)
-    if row_height is not None:
-        label.setFixedHeight(max(box_size, row_height))
-    row.addWidget(glyph, 0, Qt.AlignmentFlag.AlignVCenter)
-    row.addWidget(label, 0, Qt.AlignmentFlag.AlignVCenter)
-    row.addStretch()
-    return row, label
 
 
 class TrailingIconButton(QPushButton):

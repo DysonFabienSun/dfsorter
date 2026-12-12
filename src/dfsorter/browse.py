@@ -26,7 +26,9 @@ from .output import safe_stem, share_clip
 from .playback import Player
 from .share_profiles import share_quality
 from .theme import COLORS, SIZES, role, title_styles
-from .widgets import PanelFrame, ShortcutHintButton, set_icon, success_check_icon, tag_prefix, tool
+from .widgets import (
+    PanelFrame, PanelHeader, ShortcutHintButton, set_icon, success_check_icon, tag_prefix, tool,
+)
 
 
 class BrowsePage(QWidget):
@@ -56,10 +58,10 @@ class BrowsePage(QWidget):
         self.player.volume_changed.connect(window.set_playback_volume)
         self.player.previous.connect(lambda: window.navigate(-1))
         self.player.next.connect(lambda: window.navigate(1))
-        self.preview_panel = PanelFrame(self.player)
+        self.preview_panel = PanelFrame(self.player, header=PanelHeader("Preview"))
         layout.addWidget(self.preview_panel, 1)
         self.details = QWidget()
-        self.clip_panel = PanelFrame(self.details)
+        self.clip_panel = PanelFrame(self.details, header=PanelHeader("Clip"))
         layout.addWidget(self.clip_panel)
         layout = QVBoxLayout(self.details)
         gap = SIZES["panel_gap"]

@@ -27,7 +27,7 @@ from .folder_assignment import assignment_summary, validate_assignment
 from .folder_preview_dialog import FolderPathLabel, FolderPreviewDialog
 from .scanning import ScanCoordinator, game_candidates
 from .theme import SIZES, font, role
-from .widgets import FOLDER_ROLE, CaptureFolderDelegate, button, heading, set_icon, storage_gb
+from .widgets import FOLDER_ROLE, CaptureFolderDelegate, button, set_icon, storage_gb
 
 
 def folder_storage(paths, cancelled):
@@ -620,17 +620,13 @@ class FolderController:
         window = self.window
         home = window.pages["Home"][1]
         home.setContentsMargins(SIZES["panel_padding"], 4, SIZES["panel_padding"], SIZES["panel_padding"])
-        home_title_row, _home_title = heading("Capture folders", "folder-open")
-        home.addLayout(home_title_row)
         explanation = QLabel(
             "Add folders containing recordings. Rescans discover new clips; source media is never modified."
         )
         explanation.setWordWrap(True)
         role(explanation, "secondary")
         home.addWidget(explanation)
-        window.folder_summary = QLabel()
-        role(window.folder_summary, "secondary")
-        home.addWidget(window.folder_summary)
+        window.folder_summary = window.page_strips["Home"].summary
         folder_controls = QHBoxLayout()
         window.add_folder_button = button("Add folder…", lambda: window.add_folder())
         role(window.add_folder_button, "prominentNeutral")

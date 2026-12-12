@@ -104,6 +104,7 @@ from .update_ui import UpdateController
 from .widgets import (
     PanelFrame,
     PanelGround,
+    PanelHeader,
     VerdictBar,
     icon,
     refresh_icons,
@@ -380,7 +381,8 @@ class Window(QMainWindow):
         workspace_layout.addWidget(self.splitter)
         outer.addWidget(self.panel_ground, 1)
         self.clip_library.build()
-        self.library_panel = PanelFrame(self.left)
+        self.library_strip = PanelHeader("Library")
+        self.library_panel = PanelFrame(self.left, header=self.library_strip)
         self.splitter.addWidget(self.library_panel)
         self.center_column = QWidget()
         self.center_column.setObjectName("workspaceCenter")
@@ -507,6 +509,8 @@ class Window(QMainWindow):
             self.restart_requested = False
 
     def build_pages(self):
+        self.page_strips = {}
+        strip_titles = {"Home": "Capture folders", "Session": "No active session", "Config": "Games"}
         for name in FULL_PAGES:
             if self.lite and name == "Session":
                 continue
@@ -514,6 +518,11 @@ class Window(QMainWindow):
             self.pages[name] = (widget, layout)
             if name in self.interface_pages:
                 self.center.addWidget(widget)
+                if name != "Browse":
+                    self.page_strips[name] = PanelHeader(
+                        strip_titles.get(name, name), self.content_panel,
+                    )
+                    self.page_strips[name].hide()
             else:
                 # Shared controllers still reference these widgets, which stay off the stack.
                 widget.setParent(self.center)
@@ -536,8 +545,10 @@ class Window(QMainWindow):
             SIZES["panel_padding"], 4, SIZES["panel_padding"], SIZES["panel_padding"]
         )
         self.pages["Config"][1].addWidget(self.config_editor)
-        self.left.layout().insertWidget(2, self.config_editor.sidebar_header)
+        self.config_editor.sidebar_header.setParent(self.library_panel)
         self.config_editor.sidebar_header.hide()
+        self.left.layout().insertWidget(2, self.config_editor.sidebar_search)
+        self.config_editor.sidebar_search.hide()
         self.left_layout.addWidget(self.config_editor.sidebar, 1)
         self.config_editor.sidebar.hide()
 
@@ -545,6 +556,11 @@ class Window(QMainWindow):
         for panel in self.panel_ground.panels:
             panel.set_active(panel.framed and panel.isVisible() and current is not None
                              and (panel is current or panel.isAncestorOf(current)))
+
+    def update_library_panel_count(self):
+        count = self.library.count()
+        unit = "clip" if count == 1 else "clips"
+        self.library_strip.summary.setText(f"{count} {unit}")
 
     def make_library_filter_buttons(self):
         return self.clip_library.make_library_filter_buttons()
@@ -1020,6 +1036,10 @@ class Window(QMainWindow):
             self.rating.command_preview = None
             self.rating.update()
         self.content_panel.set_framed(name != "Browse")
+        self.content_panel.set_header(self.page_strips.get(name))
+        self.library_panel.set_header(
+            self.config_editor.sidebar_header if name == "Config" else self.library_strip
+        )
         self.center.setCurrentWidget(self.pages[name][0])
         self.update_panel_focus(None, QApplication.focusWidget())
         self.panel_ground.update()
@@ -1044,7 +1064,7 @@ class Window(QMainWindow):
         )
         self.library.setVisible(name != "Config")
         self.library_error.setVisible(name != "Config" and bool(self.library_error.text()))
-        self.config_editor.sidebar_header.setVisible(name == "Config")
+        self.config_editor.sidebar_search.setVisible(name == "Config")
         self.config_editor.sidebar.setVisible(name == "Config")
         self.update_time_sort_control()
         self.library.setSelectionMode(

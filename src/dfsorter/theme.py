@@ -197,6 +197,7 @@ SIZES = {
     "panel_padding": 12,
     "panel_gap": 6,
     "panel_header": 26,
+    "panel_action": 22,
     "timeline": 7,
     "icon_xs": 12,
     "icon_sm": 14,
@@ -297,8 +298,8 @@ def stylesheet():
         QLabel#fastIndicator { color: %(accent_default)s; background: transparent; }
         QWidget[role="panel"] { background: %(surface_panel)s; }
         QWidget[role="sidebar"] { background: %(surface_sidebar)s; }
-        QWidget#libraryToolbar, QWidget#projectWorkspaceToolbar { background: %(bg_library_toolbar)s; }
-        QWidget#libraryToolbar { border-bottom: 1px solid %(border_panel)s; }
+        QWidget#libraryToolbar, QWidget#projectWorkspaceToolbar, QWidget#configSidebarSearch { background: %(bg_library_toolbar)s; }
+        QWidget#libraryToolbar, QWidget#configSidebarSearch { border-bottom: 1px solid %(border_panel)s; }
         QLineEdit[librarySearch="true"] { background: %(bg_library_search)s; border-color: %(border_default)s; }
         QLineEdit[librarySearch="true"]:hover { border-color: %(border_strong)s; }
         QLineEdit[librarySearch="true"]:focus { border: 2px solid %(focus)s; padding: 3px 7px; }
@@ -337,7 +338,6 @@ def stylesheet():
         QPushButton[role="statusCounter"][statusEmphasis="warning"]:focus,
         QPushButton[role="statusCounter"][statusEmphasis="error"]:focus { border-color: %(focus)s; }
         QWidget#sessionHeader { background: %(bg_library_toolbar)s; }
-        QWidget#configSidebarHeader { background: %(bg_library_toolbar)s; border-bottom: 1px solid %(border_subtle)s; }
         QWidget#overviewSummary { border-bottom: 1px solid %(border_subtle)s; }
         QPushButton[periodSegment="true"] { border-radius: 0px; margin: 0px; border-left: none; }
         QPushButton[periodSegment="true"][periodPosition="first"] { border-left: 1px solid %(border_subtle)s; border-top-left-radius: 4px; border-bottom-left-radius: 4px; }

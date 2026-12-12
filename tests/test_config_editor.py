@@ -4,7 +4,7 @@ from pathlib import Path
 
 import PySide6
 import pytest
-from PySide6.QtCore import QCoreApplication, QPoint, Qt
+from PySide6.QtCore import QCoreApplication, QPoint, QSize, Qt
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QMessageBox, QToolButton
 
@@ -707,7 +707,7 @@ def test_inference_link_note_has_no_blank_row_below_it(editor_window):
     assert editor.links.hint.geometry().bottom() == editor.links.height() - 1
 
 
-def test_config_game_rows_have_nonoverlapping_vertical_space(editor_window):
+def test_config_sidebar_header_search_and_rows_have_nonoverlapping_vertical_space(editor_window):
     application = QApplication.instance()
     editor_window.panel("Config")
     games = editor_window.config_editor.games
@@ -719,16 +719,17 @@ def test_config_game_rows_have_nonoverlapping_vertical_space(editor_window):
     search = editor_window.config_editor.game_search
     assert first.height() >= games.fontMetrics().height() + 6
     assert second.top() >= first.bottom() + 1
+    assert header.height() == 26
+    assert header.label.text() == "Games" and header.label.property("panelHeaderLabel") is True
+    assert header.label.x() == 8
+    assert editor_window.config_editor.new_game_button.size() == QSize(22, 22)
+    assert editor_window.config_editor.reload_button.size() == QSize(22, 22)
     assert search.geometry().left() == 8
     assert search.geometry().right() == header.width() - 9
-    assert 6 <= search.geometry().top() - editor_window.config_editor.new_game_button.geometry().bottom() - 1 <= 8
-    assert editor_window.config_editor.games_heading.mapTo(editor_window.left, QPoint()).x() == 14
-    assert editor_window.config_editor.games_heading.property("role") == (
-        editor_window.session_heading.property("role")
-    )
+    assert search.mapTo(editor_window.left, QPoint()).y() >= 8
     assert games.mapTo(editor_window.left, games.rect().topRight()).x() == editor_window.left.width() - 1
     assert games.mapTo(editor_window.left, games.rect().topLeft()).y() == (
-        editor_window.config_editor.sidebar_header.geometry().bottom() + 1
+        editor_window.config_editor.sidebar_search.geometry().bottom() + 1
     )
 
 

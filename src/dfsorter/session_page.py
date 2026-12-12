@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 
 from .overview import PERIOD_DAYS, library_overview
 from .theme import SIZES, font, game_color, role
-from .widgets import SessionGameBar, SessionProgressBar, VerdictBar, button, heading, storage_gb
+from .widgets import SessionGameBar, SessionProgressBar, VerdictBar, button, storage_gb
 
 
 class SessionPage:
@@ -231,11 +231,10 @@ class SessionPage:
         overview_layout.setContentsMargins(0, 0, 0, 0)
         overview_layout.setSpacing(8)
         overview_layout.setSizeConstraint(QLayout.SizeConstraint.SetMinAndMaxSize)
-        overview_title_row, _overview_heading = heading(
-            "Library overview", "chart-no-axes-column", row_height=window.search.sizeHint().height()
-        )
-        _overview_heading.setObjectName("overviewHeading")
-        overview_layout.addLayout(overview_title_row)
+        overview_label = QLabel("Library overview")
+        overview_label.setObjectName("overviewHeading")
+        role(overview_label, "formHeading")
+        overview_layout.addWidget(overview_label)
         overview_description = QLabel(
             "Current verdicts for clips captured in the selected period."
         )
@@ -289,8 +288,7 @@ class SessionPage:
         session_divider.setFixedHeight(1)
         session_setup.addWidget(session_divider)
         session_setup.addSpacing(10)
-        session_title_row, window.session_setup_heading = heading("", "circle-play")
-        session_setup.addLayout(session_title_row)
+        window.session_setup_heading = window.page_strips["Session"].label
         window.session_setup_states = QStackedWidget()
         active_session_page = QWidget()
         active_session = QVBoxLayout(active_session_page)

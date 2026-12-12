@@ -652,6 +652,7 @@ class ClipLibrary:
                     window.library.setCurrentItem(item)
                 item.setSelected(clip["clip_id"] in selected or clip["clip_id"] == current)
             window.library.doItemsLayout()
+            window.update_library_panel_count()
             if not page_state and not reset_selection:
                 for index in range(window.library.count()):
                     item = window.library.item(index)

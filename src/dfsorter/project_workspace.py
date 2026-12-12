@@ -996,6 +996,7 @@ class ProjectWorkspace:
                 listing.setCurrentItem(item, QItemSelectionModel.SelectionFlag.NoUpdate)
             item.setSelected(clip["clip_id"] in state.selected)
         listing.doItemsLayout()
+        window.update_library_panel_count()
         listing.verticalScrollBar().setValue(state.scroll)
         listing.blockSignals(False)
         if deselect:

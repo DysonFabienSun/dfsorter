@@ -48,7 +48,7 @@ from .game_identity_pane import GAME_SOURCES, GameIdentityPane, add_identity_row
 from .history import EditHistory
 from .output import safe_stem
 from .theme import COLORS, font, role, symbol_text, title_styles
-from .widgets import heading, set_icon, success_check_icon, tool
+from .widgets import PanelHeader, set_icon, success_check_icon, tool
 
 GAME_SUMMARY_ROLE = Qt.ItemDataRole.UserRole + 1
 GAME_SIZE_ROLE = Qt.ItemDataRole.UserRole + 2
@@ -753,29 +753,22 @@ class ConfigEditor(QWidget):
         self.loading = False
         self.files_loaded = False
         self.promoting_game_id = None
-        self.sidebar_header = QWidget(window.left)
+        self.sidebar_header = PanelHeader("Games")
         self.sidebar_header.setObjectName("configSidebarHeader")
-        header_layout = QVBoxLayout(self.sidebar_header)
-        header_layout.setContentsMargins(8, 6, 8, 12)
-        header_layout.setSpacing(8)
-        heading_row = QHBoxLayout()
-        heading_row.setContentsMargins(6, 0, 0, 0)
-        heading_row.setSpacing(4)
-        self.games_heading = QLabel("Games")
-        role(self.games_heading, "paneHeading")
-        heading_row.addWidget(self.games_heading, 0, Qt.AlignmentFlag.AlignVCenter)
-        heading_row.addStretch()
         if not window.lite:
             self.new_game_button = tool("plus", "New game", lambda: self.new_game())
-            heading_row.addWidget(self.new_game_button)
+            self.sidebar_header.add_action(self.new_game_button)
         self.reload_button = tool("refresh-cw", "Reload game configurations", self.reload)
-        heading_row.addWidget(self.reload_button)
-        header_layout.addLayout(heading_row)
+        self.sidebar_header.add_action(self.reload_button)
+        self.sidebar_search = QWidget(window.left)
+        self.sidebar_search.setObjectName("configSidebarSearch")
+        search_layout = QVBoxLayout(self.sidebar_search)
+        search_layout.setContentsMargins(8, 8, 8, 8)
         self.game_search = QLineEdit()
         self.game_search.setPlaceholderText("Search games")
         self.game_search.setProperty("librarySearch", True)
         self.game_search.textChanged.connect(self.filter_games)
-        header_layout.addWidget(self.game_search)
+        search_layout.addWidget(self.game_search)
         self.sidebar = QWidget(window.left)
         role(self.sidebar, "transparent")
         side = QVBoxLayout(self.sidebar)
@@ -789,8 +782,6 @@ class ConfigEditor(QWidget):
 
         body = QVBoxLayout(self)
         body.setContentsMargins(0, 0, 0, 0)
-        heading_row, self.config_heading = heading("Games", "file-cog")
-        body.addLayout(heading_row)
         self.content = QStackedWidget()
         body.addWidget(self.content, 1)
         self.fields_editor = GameIdentityPane(window, read_only=True) if window.lite else QWidget()

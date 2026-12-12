@@ -339,7 +339,7 @@ def test_games_page_identity_source_and_rename_dark(window, application, tmp_pat
     assert window.nav["Config"].text() == "Games"
     assert editor.games.currentItem().data(GAME_SOURCE_ROLE) == "NVIDIA"
     assert pane.isVisible() and not editor.tabs.isVisible()
-    assert editor.config_heading.text() == "Games"
+    assert window.page_strips["Config"].label.text() == "Games"
     assert [pane.tabs.tabText(index) for index in range(pane.tabs.count())] == ["Identity", "Fields"]
     assert pane.tabs.currentIndex() == 0
     assert pane.merge_button.isVisible() and not pane.fields_button.isVisible()
@@ -1516,24 +1516,25 @@ def test_verdict_bar_scales_game_total_and_keeps_tiny_game_visible(application):
     bar.close()
 
 
-def test_session_pane_top_rows_preserve_heading_and_toolbar_insets(window, application):
+def test_session_and_home_panel_headings_align(window, application):
     window.set_theme("dark", persist=False)
     window.panel("Session")
     for width, height in ((1400, 900), (1200, 700)):
         window.resize(width, height)
         application.processEvents()
-        search_top = window.search.mapTo(window, QPoint()).y()
-        for label in (window.findChild(QLabel, "overviewHeading"),):
-            assert label.mapTo(window, QPoint()).y() == search_top - 4
-            assert label.height() >= window.search.height()
-    overview_top = window.findChild(QLabel, "overviewHeading").mapTo(window, QPoint()).y()
+        session_strip = window.page_strips["Session"]
+        assert session_strip.mapTo(window, QPoint()).y() == window.library_strip.mapTo(window, QPoint()).y()
+        assert session_strip.label.text() == "No active session"
+        overview_label = window.findChild(QLabel, "overviewHeading")
+        assert overview_label.mapTo(window, QPoint()).y() > session_strip.mapTo(window, QPoint()).y()
+        assert overview_label.property("role") == "formHeading"
+    session_top = session_strip.mapTo(window, QPoint()).y()
     window.panel("Home")
     application.processEvents()
-    home_heading = next(
-        label for label in window.findChildren(QLabel)
-        if label.text() == "Capture folders" and label.isVisible()
-    )
-    assert home_heading.mapTo(window, QPoint()).y() == overview_top
+    home_strip = window.page_strips["Home"]
+    assert home_strip.isVisible() and home_strip.label.text() == "Capture folders"
+    assert home_strip.mapTo(window, QPoint()).y() == session_top
+    assert home_strip.summary.text() == "0 folders · 0 clips"
 
 
 def test_library_toolbar_surface_and_alignment(window, application):
@@ -1624,14 +1625,10 @@ def test_config_heading_matches_workspace_sections_in_dark_mode(window, applicat
     home_left = home_heading.mapTo(window, QPoint()).x()
     window.panel("Config")
     application.processEvents()
-    config_heading = window.config_editor.config_heading
-    glyph = next(
-        label for label in window.config_editor.findChildren(QLabel)
-        if label.property("headingIcon") == "file-cog"
-    )
-    assert config_heading.property("role") == "sectionHeading"
-    assert config_heading.font().pixelSize() == home_heading.font().pixelSize() == 22
-    assert glyph.property("headingIconSize") == 24
+    config_heading = window.page_strips["Config"].label
+    assert config_heading.property("panelHeaderLabel") is True
+    assert config_heading.font().pixelSize() == home_heading.font().pixelSize() == 11
+    assert not any(label.text() == "Games" for label in window.config_editor.findChildren(QLabel))
     assert config_heading.mapTo(window, QPoint()).y() == home_top
     assert config_heading.mapTo(window, QPoint()).x() == home_left
 
@@ -1643,11 +1640,12 @@ def test_config_sidebar_uses_continuous_surfaces(window, application, scheme):
     application.processEvents()
     header = window.config_editor.sidebar_header
     sidebar = window.config_editor.sidebar
-    assert header.geometry().left() == 0
-    assert header.geometry().top() == 0
+    assert header.parentWidget() is window.library_panel
+    assert header.geometry().left() == header.geometry().top() == 2
     assert header.width() == window.left.width()
     assert sidebar.mapTo(window.left, QPoint()).x() == 0
-    assert header.grab().toImage().pixelColor(2, 2) == QColor(COLORS["bg_library_toolbar"])
+    assert header.grab().toImage().pixelColor(2, 2) == QColor(COLORS["surface_panel_header"])
+    assert not window.library_strip.isVisible()
     image = window.left.grab().toImage()
     sidebar_top = sidebar.mapTo(window.left, QPoint()).y()
     games = window.config_editor.games
@@ -1742,11 +1740,8 @@ def test_session_overview_scrolls_above_pinned_setup(
     assert window.session_progress.processed == 0
     assert window.session_progress.last_processed == 0
     assert window.session_verdicts.text() == "0 Keep · 0 Discard · 1 Pending"
-    assert window.session_setup_heading.mapTo(setup, QPoint()).y() > 10
-    assert window.session_progress.mapTo(setup, QPoint()).y() - (
-        window.session_setup_heading.mapTo(setup, QPoint()).y()
-        + window.session_setup_heading.height()
-    ) < 12
+    assert window.session_setup_heading.parentWidget() is window.page_strips["Session"]
+    assert 10 < window.session_progress.mapTo(setup, QPoint()).y() < 25
     assert controls["End session"].isVisible()
     assert not controls["Create Session"].isVisible()
 
@@ -7476,76 +7471,32 @@ def test_settings_cog_preserves_actions_without_menu_bar(window, application, tm
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
-def test_facelift_heading_icons_share_title_centerline(window, application, theme):
+def test_panel_heading_uses_shared_typography_and_centerline(window, application, theme):
     window.set_theme(theme, persist=False)
-    for panel, names in (
-        ("Home", ("Capture folders",)),
-        ("Session", ("Library overview", "No active session")),
-    ):
-        window.panel(panel)
-        application.processEvents()
-        for name in names:
-            label = next(
-                child for child in window.findChildren(QLabel)
-                if child.text() == name and child.isVisible()
-            )
-            glyph = next(
-                child for child in window.findChildren(QLabel)
-                if child.parent() is label.parent() and child.property("headingIcon")
-            )
-            assert abs(
-                glyph.mapToGlobal(glyph.rect().center()).y()
-                - label.mapToGlobal(label.rect().center()).y()
-            ) <= 1
-            assert glyph.property("headingIconSize") == 24
-            assert label.font().pixelSize() == 22
-            image = label.grab().toImage()
-            painted_rows = [
-                y for y in range(image.height())
-                if any(image.pixelColor(x, y).alpha() > 128 for x in range(image.width()))
-            ]
-            assert painted_rows
-            painted_center = (
-                label.mapToGlobal(QPoint(0, 0)).y()
-                + (min(painted_rows) + max(painted_rows)) / (2 * image.devicePixelRatio())
-            )
-            assert abs(painted_center - glyph.mapToGlobal(glyph.rect().center()).y()) <= 2
+    window.panel("Home")
+    application.processEvents()
+    for strip in (window.library_strip, window.page_strips["Home"]):
+        assert strip.height() == 26
+        assert strip.label.font().pixelSize() == 11
+        assert strip.label.font().weight() == 600
+        assert strip.label.font().capitalization().name == "AllUppercase"
+        assert strip.label.font().letterSpacing() == 109
+        assert strip.summary.font().pixelSize() == 12
+        assert abs(strip.label.geometry().center().y() - strip.summary.geometry().center().y()) <= 1
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
-def test_heading_icons_are_unbacked_centered_and_unclipped(window, application, theme):
+def test_browse_panel_headings_and_filtered_library_count(window, application, tmp_path, theme):
+    add_clips(window, tmp_path)
     window.set_theme(theme, persist=False)
-    for panel, names in (
-        ("Home", ("Capture folders",)),
-        ("Session", ("Library overview", "No active session")),
-    ):
-        window.panel(panel)
-        application.processEvents()
-        for name in names:
-            label = next(child for child in window.findChildren(QLabel) if child.text() == name)
-            glyph = next(
-                child for child in window.findChildren(QLabel)
-                if child.parent() is label.parent() and child.property("headingIcon")
-            )
-            assert glyph.property("role") is None
-            expected_size = QSize(32, 32)
-            if name == "Library overview":
-                expected_size.setHeight(min(32, window.search.sizeHint().height()))
-            assert glyph.size() == expected_size
-            assert glyph.grab().toImage().pixelColor(0, 0).alpha() == 0
-            pixmap = glyph.pixmap().toImage()
-            painted = [
-                (x, y)
-                for x in range(pixmap.width()) for y in range(pixmap.height())
-                if pixmap.pixelColor(x, y).alpha() > 128
-            ]
-            assert painted
-            assert abs(
-                (min(y for _, y in painted) + max(y for _, y in painted)) / 2
-                - (pixmap.height() - 1) / 2
-            ) <= pixmap.devicePixelRatio()
-            expected_color = QColor("#000000" if theme == "light" else "#FFFFFF")
-            assert any(pixmap.pixelColor(x, y) == expected_color for x, y in painted)
+    window.panel("Browse")
+    application.processEvents()
+    assert not window.content_panel.framed and window.content_panel.header is None
+    assert window.browse.preview_panel.header.label.text() == "Preview"
+    assert window.browse.clip_panel.header.label.text() == "Clip"
+    assert window.library_strip.summary.text() == "1 clip"
+    window.browse_search.setText("no matches")
+    assert window.library_strip.summary.text() == "0 clips"
 
 
 def test_settings_remain_available_in_browse(window):
