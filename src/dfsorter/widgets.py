@@ -1078,8 +1078,10 @@ class ClipDelegate(QStyledItemDelegate):
             max(0, content_right - content_left),
             title_metrics.height(),
         )
+        verdict_glyph = data.get("verdict_glyph")
+        title_color = QColor(COLORS["text_muted" if verdict_glyph == "trash-2" else "text_primary"])
         painter.setFont(title_font)
-        painter.setPen(QColor(COLORS["text_primary"]))
+        painter.setPen(title_color)
         document = QTextDocument()
         document.setDefaultFont(title_font)
         document.setHtml(
@@ -1092,7 +1094,10 @@ class ClipDelegate(QStyledItemDelegate):
             span = QTextLayout.FormatRange()
             span.start = fragment.position()
             span.length = fragment.length()
-            span.format = fragment.charFormat()
+            char_format = fragment.charFormat()
+            if verdict_glyph == "trash-2":
+                char_format.setForeground(title_color)
+            span.format = char_format
             formats.append(span)
             fragment_iterator += 1
         text = document.toPlainText()
@@ -1276,16 +1281,6 @@ class ClipDelegate(QStyledItemDelegate):
                 Qt.AlignmentFlag.AlignVCenter,
                 warning,
             )
-        painter.setBrush(
-            QColor(
-                COLORS[
-                    {"keep": "status_success", "discard": "status_danger"}.get(
-                        verdict, "text_muted"
-                    )
-                ]
-            )
-        )
-        painter.setPen(Qt.PenStyle.NoPen)
         if metadata_row:
             center = QPointF(
                 card.left() + SIZES["card_padding"] + 4,
@@ -1299,7 +1294,17 @@ class ClipDelegate(QStyledItemDelegate):
             ink = detail_metrics.tightBoundingRect(text)
             center_y = baseline + ink.y() + ink.height() / 2 - 1
             center = QPointF(area.left() + 3, center_y)
-        painter.drawEllipse(center, 4, 4)
+        verdict_color = COLORS[{"keep": "status_success", "discard": "status_danger"}.get(
+            verdict, "text_muted"
+        )]
+        if verdict_glyph in {"star", "trash-2"}:
+            bounds = QRect(0, 0, 11, 11)
+            bounds.moveCenter(center.toPoint())
+            icon(verdict_glyph, verdict_color, fill=verdict_glyph == "star", size=11).paint(painter, bounds)
+        else:
+            painter.setBrush(QColor(verdict_color))
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.drawEllipse(center, 4, 4)
         if data.get("project_workspace"):
             painter.setFont(detail_font)
             painter.setPen(QColor(COLORS["text_secondary"]))

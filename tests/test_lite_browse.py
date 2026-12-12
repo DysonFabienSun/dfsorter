@@ -139,3 +139,56 @@ def test_share_title_prefill_preserves_manual_text(browse):
     page.custom_title.clear()
     browse.set_lite_fields(other, mainline="new other title")
     assert page.custom_title.text() == "new other title"
+
+
+@pytest.mark.parametrize("browse", ["lite", "full"], indirect=True)
+def test_filter_labels_and_defaults(browse):
+    labels = ("Unsorted", "Keep", "Delete later") if browse.lite else ("Pending", "Keep", "Discard")
+    for clip_filter in (browse.browse_filter_buttons[0], browse.shared_filter_buttons[0]):
+        assert [action.text() for action in clip_filter.menu().actions() if not action.isSeparator()] == [
+            "All clips", *labels,
+        ]
+        assert clip_filter.selected_values() == {None, "keep"}
+        assert clip_filter.text() == f"Clips: {labels[0].lower()}, keep"
+        clip_filter.set_selected_values({"discard"})
+        assert clip_filter.text() == f"Clips: {labels[2].lower()}"
+    assert browse.search.placeholderText() == (
+        "Search clips" if browse.lite else "Search or game:VAL agent:Jett kill:>=4"
+    )
+
+
+def test_lite_card_verdict_glyphs(browse):
+    item = browse.library.currentItem()
+    assert item.data(CLIP_ROLE)["verdict_glyph"] == "dot"
+    for verdict, glyph in [("keep", "star"), ("discard", "trash-2")]:
+        browse.set_lite_fields(browse.browse_id, triage=verdict)
+        assert browse.library.currentItem().data(CLIP_ROLE)["verdict_glyph"] == glyph
+
+
+@pytest.mark.parametrize("browse", ["lite", "full"], indirect=True)
+@pytest.mark.parametrize("assigned", [True, False], ids=["project-member", "no-project"])
+def test_home_opens_clip_by_widening_browse_filters(browse, assigned):
+    catalogue = browse.catalogue
+    target = browse.browse_id
+    catalogue.patch(target, {"triage": "discard"})
+    unrelated = catalogue.save_project("Unrelated")
+    selected_project = catalogue.save_project("Target")
+    if assigned:
+        catalogue.batch_membership(selected_project, [target], True)
+    browse.panel("Home")
+    browse.refresh_references()
+    browse.shared_filter_buttons[0].set_selected_values({"discard"})
+    clips, games, projects = browse.browse_filter_buttons
+    games.set_selected_values({""})
+    projects.set_selected_values({unrelated})
+    item = browse.library.item(0)
+    assert item.data(Qt.ItemDataRole.UserRole) == target
+    browse.browse_library_clip(item)
+    assert browse.current_panel == "Browse"
+    assert browse.browse_id == target
+    assert browse.library.currentItem().data(Qt.ItemDataRole.UserRole) == target
+    assert clips.selected_values() == {None, "keep", "discard"}
+    assert games.selected_values() == {"", "VALORANT"}
+    assert projects.selected_values() == {unrelated, selected_project}
+    assert projects.all_selected() is not assigned
+    assert browse.statusBar().currentMessage() == "Filters widened to show this clip"

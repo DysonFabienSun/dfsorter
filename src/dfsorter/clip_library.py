@@ -2,7 +2,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, Qt, QUrl
+from PySide6.QtCore import QPoint, QSignalBlocker, Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -38,12 +38,12 @@ class ClipLibrary:
         self.window = window
 
     def make_library_filter_buttons(self):
+        options = (
+            [("Unsorted", None), ("Keep", "keep"), ("Delete later", "discard")]
+            if self.window.lite else [("Pending", None), ("Keep", "keep"), ("Discard", "discard")]
+        )
         return (
-            FilterMenuButton(
-                "Clips", "All clips",
-                [("Pending", None), ("Keep", "keep"), ("Discard", "discard")],
-                selected={None, "keep"},
-            ),
+            FilterMenuButton("Clips", "All clips", options, selected={None, "keep"}),
             FilterMenuButton("Games", "All games", [("Uncategorized", "")]),
             FilterMenuButton("Projects", "All clips", empty_text="No projects"),
         )
@@ -76,15 +76,43 @@ class ClipLibrary:
             return
         clip_id = item.data(Qt.ItemDataRole.UserRole)
         window.browse_selected_id = clip_id
+        widened = window.current_panel == "Home" and self.widen_browse_filters(clip_id)
         if window.browse_search.text():
-            window.browse_search.clear()
+            with QSignalBlocker(window.browse_search):
+                window.browse_search.clear()
         window.panel("Browse")
         for index in range(window.library.count()):
             candidate = window.library.item(index)
             if candidate.data(Qt.ItemDataRole.UserRole) == clip_id:
                 window.library.setCurrentItem(candidate)
                 window.library.scrollToItem(candidate)
+                if widened:
+                    window.statusBar().showMessage("Filters widened to show this clip", 12000)
                 break
+
+    def widen_browse_filters(self, clip_id):
+        window = self.window
+        clip = window.catalogue.clip(clip_id)
+        clips, games, projects = window.browse_filter_buttons
+        changed = False
+        for control, value in ((clips, clip["triage"]), (games, clip["game"] or "")):
+            selected = control.selected_values()
+            if value not in selected:
+                with QSignalBlocker(control):
+                    control.set_selected_values(selected | {value})
+                changed = True
+        if not projects.all_selected():
+            selected = projects.selected_values()
+            memberships = window.catalogue.memberships(clip_id)
+            if not selected.intersection(memberships):
+                choice = next((
+                    project["project_id"] for project in window.catalogue.projects()
+                    if project["project_id"] in memberships
+                ), None)
+                with QSignalBlocker(projects):
+                    projects.set_selected_values(selected | {choice} if choice else ())
+                changed = True
+        return changed
 
     def edit_context_clip(self):
         window = self.window
@@ -210,6 +238,10 @@ class ClipLibrary:
                 "folder": folder_name,
                 "hdr": hdr,
                 "triage": clip["triage"],
+                "verdict_glyph": (
+                    {"keep": "star", "discard": "trash-2"}.get(clip["triage"], "dot")
+                    if window.lite else None
+                ),
                 "unavailable": bool(available),
                 "thumbnail": previous.get("thumbnail") if window.current_panel == "Browse" else None,
                 "thumbnail_key": previous.get("thumbnail_key") if window.current_panel == "Browse" else None,
@@ -719,7 +751,9 @@ class ClipLibrary:
         outer_left_layout.addWidget(library_body, 1)
         window.search = QLineEdit()
         window.search.setProperty("librarySearch", True)
-        window.search.setPlaceholderText("Search or game:VAL agent:Jett kill:>=4")
+        window.search.setPlaceholderText(
+            "Search clips" if window.lite else "Search or game:VAL agent:Jett kill:>=4"
+        )
         window.search.textChanged.connect(window.refresh_library_from_controls)
         toolbar_layout.addWidget(window.search)
         window.filters, filter_layout = page()

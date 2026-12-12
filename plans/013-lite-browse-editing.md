@@ -118,7 +118,7 @@ Owner, 2026-12-12; `ok` means the recommended options:
   - the Share prefill follows the rules and never overwrites typed text.
 
   Capture `.scratch/2026-12-12-013-lite-browse/browse-editor-lite-dark.png` and compare it with mockup V1.
-- [ ] S3 Library (Q31, Q33, Q36, P12 R1-A): the Lite Clips labels and button text; the Lite card glyphs; the Home search placeholder in Lite becomes "Search clips"; Home → Browse filter widening in both modes, with the status message. — check: tests for the Lite filter labels and default, a card glyph state per verdict (painter data or an accessible description), the widened filters selecting the opened clip, and the Full labels unchanged.
+- [x] S3 Library (Q31, Q33, Q36, P12 R1-A): the Lite Clips labels and button text; the Lite card glyphs; the Home search placeholder in Lite becomes "Search clips"; Home → Browse filter widening in both modes, with the status message. — check: tests for the Lite filter labels and default, a card glyph state per verdict (painter data or an accessible description), the widened filters selecting the opened clip, and the Full labels unchanged.
 - [ ] S4 Recycle Bin and bulk deletion (Q18, Q32, Q34): `recycle_original`, the `delete_reviewed(remove=…)` parameter, the immediate Delete in Lite using Recycle Bin wording ("Move to Recycle Bin…" confirmation), the footer, the renamed menu item, and the preview button text and note in Lite. Allow the flow while Browse is current in Lite only. — check, with mocked shell calls:
   - a successful recycle marks the clip deleted and unavailable;
   - a missing Recycle Bin is reported as skipped and the file is untouched;
@@ -144,7 +144,8 @@ Owner, 2026-12-12; `ok` means the recommended options:
 Baseline: `8b6ff43`, 2026-12-12. The working tree was clean. Compared with Base `c7237af`, only P13 and the plans index changed. `uv run pytest -q tests/test_interface_mode.py` → 10 passed. The specified `tests/test_ui.py` selection → 5 passed, 388 deselected. `uv run pytest -q tests/test_core.py -k delet` → 1 passed, 137 deselected. `tests/test_lite_browse.py` does not yet exist. `git grep -n SHFileOperationW src` found no matches. `git grep -n send2trash -- .` matched only the acceptance check in this plan.
 
 - S1 (`13d6cec`): `uv run pytest -q tests/test_lite_browse.py` → 3 passed.
-- S2: `uv run pytest -q tests/test_lite_browse.py` → 6 passed. Compared the Dark editor with V1: title and game code share a row with the trash action, filename and verdict controls precede the divider, and Share follows it. Re-capture after the S4 footer lands.
+- S2 (`8b5f8a4`): `uv run pytest -q tests/test_lite_browse.py` → 6 passed. Compared the Dark editor with V1: title and game code share a row with the trash action, filename and verdict controls precede the divider, and Share follows it. Re-capture after the S4 footer lands.
+- S3: `uv run pytest -q tests/test_lite_browse.py -k 'filter or glyph'` → 7 passed, 6 deselected.
 
 Decision clarification: the coordinator approved replacing Q34's original Shell operation with a recycle-only API and reporting failures as skips. A successful volume query only reports Recycle Bin contents, and `FOF_ALLOWUNDO` requests recycling where possible. The coordinator also approved restricting the dependency grep to runtime source, packaging and dependency manifests. [SHQueryRecycleBinW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shqueryrecyclebinw), [SHFILEOPSTRUCTW flags](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-shfileopstructw)
 
