@@ -1,0 +1,122 @@
+# P12 — Lite interface mode: Home, Browse and a reduced Games page
+
+Status: ready
+Base: 9f1c1eb
+Created: 2026-12-12 · Approved: 2026-12-12
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+DFSorter gets a second interface mode, **Lite**, chosen in Settings, in the same install and with the same data:
+- **Lite shows** Home, Browse and a reduced Games page.
+- **Lite hides** Session, Editing, Export, the command bar and YAML editing.
+- **Switching back** to Full restores everything, and no data is lost either way.
+
+This is the first of three plans for F13:
+- **P12 (this plan):** the mode itself.
+- **P13:** editing titles and clips inside Browse, plus the Discard/delete redesign.
+- **P14:** wrapping strings and the zh-CN translation.
+
+Lite is not released until P13 lands.
+
+## Context
+Verified at 9f1c1eb.
+
+### Pages and navigation
+- Navigation and pages come from one list, `["Home", "Browse", "Session", "Editing", "Export", "Config"]`:
+  - nav buttons at `src/dfsorter/ui.py:307-313`, where "Config" is labelled **Games**;
+  - pages at `ui.py:464-486` (`build_pages`).
+- `navigate_panel` (`ui.py:804`) and `panel` (`ui.py:863`) switch pages.
+
+### Window title, settings and Settings dialog
+- **Window title** comes from `app_paths.app_identity()` (`src/dfsorter/app_paths.py:79-84`): "DFSorter" frozen, "DFSorter dev source" from source. It is applied at `ui.py:291-292`.
+- **Settings** live in `data/settings.yaml` (`ui.py:217`) as `window.settings`. They are validated in `Window.__init__`, for example the theme at `ui.py:233-235`.
+- **The Settings dialog** (`src/dfsorter/settings_dialog.py`) has General, Appearance and Video tabs (`:206`, `:247`, `:300`). Command-related preferences:
+  - "Type to enter commands while video is paused" (`:111`);
+  - "Show ghost expansions for command aliases" (`:115`);
+  - "Show rotating Editing tips" (`:119`);
+  - "Use separate start positions for Browse, Editing, and Export" (`:71`).
+
+### Settings menu
+`build_settings_menu`, `ui.py:494-510`, contains:
+- Settings…, Check for updates… and Capture folders…;
+- Reset clip metadata… and Edit tag…;
+- Delete rejected originals… and Manage unavailable clips…;
+- Reset window and panes, and Exit.
+
+### Home and Browse
+- **Home** is built by `FolderController.build_home` (`src/dfsorter/folder_controller.py:619-`): capture folders, with Games… at `:640` opening the Config page. The Session overview helpers live in `session_page.py` (`ui.py:1017-1024`).
+- **Browse** (`src/dfsorter/browse.py`) is read-only by spec (§10.1, `specs/dfsorter-specs-clean.md:486`): Edit clip… (`browse.py:87`, `edit_clip` → `start_atomic_edit`), inline Share, and Delete source….
+
+### Games page
+- The Games page is `config_editor.ConfigEditor` (2,115 lines):
+  - the learned-game pane is `game_identity_pane.GameIdentityPane`;
+  - YAML games use the fields editor with Identity, Fields, Title & review tabs, plus Save/Revert and the Open YAML folder menu.
+- Q4b keeps YAML games loaded in Lite. The registry is unchanged (`config.Registry`, `ui.Window.load_game_registry`).
+
+### Patterns and specs
+- No DF project has an interface-mode pattern (`DFDesign/standards/patterns.md`).
+- Specs: §9.2 Settings (`:380`), §9.3 Panel Navigation (`:394`), §10 Home (`:458`), §10.1 Browse (`:472`), §17 Games Page (`:1100`).
+
+## Decisions
+F13 decisions from the owner, 2026-12-12:
+- Q1 Split: three plans, P12 mode, P13 Browse editing, P14 localization (owner: Q1a).
+- Q2 Mode switch: a Settings option in the one shared install and ZIP, not a separate build (owner: Q2b). Consequences:
+  - there is one ZIP, one updater asset and one data folder;
+  - F13's separate CI ZIP is dropped, and Q8 does not apply.
+- Q3 Games in Lite: a reduced Games page behind Home's Games… button (owner: Q3a). Scope is Q14.
+- Q4 YAML configs in Lite: the shipped and personal configs keep loading. Their games and codes, such as VAL, work in Lite, but fields can't be edited there (owner: Q4b).
+- Q7 Lite edits title, game and verdict only. Rating, tag and description stay hidden (owner: Q7a). The editing itself is P13.
+- Q9 Identity: in Lite the window title is **DFSorter Lite**, or "DFSorter Lite dev source" from source. Same icon (owner: Q9a, with a shared install per Q2b).
+- Q11 Lite Home: capture folders, the NVIDIA suggestion and the clip list stay. The Session overview and Start/Resume session are hidden, and opening a clip goes to Browse (owner: Q11a).
+
+New for this plan, answered by the owner on 2026-12-12 (`ok` = the `*` options):
+- Q12 When a mode change applies: a) saved immediately, then a prompt "Restart now / Later", applied on the next start (owner: Q12a). b) the window rebuilds live was not chosen. A restart avoids tearing down an active Session, atomic Editing or Share state mid-flight, and the switch is rare.
+- Q13 Default mode: a) the first launch with an empty catalogue asks once, "Lite (recommended for new users)" or "Full"; existing catalogues default to Full (owner: Q13a).
+- Q14 Lite Games page:
+  - **Learned games** show the Identity tab with code editing and Merge into….
+  - **YAML games** are listed read-only: name, code and aliases, with the note "Game fields are edited in Full mode." There are no Fields or Title & review tabs, no Save/Revert and no YAML menu.
+  - The "+" New game button is hidden.
+
+  The canonical name is read-only in Lite, while the code is editable (owner: Q14a, following P13-Q22a).
+- Q15 Hidden in Lite:
+  - the nav buttons Session, Editing and Export, plus their pages, shortcuts and entry points;
+  - the command bar;
+  - Settings menu → Reset clip metadata… and Edit tag…;
+  - Settings → General → the three command preferences and the separate-start-positions option, so only the Browse start position remains.
+
+  Pending P13: Delete rejected originals… and Manage unavailable clips… stay as they are. `navigate_panel` refuses hidden pages, and code paths that would open them, such as `start_atomic_edit` from Browse, are unreachable because their controls are hidden. Browse's Edit clip… button is hidden in Lite until P13 replaces it.
+- Q16 Storage: `settings.yaml` key `interface_mode: full | lite`. An invalid or missing value is treated as unset, with Q13 deciding the default. Module `src/dfsorter/interface_mode.py` holds `LITE_PAGES = ("Home", "Browse", "Config")` and `is_lite(settings)`. Source runs may override it with `DFSORTER_INTERFACE=lite|full`, for tests and dev only; the override is not saved.
+
+## Constraints
+- **Data.** No catalogue, settings-format or YAML change beyond the one new settings key. Lite never writes YAML and never runs the config editor's save path.
+- **Full mode** stays pixel- and behaviour-identical to Base. Existing tests pass unchanged.
+- **Release.** No packaging, CI or updater changes; Q2b keeps one ZIP.
+- **UI.** Theme tokens and shared widgets only. UI tests run in Dark only.
+- **Live data.** Never touch the owner's live `data/dfsorter.db` or `data/settings.yaml`.
+
+## Steps
+- [ ] S1 `interface_mode.py` (Q16). Settings → General gains an **Interface** row with the selector Full / Lite, placed above the playback group. Changing it saves the setting and applies Q12. The first-run chooser applies Q13. Add the impersonal tooltip "Lite shows Home, Browse and Games only." — check: new `tests/test_interface_mode.py`, covering:
+  - settings round-trip and invalid-value handling;
+  - the env override;
+  - the first-run chooser on an empty catalogue, but not on a populated one.
+- [ ] S2 Navigation gating in Lite (Q15): hidden nav buttons and pages, `navigate_panel` refusals, the command bar hidden, the Settings menu items hidden, the Settings dialog preferences hidden, and the window title (Q9) via `app_identity` plus the mode. — check: tests for the visible nav set `{Home, Browse, Games}`, that `navigate_panel("Editing")` is a no-op, the hidden menu actions, the title, and that Full has the full nav set.
+- [ ] S3 Lite Home (Q11): the Session overview and Start/Resume are hidden, and opening a clip from Home's list goes to Browse with that clip selected. — check: a Dark UI test opens a Home clip in Lite and lands on Browse with it selected; the same action in Full is unchanged.
+- [ ] S4 Lite Games page (Q14): learned games editable per Q14 (a), YAML games read-only with the note, no fields tabs, no Save/Revert, no YAML menu, no "+". — check: a Dark UI test that selects a learned game (the code saves, the name is read-only) and a YAML game (read-only, note shown, no Save). Capture `.scratch/2026-12-12-012-lite-mode/games-{learned,yaml}-lite-dark.png`.
+- [ ] S5 Spec: add a new §9.6 "Lite interface mode" describing Q2/Q9/Q11–Q16, with one-line cross-references from §9.3, §10 and §17. Add a UI layout guide entry for the Interface row and the read-only YAML game state. — check: diff review. Run `uv run pytest -q tests/test_interface_mode.py` → pass.
+
+## Acceptance checks
+- [ ] `uv run pytest -q tests/test_interface_mode.py` → pass.
+- [ ] `uv run pytest -q tests/test_ui.py -k "home_folder_hierarchy_and_summary or history_controls_availability"` → pass, so Full is unchanged.
+- [ ] `uv run pytest -q tests/test_config_editor.py -k "identity and dark"` → pass.
+- [ ] Lite, Dark, Home and Browse: the nav shows only Home, Browse and Games, and the window title is "DFSorter Lite dev source". Capture `.scratch/2026-12-12-012-lite-mode/home-lite-dark.png` and `browse-lite-dark.png`, compared against the layout guide's navigation strip and the Home and Browse entries.
+- [ ] Switching Lite → Full after a restart shows all six pages, and the catalogue is byte-identical before and after the switch on a scratch copy.
+
+## Out of scope
+- Editing in Browse, verdict and delete UX, and the per-clip game choice (P13).
+- String wrapping, the language setting and zh-CN (P14).
+- A separate Lite build, ZIP, icon or data folder (dropped by Q2b).
+
+## Execution notes
+
+## Review
