@@ -1,6 +1,6 @@
 # P15 — Docked panels on the night ground, with a matching light palette
 
-Status: in progress
+Status: review
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -160,6 +160,12 @@ Coordinator clarification (Q11a): Keep the 20 px neutral-button content minimum 
 - S10: `uv run python .scratch/2026-12-12-015-panels/capture_panels.py` recaptured and verified all eight 1400 × 918 views, including Session Dark, and `lite-browse-small-dark.png` at 1287 × 720. The capture checks verified 8 px gutters, 28 px strips with 10 px side insets, their fill and divider colors, and one focused panel per windowed image. Preview and Clip body margins measured 12 px on each side. Standard neutral buttons and inputs measured 30 px and 26 px. Editing shows one Session clips strip, and the small capture keeps the search, title, Share and playback controls fully visible.
 
 Coordinator-approved S10 deviation: Capture at the actual minimum. `measure_browse_minimum.py` used the same Lite catalogue, clip fixture, Windows display and mpv runtime for both revisions. A request for 1100 × 720 produced 1283 × 720 at `3765cb3` and 1287 × 720 at `4f597f2`, an increase of 4 px in minimum width. The library/center widths at the minimum changed from 433/820 px to 439/824 px. Both revisions keep the output folder at 480 px and the Share selector at 140 px. The 1100 px capture waits for P16, which removes the fixed folder width in Lite. The two measurement records are `browse-minimum-baseline-3765cb3.json` and `browse-minimum-amended.json` under the capture directory.
+
+### Response to R3 — 2026-12-12
+
+- R3-A [must] fixed in `44d8999`. The shared clip delegate starts selection, hover and focus at the list viewport's left edge on Home, Browse, Session, Editing and Export. Browse thumbnails retain an 8 px inset from the card edge. The Dark regression test checks selection and hover against the search field's actual left coordinate in Browse and Home. `uv run pytest tests/test_ui.py -k "(library_card_edge_aligns_with_search or fullscreen) and not light" --tb=short` → 3 passed, 4 native-window skips, 392 deselected.
+- Refreshed and inspected `lite-browse-dark.png` and `lite-home-dark.png` at 1400 × 918. Both selected-card edges and search fields start at x = 22. The Browse selected card previously started at x = 30.
+- R3-B [note] remains part of P16's small-size review.
 
 ## Review
 
