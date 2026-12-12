@@ -1,6 +1,6 @@
 # P15 — Docked panels on the night ground, with a matching light palette
 
-Status: review
+Status: in progress
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -190,3 +190,15 @@ Earlier findings:
 - R1-A [must] fixed (95d806b): `WA_StyledBackground` on `PanelHeader`; the test now samples fill and divider from the parent panel grab
 - R1-B [should] open, owner's call (Editing library strip above the `Session clips` heading)
 - R1-C [note] and R1-D [note] stand
+
+### R3 — 2026-12-12
+Verdict: fix needed
+Reviewed: 359a481..ebda2ab (S8–S10)
+Checks run:
+- `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface or heading or fullscreen or capture_folder or session_header or next_undefined or atomic) and not light"` → 38 passed, 6 native-window skips, accepted from Execution notes at 4f597f2 (ebda2ab changes only the plan and index)
+- Native measurements (8 px gutter, 28 px strips, 12 px body padding, button 32 → 30 px, input 28 → 26 px, minimum width 1283 → 1287 px): accepted from Execution notes (S9, S10)
+- Pixel rows of `lite-browse-dark.png` and `lite-home-dark.png` at the search field (y 98) and Browse's selected card (y 190): search left edge x 22 on both pages; Browse selected-card fill starts at x 30, right edges both x 432 (run by the reviewer)
+- Visual: refreshed captures inspected. Editing's library panel has one heading (`SESSION CLIPS · 1 / 11` with the next-pending action); gutters, strips and padding read as specified. The Browse Clip panel interior keeps its old control sizes through `#browseClipDetails` overrides, which follows the coordinator's instruction to leave that area to P16.
+Findings:
+- **R3-A** [must] `src/dfsorter/ui.py` `navigate_panel` `left_layout` margins / Browse library list — on Browse the clip list's selection and hover fill starts 8 px right of the search field and filter row (x 30 vs x 22 in `lite-browse-dark.png`), while the right edges match; before S9 both started at x 16. Expected: the library list's card edge aligns with the search field's left edge on every page that shows the clip list (Home, Browse, Session, Editing, Export), with a test asserting the left edges match on Browse and Home.
+- **R3-B** [note] At the 1287 × 720 minimum the Browse video is about 200 px tall under the Clip panel (`lite-browse-small-dark.png`); P16's folded Share bar is expected to recover most of that height, and its small-size capture should confirm it.

@@ -18,7 +18,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P12 | [Lite interface mode: Home, Browse and a reduced Games page](012-lite-interface-mode.md) | done | 2026-12-12 | R1 pass, owner accepted; Lite mode with restart switch, first-run chooser, reduced Games; R1-A placeholder → P13, R1-B → F6 |
 | P13 | [Lite: titles, Keep and Delete later in Browse](013-lite-browse-editing.md) | done | 2026-12-12 | R2 pass, owner accepted: success HRESULTs fixed and live-probed (a743a93), hints inside buttons (303b0af) |
 | P14 | [Lite localization: wrapped strings, language setting, zh-CN](014-lite-localization.md) | draft | 2026-12-12 | F13 part 3; after P16 (string count after the UI round); Q24–Q27 answered |
-| P15 | [Docked panels on the night ground, with a matching light palette](015-docked-panels-theme.md) | review | 2026-12-12 | S8–S10 complete. Lite Browse minimum is 1287 px. The 1100 px capture waits for P16. |
+| P15 | [Docked panels on the night ground, with a matching light palette](015-docked-panels-theme.md) | in progress | 2026-12-12 | R3 fix needed: R3-A library list 8 px off the search edge on Browse |
 | P16 | [Lite Browse: Clip panel, folded Share bar, one title, three-way verdict](016-lite-browse-clip-share.md) | ready | 2026-12-12 | D1 (Q2c, Q3b, Q4b); Q5–Q9 answered; after P15; Q12a inline title and 12 px Clip padding |
 
 ## Ideas
