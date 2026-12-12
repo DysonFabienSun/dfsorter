@@ -134,3 +134,27 @@ Baseline: `71d9d8a`, 2026-12-12. The only changes since Base were the F13 plans 
 - Summary: P12 adds the restart-applied mode preference, first-run choice, Lite navigation and read-only YAML identities. Full navigation returns after restart. All acceptance checks passed with the approved logical catalogue comparison. Verification used scratch or pytest temporary data throughout.
 
 ## Review
+
+### R1 — 2026-12-12
+Verdict: pass
+Reviewed: 9f1c1eb..de7cee3
+Checks run:
+- `uv run pytest -q tests/test_interface_mode.py` → 10 passed (reviewer, at de7cee3). The tests are new, so this re-run adds information.
+- Diff reviewed against Q12–Q16 (reviewer). Matches:
+  - the setting is saved immediately, with a Restart now / Later prompt; Restart relaunches after the lock is released;
+  - the first-run chooser only appears on an empty catalogue without a saved mode;
+  - the override applies to source runs only and is not saved;
+  - the nav and `navigate_panel`/`panel`/`start_atomic_edit` guards;
+  - the Settings menu and Settings dialog items hidden;
+  - the title is "DFSorter Lite" / "… dev source".
+
+  On the Lite Games page, learned games have a read-only name, an editable code and Merge into…, with no Fields tab. YAML games are read-only with the "Game fields are edited in Full mode." note, and there is no "+", Save or YAML menu. Full code paths are unchanged apart from the guards.
+- `.scratch/2026-12-12-012-lite-mode/overview.png`, inspected (reviewer): the Home, Browse and Games (learned and YAML) Lite views in Dark, with a three-tab nav and the titles as specified. The libmpv error on the Browse capture is a widget-grab artifact.
+- Full-mode selections (2 passed) and the identity Dark check (1 passed): accepted from Execution notes at 0734108. Only plan-file commits follow.
+- Lite → Full restart with identical 63-line iterdump: accepted from Execution notes at 51a3b4c. Header-only byte differences are allowed under the coordinator's approved deviation.
+Findings:
+- **R1-A** [should] `clip_library.py:695`: the library search placeholder in Lite still reads "Search or game:VAL agent:Jett kill:>=4", which advertises the command query language that Lite hides. Lite should show a plain placeholder such as "Search clips". This can fold into P13.
+- **R1-B** [note] Lite adds about 15 `window.lite` branches inside `ConfigEditor` (now about 2,160 lines). When F6 splits the file, consider a separate Lite games page instead of branches.
+- **R1-C** [note] A source-run restart relaunches with `sys.executable -m dfsorter.ui`. When launched with `python.exe` rather than `pythonw.exe`, this may open a console window. Dev only.
+- **R1-D** [note] Executor follow-up: a Home clip opened in Browse is replaced by another clip when Browse's independent filters exclude it. This predates P12; decide the UX in P13.
+- **R1-E** [note] The Lite Games list still shows "5 fields · 1.4 KB" and the "Fields" source on YAML rows. Consider simpler row text in Lite during P13/P14.

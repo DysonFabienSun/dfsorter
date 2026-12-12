@@ -15,7 +15,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P9 | [Map subfolders of manual capture folders to games](009-folder-game-mapping.md) | done | 2026-12-11 | R2 pass, owner accepted; R1-A and F20 fixed (d1df03d). MEDAL 23 left without a game, VAL 1 row. Follow-ups F17 and F19. |
 | P10 | [Canonical game names from NVIDIA driver profiles, NVIDIA folder marker, consistent learned-game panel](010-nvidia-profiles-and-markers.md) | done | 2026-12-11 | R2 pass, owner accepted; profiles only at the immediate parent (ce6bbee), PB-style codes (1c6c1ad); MEDAL 16 of 34 filled |
 | P11 | [Restore orphaned games, "No game" Home counts, aligned game identity panels](011-games-cleanup.md) | done | 2026-12-12 | R1 pass, owner accepted; orphaned names restored as learned games, No game last on Home, identity panes aligned; R1-A → F22 |
-| P12 | [Lite interface mode: Home, Browse and a reduced Games page](012-lite-interface-mode.md) | review | 2026-12-12 | F13 part 1; owner approved |
+| P12 | [Lite interface mode: Home, Browse and a reduced Games page](012-lite-interface-mode.md) | review | 2026-12-12 | R1 pass; Lite mode with restart switch, first-run chooser, reduced Games; R1-A placeholder → P13, R1-B → F6 |
 | P13 | [Lite: titles, verdicts and deletion in Browse](013-lite-browse-editing.md) | draft | 2026-12-12 | F13 part 2; Q17–Q22 answered (Keep ★ / Delete later, Recycle Bin, no per-clip game, driver-profile names); steps after the Q23 mockup |
 | P14 | [Lite localization: wrapped strings, language setting, zh-CN](014-lite-localization.md) | draft | 2026-12-12 | F13 part 3; after P13; Q24–Q27 answered |
 
