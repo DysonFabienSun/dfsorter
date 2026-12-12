@@ -106,6 +106,7 @@ from .widgets import (
     PanelFrame,
     PanelGround,
     PanelHeader,
+    ScanStatusBar,
     VerdictBar,
     icon,
     refresh_icons,
@@ -310,7 +311,8 @@ class Window(QMainWindow):
         self.setWindowTitle(title)
         self.setWindowIcon(QIcon(str(icon_path)))
         self.resize(1400, 918)
-        self.status_bar = self.statusBar()
+        self.status_bar = ScanStatusBar(self)
+        self.setStatusBar(self.status_bar)
         central, outer = page()
         self.central = central
         self.setCentralWidget(central)

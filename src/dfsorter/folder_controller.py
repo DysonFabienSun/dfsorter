@@ -472,14 +472,12 @@ class FolderController:
             window.refresh_library()
             metrics["ui_refresh"] = time.perf_counter() - started
             logging.info("Scan including UI refresh: %s", metrics)
-            if not quiet or errors:
-                window.statusBar().showMessage(
-                    ("Automatic scan: " + " · ".join(errors))
-                    if quiet
-                    else f"Scan: {metrics['hits']} cached, {metrics['probes']} inspected, "
-                    f"{metrics['warnings']} warnings. " + " · ".join(errors),
-                    12000,
+            if not quiet:
+                window.status_bar.show_scan_summary(
+                    metrics["hits"], metrics["probes"], metrics["warnings"], errors,
                 )
+            elif errors:
+                window.statusBar().showMessage("Automatic scan: " + " · ".join(errors), 12000)
 
         window.background(scan, done, label="Discovering files…", quiet=quiet)
 
@@ -675,7 +673,6 @@ class FolderController:
         folder_surfaces.setSpacing(12)
         self.build_nvidia_detection(folder_surfaces)
         window.folders = QListWidget()
-        window.folders.setProperty("contentSurface", "secondary")
         window.folders.setItemDelegate(CaptureFolderDelegate(window.folders))
         window.folders.setMinimumHeight(120)
         window.folders.setWordWrap(True)

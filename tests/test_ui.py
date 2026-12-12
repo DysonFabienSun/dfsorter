@@ -3347,7 +3347,7 @@ def test_home_folder_context_guards(window, application, tmp_path):
     assert window.folder_unlinked_remove_action.isEnabled()
 
 
-def test_home_folder_hierarchy_and_summary(window, application, tmp_path):
+def test_home_capture_folder_hierarchy_and_summary(window, application, tmp_path):
     window.set_theme("dark", persist=False)
     first = tmp_path / "MEDAL-EXP"
     second = tmp_path / "NVIDIA"
@@ -3426,11 +3426,20 @@ def test_home_folder_hierarchy_and_summary(window, application, tmp_path):
     assert second_data["details"] == "No game: 1 (1 new)"
     assert (FONT_SIZES["md"], FONT_SIZES["sm"], FONT_SIZES["xs"]) == (13, 12, 11)
 
-    artifact = ROOT / "cache/verification/home-folders"
-    artifact.mkdir(parents=True, exist_ok=True)
     window.resize(1100, 720)
     application.processEvents()
-    window.grab().save(str(artifact / "hierarchy-dark.png"))
+    delegate = window.folders.itemDelegate()
+    option = QStyleOptionViewItem()
+    option.rect = window.folders.visualItemRect(items[first_id])
+    first_card = delegate.card_rect(option)
+    option.rect = window.folders.visualItemRect(items[second_id])
+    second_card = delegate.card_rect(option)
+    assert second_card.top() - first_card.bottom() - 1 == 6
+    image = window.folders.viewport().grab().toImage()
+    x = first_card.center().x()
+    assert image.pixelColor(x, first_card.top()) == QColor(COLORS["accent_default"])
+    assert image.pixelColor(x, first_card.bottom() + 3) == QColor(COLORS["surface_panel"])
+    assert items[first_id].toolTip().endswith(first_data["details"])
 
 
 def test_home_folder_new_counts_use_opening_catalogue_baseline(window, application, tmp_path):
@@ -7262,6 +7271,33 @@ def test_folder_assignment_persists_for_future_discoveries(
     assert wait_for(application, lambda: window.worker is None)
     clips = {Path(clip["source_path"]).name: clip for clip in window.catalogue.clips()}
     assert clips["later.mp4"]["game"] == "Battlefield 6"
+
+
+@pytest.mark.parametrize("warnings, warning_label", [(0, ""), (1, "1 warning"), (2, "2 warnings")])
+def test_scan_status_plural(window, monkeypatch, warnings, warning_label):
+    from dfsorter.scanning import ScanCoordinator
+
+    window.set_theme("dark", persist=False)
+    errors = ["Details from the scan"] if warnings else []
+    metrics = dict(deleted=[], learned_games=False, hits=6, probes=2, warnings=warnings)
+    monkeypatch.setattr(ScanCoordinator, "run", lambda self, folders: ([], errors, metrics))
+    monkeypatch.setattr(window, "background", lambda run, done, **_: done(run(None, None)))
+
+    window.folder_controller.scan_folders([])
+    bar = window.status_bar
+    assert bar.scan_summary.isVisible()
+    assert bar.metrics_label.text() == "Scan: 6 cached, 2 inspected"
+    assert bar.scan_warnings.isVisible() == bool(warnings)
+    assert bar.warnings_label.text() == warning_label
+    assert bar.scan_details.toolTip() == " · ".join(errors)
+    assert bar.scan_timer.isActive() and bar.scan_timer.interval() == 12_000
+    if warnings:
+        bar.showMessage("Other status message")
+        assert bar.currentMessage() == "Other status message"
+    else:
+        bar.scan_timer.timeout.emit()
+    assert not bar.scan_summary.isVisible()
+    assert not bar.scan_timer.isActive()
 
 
 def test_rescan_modal_cache_restart(window, application, tmp_path, monkeypatch):

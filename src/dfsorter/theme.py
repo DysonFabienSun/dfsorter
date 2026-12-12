@@ -129,7 +129,7 @@ THEMES = {
         "accent_pressed": "#32A4B1",
         "accent_soft": "#173D43",
         "accent_soft_hover": "#1B4850",
-        "accent_selection": "#245E68",
+        "accent_selection": "#192F36",
         "focus": "#4CC1CE",
         "status_success": "#62C98D",
         "status_success_soft": "#1C3A2A",
@@ -266,6 +266,15 @@ def stylesheet():
         """
         QWidget { background: %(surface_workspace)s; color: %(text_primary)s; }
         QMainWindow, QStatusBar { background: %(surface_ground)s; }
+        QStatusBar::item { border: none; }
+        QWidget#scanStatusSummary { background: transparent; }
+        QWidget[scanStatusChip="true"] {
+            background: %(surface_raised)s; border: 1px solid %(border_panel)s;
+            border-radius: %(radius_structural)spx;
+        }
+        QWidget[scanStatusDot] { border-radius: 3px; }
+        QWidget[scanStatusDot="success"] { background: %(status_success)s; }
+        QWidget[scanStatusDot="warning"] { background: %(status_warning)s; }
         QWidget#panelFrame, QWidget#workspaceSplitter, QWidget#workspaceCenter, QWidget#workspacePages,
         QWidget#browsePageContent, QWidget#browsePanels { background: transparent; }
         QWidget[panelHeader="true"] {
