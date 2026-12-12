@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from .overview import PERIOD_DAYS, library_overview
-from .theme import SIZES, font, game_color, role
+from .theme import font, game_color, role
 from .widgets import SessionGameBar, SessionProgressBar, VerdictBar, button, storage_gb
 
 
@@ -219,7 +219,6 @@ class SessionPage:
     def build(self):
         window = self.window
         session = window.pages["Session"][1]
-        session.setContentsMargins(SIZES["panel_padding"], 4, SIZES["panel_padding"], 4)
         session_scroll = QScrollArea()
         session_scroll.setObjectName("sessionOverviewScroll")
         session_scroll.setWidgetResizable(True)
@@ -282,18 +281,17 @@ class SessionPage:
         role(session_group, "transparent")
         session_setup = QVBoxLayout(session_group)
         session_setup.setContentsMargins(0, 0, 0, 0)
-        session_setup.setSpacing(4)
+        session_setup.setSpacing(8)
         session_divider = QWidget()
         role(session_divider, "divider")
         session_divider.setFixedHeight(1)
         session_setup.addWidget(session_divider)
-        session_setup.addSpacing(10)
         window.session_setup_heading = window.page_strips["Session"].label
         window.session_setup_states = QStackedWidget()
         active_session_page = QWidget()
         active_session = QVBoxLayout(active_session_page)
         active_session.setContentsMargins(0, 0, 0, 0)
-        active_session.setSpacing(6)
+        active_session.setSpacing(8)
         active_session.setAlignment(Qt.AlignmentFlag.AlignTop)
         window.session_progress = SessionProgressBar()
         active_session.addWidget(window.session_progress)

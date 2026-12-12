@@ -47,7 +47,7 @@ from .game_identity import normalize_label
 from .game_identity_pane import GAME_SOURCES, GameIdentityPane, add_identity_rows
 from .history import EditHistory
 from .output import safe_stem
-from .theme import COLORS, font, role, symbol_text, title_styles
+from .theme import COLORS, SIZES, font, role, symbol_text, title_styles
 from .widgets import PanelHeader, set_icon, success_check_icon, tool
 
 GAME_SUMMARY_ROLE = Qt.ItemDataRole.UserRole + 1
@@ -763,7 +763,8 @@ class ConfigEditor(QWidget):
         self.sidebar_search = QWidget(window.left)
         self.sidebar_search.setObjectName("configSidebarSearch")
         search_layout = QVBoxLayout(self.sidebar_search)
-        search_layout.setContentsMargins(8, 8, 8, 8)
+        padding = SIZES["panel_padding"]
+        search_layout.setContentsMargins(padding, padding, padding, 8)
         self.game_search = QLineEdit()
         self.game_search.setPlaceholderText("Search games")
         self.game_search.setProperty("librarySearch", True)
@@ -772,7 +773,7 @@ class ConfigEditor(QWidget):
         self.sidebar = QWidget(window.left)
         role(self.sidebar, "transparent")
         side = QVBoxLayout(self.sidebar)
-        side.setContentsMargins(0, 0, 0, 4)
+        side.setContentsMargins(0, 0, 0, 0)
         self.games = QListWidget()
         self.games.setObjectName("configGames")
         self.games.setItemDelegate(GameListDelegate(self.games))
@@ -794,6 +795,7 @@ class ConfigEditor(QWidget):
             return
         body = QVBoxLayout(self.fields_editor)
         body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(8)
         description = QLabel("Edit game fields stored in configs/games.")
         role(description, "secondary")
         body.addWidget(description)
@@ -928,6 +930,7 @@ class ConfigEditor(QWidget):
     def build_identity(self):
         page = QWidget()
         form = QFormLayout(page)
+        form.setVerticalSpacing(8)
         self.name = QLineEdit()
         self.code = QLineEdit()
         self.code.setMaxLength(GAME_CODE_MAX_LENGTH)
@@ -941,6 +944,7 @@ class ConfigEditor(QWidget):
     def build_fields(self):
         page = QWidget()
         outer = QVBoxLayout(page)
+        outer.setSpacing(8)
         split = self.fields_split = QSplitter()
         split.installEventFilter(self)
         self.fields_split_sized = False
@@ -949,6 +953,7 @@ class ConfigEditor(QWidget):
         left = QWidget()
         left_layout = QVBoxLayout(left)
         left_layout.setContentsMargins(0, 0, 0, 0)
+        left_layout.setSpacing(8)
         left_layout.addWidget(self.fields, 1)
         self.remove_field_button = action("Remove field", self.remove_field)
         left_layout.addLayout(row(action("Add field", self.add_field), self.remove_field_button))
@@ -956,6 +961,7 @@ class ConfigEditor(QWidget):
         split.addWidget(left)
         detail = QWidget()
         form = QFormLayout(detail)
+        form.setVerticalSpacing(8)
         self.field_form = form
         self.field_type = QComboBox()
         self.field_type.addItems(["enum", "freeform"])
@@ -1005,6 +1011,7 @@ class ConfigEditor(QWidget):
     def build_title(self):
         page = QWidget()
         outer = QVBoxLayout(page)
+        outer.setSpacing(8)
         heading_label = QLabel("Title & review")
         role(heading_label, "paneHeading")
         outer.addWidget(heading_label)

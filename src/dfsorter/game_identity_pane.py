@@ -63,6 +63,7 @@ class GameIdentityPane(QWidget):
 
         body = QVBoxLayout(self)
         body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(8)
         description = QLabel(
             "Game fields are edited in Full mode." if read_only
             else "Game identity stored in the catalogue."
@@ -76,6 +77,7 @@ class GameIdentityPane(QWidget):
         identity = QWidget()
         identity_layout = QVBoxLayout(identity)
         form = QFormLayout()
+        form.setVerticalSpacing(8)
         identity_layout.addLayout(form)
         identity_layout.addStretch(1)
         self.tabs.addTab(identity, "Identity")

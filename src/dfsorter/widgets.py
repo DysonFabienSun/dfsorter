@@ -94,7 +94,8 @@ class PanelHeader(QWidget):
         self.setProperty("panelHeader", True)
         self.setFixedHeight(SIZES["panel_header"])
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(8, 0, 8, 1)
+        inset = SIZES["panel_header_inset"]
+        layout.setContentsMargins(inset, 0, inset, 1)
         layout.setSpacing(6)
         self.label = QLabel(text)
         self.label.setProperty("panelHeaderLabel", True)

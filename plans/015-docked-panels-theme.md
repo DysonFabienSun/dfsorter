@@ -90,7 +90,7 @@ All other tokens keep their values. Header strip type: 11 px, weight 600, upperc
 - [x] S6 Specs. Rewrite `specs/ui-layout-guide.md` "Surface and border hierarchy" (docked panels on the ground, header strips, ticks, drop, sunken inputs, raised buttons, no flat-panel rule), the Dark and Light palette tables, navigation strip, Left pane (library panel and strip), Typography (section headings replaced by strips on Home/Session/Games), Clip cards selection value, Home / Capture folders (cards and chips), and add the caption rule. Keep every unrelated rule. — check: diff review only.
 - [x] S7 Captures. Write a scratch capture script under `.scratch/2026-12-12-015-panels/` (model it on `tests/visual_design.py`) and capture the screens listed in Acceptance. — check: images present and reviewed against the board.
 - [x] S8 Editing library strip (R1-B). Per the amendment. Update the Editing header tests that read `session_heading`, `session_position` or `next_undefined_button` geometry to read the strip. — check: `uv run pytest tests/test_ui.py -k "(session_header or next_undefined or atomic or heading) and not light"` passes; the Editing capture shows one heading on the library panel.
-- [ ] S9 Breathing room (Q10a, Q11a). Spacing and control-size values per the amendment, in `theme.py` `SIZES`/QSS and the listed layouts only; update the tests that pin the old 6 px gutter, 26 px strip, 4 px page insets or control heights to the new values (update, never delete). — check: the full Acceptance pytest selection below passes.
+- [x] S9 Breathing room (Q10a, Q11a). Spacing and control-size values per the amendment, in `theme.py` `SIZES`/QSS and the listed layouts only; update the tests that pin the old 6 px gutter, 26 px strip, 4 px page insets or control heights to the new values (update, never delete). — check: the full Acceptance pytest selection below passes.
 - [ ] S10 Recapture. Retake every Acceptance capture plus Session Dark with the existing script (update its 6 px / 26 px geometry checks to 8 px / 28 px), and add a 1100 × 720 Lite Browse Dark capture to show nothing important clips at the small size. — check: images present; record measured gutter, strip height, panel padding and a standard button/input height in Execution notes.
 
 ## Acceptance checks
@@ -152,7 +152,11 @@ Summary: Docked panels, focus ticks, native caption colors, scan chips, folder c
 ### Amendment execution — 2026-12-12
 
 - Baseline `359a481` on clean `main`. `uv run pytest tests/test_ui.py -k "(session_header or next_undefined or atomic or heading) and not light"` → 24 passed, 372 deselected before the amendment.
-- S8: Editing now uses its own library strip with the Session label, numeric position and 22 px Next pending action. Atomic Editing shows Single clip with an empty position and hidden action. The S8 selection passed (25 passed, 371 deselected), including the renamed strip geometry test. `full-editing-s8-dark.png` shows a single header on the library panel.
+- S8 (`53eb729`): Editing now uses its own library strip with the Session label, numeric position and 22 px Next pending action. Atomic Editing shows Single clip with an empty position and hidden action. The S8 selection passed (25 passed, 371 deselected), including the renamed strip geometry test. `full-editing-s8-dark.png` shows a single header on the library panel.
+
+Coordinator clarification (Q11a): Keep the 20 px neutral-button content minimum and apply the specified 2 px reduction. At 100% scaling the standard neutral button measures 32 → 30 px and the standard input 28 → 26 px. The estimated 26 px button target assumed a 28 px baseline and was corrected by measurement.
+
+- S9: `uv run pytest tests/test_ui.py -k "(theme or toolbar or sidebar or surface or heading or fullscreen or capture_folder or session_header or next_undefined or atomic) and not light" --tb=short` → 38 passed, 6 native-window skips, 353 deselected. A native probe measured an 8 px splitter, 28 px strips, 12 px body margins, 26 px toolbar icons and 28 px protected player/navigation actions. The library search measures 27 px with the installed font, and its CSS minimum is 26 px. Fullscreen geometry matched the S2 baseline at 2560 × 1440. The Clip panel's existing controls and row spacing are preserved for P16, with the requested 12 px body padding applied.
 
 ## Review
 

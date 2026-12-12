@@ -28,7 +28,7 @@ from .parsing import query_clips
 from .playback import Player, playback_start_settings
 from .project_export_dialog import ProjectExportDialog
 from .project_summary import SIZE_EXPLANATION, project_readiness, ready_source_bytes
-from .theme import role
+from .theme import SIZES, role
 from .widgets import CLIP_ROLE, MiddleElideComboBox, TrailingIconButton, set_icon, storage_gb, tool
 
 NEW_PROJECT = "__new_project__"
@@ -185,7 +185,8 @@ class ProjectWorkspace:
         self.controls = QWidget()
         self.controls.setObjectName("projectWorkspaceToolbar")
         body = QVBoxLayout(self.controls)
-        body.setContentsMargins(8, 8, 8, 8)
+        padding = SIZES["panel_padding"]
+        body.setContentsMargins(padding, padding, padding, 8)
         body.setSpacing(8)
         self.views = MiddleElideComboBox()
         self.views.addItem("Assigned", "Assigned")
@@ -278,7 +279,7 @@ class ProjectWorkspace:
         utilities.addStretch()
         self.list_footer = QWidget()
         footer = QVBoxLayout(self.list_footer)
-        footer.setContentsMargins(8, 8, 8, 8)
+        footer.setContentsMargins(padding, 8, padding, padding)
         footer.setSpacing(4)
         self.selection_actions = QWidget()
         row = QHBoxLayout(self.selection_actions)

@@ -196,8 +196,9 @@ SIZES = {
     "card_padding": 7,
     "card_dot_space": 18,
     "panel_padding": 12,
-    "panel_gap": 6,
-    "panel_header": 26,
+    "panel_gap": 8,
+    "panel_header": 28,
+    "panel_header_inset": 10,
     "panel_action": 22,
     "timeline": 7,
     "icon_xs": 12,
@@ -312,7 +313,7 @@ def stylesheet():
         QWidget#libraryToolbar, QWidget#configSidebarSearch { border-bottom: 1px solid %(border_panel)s; }
         QLineEdit[librarySearch="true"] { background: %(bg_library_search)s; border-color: %(border_default)s; }
         QLineEdit[librarySearch="true"]:hover { border-color: %(border_strong)s; }
-        QLineEdit[librarySearch="true"]:focus { border: 2px solid %(focus)s; padding: 3px 7px; }
+        QLineEdit[librarySearch="true"]:focus { border: 2px solid %(focus)s; padding: 2px 7px; }
         QWidget#clipLibraryPane { border-radius: %(radius_structural)spx; }
         QWidget[role="transparent"] { background: transparent; }
         QWidget[role="group"] { background: %(surface_subtle)s; border: 1px solid %(border_subtle)s; border-radius: %(radius_structural)spx; }
@@ -359,11 +360,10 @@ def stylesheet():
             border-radius: 4px; padding: 4px 8px; selection-background-color: %(accent_selection)s;
             selection-color: %(text_primary)s;
         }
-        QLineEdit, QComboBox, QSpinBox { min-height: 18px; }
+        QLineEdit, QComboBox, QSpinBox { min-height: 18px; padding: 3px 8px; }
         QSpinBox[playbackOffset="true"] { min-height: 15px; padding: 0px 2px; margin-top: 1px; margin-bottom: 3px; }
         QSpinBox[playbackOffset="true"]:focus { padding: 1px 1px; }
-        QComboBox { padding: 4px 28px 4px 8px; }
-        QComboBox#browseShareMode { padding-right: 18px; }
+        QComboBox { padding-right: 28px; }
         QComboBox::drop-down {
             subcontrol-origin: padding; subcontrol-position: top right;
             width: 24px; border: none; background: transparent;
@@ -382,10 +382,14 @@ def stylesheet():
         QSpinBox::down-arrow { image: url("%(combo_chevron)s"); width: 12px; height: 12px; }
         QLineEdit:hover, QPlainTextEdit:hover, QTextEdit:hover, QComboBox:hover, QSpinBox:hover { border-color: %(border_strong)s; }
         QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QComboBox:focus, QSpinBox:focus { border: 2px solid %(focus)s; padding: 3px 7px; }
-        QLineEdit[configRowSearch="true"] { padding-top: 3px; padding-bottom: 5px; }
-        QLineEdit[configRowSearch="true"]:focus { padding-top: 2px; padding-bottom: 4px; }
-        QComboBox:focus { padding: 3px 27px 3px 7px; }
-        QComboBox#browseShareMode:focus { padding-right: 17px; }
+        QLineEdit:focus, QSpinBox:focus { padding: 2px 7px; }
+        QLineEdit[configRowSearch="true"] { padding-top: 2px; padding-bottom: 4px; }
+        QLineEdit[configRowSearch="true"]:focus { padding-top: 1px; padding-bottom: 3px; }
+        QComboBox:focus { padding: 2px 27px 2px 7px; }
+        QLineEdit#command, #browseClipDetails QLineEdit { padding: 4px 8px; }
+        QLineEdit#command:focus, #browseClipDetails QLineEdit:focus { padding: 3px 7px; }
+        QComboBox#browseShareMode { padding: 4px 18px 4px 8px; }
+        QComboBox#browseShareMode:focus { padding: 3px 17px 3px 7px; }
         QLineEdit#command[validationState="valid"] { background: %(component_command_valid)s; }
         QLineEdit#command[mainlineOnly="true"] { background: %(component_command_mainline)s; }
         QLineEdit#command[validationState="incomplete"] { border-bottom: 2px solid %(status_warning)s; }
@@ -394,9 +398,11 @@ def stylesheet():
         QPushButton, QToolButton, QToolButton#configYamlButton {
             background: %(surface_subtle)s; border: 1px solid %(border_subtle)s;
             border-top-color: %(button_edge_light)s; border-bottom-color: %(button_edge_dark)s;
-            border-radius: 4px; padding: 5px 9px; min-height: 20px;
+            border-radius: 4px; padding: 4px 8px; min-height: 20px;
         }
-        QPushButton[role="primary"], QPushButton[role="prominentNeutral"], QPushButton[role="completed"] { min-height: 24px; }
+        QPushButton[role="primary"], QPushButton[role="prominentNeutral"], QPushButton[role="completed"] { min-height: 22px; }
+        #browseClipDetails QPushButton { padding: 5px 9px; }
+        #browseClipDetails QPushButton[role="primary"], #browseClipDetails QPushButton[role="completed"] { min-height: 24px; }
         QPushButton:hover, QToolButton:hover, QToolButton#configYamlButton:hover { background: %(surface_hover)s; }
         QPushButton:pressed, QToolButton:pressed, QToolButton#configYamlButton:pressed { background: %(surface_pressed)s; }
         QPushButton:checked, QToolButton:checked { background: %(accent_soft)s; border-color: %(accent_default)s; }
@@ -424,6 +430,9 @@ def stylesheet():
         }
         QToolButton#settingsMenuButton::menu-indicator, QToolButton#captureFolderMenuButton::menu-indicator, QToolButton#activitiesButton::menu-indicator { image: none; width: 0px; }
         QToolButton { background: transparent; border: 1px solid transparent; padding: 2px; }
+        QToolButton[iconName] { max-height: 20px; }
+        #playerControlBar QToolButton[iconName], #fullscreenChromeContent QToolButton[iconName],
+        #browseClipDetails QToolButton[iconName], QWidget[panelHeader="true"] QToolButton[iconName] { max-height: 22px; }
         QToolButton#configYamlButton { max-height: 20px; padding-right: 26px; }
         QToolButton#configYamlButton::menu-button { subcontrol-origin: border; subcontrol-position: right center; width: 21px; border-left: 1px solid %(border_subtle)s; }
         QToolButton#configYamlButton::menu-arrow { image: url("%(combo_chevron)s"); width: 14px; height: 14px; }
@@ -435,7 +444,7 @@ def stylesheet():
         QPushButton[role="prominentNeutral"][captureFolderAction="true"]:hover { background: %(accent_soft)s; border-color: %(accent_default)s; }
         QPushButton[role="prominentNeutral"][captureFolderAction="true"]:focus { border: 1px solid %(focus)s; }
         QPushButton[role="prominentNeutral"][captureFolderAction="true"]:pressed { background: %(accent_soft_hover)s; }
-        QToolButton#captureFolderMenuButton { background: transparent; color: %(text_secondary)s; border: 1px solid transparent; border-radius: 4px; padding: 5px 9px; }
+        QToolButton#captureFolderMenuButton { background: transparent; color: %(text_secondary)s; border: 1px solid transparent; border-radius: 4px; padding: 4px 8px; max-height: 24px; }
         QToolButton#captureFolderMenuButton:hover { background: %(surface_hover)s; border-color: %(border_subtle)s; }
         QToolButton#captureFolderMenuButton:focus { border-color: %(focus)s; }
         QToolButton#captureFolderMenuButton:pressed { background: %(surface_pressed)s; }
@@ -515,7 +524,7 @@ def stylesheet():
         QSplitter#workspaceSplitter::handle:hover {
             background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
                 stop:0.499 %(surface_ground)s, stop:0.5 %(border_subtle)s,
-                stop:0.666 %(border_subtle)s, stop:0.667 %(surface_ground)s);
+                stop:0.624 %(border_subtle)s, stop:0.625 %(surface_ground)s);
         }
         QSlider#timeline, QSlider#volume { background: transparent; border: none; }
         QSlider::groove:horizontal { height: 4px; background: %(component_volume_track)s; border-radius: 2px; }

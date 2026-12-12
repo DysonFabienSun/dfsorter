@@ -1537,41 +1537,41 @@ def test_session_and_home_panel_headings_align(window, application):
     assert home_strip.summary.text() == "0 folders · 0 clips"
 
 
-def test_library_toolbar_surface_and_alignment(window, application):
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_library_toolbar_surface_and_alignment(window, application, scheme):
     from dfsorter.theme import THEMES
 
-    for scheme in ("light", "dark"):
-        window.set_theme(scheme, persist=False)
-        for panel, search in (("Home", window.search), ("Browse", window.browse_search)):
-            window.panel(panel)
-            application.processEvents()
-            toolbar = window.library_toolbar
-            assert toolbar.isVisible()
-            assert toolbar.geometry().top() == 0
-            assert toolbar.width() == window.left.width()
-            assert search.mapTo(toolbar, QPoint()).x() == 8
-            assert search.mapTo(toolbar, QPoint()).y() == 8
-            assert search.mapTo(toolbar, QPoint()).x() + search.width() == toolbar.width() - 8
-            assert window.clip_filter.mapTo(toolbar, QPoint()).x() == 8
-            assert (
-                window.time_sort.mapTo(toolbar, QPoint()).x() + window.time_sort.width()
-                <= toolbar.width() - 8
-            )
-            assert (
-                window.filters.y() - (search.mapTo(toolbar, QPoint()).y() + search.height())
-                == 8
-            )
-            toolbar_image = toolbar.grab().toImage()
-            toolbar_color = QColor(THEMES[scheme]["bg_library_toolbar"])
-            assert toolbar_image.pixelColor(2, 2) == toolbar_color
-            assert toolbar_image.pixelColor(toolbar.width() - 2, toolbar.height() - 1) == QColor(
-                THEMES[scheme]["border_panel"]
-            )
-            toolbar_bottom = toolbar.mapTo(window, QPoint(0, toolbar.height())).y()
-            assert window.library.viewport().mapTo(window, QPoint()).y() == toolbar_bottom
-        window.panel("Config")
+    window.set_theme(scheme, persist=False)
+    for panel, search in (("Home", window.search), ("Browse", window.browse_search)):
+        window.panel(panel)
         application.processEvents()
-        assert window.library_toolbar.isHidden()
+        toolbar = window.library_toolbar
+        assert toolbar.isVisible()
+        assert toolbar.geometry().top() == 0
+        assert toolbar.width() == window.left.width()
+        assert search.mapTo(toolbar, QPoint()) == QPoint(12, 12)
+        assert search.width() == toolbar.width() - 24
+        assert search.minimumHeight() == 26
+        assert 26 <= search.height() <= 27
+        assert window.clip_filter.mapTo(toolbar, QPoint()).x() == 12
+        assert window.clip_filter.height() == 30
+        assert (
+            window.time_sort.mapTo(toolbar, QPoint()).x() + window.time_sort.width()
+            <= toolbar.width() - 12
+        )
+        assert window.time_sort.height() == 26
+        assert window.filters.y() - (search.mapTo(toolbar, QPoint()).y() + search.height()) == 8
+        toolbar_image = toolbar.grab().toImage()
+        toolbar_color = QColor(THEMES[scheme]["bg_library_toolbar"])
+        assert toolbar_image.pixelColor(2, 2) == toolbar_color
+        assert toolbar_image.pixelColor(toolbar.width() - 2, toolbar.height() - 1) == QColor(
+            THEMES[scheme]["border_panel"]
+        )
+        toolbar_bottom = toolbar.mapTo(window, QPoint(0, toolbar.height())).y()
+        assert window.library.viewport().mapTo(window, QPoint()).y() == toolbar_bottom
+    window.panel("Config")
+    application.processEvents()
+    assert window.library_toolbar.isHidden()
 
 
 def test_home_session_first_visible_clip_meets_toolbar(window, application, tmp_path):
@@ -1643,7 +1643,7 @@ def test_config_sidebar_uses_continuous_surfaces(window, application, scheme):
     assert header.parentWidget() is window.library_panel
     assert header.geometry().left() == header.geometry().top() == 2
     assert header.width() == window.left.width()
-    assert sidebar.mapTo(window.left, QPoint()).x() == 0
+    assert sidebar.mapTo(window.left, QPoint()).x() == 12
     panel_image = window.library_panel.grab().toImage()
     strip = header.geometry()
     strip_x = strip.left() + 2
@@ -1682,7 +1682,7 @@ def test_editing_session_header_uses_panel_strip(window, application, tmp_path):
     action = window.next_undefined_button
     assert heading.text() == "Session clips"
     assert position.text() == "1 / 1"
-    assert heading.x() == 8
+    assert heading.x() == 10
     assert heading.geometry().right() < position.x() < action.x()
     assert abs(heading.geometry().center().y() - position.geometry().center().y()) <= 1
     assert abs(heading.geometry().center().y() - action.geometry().center().y()) <= 1
@@ -4746,7 +4746,7 @@ def test_editing_session_counts_and_list_height(window, application, tmp_path):
     assert not window.command_history.isHidden()
     assert abs(window.command.mapTo(window.center_column, QPoint(0, 0)).y() - command_y) <= 1
     assert window.command_area.y() < area_y
-    assert window.command_area.height() - window.field_reminder.geometry().bottom() <= 5
+    assert window.command_area.height() - window.field_reminder.geometry().bottom() == 13
     assert window.description.text() == "Notes <keep literal>"
     assert not window.description.isHidden()
     assert window.catalogue.clip(ids[0])["description"] == "Notes <keep literal>"
@@ -4757,7 +4757,7 @@ def test_editing_session_counts_and_list_height(window, application, tmp_path):
     assert window.library_error.isHidden()
     assert window.left.objectName() == "clipLibraryPane"
     assert window.splitter.objectName() == "workspaceSplitter"
-    assert window.splitter.handleWidth() == 5
+    assert window.splitter.handleWidth() == 8
     assert window.next_undefined_button.property("sessionAction") is True
     assert (
         window.session_header.geometry().bottom()
@@ -4766,14 +4766,14 @@ def test_editing_session_counts_and_list_height(window, application, tmp_path):
     assert window.left.height() == window.center_column.height()
     assert (
         window.session_counts.mapTo(window.left, QPoint(0, window.session_counts.height())).y()
-        >= window.left.height() - 8
+        == window.left.height() - 12
     )
-    assert window.left.mapTo(window, QPoint(0, 0)).x() == 13
+    assert window.left.mapTo(window, QPoint(0, 0)).x() == 10
     heading = window.session_header.findChild(QLabel)
     heading_x = heading.mapTo(window.session_header, QPoint(0, 0)).x()
     footer_x = window.session_counts.mapTo(window.left, window.session_counts.contentsRect().topLeft()).x()
-    assert heading_x == 8
-    assert footer_x == 8
+    assert heading_x == 10
+    assert footer_x == 20
     artifact = ROOT / "cache/verification/session-counts"
     artifact.mkdir(parents=True, exist_ok=True)
     assert wait_for(application, lambda: not window.transition_pending)
@@ -7512,7 +7512,8 @@ def test_panel_heading_uses_shared_typography_and_centerline(window, application
     window.panel("Home")
     application.processEvents()
     for strip in (window.library_strip, window.page_strips["Home"]):
-        assert strip.height() == 26
+        assert strip.height() == 28
+        assert strip.label.x() == 10
         assert strip.label.font().pixelSize() == 11
         assert strip.label.font().weight() == 600
         assert strip.label.font().capitalization().name == "AllUppercase"
@@ -7786,8 +7787,8 @@ def test_library_selection_reaches_both_row_boundaries(
     )
     heading_x = window.session_header.label.x()
     footer_x = window.session_counts.mapTo(window.left, window.session_counts.contentsRect().topLeft()).x()
-    assert heading_x == 8
-    assert footer_x == 8
+    assert heading_x == 10
+    assert footer_x == 20
 
     project = window.catalogue.save_project("Card alignment")
     for clip_id in ids:

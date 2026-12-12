@@ -30,7 +30,7 @@ from .config_store import GameFile
 from .history import EditHistory
 from .parsing import parse_command_details, preview_command_details
 from .playback import Player
-from .theme import COLORS, role, symbol_text, title_styles
+from .theme import COLORS, SIZES, role, symbol_text, title_styles
 from .tips import TipWidget
 from .ui_menus import ProjectMembershipMenu
 from .widgets import PanelHeader, Rating, button, icon, page, tag_prefix, tool
@@ -1210,7 +1210,8 @@ class EditingPage:
         window = self.window
         window.command_area, command_layout = page()
         window.command_area.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
-        command_layout.setContentsMargins(12, 8 + window.fontMetrics().lineSpacing(), 12, 4)
+        padding = SIZES["panel_padding"]
+        command_layout.setContentsMargins(padding, 8 + window.fontMetrics().lineSpacing(), padding, padding)
         command_layout.setSpacing(4)
         window.command_history = QLabel()
         window.command_history.setTextFormat(Qt.TextFormat.RichText)

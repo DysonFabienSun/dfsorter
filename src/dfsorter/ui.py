@@ -549,9 +549,6 @@ class Window(QMainWindow):
         self.export_player = self.workspace.player
         self.export_button = self.workspace.export_button
         self.config_editor = ConfigEditor(self)
-        self.pages["Config"][1].setContentsMargins(
-            SIZES["panel_padding"], 4, SIZES["panel_padding"], SIZES["panel_padding"]
-        )
         self.pages["Config"][1].addWidget(self.config_editor)
         self.config_editor.sidebar_header.setParent(self.library_panel)
         self.config_editor.sidebar_header.hide()
@@ -1068,9 +1065,10 @@ class Window(QMainWindow):
         self.workspace.controls.setVisible(name == "Export")
         self.workspace.list_footer.setVisible(name == "Export")
         self.update_collection_controls()
+        padding = SIZES["panel_padding"]
         self.left_layout.setContentsMargins(
-            0, 0 if name in {"Home", "Browse", "Session", "Config"} else 4,
-            0 if name == "Config" else 8, 4,
+            padding, padding if name == "Editing" else 0,
+            padding, 0 if name == "Export" else padding,
         )
         self.library.setVisible(name != "Config")
         self.library_error.setVisible(name != "Config" and bool(self.library_error.text()))

@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 from .config import title
 from .overview import compact_capture_time, relative_capture_time
 from .parsing import query_clips
-from .theme import role, title_styles
+from .theme import SIZES, role, title_styles
 from .ui_menus import FilterMenuButton
 from .widgets import (
     CLIP_ROLE,
@@ -755,13 +755,13 @@ class ClipLibrary:
         window.library_toolbar = QWidget()
         window.library_toolbar.setObjectName("libraryToolbar")
         toolbar_layout = QVBoxLayout(window.library_toolbar)
-        toolbar_layout.setContentsMargins(8, 8, 8, 8)
+        padding = SIZES["panel_padding"]
+        toolbar_layout.setContentsMargins(padding, padding, padding, 8)
         toolbar_layout.setSpacing(8)
         outer_left_layout.addWidget(window.library_toolbar)
         library_body = QWidget()
         role(library_body, "transparent")
         left_layout = QVBoxLayout(library_body)
-        left_layout.setContentsMargins(0, 4, 8, 4)
         left_layout.setSpacing(8)
         window.left_layout = left_layout
         outer_left_layout.addWidget(library_body, 1)
