@@ -1,6 +1,6 @@
 # P15 — Docked panels on the night ground, with a matching light palette
 
-Status: in progress
+Status: review
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -130,6 +130,12 @@ Evidence under `.scratch/2026-12-12-015-panels/`: `lite-home-dark.png`, `lite-br
 Follow-ups: P16 covers Browse below the player after P15 review. F24 covers inner panels on Full pages. The planner owns the art-library palette entry after review.
 
 Summary: Docked panels, focus ticks, native caption colors, scan chips, folder cards and both palettes are implemented and captured. The panel drop stays after the 30-second playback check reported zero render and decoder drops both before and after. P15 is ready for review.
+
+### Response to R1 — 2026-12-12
+
+- R1-A [must] fixed in `95d806b`. `PanelHeader` enables Qt's styled background so the shared stylesheet paints the strip and bottom divider when the panel renders. The Games sidebar test now samples both pixels from the parent panel and failed on the old paint path. `uv run pytest tests/test_ui.py -k "test_config_sidebar_uses_continuous_surfaces and not light"` → 1 passed, 395 deselected. `uv run python .scratch/2026-12-12-015-review/strip_probe.py` reproduced `#11151B` at both points on `d1fd094` and measured `#141920` for the fill and `#2A323D` for the divider after the fix.
+- Refreshed `lite-browse-dark.png`, `lite-browse-light.png`, and `lite-home-dark.png` at 1400 × 918 using the existing capture script's Lite routines. Pixel checks confirmed the fill and one-pixel divider on all eight visible strips across the three captures. Light uses `#F3F5F7` and `#C3CCD5`.
+- R1-B [should] awaits the owner's decision. R1-C and R1-D remain review notes.
 
 ## Review
 
