@@ -428,7 +428,8 @@ def stylesheet():
         QPushButton[editingSizeChoice="true"]:checked:pressed {
             background: %(accent_soft)s; border: 1px solid %(accent_default)s;
         }
-        QToolButton#settingsMenuButton::menu-indicator, QToolButton#captureFolderMenuButton::menu-indicator, QToolButton#activitiesButton::menu-indicator { image: none; width: 0px; }
+        QToolButton#settingsMenuButton::menu-indicator, QToolButton#captureFolderMenuButton::menu-indicator,
+        QToolButton#activitiesButton::menu-indicator, QToolButton[panelMenu="true"]::menu-indicator { image: none; width: 0px; }
         QToolButton { background: transparent; border: 1px solid transparent; padding: 2px; }
         QToolButton[iconName] { max-height: 20px; }
         #playerControlBar QToolButton[iconName], #fullscreenChromeContent QToolButton[iconName],

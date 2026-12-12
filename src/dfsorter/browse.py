@@ -14,8 +14,10 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMenu,
     QMessageBox,
     QPushButton,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -91,12 +93,20 @@ class BrowsePage(QWidget):
             self.title_input.setAccessibleName("Clip title")
             self.title_input.editingFinished.connect(self.save_title)
             title_row.addWidget(self.title_input, 1)
-        self.delete_button = tool(
-            "trash-2", "Move to Recycle Bin…" if window.lite else "Delete source…", self.delete_source
-        )
-        role(self.delete_button, "danger")
-        set_icon(self.delete_button, "trash-2", "status_danger")
-        title_row.addWidget(self.delete_button, 0, Qt.AlignmentFlag.AlignTop)
+            self.clip_actions = tool("ellipsis", "More clip actions")
+            self.clip_actions.setProperty("panelMenu", True)
+            self.clip_actions.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            menu = QMenu(self.clip_actions)
+            self.recycle_action = menu.addAction("Move to Recycle Bin…", self.delete_source)
+            menu.aboutToShow.connect(self.update_clip_actions)
+            self.clip_actions.setMenu(menu)
+            self.clip_actions.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+            self.clip_panel.header.add_action(self.clip_actions)
+        else:
+            self.delete_button = tool("trash-2", "Delete source…", self.delete_source)
+            role(self.delete_button, "danger")
+            set_icon(self.delete_button, "trash-2", "status_danger")
+            title_row.addWidget(self.delete_button, 0, Qt.AlignmentFlag.AlignTop)
         layout.addLayout(title_row)
         layout.addWidget(self.filename)
         if window.lite:
@@ -560,7 +570,8 @@ class BrowsePage(QWidget):
             self.clip and self.window.share_completed
             and self.window.share_context == ("Browse", self.clip["clip_id"])
         )
-        self.delete_button.setEnabled(available)
+        if not self.window.lite:
+            self.delete_button.setEnabled(available)
         self.fullscreen_share_button.setEnabled(available and not sharing and not completed)
         share_label = "Share in progress" if sharing else "Shared" if completed else "Share"
         if self.share_button.text() != share_label:
@@ -587,6 +598,12 @@ class BrowsePage(QWidget):
             available and not sharing and not completed and bool(self.custom_title.text().strip())
             and bool(self.destination.text().strip())
             and (not self.mode.currentData() or self.valid_range())
+        )
+
+    def update_clip_actions(self):
+        self.recycle_action.setEnabled(
+            bool(self.clip and Path(self.clip["source_path"]).is_file())
+            and not self.window.activities.busy()
         )
 
     def delete_source(self):

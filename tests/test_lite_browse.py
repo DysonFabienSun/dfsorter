@@ -249,7 +249,7 @@ def test_lite_immediate_recycle(browse, synchronous_deletion, monkeypatch, outco
 
     monkeypatch.setattr("dfsorter.deletion._shell_recycle", recycle)
     monkeypatch.setattr(QMessageBox, "warning", confirm)
-    browse.browse.delete_button.click()
+    browse.browse.recycle_action.trigger()
     assert shell_calls == [source]
     assert browse.catalogue.clip(clip_id)["clip_id"] == clip_id
     if outcome == "success":
@@ -261,6 +261,21 @@ def test_lite_immediate_recycle(browse, synchronous_deletion, monkeypatch, outco
         assert source.exists()
         assert clip_id not in browse.catalogue.hidden_deleted_ids()
         assert "No Recycle Bin on this drive" in browse.statusBar().currentMessage()
+
+
+def test_lite_recycle_menu_availability(browse, monkeypatch):
+    page = browse.browse
+    menu = page.clip_actions.menu()
+    assert menu.actions() == [page.recycle_action]
+    menu.aboutToShow.emit()
+    assert page.recycle_action.isEnabled()
+    monkeypatch.setattr(browse.activities, "busy", lambda: True)
+    menu.aboutToShow.emit()
+    assert not page.recycle_action.isEnabled()
+    monkeypatch.setattr(browse.activities, "busy", lambda: False)
+    Path(page.clip["source_path"]).unlink()
+    menu.aboutToShow.emit()
+    assert not page.recycle_action.isEnabled()
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="The recycle operation is available on Windows")

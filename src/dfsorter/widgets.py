@@ -963,7 +963,7 @@ class PulsingToolButton(QToolButton):
         )
 
 
-def tool(name, label, callback, *, pulsing=False):
+def tool(name, label, callback=None, *, pulsing=False):
     control = PulsingToolButton() if pulsing else QToolButton()
     set_icon(control, name)
     size = (
@@ -976,7 +976,8 @@ def tool(name, label, callback, *, pulsing=False):
     control.setToolTip(label)
     control.setAccessibleName(label)
     control.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-    control.clicked.connect(callback)
+    if callback is not None:
+        control.clicked.connect(callback)
     return control
 
 
