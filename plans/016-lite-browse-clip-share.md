@@ -106,3 +106,20 @@ Baseline at `85e4770`, 2026-12-12, with a clean worktree. `uv run pytest tests/t
 **Summary** Lite Browse uses the Clip title and a temporary Share override, a three-way verdict switch and a separate collapsible Share panel. Full Browse checks passed in both offscreen and native Qt. Open blockers: none. Follow-ups: P14 localization remains outside P16.
 
 ## Review
+
+### R1 — 2026-12-13
+Verdict: pass
+Reviewed: 85e4770..d232815
+Checks run:
+- `git status`, `git log --oneline 85e4770..HEAD`, `git diff 85e4770..HEAD --stat` → clean tree; seven commits (S1–S6 plus the status commit); changes limited to `browse.py`, new `browse_share.py`, `theme.py`, `ui.py`, `widgets.py`, `tests/test_lite_browse.py`, both specs, plan and index. No scratch or root files committed (run by the reviewer).
+- `git diff 85e4770..HEAD -- tests/test_lite_browse.py` → `test_share_title_prefill_preserves_manual_text` replaced as S3 requires by name, rename, focus-out/reset, Share bar, range summary, submission and recycle-menu tests; no other coverage removed (run by the reviewer).
+- `git diff 85e4770..HEAD -- src specs | rg "\b(you|your)\b"` on added lines → no matches (run by the reviewer).
+- `uv run python .scratch/2026-12-12-016-review/probe_title.py` (native, Light, 1400 × 918) → title input Segoe UI 15 px weight 600, 30 px tall; Clip panel 148 px, Share bar 44 px folded, verdict switch 30 px; window minimum width 890 px (run by the reviewer).
+- `uv run pytest tests/test_lite_browse.py` → 29 passed, accepted from Execution notes at `a2eef98` (only the plan/index commit `d232815` follows).
+- `uv run pytest tests/test_ui.py -k "browse and not light"` → 46 passed, 7 skipped; `--desktop -m desktop` → 7 passed, accepted from Execution notes at `3941262` (S6 changed only Lite rendering in `browse_share.py`/`widgets.py`, whose `ShortcutHintButton` change is covered by the 29 Lite cases).
+- Captures in `.scratch/2026-12-12-016-lite-browse/` inspected (all ten, Light and Dark): structure matches the Decisions — inline title borderless at rest, `border_default` + `surface_control` on hover, 2 px focus border on focus, text not shifting between states (Lite has no `#browseClipDetails` object name, so the shared `inlineTitle` role applies alone); three-way switch with the 14 px `trash-2` icon; Clip folds to its title row while Share is expanded; rename editor with ↺; **No title** muted with Share disabled.
+- Measurements accepted from `measurements.json`: 311 px of video at an actual 1100 × 720 (P15 R3-B: about 200 px at its 1287 px minimum); minimum client width 890 px folded or expanded, 224 px of video at 890 × 720.
+Findings:
+- **R1-A** [should] `src/dfsorter/browse_share.py:94–100` — at 1100 × 720 with a long title the folded bar's folder collapses to a bare `…` while the name shows 45 characters (`dark-small-1100x720.png`), so the bar no longer says where the file goes. It follows the plan's literal "folder first, then the name" rule. Suggest a floor before the name starts eliding: keep the folder's last segment (`…\Final clips`) or about a third of the summary width, then elide the name.
+- **R1-B** [note] The rename override is cleared by clip change (`browse.py:262`), but an open rename editor at that moment relies on focus-out to commit to the new clip's state. A test that changes clip with the editor open would close the gap; low risk.
+- **R1-C** [note] New Lite strings (Unsorted, Delete later, More clip actions, Move to Recycle Bin…, Show/Hide share options, Rename this share, Use clip title, Add a title or rename, No title, Folder, Range, Saves as) go into P14's localization inventory.
