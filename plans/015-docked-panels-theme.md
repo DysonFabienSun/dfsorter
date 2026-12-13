@@ -219,3 +219,7 @@ Checks run:
 Earlier findings:
 - R3-A [must] fixed (44d8999): `ClipDelegate` card and content start share one edge with the search and filter row on every clip-list page
 - R3-B [note] stands for P16; R1-C and R1-D notes stand
+
+### Follow-ups after acceptance — 2026-12-13
+- R1-C [note] waived by owner: the playback time stays in the control bar only.
+- R1-D [note] adopted: row added to DFDesign `standards/patterns.md` (DFDesign `f755848`).

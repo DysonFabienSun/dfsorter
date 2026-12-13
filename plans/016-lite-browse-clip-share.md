@@ -192,3 +192,7 @@ Earlier findings:
 - R1-A [should] fixed (`658ec3d`), verified by the capture, the summary in `measurements.json` and the new test's two cases (segment kept; over-long segment elided on the right).
 - R1-B [note], R1-C [note] remain notes for the index Ideas and P14.
 Findings: none.
+
+### Follow-ups after acceptance — 2026-12-13
+- R1-B [note] closed: behaviour was already correct; test `test_share_rename_open_during_clip_change_is_discarded` added (`a297435`), `uv run pytest tests/test_lite_browse.py -k share_rename` → 3 passed.
+- R1-C [note] closed: strings listed in P14's Context (`4dfad67`).
