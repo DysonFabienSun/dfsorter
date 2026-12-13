@@ -453,7 +453,7 @@ class ShortcutHintButton(QPushButton):
         option = QStyleOptionButton()
         self.initStyleOption(option)
         label = option.text
-        glyph, icon_size = option.icon, option.iconSize
+        glyph, icon_size = self.icon(), self.iconSize()
         option.text = ""
         option.icon = QIcon()
         painter = QStylePainter(self)

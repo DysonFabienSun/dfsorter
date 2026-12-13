@@ -270,13 +270,13 @@ class BrowsePage(QWidget):
         self.share_rename_input.setAccessibleName("Share name")
         self.share_rename_input.installEventFilter(self)
         self.share_rename_input.hide()
-        name_row.addWidget(self.share_rename_input)
+        name_row.addWidget(self.share_rename_input, 1)
         self.share_rename_button = tool("pencil", "Rename this share", self.start_share_rename)
         self.share_reset_button = tool("rotate-ccw", "Use clip title", self.reset_share_name)
         for button in (self.share_rename_button, self.share_reset_button):
             button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
             name_row.addWidget(button)
-        name_row.addStretch(1)
+        name_row.addStretch()
         form.addLayout(name_row, 2, 1)
         layout.addLayout(form)
         for label in (self.color_summary, info):

@@ -93,17 +93,17 @@ class ShareBarSummary(QWidget):
         if self.folder:
             available = self.width() - metrics.horizontalAdvance(separator)
             natural_name = name_metrics.horizontalAdvance(name + suffix)
-            folder_width = min(
-                metrics.horizontalAdvance(self.folder),
-                max(metrics.horizontalAdvance("…"), available - natural_name),
-            )
-            folder = metrics.elidedText(self.folder, Qt.TextElideMode.ElideMiddle, folder_width)
+            folder_width = max(metrics.horizontalAdvance("…"), available - natural_name)
+            folder = self.folder
+            if metrics.horizontalAdvance(folder) > folder_width:
+                folder = metrics.elidedText(folder, Qt.TextElideMode.ElideMiddle, folder_width)
             name_width = available - metrics.horizontalAdvance(folder)
         if name_width < name_metrics.horizontalAdvance("…" + suffix):
             suffix = ""
-        displayed_name = name_metrics.elidedText(
-            name, Qt.TextElideMode.ElideRight, max(0, name_width - name_metrics.horizontalAdvance(suffix))
-        )
+        name_width -= name_metrics.horizontalAdvance(suffix)
+        displayed_name = name
+        if name_metrics.horizontalAdvance(name) > name_width:
+            displayed_name = name_metrics.elidedText(name, Qt.TextElideMode.ElideRight, max(0, name_width))
         return folder, separator if folder else "", displayed_name, suffix if displayed_name else ""
 
     def paintEvent(self, event):
