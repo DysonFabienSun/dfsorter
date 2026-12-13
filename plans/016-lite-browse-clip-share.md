@@ -1,6 +1,6 @@
 # P16 — Lite Browse: Clip panel, folded Share bar, one title, three-way verdict
 
-Status: review
+Status: in progress
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -123,3 +123,4 @@ Findings:
 - **R1-A** [should] `src/dfsorter/browse_share.py:94–100` — at 1100 × 720 with a long title the folded bar's folder collapses to a bare `…` while the name shows 45 characters (`dark-small-1100x720.png`), so the bar no longer says where the file goes. It follows the plan's literal "folder first, then the name" rule. Suggest a floor before the name starts eliding: keep the folder's last segment (`…\Final clips`) or about a third of the summary width, then elide the name.
 - **R1-B** [note] The rename override is cleared by clip change (`browse.py:262`), but an open rename editor at that moment relies on focus-out to commit to the new clip's state. A test that changes clip with the editor open would close the gap; low risk.
 - **R1-C** [note] New Lite strings (Unsorted, Delete later, More clip actions, Move to Recycle Bin…, Show/Hide share options, Rename this share, Use clip title, Add a title or rename, No title, Folder, Range, Saves as) go into P14's localization inventory.
+- R1-A owner decision (2026-12-13): `P16 fix R1-A`; R1-B and R1-C stay notes.
