@@ -1,6 +1,6 @@
 # P16 — Lite Browse: Clip panel, folded Share bar, one title, three-way verdict
 
-Status: in progress
+Status: review
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -63,14 +63,14 @@ From design pass D1 (owner, 2026-12-12: `picks` → Q2c, Q3b, Q4b; follow-up "Ex
 - [x] S3 One title. Remove Lite's `custom_title` row and the prefill/preserve state (`auto_share_title`, `custom_share_title_edited`, `update_share_title`, `mark_custom_share_title_edited`) from the Lite path; add the effective-name logic, the rename override and the Q7 rule; route `share()` and `update_share()` through the effective name in Lite. Replace `test_share_title_prefill_preserves_manual_text` with tests for: name follows the title live, override sticks across title edits, override clears on clip change, empty name disables Share with the tooltip, Esc cancels a rename. — check: `uv run pytest tests/test_lite_browse.py -k "share or title"` passes; `uv run pytest tests/test_ui.py -k "browse and share and not light"` still passes (Full).
 - [x] S4 Share bar. Folded row, expanded body, toggle targets, Clip fold (Q5a), fold after a successful submission, session-only memory (Q6a), fullscreen Share path. Add tests: click on the row expands, click on `share_button` does not toggle, successful submission folds, state survives a clip change, Clip filename/verdict hidden while expanded. — check: `uv run pytest tests/test_lite_browse.py -k "share_bar"` passes.
 - [x] S5 Specs. Rewrite `specs/dfsorter-specs-clean.md` §9.6 lines 470–478 (title is the Share name with a one-off rename; three-way verdict with U/K/D set semantics; Share bar) and add a Lite exception to §10.1's inline Share paragraph; rewrite `specs/ui-layout-guide.md` → Browse reference Lite paragraph to the Clip panel / Share bar layout above. — check: diff review only.
-- [ ] S6 Captures under `.scratch/2026-12-12-016-lite-browse/`. — check: images present and reviewed.
+- [x] S6 Captures under `.scratch/2026-12-12-016-lite-browse/`. — check: images present and reviewed.
 
 ## Acceptance checks
-- [ ] `uv run pytest tests/test_lite_browse.py` → all pass.
-- [ ] `uv run pytest tests/test_ui.py -k "browse and not light"` → all pass (Full Browse unchanged).
-- [ ] Captures, Lite Browse, Dark, 1400 × 918: (a) Share folded, clip titled, Keep active; (b) Share expanded with Clip folded to its title row; (c) rename active with override and ↺ shown; (d) untitled clip, **No title** in the bar and Share disabled. Light capture of (a). Capture (a) also with the pointer over the title and with the title focused, showing the at-rest, hover and focus states of the inline title (Q12a). Each matches board `#Q1d-Q2c-Q3b-Q4b` for structure, with the exact text above.
-- [ ] Lite Browse at a 1100 × 720 window: the folded bar elides the folder first, then the name; `share_button` and the chevron are never clipped; the verdict switch is not clipped.
-- [ ] Keyboard only, Lite Browse: U, K and D change the verdict and card glyph; Tab reaches the chevron and Space toggles the bar; Ctrl+Z undoes the last verdict change.
+- [x] `uv run pytest tests/test_lite_browse.py` → all pass.
+- [x] `uv run pytest tests/test_ui.py -k "browse and not light"` → all pass (Full Browse unchanged).
+- [x] Captures, Lite Browse, Dark, 1400 × 918: (a) Share folded, clip titled, Keep active; (b) Share expanded with Clip folded to its title row; (c) rename active with override and ↺ shown; (d) untitled clip, **No title** in the bar and Share disabled. Light capture of (a). Capture (a) also with the pointer over the title and with the title focused, showing the at-rest, hover and focus states of the inline title (Q12a). Each matches board `#Q1d-Q2c-Q3b-Q4b` for structure, with the exact text above.
+- [x] Lite Browse at a 1100 × 720 window: the folded bar elides the folder first, then the name; `share_button` and the chevron are never clipped; the verdict switch is not clipped.
+- [x] Keyboard only, Lite Browse: U, K and D change the verdict and card glyph; Tab reaches the chevron and Space toggles the bar; Ctrl+Z undoes the last verdict change.
 
 ## Out of scope
 - Full Browse redesign.
@@ -86,6 +86,23 @@ Baseline at `85e4770`, 2026-12-12, with a clean worktree. `uv run pytest tests/t
 - S2 (`a104851`): `uv run pytest tests/test_lite_browse.py -k recycle` returned 3 passed and 19 deselected. The coordinator confirmed that the plan's description of existing behavior was wrong about busy activities. The menu checks availability and activity state upon opening and retains the existing deletion-handler guard.
 - S3 (`4b16742`): `uv run pytest tests/test_lite_browse.py -k "share or title"` returned 5 passed and 19 deselected. `uv run pytest tests/test_ui.py -k "browse and share and not light"` returned 4 passed, 2 skipped and 393 deselected.
 - S4 (`3941262`): `uv run pytest tests/test_lite_browse.py -k share_bar` returned 5 passed and 24 deselected. Fullscreen Share focuses Share when enabled and falls back to the chevron when Share is disabled, so its options remain keyboard-accessible.
-- S5: Reviewed the specification diff and ran `git diff --check`. The main spec defines Lite behavior and the layout guide documents the visual arrangement, sizing and states.
+- S5 (`fcf195f`): Reviewed the specification diff and ran `git diff --check`. The main spec defines Lite behavior and the layout guide documents the visual arrangement, sizing and states.
+- S6 (`a2eef98`): Native capture review exposed a missing verdict icon, premature folder elision and a narrow rename editor. Corrected all three and recaptured the ten screenshots. The coordinator confirmed that Dark-only applies to tests and requested Light at-rest, hover and focus captures as well.
+
+**Acceptance results**
+
+- `uv run pytest tests/test_lite_browse.py` at the final code state (`a2eef98`): 29 passed in 15.33 s.
+- `uv run pytest tests/test_ui.py -k "browse and not light" -rs` with the completed Full behavior at `3941262`: 46 passed, 7 desktop-only skipped, 346 deselected in 79.90 s.
+- `uv run pytest tests/test_ui.py --desktop -m desktop -k "browse and not light" -rs` with the same Full behavior: all 7 desktop cases passed, 392 deselected in 18.20 s.
+- `uv run python .scratch/2026-12-12-016-lite-browse/capture_lite_browse.py` at the final code state: ten captures with the P15 fixture. Checked native U/K/D and card glyphs, Ctrl+Z, Tab/Space on the chevron, and the fullscreen Share exit and focus. Verified title colors at rest, hover and focus by pixel checks in both themes. The hover captures position the cursor and hold Qt's hover flag through the widget grab.
+- With Share folded at an actual 1100 × 720, the video and its viewport are both 311 px high. The folder elides before the filename. The Share button, chevron and all verdict segments fit. The minimum Lite Browse client width is 890 px folded or expanded, with minimum heights of 553 px and 635 px respectively. At 890 × 720 the folded video is 224 px high. The expanded folder input measures 271 px at that width. P15's R3-B reference was approximately 200 px of video at its 1287 × 720 minimum-width window.
+
+**Evidence** under `.scratch/2026-12-12-016-lite-browse/`
+
+- Dark at 1400 × 918: `dark-folded-keep.png`, `dark-title-hover.png`, `dark-title-focus.png`, `dark-expanded.png`, `dark-rename-override.png`, `dark-untitled.png`.
+- Light at 1400 × 918: `light-folded-keep.png`, `light-title-hover.png`, `light-title-focus.png`.
+- Small and minimum window evidence: `dark-small-1100x720.png`, `measurements.json`. Reproduction script: `capture_lite_browse.py`.
+
+**Summary** Lite Browse uses the Clip title and a temporary Share override, a three-way verdict switch and a separate collapsible Share panel. Full Browse checks passed in both offscreen and native Qt. Open blockers: none. Follow-ups: P14 localization remains outside P16.
 
 ## Review
