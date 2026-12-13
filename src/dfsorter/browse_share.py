@@ -1,6 +1,7 @@
 """Compact header and filename summary for the Lite Browse Share panel."""
 
 from html import escape
+from ntpath import basename
 
 from PySide6.QtCore import QEvent, QRect, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QPainter
@@ -56,7 +57,7 @@ class ShareBarHeader(QWidget):
 
 
 class ShareBarSummary(QWidget):
-    """Keep the name readable by giving up folder space first."""
+    """Elide the folder down to its last segment before eliding the name."""
 
     def __init__(self):
         super().__init__()
@@ -90,15 +91,26 @@ class ShareBarSummary(QWidget):
         name = self.name or "No title"
         name_width = self.width()
         folder = ""
+        minimum_name_width = name_metrics.horizontalAdvance("…" + suffix)
         if self.folder:
             available = self.width() - metrics.horizontalAdvance(separator)
             natural_name = name_metrics.horizontalAdvance(name + suffix)
-            folder_width = max(metrics.horizontalAdvance("…"), available - natural_name)
+            last_segment = basename(self.folder.rstrip("\\/"))
+            folder_floor = f"…\\{last_segment}" if last_segment and last_segment != self.folder else self.folder
+            floor_width = min(
+                metrics.horizontalAdvance(folder_floor),
+                max(metrics.horizontalAdvance("…"), available - minimum_name_width),
+            )
+            folder_width = max(floor_width, available - natural_name)
             folder = self.folder
             if metrics.horizontalAdvance(folder) > folder_width:
-                folder = metrics.elidedText(folder, Qt.TextElideMode.ElideMiddle, folder_width)
+                middle = metrics.elidedText(folder, Qt.TextElideMode.ElideMiddle, folder_width)
+                if folder_width > floor_width and middle.endswith(("\\" + last_segment, "/" + last_segment)):
+                    folder = middle
+                else:
+                    folder = metrics.elidedText(folder_floor, Qt.TextElideMode.ElideRight, folder_width)
             name_width = available - metrics.horizontalAdvance(folder)
-        if name_width < name_metrics.horizontalAdvance("…" + suffix):
+        if name_width < minimum_name_width:
             suffix = ""
         name_width -= name_metrics.horizontalAdvance(suffix)
         displayed_name = name

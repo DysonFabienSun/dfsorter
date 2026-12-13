@@ -257,6 +257,25 @@ def test_share_bar_range_summary(browse, monkeypatch):
     assert page.share_header.range_label.text() == "Whole clip"
 
 
+def test_share_bar_keeps_last_folder_segment_before_eliding_name(browse):
+    page = browse.browse
+    summary = page.share_header.summary
+    title = "Park operator loadout and squad extraction from the east warehouse"
+    browse.set_lite_fields(browse.browse_id, mainline=title)
+    page.destination.setText(r"E:\Library\Recordings\2026\Highlights\Export\Queue\Final clips")
+    summary.resize(240, summary.height())
+
+    folder, _, name, suffix = summary.visible_text()
+    assert folder == r"…\Final clips"
+    assert name.endswith("…") and title.startswith(name[:-1])
+    assert suffix == ".mp4"
+
+    page.destination.setText(r"E:\Library\Recordings\Final clips and highlights from the east warehouse")
+    folder, _, name, suffix = summary.visible_text()
+    assert folder.startswith(r"…\Final clips") and folder.endswith("…")
+    assert name.endswith("…") and suffix == ".mp4"
+
+
 @pytest.mark.parametrize("expanded", [False, True], ids=["folded", "expanded"])
 def test_share_bar_submission(browse, monkeypatch, expanded):
     page = browse.browse

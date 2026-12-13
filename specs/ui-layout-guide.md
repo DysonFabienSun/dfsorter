@@ -578,8 +578,10 @@ Keep just the title row in the Clip body while Share is expanded.
 The 40 px Share top row serves as its header. Show **SHARE** in the strip label
 style, the range, a muted arrow, the folder, a muted dot, the effective filename,
 Share and a 16 px chevron. Elide the folder in the middle and preserve the full path
-in its tooltip. When space shrinks, elide the folder before the filename and keep
-Share and the chevron visible. Set the filename in 12 px JetBrains Mono with
+in its tooltip. When space shrinks, preserve the last folder segment with a leading
+`…\` before eliding the filename. Elide that segment on the right if space is still
+tight. Preserve the full filename in its tooltip and keep Share and the chevron visible.
+Set the filename in 12 px JetBrains Mono with
 Consolas as a fallback. Mute the `.mp4` suffix and the **No title** placeholder.
 In the expanded body, give **Folder**, **Range** and **Saves as** a shared 84 px
 secondary label column. Let the folder input stretch beside the picker. Give the
