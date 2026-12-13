@@ -130,3 +130,15 @@ Findings:
 - **R1-B** [note] The rename override is cleared by clip change (`browse.py:262`), but an open rename editor at that moment relies on focus-out to commit to the new clip's state. A test that changes clip with the editor open would close the gap; low risk.
 - **R1-C** [note] New Lite strings (Unsorted, Delete later, More clip actions, Move to Recycle Bin…, Show/Hide share options, Rename this share, Use clip title, Add a title or rename, No title, Folder, Range, Saves as) go into P14's localization inventory.
 - R1-A owner decision (2026-12-13): `P16 fix R1-A`; R1-B and R1-C stay notes.
+
+### R2 — 2026-12-13
+Verdict: pass
+Reviewed: 72eb599..7159608
+Checks run:
+- `git status`, `git log --oneline 72eb599..HEAD`, `git diff 72eb599..HEAD` → clean tree; fix `658ec3d` touches only `ShareBarSummary.visible_text`, one new test, the layout-guide sentence, plan and index (run by the reviewer).
+- `uv run pytest tests/test_lite_browse.py::test_share_bar_keeps_last_folder_segment_before_eliding_name` → 1 passed; `-k share_bar` → 6 passed, accepted from Execution notes at `658ec3d` (only the plan/index commit `7159608` follows).
+- `dark-small-1100x720.png` and `measurements.json` inspected → folded bar reads `…\Final clips · Park operator loadout and squad ext….mp4`; Share and chevron unclipped; video 311 px (run by the reviewer).
+Earlier findings:
+- R1-A [should] fixed (`658ec3d`), verified by the capture, the summary in `measurements.json` and the new test's two cases (segment kept; over-long segment elided on the right).
+- R1-B [note], R1-C [note] remain notes for the index Ideas and P14.
+Findings: none.
