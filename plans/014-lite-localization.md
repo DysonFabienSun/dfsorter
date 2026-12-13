@@ -16,6 +16,7 @@ Verified at 9f1c1eb.
 - No strings are wrapped today, and there is no translation infrastructure.
 - Qt tooling is already in the venv: `.venv/Scripts/pyside6-lupdate.exe`, `pyside6-lrelease.exe` and `pyside6-linguist.exe`.
 - Lite's screens draw on about 550 capitalised string literals in 12 modules, a rough count to be redone after P13: `ui`, `folder_controller`, `folder_preview_dialog`, `folder_mapping_table`, `browse`, `clip_library`, `playback`, `settings_dialog`, `clip_actions`, `widgets`, `activities` and `overview`.
+- P15 and P16 (done 2026-12-13) added Lite strings the inventory must include (P16 review note R1-C): panel headers **Library**, **Preview**, **Clip**, **Share**; verdict switch **Unsorted**, **★ Keep**, **Delete later** with tooltips **Unsorted · U**, **Keep · K**, **Delete later · D**; **More clip actions**, **Move to Recycle Bin…**; **Add a title**, **Edit title**, **Clip title**; Share bar **Whole clip**, **Selected range · mm:ss–mm:ss**, **No title**, **Show share options** / **Hide share options**, **Folder**, **Range**, **Saves as**, **Rename this share**, **Use clip title**, **Add a title or rename**. New module: `browse_share.py`. Recount the literals at the start of the inventory step.
 - The workflow is the `dfs-localization` skill. Claude does the review and translation itself. The project glossary goes in `AGENTS.md → ## Localization`.
 
 ## Decisions
