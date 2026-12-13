@@ -564,9 +564,13 @@ In Lite, place a full-width **Clip** panel and separate full-width **Share** pan
 Preview. Put the ellipsis ghost action in the Clip header strip. Use 12 px panel body
 padding on all sides and 8 px between rows in Clip and expanded Share. Clip's title
 row pairs the muted 13 px game code with a stretching, 15 px semibold inline title
-in the primary text color. Keep the fill and 1 px border transparent at rest, with a
-muted **Add a title** placeholder. Hover uses the default border and control fill.
-Focus uses a 2 px focus border with compensating padding to preserve text alignment.
+in the primary text color, with 6 px between the code and the field. Keep the fill
+and 1 px border transparent at rest, with a muted **Add a title** placeholder.
+Place a muted 14 px pencil 6 px after the title or placeholder and pin it inside
+the right inset for long titles. The pencil takes mouse clicks and focuses the
+title at the end of its text. Hover uses the default border and control fill.
+Focus hides the pencil and uses a 2 px focus border with compensating padding
+to preserve text alignment.
 
 Below the title, show the source filename in secondary text and a three-segment
 **Unsorted · ★ Keep · Delete later** switch with U, K and D hints inside the segments.
@@ -583,8 +587,10 @@ in its tooltip. When space shrinks, preserve the last folder segment with a lead
 tight. Preserve the full filename in its tooltip and keep Share and the chevron visible.
 Set the filename in 12 px JetBrains Mono with
 Consolas as a fallback. Mute the `.mp4` suffix and the **No title** placeholder.
-In the expanded body, give **Folder**, **Range** and **Saves as** a shared 84 px
-secondary label column. Let the folder input stretch beside the picker. Give the
+Align the filename and suffix to the same text baseline as the surrounding labels.
+In the expanded body, fit the shared secondary label column to the widest of
+**Folder**, **Range** and **Saves as**, with 12 px between the column and the
+controls. Let the folder input stretch beside the picker. Give the
 range selector 150 px and place the timing summary beside it. Put the pencil and
 conditional reset action next to the filename or its inline editor. Use muted
 12 px text for the HDR summary and encoding line.

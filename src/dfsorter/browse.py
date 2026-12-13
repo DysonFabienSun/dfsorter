@@ -294,9 +294,8 @@ class BrowsePage(QWidget):
 
     def build_lite_share_form(self, layout, choose, info):
         form = QGridLayout()
-        form.setHorizontalSpacing(8)
+        form.setHorizontalSpacing(12)
         form.setVerticalSpacing(8)
-        form.setColumnMinimumWidth(0, 84)
         form.setColumnStretch(1, 1)
         for row, text in enumerate(("Folder", "Range", "Saves as")):
             label = QLabel(text)

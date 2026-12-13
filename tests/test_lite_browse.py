@@ -1,8 +1,9 @@
 import sys
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, QPoint, Qt
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QDialog, QLabel, QMessageBox, QPushButton
@@ -289,6 +290,34 @@ def test_share_bar_range_summary(browse, monkeypatch):
     assert page.share_header.range_label.text() == "Selected range · 00:02–01:02"
     page.mode.setCurrentIndex(0)
     assert page.share_header.range_label.text() == "Whole clip"
+
+
+def test_share_bar_paints_folder_and_filename_on_one_baseline(browse, monkeypatch):
+    page = browse.browse
+    summary = page.share_header.summary
+    summary.set_summary("Clips", "loadout")
+    painter = Mock()
+    monkeypatch.setattr("dfsorter.browse_share.QPainter", lambda widget: painter)
+    summary.paintEvent(None)
+
+    runs = [call.args for call in painter.drawText.call_args_list]
+    assert [text for _, text in runs] == ["Clips", "  ·  ", "loadout", ".mp4"]
+    assert all(isinstance(point, QPoint) for point, _ in runs)
+    metrics = page.share_header.range_label.fontMetrics()
+    baseline = (summary.height() - metrics.height()) // 2 + metrics.ascent()
+    assert {point.y() for point, _ in runs} == {baseline}
+
+
+def test_share_form_label_column_fits_widest_label(browse, application):
+    page = browse.browse
+    page.set_share_expanded(True)
+    application.processEvents()
+    form = page.share_body.layout().itemAt(0).layout()
+    label_widths = [form.itemAtPosition(row, 0).widget().sizeHint().width() for row in range(3)]
+    label_cell = form.cellRect(0, 0)
+    control_cell = form.cellRect(0, 1)
+    assert label_cell.width() == max(label_widths) < 84
+    assert control_cell.left() - (label_cell.right() + 1) == 12
 
 
 def test_share_bar_keeps_last_folder_segment_before_eliding_name(browse):

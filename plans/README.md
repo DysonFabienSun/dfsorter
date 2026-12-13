@@ -19,7 +19,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P13 | [Lite: titles, Keep and Delete later in Browse](013-lite-browse-editing.md) | done | 2026-12-12 | R2 pass, owner accepted: success HRESULTs fixed and live-probed (a743a93), hints inside buttons (303b0af) |
 | P14 | [Lite localization: wrapped strings, language setting, zh-CN](014-lite-localization.md) | draft | 2026-12-12 | F13 part 3; after P16 (string count after the UI round); Q24–Q27 answered |
 | P15 | [Docked panels on the night ground, with a matching light palette](015-docked-panels-theme.md) | done | 2026-12-12 | R4 pass, owner accepted; docked panels, header strips, ticks, caption, spacing round (S8–S10); R1-C, R3-B → P16 notes |
-| P16 | [Lite Browse: Clip panel, folded Share bar, one title, three-way verdict](016-lite-browse-clip-share.md) | ready | 2026-12-13 | R1-A fixed in 658ec3d; R2 amendment Q14–Q17 (title pencil, gap, Share labels, mono baseline) |
+| P16 | [Lite Browse: Clip panel, folded Share bar, one title, three-way verdict](016-lite-browse-clip-share.md) | in progress | 2026-12-13 | R1-A fixed in 658ec3d; R2 amendment Q14–Q17 (title pencil, gap, Share labels, mono baseline) |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

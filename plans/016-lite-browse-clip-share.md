@@ -1,6 +1,6 @@
 # P16 — Lite Browse: Clip panel, folded Share bar, one title, three-way verdict
 
-Status: ready
+Status: in progress
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -71,7 +71,7 @@ From the owner's review of the running app ("title and the tag … a little too 
 - [x] S4 Share bar. Folded row, expanded body, toggle targets, Clip fold (Q5a), fold after a successful submission, session-only memory (Q6a), fullscreen Share path. Add tests: click on the row expands, click on `share_button` does not toggle, successful submission folds, state survives a clip change, Clip filename/verdict hidden while expanded. — check: `uv run pytest tests/test_lite_browse.py -k "share_bar"` passes.
 - [x] S5 Specs. Rewrite `specs/dfsorter-specs-clean.md` §9.6 lines 470–478 (title is the Share name with a one-off rename; three-way verdict with U/K/D set semantics; Share bar) and add a Lite exception to §10.1's inline Share paragraph; rewrite `specs/ui-layout-guide.md` → Browse reference Lite paragraph to the Clip panel / Share bar layout above. — check: diff review only.
 - [x] S6 Captures under `.scratch/2026-12-12-016-lite-browse/`. — check: images present and reviewed.
-- [ ] S7 Title cue and gap (Q14, Q15). Pencil child button, positioning on text change, resize and font change, right text margin, focus hiding, click-to-focus; title row spacing 6 px. Add tests: pencil visible at rest, hidden on focus, click focuses the title; pencil stays inside the field for a long title; untitled places it after the placeholder. — check: `uv run pytest tests/test_lite_browse.py -k "title"` passes.
+- [x] S7 Title cue and gap (Q14, Q15). Pencil child button, positioning on text change, resize and font change, right text margin, focus hiding, click-to-focus; title row spacing 6 px. Add tests: pencil visible at rest, hidden on focus, click focuses the title; pencil stays inside the field for a long title; untitled places it after the placeholder. — check: `uv run pytest tests/test_lite_browse.py -k "title"` passes.
 - [ ] S8 Share rows and baseline (Q16, Q17). Fit-to-label column with 12 px spacing; common-baseline drawing in `ShareBarSummary`; baseline-aligned **Saves as** name. Add a test that the summary's name and folder runs share a baseline (compute it from the paint geometry or font metrics the widget uses), and one that the label column is narrower than 84 px. Update `specs/ui-layout-guide.md` (Lite Browse paragraph) for Q14–Q16. — check: `uv run pytest tests/test_lite_browse.py -k "share_bar or share"` passes.
 - [ ] S9 Recapture with the existing script: Dark and Light (a) at rest, hover and focus, Dark (b) expanded, Dark (d) untitled, Dark 1100 × 720. Pixel-check in the captures that the mono name's glyph bottoms (no descenders, e.g. "loadout") sit on the same row as the adjacent Segoe UI text's ("Whole clip"), folded and expanded. — check: images present and reviewed; result recorded.
 
@@ -120,6 +120,11 @@ Baseline at `85e4770`, 2026-12-12, with a clean worktree. `uv run pytest tests/t
 - **R1-A** [should] fixed in `658ec3d`. At baseline `72eb599`, the 1100 × 720 evidence showed a bare ellipsis for the folder. The folded summary now keeps the last folder segment before eliding the filename, with right elision for a segment that exceeds the available space. Both tooltips still show the full values.
 - Dark/offscreen checks at `658ec3d`. `uv run pytest tests/test_lite_browse.py::test_share_bar_keeps_last_folder_segment_before_eliding_name` passed (1 passed). `uv run pytest tests/test_lite_browse.py -k share_bar` passed (6 passed, 24 deselected).
 - `uv run python .scratch/2026-12-12-016-lite-browse/capture_lite_browse.py --small-only` refreshed `dark-small-1100x720.png` and `measurements.json`. At 1100 × 720, the bar shows `…\Final clips` and `Park operator loadout and squad ext….mp4`. The Share button, chevron and verdict segments fit, and the video viewport measures 311 px.
+
+### Amendment (S7–S9)
+
+- Baseline at `771c9e2`, 2026-12-13, with a clean worktree. `uv run pytest tests/test_lite_browse.py -k "title or share"` returned 11 passed and 19 deselected.
+- S7 (`ad8e388`). `uv run pytest tests/test_lite_browse.py -k "title"` returned 5 passed and 27 deselected.
 
 ## Review
 

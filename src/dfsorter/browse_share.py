@@ -3,7 +3,7 @@
 from html import escape
 from ntpath import basename
 
-from PySide6.QtCore import QEvent, QRect, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QPainter
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QToolTip, QWidget
 
@@ -78,10 +78,14 @@ class ShareBarSummary(QWidget):
 
     def sizeHint(self):
         metrics = QFontMetrics(self.name_font)
-        return QSize(metrics.horizontalAdvance(self.filename()), metrics.height())
+        return QSize(metrics.horizontalAdvance(self.filename()), self.minimumSizeHint().height())
 
     def minimumSizeHint(self):
-        return QSize(0, QFontMetrics(self.name_font).height())
+        metrics = self.fontMetrics()
+        name_metrics = QFontMetrics(self.name_font)
+        ascent = max(metrics.ascent(), name_metrics.ascent())
+        descent = max(metrics.descent(), name_metrics.descent())
+        return QSize(0, ascent + descent)
 
     def visible_text(self):
         metrics = self.fontMetrics()
@@ -124,6 +128,9 @@ class ShareBarSummary(QWidget):
         primary = COLORS["text_primary"]
         muted = COLORS["text_muted"]
         painter = QPainter(self)
+        # Match the surrounding vertically centered labels using their font metrics.
+        metrics = self.fontMetrics()
+        baseline = (self.height() - metrics.height()) // 2 + metrics.ascent()
         left = 0
         for value, text_font, color in (
             (folder, normal, primary),
@@ -133,9 +140,8 @@ class ShareBarSummary(QWidget):
         ):
             painter.setFont(text_font)
             painter.setPen(QColor(color))
-            width = painter.fontMetrics().horizontalAdvance(value)
-            painter.drawText(QRect(left, 0, width, self.height()), Qt.AlignmentFlag.AlignVCenter, value)
-            left += width
+            painter.drawText(QPoint(left, baseline), value)
+            left += QFontMetrics(text_font).horizontalAdvance(value)
 
     def event(self, event):
         if event.type() == QEvent.Type.ToolTip:
