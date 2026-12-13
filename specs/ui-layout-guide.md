@@ -553,20 +553,39 @@ Encoding hint                                                        [Share]
 
 Diagram describes relationships, not character-width dimensions. In [BrowsePage](../src/dfsorter/browse.py), title action aligns top with wrapping title and uses 12 px row gap. Form uses shared `QGridLayout` columns, 6 px horizontal / 10 px vertical spacing. Custom title spans columns 1–4; folder occupies column 1, picker 2, Share label 3, selector 4. Trailing column stretches. Share label has 12 px left inset. Title input right edge equals selector right edge; never derive it from early `sizeHint()` calculations.
 
-480 px folder width and 140 px selector width are Browse-specific requirements from main specs §10.1, not universal input widths. Preserve 10 px explicit gap before range summary in addition to layout-managed spacing. Do not silently shrink or reflow prescribed fields; report clipping that requires specification change.
+The 480 px folder width and 140 px selector width apply to Full Browse (§10.1). Preserve the 10 px explicit gap before the range summary in addition to layout-managed spacing.
 
 Video remains the dominant visual element. Below it, the working title is primary; source/file
 information and Share controls are secondary; codec and explanatory text are tertiary. The
 tertiary tier must not compete with Share or Delete. Playback uses the same neutral ghost-icon
 language as the rest of the application, while the seek/progress role may retain teal.
 
-In Lite, put the muted 13 px game code, stretching title input and existing square danger trash
-action on the working-title row. Give the input the shared 14 px semibold working-title font and
-primary text color. Keep the source filename on the next row. Below it put the **★ Keep** and
-**Delete later** buttons with trailing, muted K and D hints inside their respective buttons.
-Follow the buttons with the muted **Unsorted when neither is on** note. Use the shared
-`keep` and `discard` checked roles. Keep the divider
-immediately above Share.
+In Lite, place a full-width **Clip** panel and separate full-width **Share** panel below
+Preview. Put the ellipsis ghost action in the Clip header strip. Use 12 px panel body
+padding on all sides and 8 px between rows in Clip and expanded Share. Clip's title
+row pairs the muted 13 px game code with a stretching, 15 px semibold inline title
+in the primary text color. Keep the fill and 1 px border transparent at rest, with a
+muted **Add a title** placeholder. Hover uses the default border and control fill.
+Focus uses a 2 px focus border with compensating padding to preserve text alignment.
+
+Below the title, show the source filename in secondary text and a three-segment
+**Unsorted · ★ Keep · Delete later** switch with U, K and D hints inside the segments.
+The contiguous switch has radii at its outer ends and a 14 px trash icon before
+**Delete later**. Checked Unsorted uses the pressed fill, strong border and secondary
+text. Use the shared `keep` and `discard` checked roles for the other segments.
+Keep just the title row in the Clip body while Share is expanded.
+
+The 40 px Share top row serves as its header. Show **SHARE** in the strip label
+style, the range, a muted arrow, the folder, a muted dot, the effective filename,
+Share and a 16 px chevron. Elide the folder in the middle and preserve the full path
+in its tooltip. When space shrinks, elide the folder before the filename and keep
+Share and the chevron visible. Set the filename in 12 px JetBrains Mono with
+Consolas as a fallback. Mute the `.mp4` suffix and the **No title** placeholder.
+In the expanded body, give **Folder**, **Range** and **Saves as** a shared 84 px
+secondary label column. Let the folder input stretch beside the picker. Give the
+range selector 150 px and place the timing summary beside it. Put the pencil and
+conditional reset action next to the filename or its inline editor. Use muted
+12 px text for the HDR summary and encoding line.
 
 The Lite Browse library footer uses one row under the list, with the muted marked count left
 and the danger **Delete marked…** action right. Collapse the row when the count is zero.
