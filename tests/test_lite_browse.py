@@ -203,6 +203,20 @@ def test_share_name_follows_live_title_and_requires_a_name(browse):
     assert not page.share_button.isEnabled()
 
 
+def test_share_rename_open_during_clip_change_is_discarded(browse):
+    page = browse.browse
+    browse.set_lite_fields(browse.browse_id, mainline="first title")
+    page.set_share_expanded(True)
+    page.share_rename_button.click()
+    QTest.keyClicks(page.share_rename_input, "pending name")
+    assert page.share_rename_input.hasFocus()
+    select_other_clip(browse)
+    assert page.share_rename_input.isHidden()
+    assert page.share_override == ""
+    browse.set_lite_fields(browse.browse_id, mainline="other title")
+    assert page.effective_share_name() == "other title"
+
+
 def test_share_rename_is_local_to_the_clip(browse):
     page = browse.browse
     first = browse.browse_id
