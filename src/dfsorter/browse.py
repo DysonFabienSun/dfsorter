@@ -18,6 +18,8 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QSizePolicy,
+    QStyle,
+    QStyleOptionFrame,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -34,6 +36,59 @@ from .theme import COLORS, SIZES, font, mono_font, role, title_styles
 from .widgets import (
     PanelFrame, PanelHeader, ShortcutHintButton, set_icon, success_check_icon, tag_prefix, tool,
 )
+
+
+class InlineClipTitle(QLineEdit):
+    def __init__(self):
+        super().__init__()
+        self.setProperty("inlineTitle", True)
+        self.setPlaceholderText("Add a title")
+        self.setAccessibleName("Clip title")
+        self.pencil = QToolButton(self)
+        self.pencil.setToolTip("Edit title")
+        self.pencil.setAccessibleName("Edit title")
+        self.pencil.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.pencil.setFixedSize(14, 14)
+        self.pencil.setIconSize(self.pencil.size())
+        set_icon(self.pencil, "pencil", "text_muted", size=14)
+        self.setTextMargins(0, 0, self.pencil.width() + 6, 0)
+        self.pencil.clicked.connect(self.focus_at_end)
+        self.textChanged.connect(self.position_pencil)
+
+    def focus_at_end(self):
+        self.setFocus(Qt.FocusReason.MouseFocusReason)
+        self.end(False)
+
+    def position_pencil(self):
+        option = QStyleOptionFrame()
+        self.initStyleOption(option)
+        contents = self.style().subElementRect(QStyle.SubElement.SE_LineEditContents, option, self)
+        # QLineEdit adds a 2 px horizontal inset inside its styled contents.
+        text_rect = contents.adjusted(2, 0, -2, 0)
+        text = self.displayText() or self.placeholderText()
+        text_end = text_rect.x() + self.fontMetrics().horizontalAdvance(text)
+        pinned_x = text_rect.x() + text_rect.width() - self.pencil.width()
+        self.pencil.move(min(text_end + 6, pinned_x), (self.height() - self.pencil.height()) // 2)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.position_pencil()
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if hasattr(self, "pencil") and event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
+            self.position_pencil()
+
+    def focusInEvent(self, event):
+        super().focusInEvent(event)
+        self.pencil.hide()
+        self.setTextMargins(0, 0, 0, 0)
+
+    def focusOutEvent(self, event):
+        super().focusOutEvent(event)
+        self.setTextMargins(0, 0, self.pencil.width() + 6, 0)
+        self.position_pencil()
+        self.pencil.show()
 
 
 class BrowsePage(QWidget):
@@ -88,13 +143,11 @@ class BrowsePage(QWidget):
         self.working_title.setVisible(not window.lite)
         if window.lite:
             layout.setSpacing(8)
+            title_row.setSpacing(6)
             self.title_code = QLabel()
             self.title_code.setObjectName("workingTitleCode")
             title_row.addWidget(self.title_code)
-            self.title_input = QLineEdit()
-            self.title_input.setProperty("inlineTitle", True)
-            self.title_input.setPlaceholderText("Add a title")
-            self.title_input.setAccessibleName("Clip title")
+            self.title_input = InlineClipTitle()
             self.title_input.editingFinished.connect(self.save_title)
             self.title_input.textChanged.connect(self.update_share)
             title_row.addWidget(self.title_input, 1)

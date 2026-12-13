@@ -101,6 +101,40 @@ def test_title_keys_and_focus_save(browse):
     assert browse.catalogue.clip(clip_id)["mainline"] == "new title saved on blur"
 
 
+def test_title_pencil_focuses_at_end(browse):
+    page = browse.browse
+    title = page.title_input
+    browse.set_lite_fields(browse.browse_id, mainline="Park operator loadout")
+    page.player.setFocus()
+    title.setCursorPosition(0)
+
+    assert title.pencil.isVisible()
+    assert title.pencil.focusPolicy() == Qt.FocusPolicy.NoFocus
+    QTest.mouseClick(title.pencil, Qt.MouseButton.LeftButton)
+    assert title.hasFocus()
+    assert title.cursorPosition() == len(title.text())
+    assert title.pencil.isHidden()
+    page.player.setFocus()
+    assert title.pencil.isVisible()
+
+
+def test_title_pencil_follows_placeholder_and_pins_for_long_title(browse):
+    page = browse.browse
+    title = page.title_input
+    page.player.setFocus()
+    assert not title.text()
+    text_start = title.pencil.x() - title.fontMetrics().horizontalAdvance(title.placeholderText()) - 6
+
+    title.setText("Park")
+    assert title.pencil.x() == text_start + title.fontMetrics().horizontalAdvance("Park") + 6
+
+    title.setText("Long title " * 100)
+    assert title.rect().contains(title.pencil.geometry())
+    right_inset = title.width() - title.pencil.x() - title.pencil.width()
+    assert right_inset == text_start
+    assert title.textMargins().right() >= title.pencil.width() + 6
+
+
 def test_verdict_keys_and_buttons(browse, application):
     page = browse.browse
     clip_id = browse.browse_id

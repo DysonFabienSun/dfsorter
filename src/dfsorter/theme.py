@@ -458,6 +458,7 @@ def stylesheet():
         QToolButton#configYamlButton::menu-button { subcontrol-origin: border; subcontrol-position: right center; width: 21px; border-left: 1px solid %(border_subtle)s; }
         QToolButton#configYamlButton::menu-arrow { image: url("%(combo_chevron)s"); width: 14px; height: 14px; }
         QLineEdit QToolButton { min-height: 0px; padding: 0px; border: none; }
+        QLineEdit[inlineTitle="true"] QToolButton { background: transparent; }
         QToolButton[unavailableSources="true"]:focus { border: 1px solid transparent; }
         QToolButton[unavailableSources="true"]:checked { border: 1px solid %(accent_default)s; }
         QPushButton[captureFolderAction="true"], QToolButton[captureFolderAction="true"] { min-height: 24px; }
