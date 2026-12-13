@@ -1,6 +1,6 @@
 # P16 — Lite Browse: Clip panel, folded Share bar, one title, three-way verdict
 
-Status: review
+Status: done
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
