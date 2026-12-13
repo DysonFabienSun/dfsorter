@@ -1,9 +1,10 @@
 """Library preview, Lite clip editing and disposable Share controls."""
 
 from copy import deepcopy
+from html import escape
 from pathlib import Path
 
-from PySide6.QtCore import QEventLoop, QSize, Qt
+from PySide6.QtCore import QEvent, QEventLoop, QSize, Qt
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -17,6 +18,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QMessageBox,
     QPushButton,
+    QSizePolicy,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -28,7 +30,7 @@ from .deletion import delete_original, delete_reviewed, preview, recycle_origina
 from .output import safe_stem, share_clip
 from .playback import Player
 from .share_profiles import share_quality
-from .theme import COLORS, SIZES, role, title_styles
+from .theme import COLORS, SIZES, font, mono_font, role, title_styles
 from .widgets import (
     PanelFrame, PanelHeader, ShortcutHintButton, set_icon, success_check_icon, tag_prefix, tool,
 )
@@ -66,7 +68,8 @@ class BrowsePage(QWidget):
         self.preview_panel = PanelFrame(self.player, header=PanelHeader("Preview"))
         layout.addWidget(self.preview_panel, 1)
         self.details = QWidget()
-        self.details.setObjectName("browseClipDetails")
+        if not window.lite:
+            self.details.setObjectName("browseClipDetails")
         self.clip_panel = PanelFrame(self.details, header=PanelHeader("Clip"))
         layout.addWidget(self.clip_panel)
         layout = QVBoxLayout(self.details)
@@ -84,14 +87,16 @@ class BrowsePage(QWidget):
         title_row.addWidget(self.working_title, 1)
         self.working_title.setVisible(not window.lite)
         if window.lite:
+            layout.setSpacing(8)
             self.title_code = QLabel()
             self.title_code.setObjectName("workingTitleCode")
             title_row.addWidget(self.title_code)
             self.title_input = QLineEdit()
-            self.title_input.setObjectName("workingTitle")
+            self.title_input.setProperty("inlineTitle", True)
             self.title_input.setPlaceholderText("Add a title")
             self.title_input.setAccessibleName("Clip title")
             self.title_input.editingFinished.connect(self.save_title)
+            self.title_input.textChanged.connect(self.update_share)
             title_row.addWidget(self.title_input, 1)
             self.clip_actions = tool("ellipsis", "More clip actions")
             self.clip_actions.setProperty("panelMenu", True)
@@ -153,6 +158,33 @@ class BrowsePage(QWidget):
         self.player.controls.addWidget(self.fullscreen_share_button)
         self.fullscreen_button = tool("maximize", "Fullscreen · F / F11", self.toggle_fullscreen)
         self.player.controls.addWidget(self.fullscreen_button)
+        self.destination = QLineEdit(window.settings.get("share_folder", ""))
+        self.destination.setAccessibleName("Share output folder")
+        self.destination.textChanged.connect(self.update_share)
+        choose = tool("folder-open", "Choose output folder…", self.choose_folder)
+        self.mode = QComboBox()
+        self.mode.setObjectName("browseShareMode")
+        self.mode.addItem("Whole clip", False)
+        self.mode.addItem("Selected range", True)
+        self.mode.currentIndexChanged.connect(self.update_share)
+        self.range_status = QLabel()
+        role(self.range_status, "secondary")
+        self.color_summary = QLabel()
+        self.color_summary.setWordWrap(True)
+        info = QLabel("H.264 MP4 · All audio tracks mixed to stereo AAC")
+        self.share_button = QPushButton("Share")
+        role(self.share_button, "primary")
+        self.share_button.clicked.connect(self.share)
+        if window.lite:
+            self.build_lite_share_form(layout, choose, info)
+            layout.addWidget(self.share_button, alignment=Qt.AlignmentFlag.AlignRight)
+        else:
+            self.build_full_share_form(layout, choose, info)
+        self.player.loading_finished.connect(self.refresh_range)
+        self.player.media.durationChanged.connect(self.refresh_range)
+        self.refresh_range()
+
+    def build_full_share_form(self, layout, choose, info):
         form = QGridLayout()
         form.setVerticalSpacing(10)
         form.setHorizontalSpacing(6)
@@ -161,25 +193,12 @@ class BrowsePage(QWidget):
         self.custom_title.setPlaceholderText("Required; .mp4 is appended")
         self.custom_title.setAccessibleName("Custom title")
         self.custom_title.textChanged.connect(self.update_share)
-        self.auto_share_title = ""
-        self.custom_share_title_edited = False
-        if window.lite:
-            self.custom_title.textEdited.connect(self.mark_custom_share_title_edited)
         form.addWidget(QLabel("Custom title"), 0, 0)
         form.addWidget(self.custom_title, 0, 1, 1, 4)
-        self.destination = QLineEdit(window.settings.get("share_folder", ""))
         self.destination.setFixedWidth(480)
-        self.destination.setAccessibleName("Share output folder")
-        self.destination.textChanged.connect(self.update_share)
         form.addWidget(QLabel("Output folder"), 1, 0)
         form.addWidget(self.destination, 1, 1)
-        choose = tool("folder-open", "Choose output folder…", self.choose_folder)
         form.addWidget(choose, 1, 2)
-        self.mode = QComboBox()
-        self.mode.setObjectName("browseShareMode")
-        self.mode.addItem("Whole clip", False)
-        self.mode.addItem("Selected range", True)
-        self.mode.currentIndexChanged.connect(self.update_share)
         self.mode.setFixedWidth(140)
         mode_label = QLabel("Share")
         mode_label.setContentsMargins(12, 0, 0, 0)
@@ -191,25 +210,100 @@ class BrowsePage(QWidget):
         layout.addWidget(divider)
         layout.addLayout(form)
         layout.addSpacing(10)
-        self.range_status = QLabel()
-        role(self.range_status, "secondary")
         layout.addWidget(self.range_status)
-        self.color_summary = QLabel()
-        self.color_summary.setWordWrap(True)
         role(self.color_summary, "secondary")
         layout.addWidget(self.color_summary)
         footer = QHBoxLayout()
-        info = QLabel("H.264 MP4 · All audio tracks mixed to stereo AAC")
         role(info, "secondary")
         footer.addWidget(info, 1)
-        self.share_button = QPushButton("Share")
-        role(self.share_button, "primary")
-        self.share_button.clicked.connect(self.share)
         footer.addWidget(self.share_button)
         layout.addLayout(footer)
-        self.player.loading_finished.connect(self.refresh_range)
-        self.player.media.durationChanged.connect(self.refresh_range)
-        self.refresh_range()
+
+    def build_lite_share_form(self, layout, choose, info):
+        form = QGridLayout()
+        form.setHorizontalSpacing(8)
+        form.setVerticalSpacing(8)
+        form.setColumnMinimumWidth(0, 84)
+        form.setColumnStretch(1, 1)
+        for row, text in enumerate(("Folder", "Range", "Saves as")):
+            label = QLabel(text)
+            role(label, "secondary")
+            form.addWidget(label, row, 0)
+        folder_row = QHBoxLayout()
+        folder_row.addWidget(self.destination, 1)
+        folder_row.addWidget(choose)
+        form.addLayout(folder_row, 0, 1)
+        range_row = QHBoxLayout()
+        self.mode.setFixedWidth(150)
+        range_row.addWidget(self.mode)
+        self.range_status.setWordWrap(True)
+        range_row.addWidget(self.range_status, 1)
+        form.addLayout(range_row, 1, 1)
+        self.share_override = ""
+        name_row = QHBoxLayout()
+        self.share_name_label = QLabel()
+        self.share_name_label.setTextFormat(Qt.TextFormat.RichText)
+        self.share_name_label.setFont(mono_font())
+        self.share_name_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        name_row.addWidget(self.share_name_label, 1)
+        self.share_rename_input = QLineEdit()
+        self.share_rename_input.setFont(self.share_name_label.font())
+        self.share_rename_input.setAccessibleName("Share name")
+        self.share_rename_input.installEventFilter(self)
+        self.share_rename_input.hide()
+        name_row.addWidget(self.share_rename_input, 1)
+        self.share_rename_button = tool("pencil", "Rename this share", self.start_share_rename)
+        self.share_reset_button = tool("rotate-ccw", "Use clip title", self.reset_share_name)
+        for button in (self.share_rename_button, self.share_reset_button):
+            button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            name_row.addWidget(button)
+        form.addLayout(name_row, 2, 1)
+        layout.addLayout(form)
+        for label in (self.color_summary, info):
+            label.setFont(font("sm", base=label.font()))
+            role(label, "muted")
+            layout.addWidget(label)
+
+    def effective_share_name(self):
+        if self.window.lite:
+            return self.share_override or self.title_input.text().strip()
+        return self.custom_title.text().strip()
+
+    def start_share_rename(self):
+        self.share_rename_input.setText(self.effective_share_name())
+        self.share_name_label.hide()
+        self.share_rename_button.hide()
+        self.share_rename_input.show()
+        self.share_rename_input.setFocus()
+        self.share_rename_input.selectAll()
+
+    def finish_share_rename(self, *, commit):
+        if self.share_rename_input.isHidden():
+            return
+        if commit:
+            name = self.share_rename_input.text().strip()
+            self.share_override = name if name != self.title_input.text().strip() else ""
+        self.share_rename_input.hide()
+        self.share_name_label.show()
+        self.share_rename_button.show()
+        self.update_share()
+
+    def reset_share_name(self):
+        self.share_override = ""
+        self.finish_share_rename(commit=False)
+        self.update_share()
+
+    def eventFilter(self, watched, event):
+        if watched is getattr(self, "share_rename_input", None):
+            if event.type() == QEvent.Type.FocusOut:
+                self.finish_share_rename(commit=True)
+            elif event.type() == QEvent.Type.KeyPress and event.key() in (
+                Qt.Key.Key_Escape, Qt.Key.Key_Return, Qt.Key.Key_Enter
+            ):
+                self.finish_share_rename(commit=event.key() != Qt.Key.Key_Escape)
+                self.share_rename_button.setFocus()
+                return True
+        return super().eventFilter(watched, event)
 
     def toggle_fullscreen(self):
         self.set_fullscreen(self.fullscreen_state is None)
@@ -308,7 +402,7 @@ class BrowsePage(QWidget):
 
     def show_share_form(self):
         self.set_fullscreen(False)
-        self.custom_title.setFocus()
+        (self.share_button if self.window.lite else self.custom_title).setFocus()
 
     def fullscreen_title(self):
         return (
@@ -329,19 +423,18 @@ class BrowsePage(QWidget):
         )
         if clip and self.clip and clip["clip_id"] == self.clip["clip_id"] and same_source:
             if self.window.lite:
-                changed_title = clip["mainline"] != self.clip["mainline"]
                 self.clip = deepcopy(clip)
                 self.render_title()
-                if changed_title:
-                    self.update_share_title()
             return
+        clip_changed = (clip and clip["clip_id"]) != (self.clip and self.clip["clip_id"])
         self.clip = deepcopy(clip)
         self.in_ms = clip["in_ms"] if clip else None
         self.out_ms = clip["out_ms"] if clip else None
         self.initial_range = bool(clip)
         if self.window.lite:
+            if clip_changed:
+                self.reset_share_name()
             self.restore_title()
-            self.update_share_title()
         else:
             self.custom_title.clear()
         self.render_title()
@@ -404,16 +497,6 @@ class BrowsePage(QWidget):
         if self.clip and self.clip["triage"] != verdict:
             self.window.set_lite_fields(self.clip["clip_id"], triage=verdict)
             self.render_title()
-
-    def mark_custom_share_title_edited(self, text):
-        self.custom_share_title_edited = bool(text)
-
-    def update_share_title(self):
-        current = self.custom_title.text()
-        if not current or (current == self.auto_share_title and not self.custom_share_title_edited):
-            self.auto_share_title = self.saved_title()
-            self.custom_share_title_edited = False
-            self.custom_title.setText(self.auto_share_title)
 
     def handle_lite_key(self, event, focus, text_editing):
         if not self.clip:
@@ -507,9 +590,11 @@ class BrowsePage(QWidget):
         self.set_fullscreen(False)
         self.clip = None
         self.in_ms = self.out_ms = None
-        self.custom_title.clear()
-        self.auto_share_title = ""
-        self.custom_share_title_edited = False
+        if self.window.lite:
+            self.reset_share_name()
+            self.restore_title()
+        else:
+            self.custom_title.clear()
         self.render_title()
         self.refresh_range()
         self.window.update_share_controls()
@@ -572,13 +657,26 @@ class BrowsePage(QWidget):
         )
         if not self.window.lite:
             self.delete_button.setEnabled(available)
+        name = self.effective_share_name()
+        if self.window.lite:
+            muted = f'<span style="color: {COLORS["text_muted"]}">'
+            self.share_name_label.setText(
+                f'<span style="white-space: pre">{escape(name)}{muted}.mp4</span></span>'
+                if name else f"{muted}No title</span>"
+            )
+            self.share_name_label.setToolTip(f"{name}.mp4" if name else "No title")
+            self.share_reset_button.setVisible(bool(self.share_override))
+            self.share_rename_button.setEnabled(available)
         self.fullscreen_share_button.setEnabled(available and not sharing and not completed)
         share_label = "Share in progress" if sharing else "Shared" if completed else "Share"
         if self.share_button.text() != share_label:
             self.share_button.setText(share_label)
         hint = ("Share in progress · Open Output Jobs for progress" if sharing
                 else "Shared" if completed else "Share")
-        self.share_button.setToolTip(hint)
+        self.share_button.setToolTip(
+            "Add a title or rename" if self.window.lite and not name and not sharing and not completed
+            else hint
+        )
         self.fullscreen_share_button.setToolTip(hint)
         self.fullscreen_share_button.setAccessibleName(hint)
         for control in (self.share_button, self.fullscreen_share_button):
@@ -595,7 +693,7 @@ class BrowsePage(QWidget):
         for control in self.marker_buttons:
             control.setEnabled(available and self.player.media.duration() > 0)
         self.share_button.setEnabled(
-            available and not sharing and not completed and bool(self.custom_title.text().strip())
+            available and not sharing and not completed and bool(name)
             and bool(self.destination.text().strip())
             and (not self.mode.currentData() or self.valid_range())
         )
@@ -661,12 +759,14 @@ class BrowsePage(QWidget):
             self.destination.setText(folder)
 
     def share(self):
+        if self.window.lite and self.title_input.isModified():
+            self.save_title()
         self.update_share()
         if not self.share_button.isEnabled():
             return
         clip = deepcopy(self.clip)
         clip.update(in_ms=self.in_ms, out_ms=self.out_ms)
-        custom = self.custom_title.text().strip()
+        custom = self.effective_share_name()
         destination = self.destination.text().strip()
         selected_range = self.mode.currentData()
         quality = share_quality(self.window.settings.get("share_quality", "native"))

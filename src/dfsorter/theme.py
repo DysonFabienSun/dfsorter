@@ -176,7 +176,7 @@ FONT_SIZES = {
     "xs": 11, "sm": 12, "md": 13, "base": 14, "card_title": 14,
     "library_title": 15, "lg": 16, "xl": 20, "section_heading": 22,
     "pane_heading": 16, "xxl": 26, "fullscreen_title_small": 17,
-    "fullscreen_title": 21, "fullscreen_title_tag": 20, "panel_label": 11,
+    "fullscreen_title": 21, "fullscreen_title_tag": 20, "panel_label": 11, "inline_title": 15,
 }
 WEIGHTS = {"regular": 400, "medium": 500, "semibold": 600, "bold": 700}
 SPACING = (4, 8, 12, 16, 24, 32)
@@ -228,6 +228,16 @@ def font(size="md", weight="regular", base=None):
     result = QFont(base) if base is not None else QFont()
     result.setPixelSize(FONT_SIZES[size])
     result.setWeight(QFont.Weight(WEIGHTS[weight]))
+    return result
+
+
+def mono_font():
+    result = font("sm")
+    if "JetBrains Mono" in QFontDatabase.families():
+        result.setFamilies(["JetBrains Mono", "Consolas"])
+    else:
+        result.setFamily("Consolas")
+    result.setStyleHint(QFont.StyleHint.Monospace)
     return result
 
 
@@ -388,6 +398,16 @@ def stylesheet():
         QComboBox:focus { padding: 2px 27px 2px 7px; }
         QLineEdit#command, #browseClipDetails QLineEdit { padding: 4px 8px; }
         QLineEdit#command:focus, #browseClipDetails QLineEdit:focus { padding: 3px 7px; }
+        QLineEdit[inlineTitle="true"] {
+            background: transparent; border: 1px solid transparent; padding: 3px 8px;
+            font-size: %(font_inline_title)spx; font-weight: 600;
+        }
+        QLineEdit[inlineTitle="true"]:hover:enabled {
+            background: %(surface_control)s; border-color: %(border_default)s;
+        }
+        QLineEdit[inlineTitle="true"]:focus {
+            background: %(surface_control)s; border: 2px solid %(focus)s; padding: 2px 7px;
+        }
         QComboBox#browseShareMode { padding: 4px 18px 4px 8px; }
         QComboBox#browseShareMode:focus { padding: 3px 17px 3px 7px; }
         QLineEdit#command[validationState="valid"] { background: %(component_command_valid)s; }

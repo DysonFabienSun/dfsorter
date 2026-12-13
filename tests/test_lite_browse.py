@@ -15,6 +15,7 @@ from dfsorter.deletion import delete_reviewed, preview, recycle_original
 from dfsorter.deletion_dialog import DeletionDialog
 from dfsorter.folder_mapping_table import NewFolderGameDialog
 from dfsorter.folder_preview_dialog import FolderPreviewDialog
+from dfsorter.theme import FONT_SIZES
 from dfsorter.widgets import CLIP_ROLE
 
 
@@ -83,7 +84,7 @@ def test_title_keys_and_focus_save(browse):
     assert page.player.hasFocus()
     assert browse.catalogue.clip(clip_id)["mainline"] == "new title"
     assert browse.library.currentItem().data(CLIP_ROLE)["title"] == "VAL new title"
-    assert page.title_input.font().pixelSize() == page.working_title.font().pixelSize()
+    assert page.title_input.font().pixelSize() == FONT_SIZES["inline_title"] == 15
     assert page.title_input.font().weight() == page.working_title.font().weight()
 
     QTest.keyClick(page.player, Qt.Key.Key_Return)
@@ -144,29 +145,71 @@ def test_verdict_keys_and_buttons(browse, application):
     assert page.clip["triage"] is None
 
 
-def test_share_title_prefill_preserves_manual_text(browse):
-    page = browse.browse
-    first = browse.browse_id
-    other = next(clip["clip_id"] for clip in browse.catalogue.clips() if clip["clip_id"] != first)
-    browse.catalogue.patch(other, {"mainline": "other title"})
-    browse.set_lite_fields(first, mainline="first title")
-    assert page.custom_title.text() == "first title"
-    browse.set_lite_fields(first, mainline="updated title")
-    assert page.custom_title.text() == "updated title"
-    page.custom_title.selectAll()
-    QTest.keyClicks(page.custom_title, "custom kd")
-    browse.set_lite_fields(first, mainline="again")
-    assert page.custom_title.text() == "custom kd"
-    assert page.clip["triage"] is None
+def select_other_clip(browse):
     item = next(
         browse.library.item(row) for row in range(browse.library.count())
-        if browse.library.item(row).data(Qt.ItemDataRole.UserRole) == other
+        if browse.library.item(row).data(Qt.ItemDataRole.UserRole) != browse.browse_id
     )
     browse.library.setCurrentItem(item)
-    assert page.custom_title.text() == "custom kd"
-    page.custom_title.clear()
-    browse.set_lite_fields(other, mainline="new other title")
-    assert page.custom_title.text() == "new other title"
+
+
+def test_share_name_follows_live_title_and_requires_a_name(browse):
+    page = browse.browse
+    page.destination.setText(str(Path(page.clip["source_path"]).parent))
+    assert not page.share_button.isEnabled()
+    assert page.share_button.toolTip() == "Add a title or rename"
+    page.title_input.setFocus()
+    QTest.keyClicks(page.title_input, "  first title  ")
+    assert page.effective_share_name() == "first title"
+    assert "first title" in page.share_name_label.text()
+    assert page.share_button.isEnabled()
+    assert browse.catalogue.clip(browse.browse_id)["mainline"] is None
+    QTest.keyClick(page.title_input, Qt.Key.Key_Escape)
+    assert not page.share_button.isEnabled()
+
+
+def test_share_rename_is_local_to_the_clip(browse):
+    page = browse.browse
+    first = browse.browse_id
+    browse.set_lite_fields(first, mainline="first title")
+    page.share_rename_button.click()
+    assert page.share_rename_input.selectedText() == "first title"
+    QTest.keyClicks(page.share_rename_input, "  custom kdu  ")
+    QTest.keyClick(page.share_rename_input, Qt.Key.Key_Return)
+    assert page.effective_share_name() == "custom kdu"
+    assert page.share_reset_button.isVisible()
+    assert page.clip["triage"] is None
+    browse.set_lite_fields(first, mainline="updated title")
+    assert page.effective_share_name() == "custom kdu"
+    page.share_rename_button.click()
+    QTest.keyClicks(page.share_rename_input, "cancelled")
+    QTest.keyClick(page.share_rename_input, Qt.Key.Key_Escape)
+    assert page.effective_share_name() == "custom kdu"
+    assert page.share_rename_input.isHidden()
+    assert browse.catalogue.clip(first)["mainline"] == "updated title"
+    select_other_clip(browse)
+    assert page.effective_share_name() == ""
+    browse.set_lite_fields(browse.browse_id, mainline="other title")
+    assert page.effective_share_name() == "other title"
+    assert not page.share_reset_button.isVisible()
+
+
+def test_share_rename_focus_out_and_reset(browse):
+    page = browse.browse
+    browse.set_lite_fields(browse.browse_id, mainline="clip title")
+    page.share_rename_button.click()
+    QTest.keyClicks(page.share_rename_input, "override")
+    page.player.setFocus()
+    assert page.effective_share_name() == "override"
+    assert page.share_rename_input.isHidden()
+    page.share_reset_button.click()
+    assert page.effective_share_name() == "clip title"
+    for value in ("clip title", ""):
+        page.share_rename_button.click()
+        page.share_rename_input.setText(value)
+        QTest.keyClick(page.share_rename_input, Qt.Key.Key_Return)
+        assert page.effective_share_name() == "clip title"
+        assert not page.share_reset_button.isVisible()
 
 
 @pytest.mark.parametrize("browse", ["lite", "full"], indirect=True)
