@@ -1,6 +1,6 @@
 # P16 — Lite Browse: Clip panel, folded Share bar, one title, three-way verdict
 
-Status: in progress
+Status: review
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -104,6 +104,12 @@ Baseline at `85e4770`, 2026-12-12, with a clean worktree. `uv run pytest tests/t
 - Small and minimum window evidence: `dark-small-1100x720.png`, `measurements.json`. Reproduction script: `capture_lite_browse.py`.
 
 **Summary** Lite Browse uses the Clip title and a temporary Share override, a three-way verdict switch and a separate collapsible Share panel. Full Browse checks passed in both offscreen and native Qt. Open blockers: none. Follow-ups: P14 localization remains outside P16.
+
+### Response to R1 — 2026-12-13
+
+- **R1-A** [should] fixed in `658ec3d`. At baseline `72eb599`, the 1100 × 720 evidence showed a bare ellipsis for the folder. The folded summary now keeps the last folder segment before eliding the filename, with right elision for a segment that exceeds the available space. Both tooltips still show the full values.
+- Dark/offscreen checks at `658ec3d`. `uv run pytest tests/test_lite_browse.py::test_share_bar_keeps_last_folder_segment_before_eliding_name` passed (1 passed). `uv run pytest tests/test_lite_browse.py -k share_bar` passed (6 passed, 24 deselected).
+- `uv run python .scratch/2026-12-12-016-lite-browse/capture_lite_browse.py --small-only` refreshed `dark-small-1100x720.png` and `measurements.json`. At 1100 × 720, the bar shows `…\Final clips` and `Park operator loadout and squad ext….mp4`. The Share button, chevron and verdict segments fit, and the video viewport measures 311 px.
 
 ## Review
 
