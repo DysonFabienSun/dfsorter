@@ -1,6 +1,6 @@
 # P16 — Lite Browse: Clip panel, folded Share bar, one title, three-way verdict
 
-Status: review
+Status: in progress
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -149,6 +149,19 @@ Findings:
 - **R1-B** [note] The rename override is cleared by clip change (`browse.py:262`), but an open rename editor at that moment relies on focus-out to commit to the new clip's state. A test that changes clip with the editor open would close the gap; low risk.
 - **R1-C** [note] New Lite strings (Unsorted, Delete later, More clip actions, Move to Recycle Bin…, Show/Hide share options, Rename this share, Use clip title, Add a title or rename, No title, Folder, Range, Saves as) go into P14's localization inventory.
 - R1-A owner decision (2026-12-13): `P16 fix R1-A`; R1-B and R1-C stay notes.
+
+### R3 — 2026-12-13
+Verdict: fix needed
+Reviewed: 42884ac..c9eb841 (amendment S7–S9)
+Checks run:
+- `git status`, `git log --oneline 42884ac..HEAD`, `git diff 42884ac..HEAD` → clean tree; three step commits; changes limited to `browse.py` (`InlineClipTitle`, row spacing, Share grid), `browse_share.py` (common baseline), one theme rule, tests, layout guide, plan and index (run by the reviewer).
+- `uv run pytest tests/test_lite_browse.py -k "title"` → 5 passed; `-k "share_bar or share"` → 11 passed, accepted from Execution notes at `52b757f` (only the capture/plan commit `c9eb841` follows).
+- Captures `light-folded-keep.png`, `dark-expanded.png` inspected; baseline rows accepted from Execution notes (folded 867, expanded 838) (run by the reviewer).
+Findings:
+- Q14 pencil: present at rest after the text, muted, inside the title; hidden on focus by code; retinted with the theme through `iconColorRole`. Matches the amendment.
+- Q15: code to frame 6 px; first title ink 17–18 px after the code (Qt's 2 px line-edit inset), accepted as within the owner's intent.
+- Q17: name and `.mp4` sit on the Segoe UI baseline in both places.
+- **R3-A** [must] `src/dfsorter/browse.py` `build_lite_share_form` — after `form.setHorizontalSpacing(12)` with vertical spacing 8, `QGridLayout.spacing()` returns -1, so the nested row layouts (folder row, range row, Saves-as row) inherit no spacing: in `dark-expanded.png` **Temporary range · …** starts at the combo's right edge (0 px; 8 px before S8), the folder button sits about 7 px from the input (15 px before) and the rename pencil about 7 px from the name (14 px before). Expected: give each nested row an explicit 8 px spacing (or the spacing it had at `42884ac`), so only the label column gap changes. Add an assertion on the range row spacing and recapture `dark-expanded.png` and `dark-rename-override.png`.
 
 ### R2 — 2026-12-13
 Verdict: pass
