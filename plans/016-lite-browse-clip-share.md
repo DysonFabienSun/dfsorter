@@ -1,6 +1,6 @@
 # P16 — Lite Browse: Clip panel, folded Share bar, one title, three-way verdict
 
-Status: in progress
+Status: review
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -72,8 +72,8 @@ From the owner's review of the running app ("title and the tag … a little too 
 - [x] S5 Specs. Rewrite `specs/dfsorter-specs-clean.md` §9.6 lines 470–478 (title is the Share name with a one-off rename; three-way verdict with U/K/D set semantics; Share bar) and add a Lite exception to §10.1's inline Share paragraph; rewrite `specs/ui-layout-guide.md` → Browse reference Lite paragraph to the Clip panel / Share bar layout above. — check: diff review only.
 - [x] S6 Captures under `.scratch/2026-12-12-016-lite-browse/`. — check: images present and reviewed.
 - [x] S7 Title cue and gap (Q14, Q15). Pencil child button, positioning on text change, resize and font change, right text margin, focus hiding, click-to-focus; title row spacing 6 px. Add tests: pencil visible at rest, hidden on focus, click focuses the title; pencil stays inside the field for a long title; untitled places it after the placeholder. — check: `uv run pytest tests/test_lite_browse.py -k "title"` passes.
-- [ ] S8 Share rows and baseline (Q16, Q17). Fit-to-label column with 12 px spacing; common-baseline drawing in `ShareBarSummary`; baseline-aligned **Saves as** name. Add a test that the summary's name and folder runs share a baseline (compute it from the paint geometry or font metrics the widget uses), and one that the label column is narrower than 84 px. Update `specs/ui-layout-guide.md` (Lite Browse paragraph) for Q14–Q16. — check: `uv run pytest tests/test_lite_browse.py -k "share_bar or share"` passes.
-- [ ] S9 Recapture with the existing script: Dark and Light (a) at rest, hover and focus, Dark (b) expanded, Dark (d) untitled, Dark 1100 × 720. Pixel-check in the captures that the mono name's glyph bottoms (no descenders, e.g. "loadout") sit on the same row as the adjacent Segoe UI text's ("Whole clip"), folded and expanded. — check: images present and reviewed; result recorded.
+- [x] S8 Share rows and baseline (Q16, Q17). Fit-to-label column with 12 px spacing; common-baseline drawing in `ShareBarSummary`; baseline-aligned **Saves as** name. Add a test that the summary's name and folder runs share a baseline (compute it from the paint geometry or font metrics the widget uses), and one that the label column is narrower than 84 px. Update `specs/ui-layout-guide.md` (Lite Browse paragraph) for Q14–Q16. — check: `uv run pytest tests/test_lite_browse.py -k "share_bar or share"` passes.
+- [x] S9 Recapture with the existing script: Dark and Light (a) at rest, hover and focus, Dark (b) expanded, Dark (d) untitled, Dark 1100 × 720. Pixel-check in the captures that the mono name's glyph bottoms (no descenders, e.g. "loadout") sit on the same row as the adjacent Segoe UI text's ("Whole clip"), folded and expanded. — check: images present and reviewed; result recorded.
 
 ## Acceptance checks
 - [x] `uv run pytest tests/test_lite_browse.py` → all pass.
@@ -125,6 +125,10 @@ Baseline at `85e4770`, 2026-12-12, with a clean worktree. `uv run pytest tests/t
 
 - Baseline at `771c9e2`, 2026-12-13, with a clean worktree. `uv run pytest tests/test_lite_browse.py -k "title or share"` returned 11 passed and 19 deselected.
 - S7 (`ad8e388`). `uv run pytest tests/test_lite_browse.py -k "title"` returned 5 passed and 27 deselected.
+- S8 (`52b757f`). `uv run pytest tests/test_lite_browse.py -k "share_bar or share"` returned 11 passed and 23 deselected. The expanded label column measured 44 px, with 12 px before its controls.
+- S9 (this commit). `uv run python .scratch/2026-12-12-016-lite-browse/capture_lite_browse.py` refreshed ten captures and `measurements.json` in the same folder. Reviewed Dark and Light at rest, hover and focus, and Dark expanded, rename, untitled and 1100 × 720. At 1100 × 720 the Share button, chevron and verdict switch fit, the folder retains its final segment, and the video viewport is 311 px high.
+- At 1400 × 918 in Dark, the descender-free portion of **Whole clip** and **loadout** both ended on pixel row 867 in the folded bar. **Saves as** and **loadout** both ended on row 838 in the expanded form. Rows are zero-based from the top of each PNG.
+- With Q15's specified frame and padding, the title frame begins 6 px after the code and its styled contents begin 15 px after the code. Qt adds a 2 px line-edit text inset, so the measured text origin is 17 px after the code and the first visible title pixel is 18 px after it. This is the only measurement difference from the plan.
 
 ## Review
 
