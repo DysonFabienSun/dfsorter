@@ -156,6 +156,18 @@ Findings:
 - **R1-C** [note] New Lite strings (Unsorted, Delete later, More clip actions, Move to Recycle Bin…, Show/Hide share options, Rename this share, Use clip title, Add a title or rename, No title, Folder, Range, Saves as) go into P14's localization inventory.
 - R1-A owner decision (2026-12-13): `P16 fix R1-A`; R1-B and R1-C stay notes.
 
+### R4 — 2026-12-13
+Verdict: pass
+Reviewed: e477dd2..d2d0e97
+Checks run:
+- `git status`, `git diff e477dd2..HEAD` → clean tree; `d2d0e97` adds `setSpacing(8)` to the folder, range and Saves-as rows and one spacing assertion; nothing else in code (run by the reviewer).
+- `uv run pytest tests/test_lite_browse.py -k "share"` → 11 passed, 23 deselected, accepted from Execution notes at `d2d0e97`.
+- `dark-expanded.png` inspected → combo to **Temporary range** 8 px, input to folder button and name to rename pencil restored (run by the reviewer).
+Earlier findings:
+- R3-A [must] fixed (`d2d0e97`), verified by the capture and the new assertion.
+- R1-B [note], R1-C [note] remain notes.
+Findings: none.
+
 ### R3 — 2026-12-13
 Verdict: fix needed
 Reviewed: 42884ac..c9eb841 (amendment S7–S9)
