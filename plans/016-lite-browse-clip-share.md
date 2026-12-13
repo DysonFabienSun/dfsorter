@@ -1,6 +1,6 @@
 # P16 — Lite Browse: Clip panel, folded Share bar, one title, three-way verdict
 
-Status: review
+Status: ready
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -50,6 +50,13 @@ From design pass D1 (owner, 2026-12-12: `picks` → Q2c, Q3b, Q4b; follow-up "Ex
 - The fullscreen Share button in Lite exits fullscreen, expands the bar and focuses `share_button`.
 - Share submission uses the effective name exactly where `custom` is used today (`share_clip(custom=…)`, job subtitle). Saving the title first: clicking Share while the title input is modified saves the title (as focus-out does today) before submitting.
 
+### Amendment after R2 (owner, 2026-12-13)
+From the owner's review of the running app ("title and the tag … a little too spaced apart"; "some way to convey … that it can be clicked on"; Share name "misaligned and too high up"; "too much space between the name of the textbox … and the actual selection") and board `.scratch/2026-12-13-p16-review/p16-inline-title/board.html` (`picks` → Q1c, Q2c, Q3a; follow-up: "a and b have the textbox so close to the tag (cs2), and it's just unacceptable"). Plan IDs continue the numbering.
+- Q14 Edit cue (board Q1c): the inline title keeps no frame at rest. A 14 px `pencil` icon (already in `resources/icons`), tinted `text_muted`, sits 6 px after the end of the title text, or after the placeholder **Add a title** when untitled. It is a child of the title input (so hovering it is hovering the title and the hover frame shows, as today), `NoFocus`, tooltip and accessible name **Edit title**; clicking it focuses the title with the cursor at the end. It is visible at rest and on hover and hidden while the title has focus. When the text reaches the field's right edge, the pencil pins to the right inside the padding and the input reserves that space with a right text margin so text never runs under it. The hover and focus states stay as Q12a. (Deviation from the board, by the coordinator: the board hid the pencil on hover, but the pencil is inside the hover area and would vanish under the pointer.)
+- Q15 Code–title gap (board Q2c, adjusted by the owner's follow-up): the Lite title row spacing becomes 6 px (from 12). The hover/focus frame then starts 6 px after the game code and the title text sits 15 px after it (from about 21 px). Title padding and frame are unchanged, so the text does not shift between states.
+- Q16 Share labels (board Q3a): the expanded Share body's label column fits the widest label (**Saves as**) instead of a fixed 84 px, with 12 px between the label column and the controls. Row gaps stay 8 px.
+- Q17 Mono name baseline (bug, no choice): the effective name in 12 px mono and its muted `.mp4` share one text baseline with the surrounding Segoe UI text, in the folded bar (`ShareBarSummary`, which today centres each run on its own font's height) and in the expanded **Saves as** row (aligned with the **Saves as** label's baseline). Draw from a common baseline rather than `AlignVCenter` per font.
+
 ## Constraints
 - Full Browse behaviour and tests stay as they are (Q9a).
 - Catalogue schema, undo history format, Share encoding, filename sanitisation, collision handling and the Delete marked footer are unchanged.
@@ -64,6 +71,9 @@ From design pass D1 (owner, 2026-12-12: `picks` → Q2c, Q3b, Q4b; follow-up "Ex
 - [x] S4 Share bar. Folded row, expanded body, toggle targets, Clip fold (Q5a), fold after a successful submission, session-only memory (Q6a), fullscreen Share path. Add tests: click on the row expands, click on `share_button` does not toggle, successful submission folds, state survives a clip change, Clip filename/verdict hidden while expanded. — check: `uv run pytest tests/test_lite_browse.py -k "share_bar"` passes.
 - [x] S5 Specs. Rewrite `specs/dfsorter-specs-clean.md` §9.6 lines 470–478 (title is the Share name with a one-off rename; three-way verdict with U/K/D set semantics; Share bar) and add a Lite exception to §10.1's inline Share paragraph; rewrite `specs/ui-layout-guide.md` → Browse reference Lite paragraph to the Clip panel / Share bar layout above. — check: diff review only.
 - [x] S6 Captures under `.scratch/2026-12-12-016-lite-browse/`. — check: images present and reviewed.
+- [ ] S7 Title cue and gap (Q14, Q15). Pencil child button, positioning on text change, resize and font change, right text margin, focus hiding, click-to-focus; title row spacing 6 px. Add tests: pencil visible at rest, hidden on focus, click focuses the title; pencil stays inside the field for a long title; untitled places it after the placeholder. — check: `uv run pytest tests/test_lite_browse.py -k "title"` passes.
+- [ ] S8 Share rows and baseline (Q16, Q17). Fit-to-label column with 12 px spacing; common-baseline drawing in `ShareBarSummary`; baseline-aligned **Saves as** name. Add a test that the summary's name and folder runs share a baseline (compute it from the paint geometry or font metrics the widget uses), and one that the label column is narrower than 84 px. Update `specs/ui-layout-guide.md` (Lite Browse paragraph) for Q14–Q16. — check: `uv run pytest tests/test_lite_browse.py -k "share_bar or share"` passes.
+- [ ] S9 Recapture with the existing script: Dark and Light (a) at rest, hover and focus, Dark (b) expanded, Dark (d) untitled, Dark 1100 × 720. Pixel-check in the captures that the mono name's glyph bottoms (no descenders, e.g. "loadout") sit on the same row as the adjacent Segoe UI text's ("Whole clip"), folded and expanded. — check: images present and reviewed; result recorded.
 
 ## Acceptance checks
 - [x] `uv run pytest tests/test_lite_browse.py` → all pass.
