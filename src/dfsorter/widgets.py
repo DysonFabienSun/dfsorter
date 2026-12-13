@@ -87,6 +87,16 @@ def page():
     return widget, layout
 
 
+def panel_heading(text):
+    label = QLabel(text)
+    label.setProperty("panelHeaderLabel", True)
+    heading_font = font("panel_label", "semibold")
+    heading_font.setCapitalization(QFont.Capitalization.AllUppercase)
+    heading_font.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 109)
+    label.setFont(heading_font)
+    return label
+
+
 class PanelHeader(QWidget):
     def __init__(self, text="", parent=None):
         super().__init__(parent)
@@ -97,12 +107,7 @@ class PanelHeader(QWidget):
         inset = SIZES["panel_header_inset"]
         layout.setContentsMargins(inset, 0, inset, 1)
         layout.setSpacing(6)
-        self.label = QLabel(text)
-        self.label.setProperty("panelHeaderLabel", True)
-        heading_font = font("panel_label", "semibold")
-        heading_font.setCapitalization(QFont.Capitalization.AllUppercase)
-        heading_font.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 109)
-        self.label.setFont(heading_font)
+        self.label = panel_heading(text)
         layout.addWidget(self.label, 1)
         self.summary = QLabel()
         self.summary.setProperty("panelHeaderSummary", True)

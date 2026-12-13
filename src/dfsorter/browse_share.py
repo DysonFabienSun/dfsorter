@@ -1,0 +1,144 @@
+"""Compact header and filename summary for the Lite Browse Share panel."""
+
+from html import escape
+
+from PySide6.QtCore import QEvent, QRect, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QFontMetrics, QPainter
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QToolTip, QWidget
+
+from .theme import COLORS, SIZES, mono_font, role
+from .widgets import panel_heading, set_icon, tool
+
+
+class ShareBarHeader(QWidget):
+    toggled = Signal()
+
+    def __init__(self, share_button):
+        super().__init__()
+        self.setFixedHeight(40)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.share_button = share_button
+        self.share_button.setCursor(Qt.CursorShape.ArrowCursor)
+        row = QHBoxLayout(self)
+        padding = SIZES["panel_padding"]
+        row.setContentsMargins(padding, 0, padding, 0)
+        row.setSpacing(8)
+        row.addWidget(panel_heading("Share"))
+        self.range_label = QLabel()
+        row.addWidget(self.range_label)
+        arrow = QLabel("→")
+        role(arrow, "muted")
+        row.addWidget(arrow)
+        self.summary = ShareBarSummary()
+        row.addWidget(self.summary, 1)
+        row.addWidget(share_button)
+        self.chevron = tool("chevron-down", "Show share options", self.toggled.emit)
+        self.chevron.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        row.addWidget(self.chevron)
+
+    def set_expanded(self, expanded):
+        label = "Hide share options" if expanded else "Show share options"
+        set_icon(self.chevron, "chevron-up" if expanded else "chevron-down")
+        self.chevron.setAccessibleName(label)
+        self.chevron.setToolTip(label)
+
+    def mouseReleaseEvent(self, event):
+        point = event.position().toPoint()
+        if (
+            event.button() == Qt.MouseButton.LeftButton and self.rect().contains(point)
+            and not self.share_button.geometry().contains(point)
+            and not self.chevron.geometry().contains(point)
+        ):
+            self.toggled.emit()
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+
+class ShareBarSummary(QWidget):
+    """Keep the name readable by giving up folder space first."""
+
+    def __init__(self):
+        super().__init__()
+        self.folder = ""
+        self.name = ""
+        self.name_font = mono_font()
+        self.setAccessibleName("No title")
+
+    def set_summary(self, folder, name):
+        if (folder, name) != (self.folder, self.name):
+            self.folder, self.name = folder, name
+            self.setAccessibleName(f"{folder} · {self.filename()}" if folder else self.filename())
+            self.updateGeometry()
+            self.update()
+
+    def filename(self):
+        return f"{self.name}.mp4" if self.name else "No title"
+
+    def sizeHint(self):
+        metrics = QFontMetrics(self.name_font)
+        return QSize(metrics.horizontalAdvance(self.filename()), metrics.height())
+
+    def minimumSizeHint(self):
+        return QSize(0, QFontMetrics(self.name_font).height())
+
+    def visible_text(self):
+        metrics = self.fontMetrics()
+        name_metrics = QFontMetrics(self.name_font)
+        separator = "  ·  "
+        suffix = ".mp4" if self.name else ""
+        name = self.name or "No title"
+        name_width = self.width()
+        folder = ""
+        if self.folder:
+            available = self.width() - metrics.horizontalAdvance(separator)
+            natural_name = name_metrics.horizontalAdvance(name + suffix)
+            folder_width = min(
+                metrics.horizontalAdvance(self.folder),
+                max(metrics.horizontalAdvance("…"), available - natural_name),
+            )
+            folder = metrics.elidedText(self.folder, Qt.TextElideMode.ElideMiddle, folder_width)
+            name_width = available - metrics.horizontalAdvance(folder)
+        if name_width < name_metrics.horizontalAdvance("…" + suffix):
+            suffix = ""
+        displayed_name = name_metrics.elidedText(
+            name, Qt.TextElideMode.ElideRight, max(0, name_width - name_metrics.horizontalAdvance(suffix))
+        )
+        return folder, separator if folder else "", displayed_name, suffix if displayed_name else ""
+
+    def paintEvent(self, event):
+        folder, separator, name, suffix = self.visible_text()
+        normal = self.font()
+        primary = COLORS["text_primary"]
+        muted = COLORS["text_muted"]
+        painter = QPainter(self)
+        left = 0
+        for value, text_font, color in (
+            (folder, normal, primary),
+            (separator, normal, muted),
+            (name, self.name_font, primary if self.name else muted),
+            (suffix, self.name_font, muted),
+        ):
+            painter.setFont(text_font)
+            painter.setPen(QColor(color))
+            width = painter.fontMetrics().horizontalAdvance(value)
+            painter.drawText(QRect(left, 0, width, self.height()), Qt.AlignmentFlag.AlignVCenter, value)
+            left += width
+
+    def event(self, event):
+        if event.type() == QEvent.Type.ToolTip:
+            folder, separator, name, suffix = self.visible_text()
+            offset = event.pos().x()
+            metrics = self.fontMetrics()
+            folder_width = metrics.horizontalAdvance(folder)
+            name_start = folder_width + metrics.horizontalAdvance(separator)
+            name_width = QFontMetrics(self.name_font).horizontalAdvance(name + suffix)
+            if offset < folder_width:
+                tip = self.folder
+            elif name_start <= offset < name_start + name_width:
+                tip = self.filename()
+            else:
+                return super().event(event)
+            QToolTip.showText(event.globalPos(), f"<p>{escape(tip)}</p>", self)
+            return True
+        return super().event(event)

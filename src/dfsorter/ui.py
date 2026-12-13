@@ -402,6 +402,8 @@ class Window(QMainWindow):
         self.build_pages()
         self.panel_ground.track(self.library_panel, self.content_panel,
                                 self.browse.preview_panel, self.browse.clip_panel)
+        if self.lite:
+            self.panel_ground.track(self.browse.share_panel)
         QApplication.instance().focusChanged.connect(self.update_panel_focus)
         self.game_config_watcher = GameConfigWatcher(self.root / "configs/games", self)
         self.game_config_watcher.checked.connect(self.check_external_game_configs)

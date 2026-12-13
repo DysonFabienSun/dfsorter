@@ -161,7 +161,7 @@ def test_share_name_follows_live_title_and_requires_a_name(browse):
     page.title_input.setFocus()
     QTest.keyClicks(page.title_input, "  first title  ")
     assert page.effective_share_name() == "first title"
-    assert "first title" in page.share_name_label.text()
+    assert page.share_name_label.accessibleName() == "first title.mp4"
     assert page.share_button.isEnabled()
     assert browse.catalogue.clip(browse.browse_id)["mainline"] is None
     QTest.keyClick(page.title_input, Qt.Key.Key_Escape)
@@ -172,6 +172,7 @@ def test_share_rename_is_local_to_the_clip(browse):
     page = browse.browse
     first = browse.browse_id
     browse.set_lite_fields(first, mainline="first title")
+    page.set_share_expanded(True)
     page.share_rename_button.click()
     assert page.share_rename_input.selectedText() == "first title"
     QTest.keyClicks(page.share_rename_input, "  custom kdu  ")
@@ -197,6 +198,7 @@ def test_share_rename_is_local_to_the_clip(browse):
 def test_share_rename_focus_out_and_reset(browse):
     page = browse.browse
     browse.set_lite_fields(browse.browse_id, mainline="clip title")
+    page.set_share_expanded(True)
     page.share_rename_button.click()
     QTest.keyClicks(page.share_rename_input, "override")
     page.player.setFocus()
@@ -210,6 +212,77 @@ def test_share_rename_focus_out_and_reset(browse):
         QTest.keyClick(page.share_rename_input, Qt.Key.Key_Return)
         assert page.effective_share_name() == "clip title"
         assert not page.share_reset_button.isVisible()
+
+
+def test_share_bar_row_toggles_and_remembers(browse):
+    page = browse.browse
+    assert not page.share_expanded
+    assert page.filename.isVisible() and page.verdict_switch.isVisible()
+    QTest.mouseClick(page.share_button, Qt.MouseButton.LeftButton)
+    assert not page.share_expanded  # Disabled Share does not open the panel.
+    QTest.mouseClick(page.share_header.range_label, Qt.MouseButton.LeftButton)
+    assert page.share_expanded and page.share_body.isVisible()
+    assert page.filename.isHidden() and page.verdict_switch.isHidden()
+    assert page.title_input.isVisible()
+    select_other_clip(browse)
+    assert page.share_expanded and page.filename.isHidden()
+    browse.panel("Home")
+    browse.panel("Browse")
+    assert page.share_expanded and page.share_body.isVisible()
+    QTest.mouseClick(page.share_header, Qt.MouseButton.LeftButton)
+    assert not page.share_expanded
+    assert page.filename.isVisible() and page.verdict_switch.isVisible()
+
+
+def test_share_bar_chevron_keyboard(browse):
+    page = browse.browse
+    page.verdict_buttons["discard"].setFocus()
+    QTest.keyClick(page.verdict_buttons["discard"], Qt.Key.Key_Tab)
+    assert page.share_header.chevron.hasFocus()
+    assert page.share_header.chevron.accessibleName() == "Show share options"
+    QTest.keyClick(page.share_header.chevron, Qt.Key.Key_Space)
+    assert page.share_expanded
+    assert page.share_header.chevron.accessibleName() == "Hide share options"
+    QTest.keyClick(page.share_header.chevron, Qt.Key.Key_Return)
+    assert not page.share_expanded
+
+
+def test_share_bar_range_summary(browse, monkeypatch):
+    page = browse.browse
+    monkeypatch.setattr(page.player.media, "duration", lambda: 120_000)
+    page.in_ms, page.out_ms = 2_400, 62_900
+    page.refresh_range(default=True)
+    assert page.share_header.range_label.text() == "Selected range · 00:02–01:02"
+    page.mode.setCurrentIndex(0)
+    assert page.share_header.range_label.text() == "Whole clip"
+
+
+@pytest.mark.parametrize("expanded", [False, True], ids=["folded", "expanded"])
+def test_share_bar_submission(browse, monkeypatch, expanded):
+    page = browse.browse
+    page.set_share_expanded(expanded)
+    page.destination.setText(str(Path(page.clip["source_path"]).parent))
+    submissions = []
+    encodes = []
+    monkeypatch.setattr(browse.activities, "submit", lambda *args, **kwargs: submissions.append((args, kwargs)))
+    monkeypatch.setattr("dfsorter.browse.share_clip", lambda *args, **kwargs: encodes.append((args, kwargs)))
+    page.title_input.setFocus()
+    QTest.keyClicks(page.title_input, "edited title")
+    assert page.title_input.isModified()
+    if expanded:
+        page.share_override = "share only"
+    if expanded:
+        page.share_button.setFocus()
+        QTest.keyClick(page.share_button, Qt.Key.Key_Return)
+    else:
+        page.share_button.click()
+    assert not page.share_expanded
+    assert browse.catalogue.clip(browse.browse_id)["mainline"] == "edited title"
+    expected_name = "share only" if expanded else "edited title"
+    [(args, job)] = submissions
+    assert job["subtitle"] == f"{expected_name}.mp4"
+    args[2](lambda: False, lambda *_: None)
+    assert encodes[0][1]["custom"] == expected_name
 
 
 @pytest.mark.parametrize("browse", ["lite", "full"], indirect=True)
