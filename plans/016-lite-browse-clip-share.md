@@ -1,6 +1,6 @@
 # P16 — Lite Browse: Clip panel, folded Share bar, one title, three-way verdict
 
-Status: in progress
+Status: review
 Base: f1025e6
 Created: 2026-12-12 · Approved: 2026-12-12
 
@@ -129,6 +129,12 @@ Baseline at `85e4770`, 2026-12-12, with a clean worktree. `uv run pytest tests/t
 - S9 (this commit). `uv run python .scratch/2026-12-12-016-lite-browse/capture_lite_browse.py` refreshed ten captures and `measurements.json` in the same folder. Reviewed Dark and Light at rest, hover and focus, and Dark expanded, rename, untitled and 1100 × 720. At 1100 × 720 the Share button, chevron and verdict switch fit, the folder retains its final segment, and the video viewport is 311 px high.
 - At 1400 × 918 in Dark, the descender-free portion of **Whole clip** and **loadout** both ended on pixel row 867 in the folded bar. **Saves as** and **loadout** both ended on row 838 in the expanded form. Rows are zero-based from the top of each PNG.
 - With Q15's specified frame and padding, the title frame begins 6 px after the code and its styled contents begin 15 px after the code. Qt adds a 2 px line-edit text inset, so the measured text origin is 17 px after the code and the first visible title pixel is 18 px after it. This is the only measurement difference from the plan.
+
+### Response to R3 — 2026-12-13
+
+- **R3-A** [must] fixed in this commit. The Folder, Range and Saves as rows each set an explicit 8 px control gap. The layout test checks the Range row and the 12 px label-column gap.
+- `uv run pytest tests/test_lite_browse.py -k "share"` returned 11 passed and 23 deselected in 9.04 s in Dark mode with offscreen Qt.
+- `uv run python .scratch/2026-12-12-016-lite-browse/capture_lite_browse.py` refreshed ten captures and passed the script's native keyboard and fullscreen Share checks. Visually verified the gaps beside the folder picker and range summary in both `dark-expanded.png` and `dark-rename-override.png`, beside the rename pencil in the expanded view, and beside the reset button in the rename editor.
 
 ## Review
 

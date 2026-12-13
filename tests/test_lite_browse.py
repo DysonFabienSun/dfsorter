@@ -318,6 +318,7 @@ def test_share_form_label_column_fits_widest_label(browse, application):
     control_cell = form.cellRect(0, 1)
     assert label_cell.width() == max(label_widths) < 84
     assert control_cell.left() - (label_cell.right() + 1) == 12
+    assert form.itemAtPosition(1, 1).layout().spacing() == 8
 
 
 def test_share_bar_keeps_last_folder_segment_before_eliding_name(browse):
