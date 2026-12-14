@@ -164,6 +164,10 @@ missing metadata or unavailable sources. Gold rating tokens are reserved for sta
 Clip-list rating labels use their dedicated five-step scale. Pending triage uses muted gray.
 Always retain text or shape cues in addition to color.
 
+#### Lite Dark palette
+
+Lite Dark and System resolved dark use Slate. Use ground `#111820`, panel `#19222C`, header surface where used `#1D2833`, control `#263341`, border `#303E4C`, primary text `#DCE5ED`, muted text `#A1B1C0`, selection `#233B46` and row rules `#24303B`. Use `#43B6C3` for position, selection edges and focused panel corners. Keep scrollbars neutral. Use the existing Light colors with the same Lite structure. See §3 for Lite headings and navigation.
+
 ### Theme selection and switching
 
 Settings contains an **Appearance** tab with **Theme: System / Light / Dark**. Light is the
@@ -203,7 +207,7 @@ and widgets. Components must never retain colors captured from the previous mode
 
 ### Typography, spacing and dimensions
 
-Use Segoe UI on Windows, then installed Inter, Arial and Qt's sans-serif fallback. For Chinese glyphs, prefer installed Microsoft YaHei UI; prefer Microsoft JhengHei UI first on Traditional Chinese Windows locales. Do not download or bundle fonts. All dimensions below are logical pixels and scale with Qt's display scaling.
+Use Segoe UI on Windows, then installed Inter, Arial and Qt's sans-serif fallback. For Chinese glyphs, prefer installed Microsoft YaHei UI; prefer Microsoft JhengHei UI first on Traditional Chinese Windows locales. Bundle Geist and its redistribution license for Lite panel headings. Register the bundled family through Qt and use the UI semibold face if it is unavailable, with the existing CJK fallback in either case. All dimensions below are logical pixels and scale with Qt's display scaling.
 
 | Tokens | Values |
 | --- | --- |
@@ -219,7 +223,7 @@ Use Segoe UI on Windows, then installed Inter, Arial and Qt's sans-serif fallbac
 
 Ordinary controls and menus use 13 px regular. Secondary and card metadata use 12 px. Editing working titles use 13 px regular metadata in `text.secondary`, 13 px regular game codes and separators in `text.muted`, and 16 px bold mainline in `text.primary`. Separate metadata and mainline with ` | ` only when both are present. Retain wrapping. When no populated field contributes to the configured title display order, show the original filename followed by a smaller, secondary-colored “— Working title not set” hint. Home, Session and Games use the docked strip as the page heading. Compact pane headings use 16 px semibold primary text. Where icons accompany headings, align the painted text and icon centers. The Session clips header uses the shared library toolbar surface, shows the numeric session position as secondary text beside its title, and keeps its right action near the pane edge. Avoid excessive bold text and bordered metadata boxes. Format multi-value metadata as readable comma-separated text, never Python list syntax.
 
-Use 12 px panel padding, 4–8 px gaps within groups, 12–16 px between groups, and 24 px between large sections. Prefer 32 px ordinary actions, 36 px prominent commit actions, and 28 px icon toolbar controls. Button/input radius is 4 px; structural panels and grouped containers use at most 2 px. Avoid simultaneously visible nested rounded container contours within 16 logical pixels: remove redundant framing or square the inner container. This rule excludes ordinary controls, menus, tooltips and transient row highlights. Font metrics take precedence over dimensions where necessary to avoid clipping. Empty space may remain when a screen has little content; deliberate alignment and constrained group widths should keep content from appearing stranded.
+Use 12 px panel padding, 4–8 px gaps within groups, 12–16 px between groups, and 24 px between large sections. Prefer 32 px ordinary actions, 36 px prominent commit actions, and 28 px icon toolbar controls. Full button/input radius is 4 px; structural panels and grouped containers use at most 2 px. Avoid simultaneously visible nested rounded container contours within 16 logical pixels: remove redundant framing or square the inner container. This rule excludes ordinary controls, menus, tooltips and transient row highlights. Font metrics take precedence over dimensions where necessary to avoid clipping. Empty space may remain when a screen has little content; deliberate alignment and constrained group widths should keep content from appearing stranded.
 
 Combo boxes use a shared list-style popup. Show every item when the list fits within the combo's visible-item limit, with no scroll arrows or clipped rows; longer lists scroll only after that limit. Give popup entries 4 px vertical and 8 px horizontal padding, including the game fields Type choices `enum` and `freeform`. Keep the closed combo at its ordinary compact control height. Use shared styling and Qt's item-based popup sizing for all combo boxes rather than fixing individual popup heights.
 
@@ -369,6 +373,12 @@ Populated Output Jobs uses compact cards with a subtle surface and border. Each 
 
 The dropdown has a compact heading and a top-right Close icon. An automatic opening for Export submission or resume stays open until dismissed, and starting Export stops any existing auto-close timer. Share-only automatic openings close after four seconds unless the menu receives pointer or keyboard input; manual openings do not start this timer. Successful Share and Export completions mark the navigation icon outline with status.success until the icon is clicked or activated by keyboard. This outline takes precedence over active/attention borders, including hover and pressed states, while preserving existing icon and background colors. Keep the indicator across popup opening/dismissal and subsequent job activity; later successes mark it again. Failed/cancelled jobs retain existing attention behavior and do not set this indicator. While the current clip has a queued, running, or cancelling Share, its Browse button reads **Share in progress** with a spinning disabled icon, and icon-only Share controls show the same status in their tooltip and accessible name. After a visible Share completes successfully, the Browse button reads **Shared** with a checkmark on the right; Browse fullscreen and Editing icon controls show a green checkmark with a **Shared** tooltip. These controls use the shared success palette and stay disabled until the clip or pane changes.
 
+Lite uses the native caption as its only app title, with muted light Slate caption text `#C5D1DC` where supported in Dark. Align tabs with the outer workspace panel edge (10 px) in a 42 px target row. Give the active tab a soft selection fill and align utilities at the right. The first settled layout and explicit reset target a 37% library share of usable splitter width.
+
+Lite integrates panel headings into their panels with a 36 px target height, a 15 px inset and an 8 px gap after a muted 16 px icon. Set headings in natural title case, 15 px Geist semibold. Use library, folders, monitor-play, film, share-2, gamepad-2 and id-card for Library, Capture folders, Preview, Clip, Share, Games and Game identity. Retain panel counts, actions and focus corners. Keep the integrated header free of a shaded band or bottom rule.
+
+Lite controls use soft fills, a subtly inset search field with a search icon, 5 px radii, quiet ghost actions and restrained destructive fills. Distinguish hover, press, keyboard focus, disabled and selected states.
+
 ### Left pane
 
 The Library strip shows the count of clips in the current list at the right. Below it, order search and filters, the compact heading/action row when required, the expanding clip list, then the page-specific footer. Home and Browse place Clips, Games and Projects menu buttons in one row beneath search, followed by availability and capture-time sort icon actions at the right. Browse uses independent dropdown selections and an independent saved availability preference while retaining the same filter button styling, spacing and states as Home/Session. Session Editing uses a Session clips heading with Next pending action. Atomic single-clip Editing replaces that heading with **Single clip**, hides Next pending and the progress footer, and shows exactly one card. Position the Editing header title and count at a 14 px inset. Align its action to the card edge and footer text to the card title. Library search and filters sit on the panel surface above a 1 px `border.panel` divider. Use equal 8 px top and horizontal padding, 8 px between search and filters, and aligned search/filter edges. Metadata clip rows shift their title text right to make room for the standalone verdict dot. The list body retains an 8 px right and 4 px bottom margin. Home, Browse and Session have no top gap between the divider and the clip list. Other clip-list panes retain a 4 px top margin. Keep these offsets local to the library components.
@@ -428,14 +438,14 @@ Export setup is an application-owned modal dialog with unboxed Destination, File
 
 ### Home / Capture folders
 
-Place **Capture folders** and the folder/clip totals in the panel strip. Each folder is a
+Place **Capture folders** and the folder/clip totals in the panel heading. Each folder is a
 raised `surface.raised` card with a 1 px `border.panel` outline, 2 px corners and a 6 px gap
 from the next card.
 The selected card uses an `accent.default` border and a 7% accent tint over `surface.raised`.
 The folder path is primary. Scanning state, total clips and folder size are secondary.
 Show each game count in a `surface.raised` chip with a 1 px `border.panel` outline, 2 px
 corners, 6 px horizontal padding and `text.secondary` text. Elide at the right and retain the
-complete list in the tooltip. Show newly discovered clip size in the same cyan accent as new
+complete list in the tooltip. In Lite, wrap chips onto more rows as needed, using the same measured layout for size and paint. Preserve the final path component where it fits and retain paused status and source markers. Show newly discovered clip size in the same cyan accent as new
 clip counts. Show per-game removed-entry counts since launch in `status.danger`, next to the
 corresponding game count. Align labels and values consistently. Keep the explanation tertiary
 and allow it to wrap.
@@ -561,7 +571,7 @@ tertiary tier must not compete with Share or Delete. Playback uses the same neut
 language as the rest of the application, while the seek/progress role may retain teal.
 
 In Lite, place a full-width **Clip** panel and separate full-width **Share** panel below
-Preview. Put the ellipsis ghost action in the Clip header strip. Use 12 px panel body
+Preview. Put the ellipsis ghost action in the integrated Clip heading. Use 12 px panel body
 padding on all sides and 8 px between rows in Clip and expanded Share. Clip's title
 row pairs the muted 13 px game code with a stretching, 15 px semibold inline title
 in the primary text color, with 6 px between the code and the field. Keep the fill
@@ -574,14 +584,10 @@ to preserve text alignment.
 
 Below the title, show the source filename in secondary text and a three-segment
 **Unsorted · ★ Keep · Delete later** switch with U, K and D hints inside the segments.
-The contiguous switch has radii at its outer ends and a 14 px trash icon before
-**Delete later**. Checked Unsorted uses the pressed fill, strong border and secondary
-text. Use the shared `keep` and `discard` checked roles for the other segments.
+Inset the three controls by 4 px with 3 px gaps in a 366 × 40 px reference switch and center each icon, text and key hint group. Let font metrics drive growth. Use a 14 px star and trash icon and distinguish checked Unsorted, Keep and Delete later with neutral, green and muted red fills.
 Keep just the title row in the Clip body while Share is expanded.
 
-The 40 px Share top row serves as its header. Show **SHARE** in the strip label
-style, the range, a muted arrow, the folder, a muted dot, the effective filename,
-Share and a 16 px chevron. Elide the folder in the middle and preserve the full path
+The Share top row targets 44 px. Align the integrated Share heading, range, arrow, folder, separator and effective filename on one text baseline. Vertically center the heading icon, Share button and 16 px chevron. Elide the folder in the middle and preserve the full path
 in its tooltip. When space shrinks, preserve the last folder segment with a leading
 `…\` before eliding the filename. Elide that segment on the right if space is still
 tight. Preserve the full filename in its tooltip and keep Share and the chevron visible.
@@ -652,7 +658,7 @@ YAML-backed games use compact Identity, Fields, and Title & review tabs in the c
 single Save action is primary; Revert, Reload and row actions remain secondary. Keep structured
 tables legible in Light and Dark without adding decorative cards merely to occupy space.
 
-In Lite, use the shared Identity tab and form alignment for YAML-backed games. Use selectable, read-only name and code fields and the same read-only aliases list as learned games. Place **Game fields are edited in Full mode.** above the tab in the shared secondary-text role and leave the footer empty.
+In Lite, show a Game identity panel with the selected name as its content heading. Use shared aligned label and value columns for configured and learned games. Render read-only values as selectable quiet text, keep every alias and show a dash for an empty list. Only the learned display code uses an input surface. Retain the source, clip count when available and the learned Merge into… action. Place **Game fields are edited in Full mode.** in the shared secondary-text role for configured games.
 
 Learned games use an unboxed form with the same input and label typography and compact row spacing. Keep aliases in a read-only list and place Merge into… and Add fields… together under the form.
 After a successful save, the action shows **Saved** with a leading checkmark and uses the shared success colors while disabled.

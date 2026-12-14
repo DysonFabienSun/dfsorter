@@ -1,6 +1,6 @@
 # P17 — Bring the D10 design to DFSorter Lite
 
-Status: ready
+Status: in progress
 Base: 8477ffb
 Created: 2026-12-14 · Approved: 2026-12-14
 
@@ -59,5 +59,7 @@ Give Lite a quieter workspace with a large player, one native title, legible pan
 Full redesign, new Light palette, P14 localization, new playback or folder features, broad refactors, shared DFDesign standards, release work and live builds.
 
 ## Execution notes
+
+Baseline: 8c1f850, 2026-12-14. Only the approval plan and index differ from 8477ffb. Clean initial tree. The Dark navigation and Games selection passed (3 passed, 10 deselected), and the Full Dark panel heading contract passed (1 passed). D10 opened in DFDesigner.
 
 ## Review
