@@ -1,0 +1,63 @@
+# P17 — Bring the D10 design to DFSorter Lite
+
+Status: ready
+Base: 8477ffb
+Created: 2026-12-14 · Approved: 2026-12-14
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+
+Give Lite a quieter workspace with a large player, one native title, legible panel headings and consistent controls. Preserve current workflows, data and keyboard operation.
+
+## Context
+
+- The owner resolved D2–D9 and invoked `picks` on D10. D10-Q1a is the unclicked recommendation to plan. The visual reference is `D:/1. Workflow/2. Resources (for Projects)/DFS/DFDesign/art/app-themes/dfsorter/passes/10-lite-review/board.html` and its subject's README and FEEDBACK. Open via DFDesigner. Use D5 for control states and D6 for baseline alignment. The HTML is a mockup with sample content and simulated controls. It uses CSS crops of the original screenshots for the player and thumbnails. Never ship the HTML, screenshots, example data or mock behavior.
+- Read `specs/dfsorter-specs-clean.md` §9.6, §10.1, Games and the docked workspace rules, and `specs/ui-layout-guide.md` §§2–6. P15/P16 already provide docked frames, a native caption, stacked Clip, three verdicts and folding Share. DFDesign `standards/patterns.md` points back to this project's theme, PanelFrame, PanelGround, PanelHeader and window_chrome. Reuse them and keep mpv free of graphics effects.
+- At Base, `src/dfsorter/ui.py` (2,040 lines) applies the theme before choosing Lite and again on theme changes. Window constructs the native title through `app_paths.app_identity` and already has a single tab row. Startup and reset_layout both request [420, 980] with stretch 0/1. That request is about 30%. The 56% pictured in the original screenshot is not a coded default. Measure actual settled Qt geometry and minimum widths before adjusting. Browse restores splitter sizes on fullscreen exit.
+- `theme.py` (697 lines), `widgets.py` (1,786), `browse.py` (898) and `config_editor.py` (2,159) share components with Full. Six PanelHeader construction sites include Full-only pages. `panel_heading` also supplies `browse_share.ShareBarHeader`. At Base 46 test lines match `panel_heading|panel_header|panel_label|splitter\.|PanelHeader|library_panel|share_bar|verdict_switch`. Full tests explicitly require 28 px strips and 11 px tracked uppercase. Keep those assertions. Add Lite-specific checks.
+- `CaptureFolderDelegate.title_layout` already elides in the middle and reserves status/marker space. Its sizeHint reserves one chip line. `ShareBarSummary` already shares a baseline for folder and filename. `GameIdentityPane` and the reduced config editor already enforce editing permissions. Preserve those paths.
+- Resources are resolved by `app_paths.resource_path`. `packaging/build-release.ps1` and `packaging/build-live.ps1` explicitly copy assets. Neither currently bundles Geist.
+
+## Decisions
+
+- Q1 Scope (D10, proposed boundary for approval). Implement the Lite workspace only. Scope the Slate palette to Lite Dark, including System resolved dark. Use the existing Light palette for the same Lite structure, with semantic roles for contrast. Preserve Full appearance, first-run chooser, existing mode restart behavior and all settings. Reuse shared helpers with explicit Lite styling and avoid leaking state across windows or theme switches. No new appearance preference.
+- Q2 Workspace (D2). At first settled layout and explicit reset aim for 37% of usable splitter width, excluding the handle. Honor both minimums. Keep dragging and ordinary resize behavior, never snap back on a page change, rescan, theme change or fullscreen exit. No new persistence. At 1402×950 and 1100×760 aim within one percentage point unless limited by actual minimums. Resolve accidental oversized hints instead of clipping controls. Keep existing card metrics, player, timeline, fullscreen and caption controls.
+- Q3 Palette and type (D3-Q1d, Q2b and title-case follow-up). Ground #111820, panel #19222C, header surface where used #1D2833, control #263341, border #303E4C, primary #DCE5ED, muted #A1B1C0, selection #233B46, row rule #24303B. Keep cyan #43B6C3 for position, selection edges and focused panel corners. Neutral scrollbars. Use Geist Semibold 600 at 15 logical px, natural title case without uppercase tracking, for panel headings. Keep existing UI, clip title, code, filename and fallback type roles. Preserve CJK fallback. Bundle verified Geist with its redistribution license in resources/fonts, register once via Qt, fall back to the UI semibold face if unavailable. Use the D10 font as the match reference. Verify source and license before copying, never depend on installed Geist.
+- Q4 Shell (D9-Q1b supersedes D4-Q1c, D4-Q2c stays). Use only the native app identity, preserving release/dev distinctions and native fallback. Muted light Slate caption text #C5D1DC where supported. No second wordmark. Tab group starts at the workspace's outer panel edge, 10 px in D10. Aim for a 42 px navigation row, soft active fill and right-aligned utility controls. Integrated headings with a muted leading Lucide icon, no shaded band or bottom rule, 36 px reference height, 15 px inset, 8 px icon gap. Use library, folders, monitor-play, film, share-2, gamepad-2 and id-card for Library, Capture folders, Preview, Clip, Share, Games and Game identity. Keep existing counts, actions and quiet focus corners. Use shared icon() and licensed local SVGs.
+- Q5 Controls (D5-Q1b/Q2b). Soft fills, subtly inset search with search icon, 5 px control radius, quiet ghost actions and restrained destructive fill. Preserve hover, press, visible keyboard focus, disabled and selection distinctions. Use D5's inset three-way switch with one selected segment, internal U/K/D hints, star and delete-later glyphs. Neutral, green and muted red checked states. Centre each icon/text/hint group. D5 reference is 366×40 with 4 px inset and 3 px gaps. Allow content-driven growth for actual fonts and scaling. Preserve exclusive selection, shortcuts, history, safeguards and accessibility. Keep native Qt widgets and handlers.
+- Q6 Browse (D6-Q1a/Q2a). Keep the title and pencil above source filename, verdict below, folded Share in one row. Match the 44 px D10 folded row where space permits. Align the heading, range, arrow, path, separator and filename including suffix on one text baseline. Vertically centre icons, chevron and Share button. Preserve path priority, elision, tooltips, title editing, keyboard toggle, folded-state preference, expansion collapse of Clip metadata, encoding details, errors, cancellation and actual export behavior. D10 sample strings do not replace live summaries.
+- Q7 Home (D7-Q1a). Keep full-path cards with status, summary and outlined game counts. Preserve the final path component where it fits and full tooltip. Wrap counts to further lines when needed using one measured layout for size and paint, recompute on viewport resize. Keep status, NVIDIA marker, unmapped and changed counts, context actions, discovery and empty states. Never aggregate real games into the board's illustrative Other games entry.
+- Q8 Games (D7-Q2a). In Lite replace the redundant single Identity tab chrome with the Game identity panel and selected game heading. Align labels and values in shared columns. Render read-only values as selectable quiet text, preserve all aliases, show a dash for no aliases. Only the learned display code looks editable. Retain source, clip count when available, Merge rules, validation, read-only configured identities and Full-mode explanation. No new queries just for sample data. Keep list controls and existing Full editor unchanged.
+
+## Constraints
+
+- Keep scope within D10. Use shared theme tokens, Qt metrics, layouts and existing role helpers. Preserve accessible names, focus order and adequate hit areas. D10 sizes are logical targets, not fixed input widths. Compare equivalent client areas allowing for native frame metrics.
+- No changes to data, settings schema, game files, language behavior, media, network access at runtime, build outputs or release defaults. Keep tests and evidence isolated from personal data. No live build, ZIP, push, tag or DFDesign edits.
+
+## Steps
+
+- [ ] S1 Update the two canonical specs for Q1–Q8 including Lite exceptions to the panel strip, identity tab, folder counts and Share geometry. Check the diff for conflicts with Full and existing functional requirements.
+- [ ] S2 Add licensed font and used icon assets, explicit live and release copy rules, registration, fallback, Lite theme routing and Slate tokens. Check C1 and static asset paths. Do not invoke builds.
+- [ ] S3 Apply the single-title navigation, integrated panel headings, neutral scrollbar and splitter defaults. Check C2 and capture settled widths before and after reset.
+- [ ] S4 Apply soft controls and inset verdict styling, then align the Share header across mixed fonts. Check C3 in Dark.
+- [ ] S5 Adapt Home folder cards and chip wrapping in the existing delegate. Check C4 at both widths.
+- [ ] S6 Adapt Lite game identity presentation for both game sources. Check C5 and retain Full form layout.
+- [ ] S7 Inspect integrated Dark states, finish any directly related fixes, record evidence, checks and deviations, tick steps and acceptance, and set plan and index to review. Check C6. Do not repeat passing checks unless affected.
+
+## Acceptance checks
+
+- [ ] C1 Add focused Dark tests in `tests/test_interface_mode.py` for Lite theme isolation, font registration with no preinstalled face required and the missing-font fallback. Run `uv run pytest -q tests/test_interface_mode.py -k "lite_slate or lite_heading_font"` with new test names matching that selection. Verify resources and license paths in both scripts by diff. Parse edited PowerShell files without executing them.
+- [ ] C2 Add Dark cases named with `lite_workspace` in the same file for heading metrics and startup/reset, drag, resize, page switch and fullscreen restoration. Run `uv run pytest -q tests/test_interface_mode.py -k "lite_workspace or navigation_and_settings"` and `uv run pytest -q tests/test_ui.py::test_panel_heading_uses_shared_typography_and_centerline[dark]`. Verify the existing Full contract still holds.
+- [ ] C3 Extend the D6 baseline assertion through heading and range using actual font metrics. Text baselines and centred controls within one logical px. Run `uv run pytest -q tests/test_lite_browse.py -k "verdict_keys_and_buttons or share_bar_paints_folder or share_bar_keeps_last or share_bar_row_toggles or title_pencil_follows"`. Confirm title and filename priorities, folding and verdict behavior remain intact.
+- [ ] C4 Add a Dark `test_lite_folder_card_reflow` in `tests/test_interface_mode.py`. Run `uv run pytest -q tests/test_interface_mode.py::test_lite_folder_card_reflow`. Check narrow, wide and back with many counts, a long path, a marker and paused status. No overlap, clipping or stale heights.
+- [ ] C5 Run `uv run pytest -q tests/test_interface_mode.py::test_lite_game_identities`. Extend to verify both aligned layouts, read-only styling and accessible values. Preserve existing write protection and learned code save assertions.
+- [ ] C6 Capture Dark Lite Home, Browse and Games at both D10 sizes under `.scratch/YYYY-MM-DD-017-lite-review/` with synthetic data. Include Home long paths, paused and empty, Browse short, long and untitled, Share folded and expanded, three verdicts, keyboard focus and disabled Share, Games learned and configured. Check hover and pressed controls and one separate scaled-display sample. Record actual player and library sizes. Compare to D10 and the updated layout guide. Review-specific check: independently compare the narrow Browse and Home captures with D10 and inspect the native-caption fallback and resource copy paths. Run `git diff --check` and inspect status before commits.
+
+## Out of scope
+
+Full redesign, new Light palette, P14 localization, new playback or folder features, broad refactors, shared DFDesign standards, release work and live builds.
+
+## Execution notes
+
+## Review
