@@ -62,7 +62,17 @@ from PySide6.QtWidgets import (
 )
 
 from .app_paths import resource_path
-from .theme import COLORS, FONT_SIZES, RADII, SIZES, font, game_color, lite_heading_font, role, widget_colors
+from .theme import (
+    COLORS,
+    FONT_SIZES,
+    RADII,
+    SIZES,
+    font,
+    game_color,
+    lite_heading_font,
+    role,
+    widget_colors,
+)
 
 ICONS = resource_path("resources/icons")
 CLIP_ROLE = Qt.ItemDataRole.UserRole + 1
@@ -876,15 +886,18 @@ class LazySvgIconEngine(QIconEngine):
 
 
 @lru_cache(maxsize=128)
-def icon(name, color=None, fill=False, size=24, y_offset=0, right_padding=0, dpr=None):
+def icon(name, color=None, fill=False, size=24, y_offset=0, right_padding=0, dpr=None, *, palette=None):
     source = (ICONS / f"{name}.svg").read_bytes()
+    secondary, primary, accent, hover, disabled = palette or tuple(COLORS[role] for role in (
+        "text_secondary", "text_primary", "accent_default", "accent_hover", "text_disabled",
+    ))
     tints = {
-        (QIcon.Mode.Normal, QIcon.State.Off): color or COLORS["text_secondary"],
-        (QIcon.Mode.Active, QIcon.State.Off): color or COLORS["text_primary"],
-        (QIcon.Mode.Normal, QIcon.State.On): color or COLORS["accent_default"],
-        (QIcon.Mode.Active, QIcon.State.On): color or COLORS["accent_hover"],
-        (QIcon.Mode.Disabled, QIcon.State.Off): COLORS["text_disabled"],
-        (QIcon.Mode.Disabled, QIcon.State.On): COLORS["text_disabled"],
+        (QIcon.Mode.Normal, QIcon.State.Off): color or secondary,
+        (QIcon.Mode.Active, QIcon.State.Off): color or primary,
+        (QIcon.Mode.Normal, QIcon.State.On): color or accent,
+        (QIcon.Mode.Active, QIcon.State.On): color or hover,
+        (QIcon.Mode.Disabled, QIcon.State.Off): disabled,
+        (QIcon.Mode.Disabled, QIcon.State.On): disabled,
     }
     scales = (dpr,) if dpr is not None else (1, 2, 3)
     return QIcon(LazySvgIconEngine(source, tints, fill, size, y_offset, right_padding, scales))
@@ -904,15 +917,23 @@ def set_icon(control, name, color_role=None, *, size=24, y_offset=0, right_paddi
     control.setProperty("iconRenderSize", size)
     control.setProperty("iconYOffset", y_offset)
     control.setProperty("iconRightPadding", right_padding)
-    control.setIcon(
-        icon(
-            name,
-            COLORS[color_role] if color_role else None,
-            size=size,
-            y_offset=y_offset,
-            right_padding=right_padding,
-        )
-    )
+    apply_control_icon(control)
+
+
+def apply_control_icon(control):
+    colors = widget_colors(control)
+    role = control.property("iconColorRole")
+    palette = tuple(colors[role] for role in (
+        "text_secondary", "text_primary", "accent_default", "accent_hover", "text_disabled",
+    ))
+    control.setIcon(icon(
+        control.property("iconName"),
+        colors[role] if role else None,
+        size=control.property("iconRenderSize") or 24,
+        y_offset=control.property("iconYOffset") or 0,
+        right_padding=control.property("iconRightPadding") or 0,
+        palette=palette,
+    ))
 
 
 def add_search_icon(field):
@@ -929,18 +950,8 @@ def refresh_icons(root):
                 size = SIZES["icon_md"]
                 action.setIcon(icon("search", widget_colors(field)["text_muted"], size=size))
     for control in root.findChildren(QAbstractButton):
-        name = control.property("iconName")
-        if name:
-            color_role = control.property("iconColorRole")
-            control.setIcon(
-                icon(
-                    name,
-                    COLORS[color_role] if color_role else None,
-                    size=control.property("iconRenderSize") or 24,
-                    y_offset=control.property("iconYOffset") or 0,
-                    right_padding=control.property("iconRightPadding") or 0,
-                )
-            )
+        if control.property("iconName"):
+            apply_control_icon(control)
 
 
 class PulsingToolButton(QToolButton):

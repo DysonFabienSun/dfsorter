@@ -92,9 +92,9 @@ from .theme import (
     SIZES,
     apply_lite_theme,
     apply_theme,
-    widget_colors,
     resolved_scheme,
     role,
+    widget_colors,
 )
 from .thumbnails import ThumbnailCache
 from .tips import TipLibrary
@@ -102,7 +102,6 @@ from .ui_menus import CheckMenu as CheckMenu
 from .ui_menus import FilterMenuButton as FilterMenuButton
 from .ui_menus import ProjectMembershipMenu as ProjectMembershipMenu
 from .update_ui import UpdateController
-from .window_chrome import apply_caption_colors
 from .widgets import (
     PanelFrame,
     PanelGround,
@@ -110,8 +109,8 @@ from .widgets import (
     ScanStatusBar,
     VerdictBar,
     icon,
-    refresh_icons,
     refresh_heading_icon,
+    refresh_icons,
     set_icon,
     tool,
 )
@@ -121,6 +120,7 @@ from .widgets import (
 from .widgets import (
     page as page,
 )
+from .window_chrome import apply_caption_colors
 
 FULL_PAGES = ("Home", "Browse", "Session", "Editing", "Export", "Config")
 
@@ -508,6 +508,7 @@ class Window(QMainWindow):
         self._lite_layout_pending = self.lite
         self.reset_layout()
         if self.lite:
+            refresh_icons(self)
             for glyph in self.findChildren(QLabel):
                 refresh_heading_icon(glyph)
         self.schedule_preload()

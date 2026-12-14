@@ -6,7 +6,6 @@ import sys
 
 from PySide6.QtGui import QGuiApplication
 
-
 logger = logging.getLogger(__name__)
 
 DWMWA_BORDER_COLOR = 34

@@ -34,7 +34,13 @@ from .playback import Player
 from .share_profiles import share_quality
 from .theme import COLORS, SIZES, font, mono_font, role, title_styles
 from .widgets import (
-    PanelFrame, PanelHeader, ShortcutHintButton, set_icon, success_check_icon, tag_prefix, tool,
+    PanelFrame,
+    PanelHeader,
+    ShortcutHintButton,
+    set_icon,
+    success_check_icon,
+    tag_prefix,
+    tool,
 )
 
 

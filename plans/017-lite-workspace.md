@@ -1,6 +1,6 @@
 # P17 — Bring the D10 design to DFSorter Lite
 
-Status: in progress
+Status: review
 Base: 8477ffb
 Created: 2026-12-14 · Approved: 2026-12-14
 
@@ -43,7 +43,7 @@ Give Lite a quieter workspace with a large player, one native title, legible pan
 - [x] S4 Apply soft controls and inset verdict styling, then align the Share header across mixed fonts. Check C3 in Dark.
 - [x] S5 Adapt Home folder cards and chip wrapping in the existing delegate. Check C4 at both widths.
 - [x] S6 Adapt Lite game identity presentation for both game sources. Check C5 and retain Full form layout.
-- [ ] S7 Inspect integrated Dark states, finish any directly related fixes, record evidence, checks and deviations, tick steps and acceptance, and set plan and index to review. Check C6. Do not repeat passing checks unless affected.
+- [x] S7 Inspect integrated Dark states, finish any directly related fixes, record evidence, checks and deviations, tick steps and acceptance, and set plan and index to review. Check C6. Do not repeat passing checks unless affected.
 
 ## Acceptance checks
 
@@ -52,7 +52,7 @@ Give Lite a quieter workspace with a large player, one native title, legible pan
 - [x] C3 Extend the D6 baseline assertion through heading and range using actual font metrics. Text baselines and centred controls within one logical px. Run `uv run pytest -q tests/test_lite_browse.py -k "verdict_keys_and_buttons or share_bar_paints_folder or share_bar_keeps_last or share_bar_row_toggles or title_pencil_follows"`. Confirm title and filename priorities, folding and verdict behavior remain intact.
 - [x] C4 Add a Dark `test_lite_folder_card_reflow` in `tests/test_interface_mode.py`. Run `uv run pytest -q tests/test_interface_mode.py::test_lite_folder_card_reflow`. Check narrow, wide and back with many counts, a long path, a marker and paused status. No overlap, clipping or stale heights.
 - [x] C5 Run `uv run pytest -q tests/test_interface_mode.py::test_lite_game_identities`. Extend to verify both aligned layouts, read-only styling and accessible values. Preserve existing write protection and learned code save assertions.
-- [ ] C6 Capture Dark Lite Home, Browse and Games at both D10 sizes under `.scratch/YYYY-MM-DD-017-lite-review/` with synthetic data. Include Home long paths, paused and empty, Browse short, long and untitled, Share folded and expanded, three verdicts, keyboard focus and disabled Share, Games learned and configured. Check hover and pressed controls and one separate scaled-display sample. Record actual player and library sizes. Compare to D10 and the updated layout guide. Review-specific check: independently compare the narrow Browse and Home captures with D10 and inspect the native-caption fallback and resource copy paths. Run `git diff --check` and inspect status before commits.
+- [x] C6 Capture Dark Lite Home, Browse and Games at both D10 sizes under `.scratch/YYYY-MM-DD-017-lite-review/` with synthetic data. Include Home long paths, paused and empty, Browse short, long and untitled, Share folded and expanded, three verdicts, keyboard focus and disabled Share, Games learned and configured. Check hover and pressed controls and one separate scaled-display sample. Record actual player and library sizes. Compare to D10 and the updated layout guide. Review-specific check: independently compare the narrow Browse and Home captures with D10 and inspect the native-caption fallback and resource copy paths. Run `git diff --check` and inspect status before commits.
 
 ## Out of scope
 
@@ -72,6 +72,17 @@ Baseline: 8c1f850, 2026-12-14. Only the approval plan and index differ from 8477
 
 - S5 / C4 (dda47e2). Dark folder card reflow passed (1 passed). The viewport resize test checks all 12 chips, paused status, marker, path tail, full tooltip, fitting rects and matching narrow heights after a wide resize.
 
-- S6 / C5. Dark Lite identity check passed (1 passed). It verifies both value columns, selectable accessible labels, displayed aliases, source and clip count, learned edit persistence and configured write protection.
+- S6 / C5 (710d10d). Dark Lite identity check passed (1 passed). It verifies both value columns, selectable accessible labels, displayed aliases, source and clip count, learned edit persistence and configured write protection.
+
+- S7 / C6. Inspected native Windows Dark Home, Browse and Games at 1402 x 950 and 1100 x 760 client sizes, and Home/Browse on a separate 150% display. Compared narrow captures with the D10 Home long-path and Browse short-title board states and the revised guide. The 10 px alignment, integrated headings, folded Share, verdict layout and folder reflow match the D10 composition. Native library widths are 508 and 397 px (37% of 1374 and 1072 px). Folded player widgets are 862 x 597 and 671 x 407 px. The video containers are 838 x 503 and 647 x 313 px. D10's narrow mock renders a 593 x 334 px 16:9 frame; DFSorter fits about 556 x 313 px in the native narrow player at the comparable client size. The native window keeps its status bar and original transport geometry. Home retains its footer placement and the narrow filter row can wrap when live labels require it. Native caption code keeps the existing DWM failure behavior and the release/dev identity path.
+- Final relevant checks. Interface-mode selection matching C1, C2, C4 and C5 passed (9 passed, 10 deselected). Lite Browse C3 selection passed (5 passed, 30 deselected). Full Dark heading and lazy icon rendering passed (2 passed). Full Dark Games identity and DWM failure handling passed separately (1 each). Scoped Ruff passed. Both packaging scripts parsed without execution and the resource paths resolve to the bundled app assets.
+
+Evidence: \`.scratch/2026-12-14-017-lite-review/\` contains the 1402x950 and 1100x760 PNG sets for Home (including empty), Browse (short, long, untitled/disabled Share/keyboard focus, expanded Share, plus narrow hover and pressed) and Games (learned and configured). See \`scaled-150pct-home.png\`, \`scaled-150pct-browse.png\`, \`desktop-geometry.txt\`, \`scaled-geometry.txt\`, \`d10-narrow-home.png\` and \`d10-narrow-browse.png\`. Native window capture uses PrintWindow for the caption, Qt for client widgets and the decoded synthetic clip frame at the measured mpv surface bounds. No personal data or screenshots are included in the committed resources.
+
+Follow-ups: None.
+
+Blocked: None.
+
+Summary: Lite now uses Slate in Dark, integrated Geist headings, a settled 37% starting splitter, soft controls, reflowing Home cards and quiet aligned Games fields. Browse keeps the existing player/transport and the live title, verdict and Share paths. The narrow video geometry differs from the mock as recorded above.
 
 ## Review

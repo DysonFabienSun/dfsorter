@@ -5,7 +5,18 @@ import yaml
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QPalette
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QLabel, QLineEdit, QListWidgetItem, QMessageBox, QStyleOptionViewItem, QTabWidget, QPushButton, QToolButton, QWidget
+from PySide6.QtWidgets import (
+    QApplication,
+    QLabel,
+    QLineEdit,
+    QListWidgetItem,
+    QMessageBox,
+    QPushButton,
+    QStyleOptionViewItem,
+    QTabWidget,
+    QToolButton,
+    QWidget,
+)
 
 from dfsorter.app_paths import ROOT
 from dfsorter.catalogue import Catalogue

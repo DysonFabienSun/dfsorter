@@ -3,7 +3,14 @@ from hashlib import sha256
 
 from PySide6.QtCore import QLocale, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
-from PySide6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QMainWindow, QProxyStyle, QStyle
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QCheckBox,
+    QComboBox,
+    QMainWindow,
+    QProxyStyle,
+    QStyle,
+)
 
 from .app_paths import resource_path
 from .window_chrome import apply_caption_colors
@@ -187,6 +194,10 @@ LITE_SLATE = {
     "text_secondary": "#A1B1C0",
     "text_muted": "#A1B1C0",
     "caption_text": "#C5D1DC",
+    "lite_commit_fill": "#32747B",
+    "lite_commit_hover": "#3D8189",
+    "lite_commit_pressed": "#2B656D",
+    "lite_commit_text": "#F1FBFB",
     "border_default": "#303E4C",
     "border_panel": "#303E4C",
     "border_subtle": "#24303B",
@@ -655,16 +666,25 @@ def stylesheet(colors=None, *, lite=False):
     )
     if not lite:
         return base
+    for key, role in (
+        ("lite_commit_fill", "accent_default"),
+        ("lite_commit_hover", "accent_hover"),
+        ("lite_commit_pressed", "accent_pressed"),
+        ("lite_commit_text", "text_inverse"),
+    ):
+        values.setdefault(key, values[role])
     return base + """
         QPushButton:enabled { background: %(surface_control)s; border-color: %(border_default)s; }
         QPushButton:hover:enabled { background: %(surface_hover)s; border-color: %(border_strong)s; }
         QPushButton:pressed:enabled { background: %(surface_pressed)s; }
-        QPushButton[role="primary"]:enabled { background: %(accent_default)s; border-color: %(accent_default)s; }
-        QPushButton[role="primary"]:hover:enabled { background: %(accent_hover)s; }
-        QPushButton[role="primary"]:pressed:enabled { background: %(accent_pressed)s; }
+        QPushButton[role="primary"]:enabled {
+            background: %(lite_commit_fill)s; border-color: %(lite_commit_fill)s; color: %(lite_commit_text)s;
+        }
+        QPushButton[role="primary"]:hover:enabled { background: %(lite_commit_hover)s; }
+        QPushButton[role="primary"]:pressed:enabled { background: %(lite_commit_pressed)s; }
         QPushButton[role="danger"]:enabled { background: %(status_danger_soft)s; }
         QPushButton[shareAccepted="true"], QPushButton[shareCompleted="true"] {
-            background: %(status_success_soft)s; border-color: %(status_success)s;
+            background: %(status_success_soft)s; border-color: %(status_success)s; color: %(status_success)s;
         }
         QPushButton:focus:enabled, QToolButton:focus:enabled { border-color: %(focus)s; }
         QWidget#libraryToolbar, QWidget#configSidebarSearch { border: none; }
