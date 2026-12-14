@@ -835,7 +835,7 @@ def title_styles(card=False, on_video=False, library=False, compact_card=False, 
     mainline_weight = 600 if compact_card else 700
     muted = colors["player_chrome_muted" if on_video else "text_muted"]
     secondary = colors["player_chrome_secondary" if on_video else "text_secondary"]
-    primary = colors["player_chrome_text"] if on_video else COLORS["text_primary"]
+    primary = colors["player_chrome_text" if on_video else "text_primary"]
     return {
         "prefix": f"color:{muted}; font-size:{small}px; font-weight:400",
         "metadata": f"color:{secondary}; font-size:{small}px; font-weight:400",

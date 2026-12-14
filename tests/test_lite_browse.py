@@ -16,7 +16,7 @@ from dfsorter.deletion import delete_reviewed, preview, recycle_original
 from dfsorter.deletion_dialog import DeletionDialog
 from dfsorter.folder_mapping_table import NewFolderGameDialog
 from dfsorter.folder_preview_dialog import FolderPreviewDialog
-from dfsorter.theme import FONT_SIZES
+from dfsorter.theme import COLORS, FONT_SIZES
 from dfsorter.widgets import CLIP_ROLE
 
 
@@ -51,6 +51,16 @@ def test_title_undo_shortcut(browse):
     assert browse.redo_button.isEnabled()
     browse.redo_button.click()
     assert browse.catalogue.clip(clip_id)["mainline"] == "New title"
+
+
+def test_lite_slate_rich_title_uses_window_palette_after_refresh(browse, monkeypatch):
+    assert browse.set_lite_fields(browse.browse_id, mainline="Clean extraction")
+    monkeypatch.setitem(COLORS, "text_primary", "#334455")
+    browse.set_theme("dark", persist=False)
+
+    rich_title = browse.library.currentItem().data(CLIP_ROLE)["rich_title"]
+    assert 'color:#DCE5ED; font-size:14px; font-weight:700">clean extraction</span>' in rich_title
+    assert 'color:#A1B1C0; font-size:13px; font-weight:400">VAL </span>' in rich_title
 
 
 def test_verdict_history_keeps_selected_clip(browse):
