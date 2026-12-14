@@ -1,6 +1,6 @@
 # P17 — Bring the D10 design to DFSorter Lite
 
-Status: in progress
+Status: review
 Base: 8477ffb
 Created: 2026-12-14 · Approved: 2026-12-14
 
@@ -84,6 +84,10 @@ Follow-ups: None.
 Blocked: None.
 
 Summary: Lite now uses Slate in Dark, integrated Geist headings, a settled 37% starting splitter, soft controls, reflowing Home cards and quiet aligned Games fields. Browse keeps the existing player/transport and the live title, verdict and Share paths. The narrow video geometry differs from the mock as recorded above.
+
+### Response to R1 — 2026-12-15
+
+- R1-A [must] fixed in `491b0ce`. Rich library titles use the supplied window palette for mainline text after a Dark refresh. The regression test reproduced the global `#334455` leak before the fix. Checks passed with `uv run pytest -q tests/test_lite_browse.py -k 'lite_slate_rich_title or title_keys_and_focus_save'` (2 passed, 34 deselected) and `uv run pytest -q tests/test_interface_mode.py::test_lite_slate_dark_isolates_windows` (1 passed). A direct style check confirmed Full Dark and on-video colors. The rerun of the reviewer's probe retained Slate `#DCE5ED` before and after the global palette mutation. Output and refreshed offscreen captures are in `.scratch/2026-12-15-017-r1-a/`. Scoped Ruff and `git diff --check` passed.
 
 ## Review
 
