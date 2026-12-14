@@ -42,7 +42,7 @@ Give Lite a quieter workspace with a large player, one native title, legible pan
 - [x] S3 Apply the single-title navigation, integrated panel headings, neutral scrollbar and splitter defaults. Check C2 and capture settled widths before and after reset.
 - [x] S4 Apply soft controls and inset verdict styling, then align the Share header across mixed fonts. Check C3 in Dark.
 - [x] S5 Adapt Home folder cards and chip wrapping in the existing delegate. Check C4 at both widths.
-- [ ] S6 Adapt Lite game identity presentation for both game sources. Check C5 and retain Full form layout.
+- [x] S6 Adapt Lite game identity presentation for both game sources. Check C5 and retain Full form layout.
 - [ ] S7 Inspect integrated Dark states, finish any directly related fixes, record evidence, checks and deviations, tick steps and acceptance, and set plan and index to review. Check C6. Do not repeat passing checks unless affected.
 
 ## Acceptance checks
@@ -51,7 +51,7 @@ Give Lite a quieter workspace with a large player, one native title, legible pan
 - [x] C2 Add Dark cases named with `lite_workspace` in the same file for heading metrics and startup/reset, drag, resize, page switch and fullscreen restoration. Run `uv run pytest -q tests/test_interface_mode.py -k "lite_workspace or navigation_and_settings"` and `uv run pytest -q tests/test_ui.py::test_panel_heading_uses_shared_typography_and_centerline[dark]`. Verify the existing Full contract still holds.
 - [x] C3 Extend the D6 baseline assertion through heading and range using actual font metrics. Text baselines and centred controls within one logical px. Run `uv run pytest -q tests/test_lite_browse.py -k "verdict_keys_and_buttons or share_bar_paints_folder or share_bar_keeps_last or share_bar_row_toggles or title_pencil_follows"`. Confirm title and filename priorities, folding and verdict behavior remain intact.
 - [x] C4 Add a Dark `test_lite_folder_card_reflow` in `tests/test_interface_mode.py`. Run `uv run pytest -q tests/test_interface_mode.py::test_lite_folder_card_reflow`. Check narrow, wide and back with many counts, a long path, a marker and paused status. No overlap, clipping or stale heights.
-- [ ] C5 Run `uv run pytest -q tests/test_interface_mode.py::test_lite_game_identities`. Extend to verify both aligned layouts, read-only styling and accessible values. Preserve existing write protection and learned code save assertions.
+- [x] C5 Run `uv run pytest -q tests/test_interface_mode.py::test_lite_game_identities`. Extend to verify both aligned layouts, read-only styling and accessible values. Preserve existing write protection and learned code save assertions.
 - [ ] C6 Capture Dark Lite Home, Browse and Games at both D10 sizes under `.scratch/YYYY-MM-DD-017-lite-review/` with synthetic data. Include Home long paths, paused and empty, Browse short, long and untitled, Share folded and expanded, three verdicts, keyboard focus and disabled Share, Games learned and configured. Check hover and pressed controls and one separate scaled-display sample. Record actual player and library sizes. Compare to D10 and the updated layout guide. Review-specific check: independently compare the narrow Browse and Home captures with D10 and inspect the native-caption fallback and resource copy paths. Run `git diff --check` and inspect status before commits.
 
 ## Out of scope
@@ -70,6 +70,8 @@ Baseline: 8c1f850, 2026-12-14. Only the approval plan and index differ from 8477
 
 - S4 / C3 (bffd349). Targeted Lite Browse checks passed (5 passed, 30 deselected). The test measures the heading, range and arrow text baselines, the painter positions for path and filename, and the centered icon, Share and chevron. Verdict keyboard and button behavior, filename priority, folded toggling and title pencil remain covered.
 
-- S5 / C4. Dark folder card reflow passed (1 passed). The viewport resize test checks all 12 chips, paused status, marker, path tail, full tooltip, fitting rects and matching narrow heights after a wide resize.
+- S5 / C4 (dda47e2). Dark folder card reflow passed (1 passed). The viewport resize test checks all 12 chips, paused status, marker, path tail, full tooltip, fitting rects and matching narrow heights after a wide resize.
+
+- S6 / C5. Dark Lite identity check passed (1 passed). It verifies both value columns, selectable accessible labels, displayed aliases, source and clip count, learned edit persistence and configured write protection.
 
 ## Review

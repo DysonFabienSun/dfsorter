@@ -682,6 +682,9 @@ def stylesheet(colors=None, *, lite=False):
         #liteVerdictSwitch QPushButton:focus { border-color: %(focus)s; }
         #liteVerdictSwitch QPushButton:disabled { color: %(text_disabled)s; }
         QWidget[litePanelHeader="true"] { background: transparent; border: none; }
+        QLabel[role="liteGameHeading"] {
+            font-size: %(font_section_heading)spx; font-weight: 600; color: %(text_primary)s;
+        }
         QLabel[litePanelHeading="true"] { color: %(text_primary)s; }
         QPushButton#navigation:enabled {
             background: transparent; border: 1px solid transparent; border-radius: %(radius_control)spx;

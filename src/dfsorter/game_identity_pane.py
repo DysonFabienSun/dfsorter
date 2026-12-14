@@ -22,7 +22,7 @@ from .widgets import button
 GAME_SOURCES = {"config": "Fields", "nvidia": "NVIDIA", "folder": "Folder"}
 
 
-def add_identity_rows(form, name, code, aliases, *, example=None, source=None, clip_count=None):
+def add_identity_rows(form, name, code, aliases, *, example=None, source=None, clip_count=None, lite=False):
     rows = (
         ("Canonical name", name, False),
         ("Display code", code, False),
@@ -34,7 +34,7 @@ def add_identity_rows(form, name, code, aliases, *, example=None, source=None, c
     labels = []
     for text, field, muted in rows:
         label = QLabel(text, form.parentWidget())
-        if muted:
+        if muted or lite:
             role(label, "muted")
         label.ensurePolished()
         labels.append((label, field))
@@ -48,6 +48,8 @@ def add_identity_rows(form, name, code, aliases, *, example=None, source=None, c
         else:
             label.setMinimumWidth(width)
             label.setBuddy(field)
+            if lite:
+                field.setAccessibleName(label.text())
             form.addRow(label, field)
 
 
@@ -64,37 +66,53 @@ class GameIdentityPane(QWidget):
         body = QVBoxLayout(self)
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(8)
+        self.lite = window.lite
         description = QLabel(
             "Game fields are edited in Full mode." if read_only
             else "Game identity stored in the catalogue."
         )
         description.setWordWrap(read_only)
         role(description, "secondary")
-        body.addWidget(description)
-        self.tabs = QTabWidget()
-        body.addWidget(self.tabs, 1)
+        if self.lite:
+            body.setContentsMargins(14, 12, 14, 12)
+            self.game_heading = QLabel()
+            self.game_heading.setTextFormat(Qt.TextFormat.PlainText)
+            self.game_heading.setWordWrap(True)
+            role(self.game_heading, "liteGameHeading")
+            body.addWidget(self.game_heading)
+            identity_layout = body
+        else:
+            body.addWidget(description)
+            self.tabs = QTabWidget()
+            body.addWidget(self.tabs, 1)
+            identity = QWidget()
+            identity_layout = QVBoxLayout(identity)
+            self.tabs.addTab(identity, "Identity")
+        if self.lite:
+            body.addWidget(description)
 
-        identity = QWidget()
-        identity_layout = QVBoxLayout(identity)
-        form = QFormLayout()
+        self.form = form = QFormLayout()
         form.setVerticalSpacing(8)
         identity_layout.addLayout(form)
         identity_layout.addStretch(1)
-        self.tabs.addTab(identity, "Identity")
-        self.name = QLineEdit()
-        self.name.setReadOnly(read_only or window.lite)
-        self.code = QLineEdit()
-        self.code.setReadOnly(read_only)
-        self.aliases = QListWidget()
-        self.aliases.setProperty("contentSurface", "secondary")
-        self.source = None if read_only else QLabel()
+        self.name = self.quiet_value() if self.lite else QLineEdit()
+        self.code = self.quiet_value() if self.lite and read_only else QLineEdit()
+        self.aliases = self.quiet_value() if self.lite else QListWidget()
+        self.source = None if read_only and not self.lite else QLabel()
         self.clip_count = None if read_only else QLabel()
-        for value in (self.source, self.clip_count):
-            if value is not None:
-                role(value, "muted")
-                value.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        if not self.lite:
+            self.aliases.setProperty("contentSurface", "secondary")
+            for value in (self.source, self.clip_count):
+                if value is not None:
+                    role(value, "muted")
+                    value.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        else:
+            self.source.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            if self.clip_count is not None:
+                self.clip_count.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         add_identity_rows(
             form, self.name, self.code, self.aliases, source=self.source, clip_count=self.clip_count,
+            lite=self.lite,
         )
         if read_only:
             return
@@ -121,9 +139,19 @@ class GameIdentityPane(QWidget):
             layout.addStretch()
             self.tabs.addTab(fields, "Fields")
 
-        for control in (self.name, self.code):
+        for control in ((self.code,) if self.lite else (self.name, self.code)):
             control.textChanged.connect(self.validate)
             control.editingFinished.connect(self.save)
+
+    @staticmethod
+    def quiet_value():
+        label = QLabel()
+        label.setTextFormat(Qt.TextFormat.PlainText)
+        label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard
+        )
+        label.setWordWrap(True)
+        return label
 
     def load_identity(self, identity, *, preserve_inputs=False):
         keep = (
@@ -131,21 +159,29 @@ class GameIdentityPane(QWidget):
             and all(self.identity[key] == identity[key] for key in ("game_id", "name", "code"))
         )
         self.loading = True
-        if self.identity is None or self.identity["game_id"] != identity["game_id"]:
+        if self.lite:
+            self.game_heading.setText(identity["name"])
+            self.game_heading.setVisible(bool(identity["name"]))
+        elif self.identity is None or self.identity["game_id"] != identity["game_id"]:
             self.tabs.setCurrentIndex(0)
         self.identity = identity
         if not keep:
             self.name.setText(identity["name"])
             self.code.setText(identity["code"])
-        if not self.read_only:
-            self.source.setText(GAME_SOURCES[identity["source"]])
+        if self.source is not None:
+            source = identity.get("source", "config" if identity["game_id"] else None)
+            self.source.setText(GAME_SOURCES.get(source, ""))
+        if self.clip_count is not None:
             self.clip_count.setText(str(self.count_clips()))
-        self.aliases.clear()
-        self.aliases.addItems(identity["aliases"])
-        self.aliases.setEnabled(bool(identity["aliases"]))
-        lines = max(1, min(4, self.aliases.count()))
-        row_height = max(self.aliases.sizeHintForRow(0), self.aliases.fontMetrics().height())
-        self.aliases.setFixedHeight(lines * row_height + 2 * self.aliases.frameWidth() + 4)
+        if self.lite:
+            self.aliases.setText("\n".join(identity["aliases"]) or "\N{EM DASH}")
+        else:
+            self.aliases.clear()
+            self.aliases.addItems(identity["aliases"])
+            self.aliases.setEnabled(bool(identity["aliases"]))
+            lines = max(1, min(4, self.aliases.count()))
+            row_height = max(self.aliases.sizeHintForRow(0), self.aliases.fontMetrics().height())
+            self.aliases.setFixedHeight(lines * row_height + 2 * self.aliases.frameWidth() + 4)
         self.loading = False
         self.validate()
 
@@ -171,7 +207,7 @@ class GameIdentityPane(QWidget):
         return not error
 
     def editable_identity(self):
-        name = self.identity["name"] if self.name.isReadOnly() else normalize_label(self.name.text())
+        name = self.identity["name"] if self.lite else normalize_label(self.name.text())
         return name, self.code.text()
 
     def save(self):

@@ -5,7 +5,7 @@ import yaml
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QPalette
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QLabel, QListWidgetItem, QMessageBox, QStyleOptionViewItem, QPushButton, QToolButton, QWidget
+from PySide6.QtWidgets import QApplication, QLabel, QLineEdit, QListWidgetItem, QMessageBox, QStyleOptionViewItem, QTabWidget, QPushButton, QToolButton, QWidget
 
 from dfsorter.app_paths import ROOT
 from dfsorter.catalogue import Catalogue
@@ -195,8 +195,18 @@ def test_lite_game_identities(open_window, application, app_root):
     editor.games.setCurrentItem(learned_item)
     learned = editor.learned_identity
     assert learned.isVisible()
-    assert learned.tabs.count() == 1 and learned.tabs.tabText(0) == "Identity"
-    assert learned.name.isReadOnly()
+    application.processEvents()
+    assert learned.findChild(QTabWidget) is None
+    assert learned.game_heading.text() == "Example Game"
+    assert isinstance(learned.name, QLabel)
+    assert learned.name.textInteractionFlags() & Qt.TextInteractionFlag.TextSelectableByKeyboard
+    assert learned.name.accessibleName() == "Canonical name"
+    assert learned.aliases.text() == "Recording label"
+    assert learned.source.text() == "NVIDIA"
+    assert learned.clip_count.text() == "0"
+    assert learned.code.accessibleName() == "Display code"
+    assert learned.name.x() == learned.code.x() == learned.aliases.x()
+    learned_column = learned.name.x()
     assert not learned.code.isReadOnly()
     assert learned.merge_button.isVisible() and learned.merge_button.isEnabled()
     learned.code.setFocus()
@@ -211,10 +221,18 @@ def test_lite_game_identities(open_window, application, app_root):
     application.processEvents()
     yaml_view = editor.fields_editor
     assert yaml_view.isVisible()
-    assert yaml_view.tabs.count() == 1 and yaml_view.tabs.tabText(0) == "Identity"
-    assert yaml_view.name.isReadOnly() and yaml_view.name.text() == "VALORANT"
-    assert yaml_view.code.isReadOnly() and yaml_view.code.text() == "VAL"
-    assert [yaml_view.aliases.item(i).text() for i in range(yaml_view.aliases.count())] == configured_aliases
+    assert yaml_view.findChild(QTabWidget) is None
+    assert yaml_view.game_heading.text() == "VALORANT"
+    assert yaml_view.name.text() == "VALORANT"
+    assert yaml_view.code.text() == "VAL"
+    assert yaml_view.source.text() == "Fields"
+    assert yaml_view.findChild(QLineEdit) is None
+    for label, accessible in ((yaml_view.name, "Canonical name"), (yaml_view.code, "Display code"),
+                              (yaml_view.aliases, "Game aliases")):
+        assert label.textInteractionFlags() & Qt.TextInteractionFlag.TextSelectableByKeyboard
+        assert label.accessibleName() == accessible
+        assert label.x() == learned_column
+    assert yaml_view.aliases.text() == ("\n".join(configured_aliases) or "\N{EM DASH}")
     assert any(label.isVisible() and label.text() == "Game fields are edited in Full mode."
                for label in yaml_view.findChildren(QLabel))
     assert not {"Save", "Revert"} & {button.text() for button in editor.findChildren(QPushButton)}
