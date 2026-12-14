@@ -27,6 +27,7 @@ from .widgets import (
     ClipDelegate,
     ClipList,
     ClipScrollFade,
+    FlowLayout,
     page,
     set_icon,
     tag_prefix,
@@ -777,7 +778,7 @@ class ClipLibrary:
         filter_layout.setContentsMargins(0, 0, 0, 0)
         filter_layout.setSpacing(4)
         role(window.filters, "transparent")
-        filter_row = QHBoxLayout()
+        filter_row = FlowLayout() if window.lite else QHBoxLayout()
         filter_row.setContentsMargins(0, 0, 0, 0)
         filter_row.setSpacing(4)
         window.shared_filter_buttons = window.make_library_filter_buttons()
@@ -787,7 +788,8 @@ class ClipLibrary:
             for control in controls:
                 control.selectionChanged.connect(window.refresh_library_from_controls)
                 filter_row.addWidget(control)
-        filter_row.addStretch()
+        if not window.lite:
+            filter_row.addStretch()
         window.unavailable_toggle = tool(
             "eye-off", "Unavailable clips hidden · Show unavailable clips", window.toggle_unavailable
         )

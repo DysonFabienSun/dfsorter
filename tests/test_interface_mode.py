@@ -2,7 +2,7 @@ import shutil
 
 import pytest
 import yaml
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton, QToolButton, QWidget
@@ -315,3 +315,47 @@ def test_lite_heading_font_falls_back_when_asset_is_missing(application, tmp_pat
         assert heading.weight() == QFont.Weight.DemiBold
     finally:
         application.setProperty("liteHeadingFamily", None)
+
+
+@pytest.mark.parametrize(("width", "height"), [(1402, 950), (1100, 760)])
+def test_lite_workspace_layout(open_window, application, monkeypatch, width, height):
+    monkeypatch.setenv("DFSORTER_INTERFACE", "lite")
+    window = open_window()
+    window.resize(width, height)
+    window.reset_layout()
+    window.resize(width, height)
+    application.processEvents()
+    library, content = window.splitter.sizes()
+    assert abs(library / (library + content) - 0.37) < 0.01
+    assert window.navigation_strip.height() == 42
+    assert window.nav["Home"].mapTo(window, QPoint()).x() == 10
+    assert window.library_panel.mapTo(window, QPoint()).x() == 10
+    header = window.library_strip
+    assert header.height() == 36
+    assert header.label.font().pixelSize() == 15
+    assert header.label.font().capitalization() == QFont.Capitalization.MixedCase
+    glyph = header.findChild(QLabel)
+    assert glyph.property("headingIcon") == "library"
+    assert header.label.x() - glyph.geometry().right() - 1 == 8
+
+    handle = window.splitter.handle(1)
+    center = handle.rect().center()
+    QTest.mousePress(handle, Qt.MouseButton.LeftButton, pos=center)
+    QTest.mouseMove(handle, center + QPoint(36, 0))
+    QTest.mouseRelease(handle, Qt.MouseButton.LeftButton, pos=center + QPoint(36, 0))
+    dragged = window.splitter.sizes()[0]
+    assert dragged > library
+    window.resize(width + 25, height)
+    application.processEvents()
+    assert window.splitter.sizes()[0] == dragged
+    for page in ("Config", "Browse"):
+        window.panel(page)
+        application.processEvents()
+        assert window.splitter.sizes()[0] == dragged
+    window.browse.set_fullscreen(True)
+    window.browse.set_fullscreen(False)
+    assert window.splitter.sizes()[0] == dragged
+    window.reset_layout()
+    application.processEvents()
+    library, content = window.splitter.sizes()
+    assert abs(library / (library + content) - 0.37) < 0.01

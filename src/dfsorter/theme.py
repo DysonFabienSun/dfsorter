@@ -249,6 +249,11 @@ SIZES = {
     "large": 36,
     "toolbar": 28,
     "nav": 34,
+    "lite_nav": 42,
+    "lite_workspace_inset": 10,
+    "lite_panel_header": 36,
+    "lite_heading_inset": 15,
+    "lite_heading_gap": 8,
     "card": 56,
     "compact_card": 53,
     "browse_card": 64,
@@ -336,7 +341,7 @@ def stylesheet(colors=None, *, lite=False):
         ).as_posix(),
         "check_icon": resource_path("resources/icons/check.svg").as_posix(),
     }
-    return (
+    base = (
         """
         QWidget { background: %(surface_workspace)s; color: %(text_primary)s; }
         QMainWindow, QStatusBar { background: %(surface_ground)s; }
@@ -645,6 +650,19 @@ def stylesheet(colors=None, *, lite=False):
         """
         % values
     )
+    if not lite:
+        return base
+    return base + """
+        QWidget[litePanelHeader="true"] { background: transparent; border: none; }
+        QLabel[litePanelHeading="true"] { color: %(text_primary)s; }
+        QPushButton#navigation {
+            border: 1px solid transparent; border-radius: %(radius_control)spx;
+            padding: 0 14px; min-height: 28px;
+        }
+        QPushButton#navigation:checked { background: %(accent_selection)s; color: %(text_primary)s; }
+        QWidget[litePanelHeader="true"] QToolButton:focus,
+        QToolButton[navUtilityStyle="ghost"]:focus { border: 1px solid %(focus)s; }
+    """ % values
 
 
 class ApplicationStyle(QProxyStyle):

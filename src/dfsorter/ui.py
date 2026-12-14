@@ -111,6 +111,7 @@ from .widgets import (
     VerdictBar,
     icon,
     refresh_icons,
+    refresh_heading_icon,
     set_icon,
     tool,
 )
@@ -327,7 +328,11 @@ class Window(QMainWindow):
         self.navigation_strip = QWidget()
         self.navigation_strip.setObjectName("navigationStrip")
         navigation = QHBoxLayout(self.navigation_strip)
-        navigation.setContentsMargins(SIZES["panel_padding"], 0, 4, 0)
+        navigation.setContentsMargins(
+            SIZES["lite_workspace_inset" if self.lite else "panel_padding"], 0, 4, 0
+        )
+        if self.lite:
+            self.navigation_strip.setMinimumHeight(SIZES["lite_nav"])
         navigation.setSpacing(0)
         self.nav = {}
         for name in self.interface_pages:
@@ -336,7 +341,11 @@ class Window(QMainWindow):
             self.nav[name].setObjectName("navigation")
             self.nav[name].setCheckable(True)
             self.nav[name].setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            navigation.addWidget(self.nav[name])
+            if self.lite:
+                navigation.addWidget(self.nav[name], 0, Qt.AlignmentFlag.AlignVCenter)
+                navigation.addSpacing(3)
+            else:
+                navigation.addWidget(self.nav[name])
         navigation.addStretch()
         self.undo_button = tool("undo-2", "Undo · Ctrl+Z", lambda: self.undo(False))
         self.redo_button = tool("redo-2", "Redo · Ctrl+Shift+Z", lambda: self.undo(True))
@@ -385,12 +394,13 @@ class Window(QMainWindow):
         self.panel_ground = PanelGround()
         workspace_layout = QVBoxLayout(self.panel_ground)
         gap = SIZES["panel_gap"]
-        workspace_layout.setContentsMargins(gap, gap, gap, gap)
+        side = SIZES["lite_workspace_inset"] if self.lite else gap
+        workspace_layout.setContentsMargins(side, gap, side, gap)
         workspace_layout.setSpacing(0)
         workspace_layout.addWidget(self.splitter)
         outer.addWidget(self.panel_ground, 1)
         self.clip_library.build()
-        self.library_strip = PanelHeader("Library")
+        self.library_strip = PanelHeader("Library", glyph="library" if self.lite else None)
         self.library_panel = PanelFrame(self.left, header=self.library_strip)
         self.editing_page.build_header()
         self.splitter.addWidget(self.library_panel)
@@ -426,7 +436,8 @@ class Window(QMainWindow):
         self.activities.changed.connect(self.update_share_controls)
         self.splitter.setStretchFactor(0, 0)
         self.splitter.setStretchFactor(1, 1)
-        self.splitter.setSizes([420, 980])
+        if not self.lite:
+            self.splitter.setSizes([420, 980])
         self.editing_page.build_command_area(center_layout)
         self.page_transitions = PageTransitions(self)
         self.transition_generation = 0
@@ -494,6 +505,7 @@ class Window(QMainWindow):
         self.preload_timer.timeout.connect(self.prepare_inactive_clips)
         self.refresh_references()
         self.panel("Home")
+        self._lite_layout_pending = self.lite
         self.reset_layout()
         self.schedule_preload()
         if not self.lite:
@@ -507,6 +519,8 @@ class Window(QMainWindow):
     def showEvent(self, event):
         super().showEvent(event)
         apply_caption_colors(self, widget_colors(self))
+        if getattr(self, "_lite_layout_pending", False):
+            QTimer.singleShot(0, self.apply_lite_splitter_default)
 
     def choose_interface(self):
         prompt = QMessageBox(self)
@@ -536,7 +550,9 @@ class Window(QMainWindow):
                 self.center.addWidget(widget)
                 if name != "Browse":
                     self.page_strips[name] = PanelHeader(
-                        strip_titles.get(name, name), self.content_panel,
+                        "Game identity" if self.lite and name == "Config" else strip_titles.get(name, name),
+                        self.content_panel,
+                        glyph={"Home": "folders", "Config": "id-card"}.get(name) if self.lite else None,
                     )
                     self.page_strips[name].hide()
             else:
@@ -685,17 +701,7 @@ class Window(QMainWindow):
             self.advance_share_spinner()
         self.update_share_controls()
         for glyph in self.findChildren(QLabel):
-            name = glyph.property("headingIcon")
-            if name:
-                size = glyph.property("headingIconSize") or 20
-                color_role = glyph.property("headingIconColorRole")
-                glyph.setPixmap(
-                    icon(
-                        name,
-                        widget_colors(self)[color_role] if color_role else None,
-                        size=size,
-                    ).pixmap(size, size)
-                )
+            refresh_heading_icon(glyph)
         self.range_warning_icon.setPixmap(
             icon("triangle-alert", widget_colors(self)["status_danger"], size=12).pixmap(12, 12)
         )
@@ -1878,7 +1884,21 @@ class Window(QMainWindow):
     def reset_layout(self):
         self.showNormal()
         self.resize(1400, 918)
-        self.splitter.setSizes([420, 980])
+        if self.lite:
+            self._lite_layout_pending = True
+            QTimer.singleShot(0, self.apply_lite_splitter_default)
+        else:
+            self.splitter.setSizes([420, 980])
+
+    def apply_lite_splitter_default(self):
+        if not self._lite_layout_pending or not self.isVisible():
+            return
+        self.central.layout().activate()
+        self.panel_ground.layout().activate()
+        width = self.splitter.contentsRect().width() - self.splitter.handleWidth()
+        library = round(width * 0.37)
+        self.splitter.setSizes([library, width - library])
+        self._lite_layout_pending = False
 
     def blocking_modal(self):
         modal = QApplication.activeModalWidget()

@@ -753,7 +753,7 @@ class ConfigEditor(QWidget):
         self.loading = False
         self.files_loaded = False
         self.promoting_game_id = None
-        self.sidebar_header = PanelHeader("Games")
+        self.sidebar_header = PanelHeader("Games", glyph="gamepad-2" if window.lite else None)
         self.sidebar_header.setObjectName("configSidebarHeader")
         if not window.lite:
             self.new_game_button = tool("plus", "New game", lambda: self.new_game())

@@ -120,12 +120,12 @@ class BrowsePage(QWidget):
         self.player.volume_changed.connect(window.set_playback_volume)
         self.player.previous.connect(lambda: window.navigate(-1))
         self.player.next.connect(lambda: window.navigate(1))
-        self.preview_panel = PanelFrame(self.player, header=PanelHeader("Preview"))
+        self.preview_panel = PanelFrame(self.player, header=PanelHeader("Preview", glyph="monitor-play" if window.lite else None))
         layout.addWidget(self.preview_panel, 1)
         self.details = QWidget()
         if not window.lite:
             self.details.setObjectName("browseClipDetails")
-        self.clip_panel = PanelFrame(self.details, header=PanelHeader("Clip"))
+        self.clip_panel = PanelFrame(self.details, header=PanelHeader("Clip", glyph="film" if window.lite else None))
         layout.addWidget(self.clip_panel)
         layout = QVBoxLayout(self.details)
         layout.setContentsMargins(padding, padding, padding, padding)
@@ -452,7 +452,9 @@ class BrowsePage(QWidget):
             layouts = [window.splitter.parentWidget().layout(), self.parentWidget().layout(),
                        self.layout(), self.player.layout()]
             self.fullscreen_state = (
-                window.windowState(), window.saveGeometry(), window.splitter.sizes(),
+                window.windowState(),
+                window.geometry() if window.lite and not window.isMaximized() else window.saveGeometry(),
+                window.splitter.sizes(),
                 [(widget, not widget.isHidden()) for widget in widgets],
                 [(layout, layout.contentsMargins()) for layout in layouts],
             )
@@ -477,7 +479,10 @@ class BrowsePage(QWidget):
             self.preview_panel.set_framed(True)
             window.panel_ground.show_drop = True
             window.setWindowState(state)
-            window.restoreGeometry(geometry)
+            if window.lite and not (state & Qt.WindowState.WindowMaximized):
+                window.setGeometry(geometry)
+            else:
+                window.restoreGeometry(geometry)
             window.splitter.setSizes(sizes)
         set_icon(self.fullscreen_button, "minimize" if enabled else "maximize",
                  "player_chrome_text" if enabled else None)

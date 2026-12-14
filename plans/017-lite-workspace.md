@@ -39,7 +39,7 @@ Give Lite a quieter workspace with a large player, one native title, legible pan
 
 - [x] S1 Update the two canonical specs for Q1–Q8 including Lite exceptions to the panel strip, identity tab, folder counts and Share geometry. Check the diff for conflicts with Full and existing functional requirements.
 - [x] S2 Add licensed font and used icon assets, explicit live and release copy rules, registration, fallback, Lite theme routing and Slate tokens. Check C1 and static asset paths. Do not invoke builds.
-- [ ] S3 Apply the single-title navigation, integrated panel headings, neutral scrollbar and splitter defaults. Check C2 and capture settled widths before and after reset.
+- [x] S3 Apply the single-title navigation, integrated panel headings, neutral scrollbar and splitter defaults. Check C2 and capture settled widths before and after reset.
 - [ ] S4 Apply soft controls and inset verdict styling, then align the Share header across mixed fonts. Check C3 in Dark.
 - [ ] S5 Adapt Home folder cards and chip wrapping in the existing delegate. Check C4 at both widths.
 - [ ] S6 Adapt Lite game identity presentation for both game sources. Check C5 and retain Full form layout.
@@ -48,7 +48,7 @@ Give Lite a quieter workspace with a large player, one native title, legible pan
 ## Acceptance checks
 
 - [x] C1 Add focused Dark tests in `tests/test_interface_mode.py` for Lite theme isolation, font registration with no preinstalled face required and the missing-font fallback. Run `uv run pytest -q tests/test_interface_mode.py -k "lite_slate or lite_heading_font"` with new test names matching that selection. Verify resources and license paths in both scripts by diff. Parse edited PowerShell files without executing them.
-- [ ] C2 Add Dark cases named with `lite_workspace` in the same file for heading metrics and startup/reset, drag, resize, page switch and fullscreen restoration. Run `uv run pytest -q tests/test_interface_mode.py -k "lite_workspace or navigation_and_settings"` and `uv run pytest -q tests/test_ui.py::test_panel_heading_uses_shared_typography_and_centerline[dark]`. Verify the existing Full contract still holds.
+- [x] C2 Add Dark cases named with `lite_workspace` in the same file for heading metrics and startup/reset, drag, resize, page switch and fullscreen restoration. Run `uv run pytest -q tests/test_interface_mode.py -k "lite_workspace or navigation_and_settings"` and `uv run pytest -q tests/test_ui.py::test_panel_heading_uses_shared_typography_and_centerline[dark]`. Verify the existing Full contract still holds.
 - [ ] C3 Extend the D6 baseline assertion through heading and range using actual font metrics. Text baselines and centred controls within one logical px. Run `uv run pytest -q tests/test_lite_browse.py -k "verdict_keys_and_buttons or share_bar_paints_folder or share_bar_keeps_last or share_bar_row_toggles or title_pencil_follows"`. Confirm title and filename priorities, folding and verdict behavior remain intact.
 - [ ] C4 Add a Dark `test_lite_folder_card_reflow` in `tests/test_interface_mode.py`. Run `uv run pytest -q tests/test_interface_mode.py::test_lite_folder_card_reflow`. Check narrow, wide and back with many counts, a long path, a marker and paused status. No overlap, clipping or stale heights.
 - [ ] C5 Run `uv run pytest -q tests/test_interface_mode.py::test_lite_game_identities`. Extend to verify both aligned layouts, read-only styling and accessible values. Preserve existing write protection and learned code save assertions.
@@ -64,6 +64,8 @@ Baseline: 8c1f850, 2026-12-14. Only the approval plan and index differ from 8477
 
 - S1 (2927b40). Canonical spec and layout guide diff reviewed against the Full rules and Lite workflows. Git diff check passed.
 
-- S2 / C1. Targeted Lite Slate and font tests passed (3 passed, 13 deselected). Both PowerShell scripts parsed and their font/icon copy paths were reviewed. The D10 font SHA256 is 39FB61A385B9BBAC6FF86C03A948D32F6D5626CD993E4A7E1A62D73D3A54BC79. Its embedded Geist version, authors and SIL OFL 1.1 match Vercel Geist 1.8.0 and the Google Fonts license. The board and upstream binaries differ, so the board font is the reference asset and the upstream OFL is the included license.
+- S2 / C1 (2dfeb73). Targeted Lite Slate and font tests passed (3 passed, 13 deselected). Both PowerShell scripts parsed and their font/icon copy paths were reviewed. The D10 font SHA256 is 39FB61A385B9BBAC6FF86C03A948D32F6D5626CD993E4A7E1A62D73D3A54BC79. Its embedded Geist version, authors and SIL OFL 1.1 match Vercel Geist 1.8.0 and the Google Fonts license. The board and upstream binaries differ, so the board font is the reference asset and the upstream OFL is the included license.
+
+- S3 / C2. Lite workspace and navigation checks passed (4 passed, 14 deselected). The unchanged Full Dark heading test passed (1 passed). The baseline probe measured Home at 784/594 and 694/382 px after ordinary resize, with a 443 px library minimum. The natural-width filter flow drops the measured library minimum to 180 px. Reset at comparable client widths gives 508/866 and 397/675 px, both 37.0%. Ordinary window growth stays in the content pane. The offscreen backend cropped Qt's saved normal window geometry on fullscreen exit, so Lite restores the previously recorded normal client rectangle directly.
 
 ## Review

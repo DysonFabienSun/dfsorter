@@ -38,6 +38,7 @@ from PySide6.QtGui import (
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
     QAbstractButton,
+    QApplication,
     QComboBox,
     QHBoxLayout,
     QLabel,
@@ -60,7 +61,7 @@ from PySide6.QtWidgets import (
 )
 
 from .app_paths import resource_path
-from .theme import COLORS, FONT_SIZES, RADII, SIZES, font, game_color, role, widget_colors
+from .theme import COLORS, FONT_SIZES, RADII, SIZES, font, game_color, lite_heading_font, role, widget_colors
 
 ICONS = resource_path("resources/icons")
 CLIP_ROLE = Qt.ItemDataRole.UserRole + 1
@@ -87,8 +88,12 @@ def page():
     return widget, layout
 
 
-def panel_heading(text):
+def panel_heading(text, *, lite=False):
     label = QLabel(text)
+    if lite:
+        label.setProperty("litePanelHeading", True)
+        label.setFont(lite_heading_font(QApplication.instance()))
+        return label
     label.setProperty("panelHeaderLabel", True)
     heading_font = font("panel_label", "semibold")
     heading_font.setCapitalization(QFont.Capitalization.AllUppercase)
@@ -97,17 +102,40 @@ def panel_heading(text):
     return label
 
 
+def panel_heading_icon(name):
+    size = SIZES["icon_md"]
+    label = QLabel()
+    label.setFixedSize(size, size)
+    label.setProperty("headingIcon", name)
+    label.setProperty("headingIconSize", size)
+    label.setProperty("headingIconColorRole", "text_muted")
+    refresh_heading_icon(label)
+    return label
+
+
+def refresh_heading_icon(label):
+    name = label.property("headingIcon")
+    if name:
+        size = label.property("headingIconSize") or SIZES["icon_lg"]
+        color_role = label.property("headingIconColorRole")
+        label.setPixmap(icon(name, widget_colors(label)[color_role] if color_role else None,
+                            size=size).pixmap(size, size))
+
+
 class PanelHeader(QWidget):
-    def __init__(self, text="", parent=None):
+    def __init__(self, text="", parent=None, *, glyph=None):
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setProperty("panelHeader", True)
-        self.setFixedHeight(SIZES["panel_header"])
+        self.setProperty("litePanelHeader", glyph is not None)
+        self.setFixedHeight(SIZES["lite_panel_header" if glyph else "panel_header"])
         layout = QHBoxLayout(self)
-        inset = SIZES["panel_header_inset"]
-        layout.setContentsMargins(inset, 0, inset, 1)
-        layout.setSpacing(6)
-        self.label = panel_heading(text)
+        inset = SIZES["lite_heading_inset" if glyph else "panel_header_inset"]
+        layout.setContentsMargins(inset, 0, inset, 0 if glyph else 1)
+        layout.setSpacing(SIZES["lite_heading_gap"] if glyph else 6)
+        if glyph:
+            layout.addWidget(panel_heading_icon(glyph))
+        self.label = panel_heading(text, lite=bool(glyph))
         layout.addWidget(self.label, 1)
         self.summary = QLabel()
         self.summary.setProperty("panelHeaderSummary", True)
@@ -1019,7 +1047,8 @@ class FlowLayout(QLayout):
     def minimumSize(self):
         size = QSize()
         for item in self._items:
-            size = size.expandedTo(item.minimumSize())
+            if not item.isEmpty():
+                size = size.expandedTo(item.minimumSize())
         margins = self.contentsMargins()
         return size + QSize(margins.left() + margins.right(), margins.top() + margins.bottom())
 
@@ -1035,6 +1064,8 @@ class FlowLayout(QLayout):
         area = rect.adjusted(margins.left(), margins.top(), -margins.right(), -margins.bottom())
         x, y, row_height = area.x(), area.y(), 0
         for item in self._items:
+            if item.isEmpty():
+                continue
             size = item.sizeHint()
             if row_height and x + size.width() - 1 > area.right():
                 x = area.x()
