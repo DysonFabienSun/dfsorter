@@ -671,7 +671,7 @@ class FolderController:
         folder_surfaces.setSpacing(12)
         self.build_nvidia_detection(folder_surfaces)
         window.folders = QListWidget()
-        window.folders.setItemDelegate(CaptureFolderDelegate(window.folders))
+        window.folders.setItemDelegate(CaptureFolderDelegate(window.folders, lite=window.lite))
         window.folders.setMinimumHeight(120)
         window.folders.setWordWrap(True)
         window.folder_context_menu = QMenu(window.folders)

@@ -1607,10 +1607,28 @@ class CaptureFolderDelegate(QStyledItemDelegate):
     _card_gap = 6
     _chip_padding = 6
 
+    def __init__(self, view, *, lite=False):
+        super().__init__(view)
+        self.lite = lite
+        if lite:
+            view.viewport().installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.Type.Resize and watched is self.parent().viewport():
+            self.parent().scheduleDelayedItemsLayout()
+        return super().eventFilter(watched, event)
+
     def sizeHint(self, option, index):
         path_height = QFontMetrics(font("md", "semibold", base=option.font)).height()
         summary_height = QFontMetrics(font("sm", base=option.font)).height()
-        detail_height = QFontMetrics(font("xs", base=option.font)).height()
+        metrics = QFontMetrics(font("xs", base=option.font))
+        detail_height = metrics.height()
+        details = (index.data(FOLDER_ROLE) or {}).get("game_details")
+        if self.lite and details:
+            width = self.parent().viewport().width() - 23
+            chips = self.game_chips(details, metrics, 0, 0, width)
+            if chips:
+                detail_height = chips[-1][0].bottom()
         return QSize(100, path_height + summary_height + detail_height + 26 + self._card_gap)
 
     def card_rect(self, option):
@@ -1635,7 +1653,15 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         if show_marker:
             width = max(0, width - marker_width - gap)
         title = QRect(left, row.top() + 6, width, path_metrics.height())
-        path = path_metrics.elidedText(data.get("path", str(index.data())), Qt.TextElideMode.ElideMiddle, width)
+        source = data.get("path", str(index.data()))
+        path = path_metrics.elidedText(source, Qt.TextElideMode.ElideMiddle, width)
+        if self.lite and path != source:
+            split = max(source.rfind("\\"), source.rfind("/"))
+            tail = source[split:] if split >= 0 else ""
+            tail_width = path_metrics.horizontalAdvance(tail)
+            if tail and tail_width + path_metrics.horizontalAdvance("…") <= width:
+                prefix = path_metrics.elidedText(source[:split], Qt.TextElideMode.ElideRight, width - tail_width)
+                path = f"{prefix or '…'}{tail}"
         marker = QRect()
         if show_marker:
             marker_x = title.left() + (path_metrics.horizontalAdvance(path) + gap if path else 0)
@@ -1743,20 +1769,24 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             )
         painter.restore()
 
-    def _paint_game_chips(self, painter, details, metrics, left, top, right):
+    def game_chips(self, details, metrics, left, top, right):
         padding = self._chip_padding
         height = metrics.height() + 4
-        radius = RADII["structural"]
+        start = left
+        chips = []
         for detail in details:
-            available = right - left - 2 * padding
-            if available < metrics.horizontalAdvance("…"):
-                break
             parts = [(detail["text"], "text_secondary")]
             if detail["new"]:
                 parts.append((f" ({detail['new']} new)", "accent_default"))
             if detail.get("deleted"):
                 parts.append((f" ({detail['deleted']} deleted)", "status_danger"))
             text_width = sum(metrics.horizontalAdvance(text) for text, _ in parts)
+            if self.lite and left > start and right - left < text_width + 2 * padding:
+                left = start
+                top += height + 4
+            available = right - left - 2 * padding
+            if available < metrics.horizontalAdvance("…"):
+                break
             truncated = text_width > available
             if truncated:
                 full = "".join(text for text, _ in parts)
@@ -1764,18 +1794,24 @@ class CaptureFolderDelegate(QStyledItemDelegate):
                 parts = [(label, "text_secondary")]
                 text_width = metrics.horizontalAdvance(label)
             width = text_width + 2 * padding
-            chip = QRectF(left + 0.5, top + 0.5, width - 1, height - 1)
-            painter.setPen(QColor(widget_colors(self.parent())["border_panel"]))
-            painter.setBrush(QColor(widget_colors(self.parent())["surface_raised"]))
-            painter.drawRoundedRect(chip, radius, radius)
-            x = left + padding
-            for text, color in parts:
-                painter.setPen(QColor(widget_colors(self.parent())[color]))
-                painter.drawText(x, top + 2 + metrics.ascent(), text)
-                x += metrics.horizontalAdvance(text)
-            if truncated:
+            chips.append((QRect(left, top, width, height), parts))
+            if truncated and not self.lite:
                 break
             left += width + 4
+        return chips
+
+    def _paint_game_chips(self, painter, details, metrics, left, top, right):
+        colors = widget_colors(self.parent())
+        radius = RADII["structural"]
+        for chip, parts in self.game_chips(details, metrics, left, top, right):
+            painter.setPen(QColor(colors["border_panel"]))
+            painter.setBrush(QColor(colors["surface_raised"]))
+            painter.drawRoundedRect(QRectF(chip).adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
+            x = chip.left() + self._chip_padding
+            for text, color in parts:
+                painter.setPen(QColor(colors[color]))
+                painter.drawText(x, chip.top() + 2 + metrics.ascent(), text)
+                x += metrics.horizontalAdvance(text)
 
 
 class Rating(QWidget):

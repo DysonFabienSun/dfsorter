@@ -3,9 +3,9 @@ import shutil
 import pytest
 import yaml
 from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QPalette
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton, QToolButton, QWidget
+from PySide6.QtWidgets import QApplication, QLabel, QListWidgetItem, QMessageBox, QStyleOptionViewItem, QPushButton, QToolButton, QWidget
 
 from dfsorter.app_paths import ROOT
 from dfsorter.catalogue import Catalogue
@@ -359,3 +359,50 @@ def test_lite_workspace_layout(open_window, application, monkeypatch, width, hei
     application.processEvents()
     library, content = window.splitter.sizes()
     assert abs(library / (library + content) - 0.37) < 0.01
+
+
+def test_lite_folder_card_reflow(open_window, application, monkeypatch):
+    from dfsorter.theme import font
+    from dfsorter.widgets import FOLDER_ROLE
+
+    monkeypatch.setenv("DFSORTER_INTERFACE", "lite")
+    window = open_window()
+    view = window.folders
+    data = {
+        "path": "E:/" + "Long intermediate capture directory/" * 8 + "Final recordings",
+        "status": "Paused",
+        "nvidia": True,
+        "summary": "72 clips",
+        "enabled": False,
+        "game_details": [
+            {"text": f"Example recording game {i} 12", "new": i, "deleted": i % 3} for i in range(12)
+        ],
+    }
+    item = QListWidgetItem(data["path"], view)
+    item.setData(FOLDER_ROLE, data)
+    item.setToolTip(data["path"])
+    index = view.indexFromItem(item)
+    delegate = view.itemDelegate()
+    heights = []
+    for width, height in ((1100, 760), (1402, 950), (1100, 760)):
+        window.reset_layout()
+        window.resize(width, height)
+        application.processEvents()
+        application.processEvents()
+        option = QStyleOptionViewItem()
+        option.font = view.font()
+        option.rect = view.visualRect(index)
+        heights.append(option.rect.height())
+        title, shown, marker = delegate.title_layout(option, index)
+        assert shown.endswith("Final recordings")
+        assert title.left() < marker.left() and not marker.isEmpty()
+        assert item.toolTip() == data["path"]
+        card = delegate.card_rect(option)
+        metrics = QFontMetrics(font("xs", base=option.font))
+        chips = delegate.game_chips(data["game_details"], metrics, card.left() + 10,
+                                    card.top() + 40, card.right() - 10)
+        assert len(chips) == len(data["game_details"])
+        assert all(card.contains(rect) for rect, _ in chips)
+        for i, (rect, _) in enumerate(chips):
+            assert all(not rect.intersects(other) for other, _ in chips[:i])
+    assert heights[0] == heights[2] > heights[1]
