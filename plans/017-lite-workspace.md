@@ -1,6 +1,6 @@
 # P17 — Bring the D10 design to DFSorter Lite
 
-Status: review
+Status: in progress
 Base: 8477ffb
 Created: 2026-12-14 · Approved: 2026-12-14
 
@@ -86,3 +86,15 @@ Blocked: None.
 Summary: Lite now uses Slate in Dark, integrated Geist headings, a settled 37% starting splitter, soft controls, reflowing Home cards and quiet aligned Games fields. Browse keeps the existing player/transport and the live title, verdict and Share paths. The narrow video geometry differs from the mock as recorded above.
 
 ## Review
+
+### R1 — 2026-12-14
+Verdict: fix needed
+Reviewed: 8477ffb..96942ce
+
+Checks run:
+- Reviewer ran the combined C1–C5 Lite selections from tests/test_interface_mode.py and tests/test_lite_browse.py with uv run pytest -q (14 passed, 40 deselected). Accepted the additional Full heading, Games, icon and DWM results recorded by Sol at 710d10d. Only plan commits followed.
+- Reviewer ran git diff --check 8477ffb..96942ce (clean), inspected native-caption fallback and both scripts' resource paths, and compared narrow Home and Browse to D10. The native controls and status bar account for the documented video difference. The filter buttons wrap and remain accessible through a narrow drag and return.
+- Reviewer ran QT_QPA_PLATFORM=offscreen with uv run python on probe.py and drag.py in .scratch/2026-12-14-017-review/. Dark Home, Browse and Games settled at 397/675. Offscreen mpv had no native video surface, so video geometry was assessed from Sol's native evidence. See result.txt for the color probe.
+
+Findings:
+- **R1-A** [must] src/dfsorter/theme.py:838 and src/dfsorter/clip_library.py:227 — title_styles takes the prefix from the window palette but still reads non-video mainline text from global COLORS. Browse rich titles used #EEF2F6 instead of Slate #DCE5ED. Changing only the global primary to #334455 then reapplying Dark to Lite put #334455 into live library spans. A global Light palette can therefore leave dark titles on Slate after a switch. Honor the supplied palette throughout this role and add a targeted Dark isolation regression covering rich mainline text after refresh. Preserve Full and on-video behavior.
