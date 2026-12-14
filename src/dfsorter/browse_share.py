@@ -7,7 +7,7 @@ from PySide6.QtCore import QEvent, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QPainter
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QToolTip, QWidget
 
-from .theme import COLORS, SIZES, mono_font, role
+from .theme import SIZES, mono_font, role, widget_colors
 from .widgets import panel_heading, set_icon, tool
 
 
@@ -125,8 +125,8 @@ class ShareBarSummary(QWidget):
     def paintEvent(self, event):
         folder, separator, name, suffix = self.visible_text()
         normal = self.font()
-        primary = COLORS["text_primary"]
-        muted = COLORS["text_muted"]
+        primary = widget_colors(self)["text_primary"]
+        muted = widget_colors(self)["text_muted"]
         painter = QPainter(self)
         # Match the surrounding vertically centered labels using their font metrics.
         metrics = self.fontMetrics()

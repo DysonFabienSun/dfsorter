@@ -167,6 +167,67 @@ THEMES = {
     },
 }
 
+LITE_SLATE = {
+    **THEMES["dark"],
+    "surface_ground": "#111820",
+    "surface_canvas": "#111820",
+    "surface_workspace": "#19222C",
+    "surface_sidebar": "#19222C",
+    "bg_library_toolbar": "#19222C",
+    "bg_library_search": "#141D26",
+    "surface_panel": "#19222C",
+    "surface_panel_header": "#1D2833",
+    "surface_raised": "#202D3A",
+    "surface_subtle": "#1D2833",
+    "surface_prominent_neutral": "#334555",
+    "surface_control": "#263341",
+    "surface_hover": "#314151",
+    "surface_pressed": "#354858",
+    "text_primary": "#DCE5ED",
+    "text_secondary": "#A1B1C0",
+    "text_muted": "#A1B1C0",
+    "caption_text": "#C5D1DC",
+    "border_default": "#303E4C",
+    "border_panel": "#303E4C",
+    "border_subtle": "#24303B",
+    "border_strong": "#526577",
+    "panel_highlight": "#19222C",
+    "accent_soft": "#233B46",
+    "accent_selection": "#233B46",
+    "focus": "#43B6C3",
+    "component_clip_scrollbar_track": "#19222C",
+    "component_clip_scrollbar_thumb": "#526577",
+    "component_clip_scrollbar_thumb_hover": "#677B8E",
+    "component_scrollbar": "#526577",
+    "component_scrollbar_hover": "#677B8E",
+}
+
+GEIST_FONT = "resources/fonts/Geist-Variable.ttf"
+
+
+def widget_colors(widget):
+    window = widget.window() if widget is not None else None
+    return getattr(window, "theme_colors", COLORS)
+
+
+def register_heading_family(application):
+    family = application.property("liteHeadingFamily")
+    if family is None:
+        font_id = QFontDatabase.addApplicationFont(str(resource_path(GEIST_FONT)))
+        families = QFontDatabase.applicationFontFamilies(font_id) if font_id >= 0 else []
+        family = families[0] if families else ""
+        application.setProperty("liteHeadingFamily", family)
+    return family
+
+
+def lite_heading_font(application):
+    result = font("lite_heading", "semibold", base=application.font())
+    family = register_heading_family(application)
+    if family:
+        result.setFamilies([family, *result.families()])
+    return result
+
+
 # Custom painters import this object. Mutating it keeps those references current.
 COLORS = dict(THEMES["light"])
 ACTIVE_SCHEME = "light"
@@ -177,6 +238,7 @@ FONT_SIZES = {
     "library_title": 15, "lg": 16, "xl": 20, "section_heading": 22,
     "pane_heading": 16, "xxl": 26, "fullscreen_title_small": 17,
     "fullscreen_title": 21, "fullscreen_title_tag": 20, "panel_label": 11, "inline_title": 15,
+    "lite_heading": 15,
 }
 WEIGHTS = {"regular": 400, "medium": 500, "semibold": 600, "bold": 700}
 SPACING = (4, 8, 12, 16, 24, 32)
@@ -257,11 +319,12 @@ def resolved_scheme(application, mode):
     return mode
 
 
-def stylesheet():
+def stylesheet(colors=None, *, lite=False):
     values = {
-        **COLORS,
+        **(COLORS if colors is None else colors),
         **SIZES,
         **{f"radius_{key}": value for key, value in RADII.items()},
+        "radius_control": RADII["md" if lite else "control"],
         **{f"font_{key}": value for key, value in FONT_SIZES.items()},
         "check_menu_label_inset": SIZES["menu_check_column"] + SIZES["menu_gap"],
         "project_menu_trailing_inset": SIZES["icon_md"] + 2 * SIZES["menu_gap"],
@@ -604,6 +667,15 @@ class ApplicationStyle(QProxyStyle):
         return super().styleHint(hint, option, widget, returnData)
 
 
+def apply_lite_theme(window, application, mode):
+    scheme = resolved_scheme(application, mode)
+    window.theme_colors = LITE_SLATE if scheme == "dark" else THEMES["light"]
+    window.setPalette(theme_palette(window.theme_colors))
+    window.setStyleSheet(stylesheet(window.theme_colors, lite=True))
+    if window.isVisible():
+        apply_caption_colors(window, window.theme_colors)
+
+
 def apply_theme(application, mode="light"):
     global ACTIVE_SCHEME, SYMBOL_FONT_FAMILY
     ACTIVE_SCHEME = resolved_scheme(application, mode)
@@ -632,6 +704,17 @@ def apply_theme(application, mode="light"):
     families.extend(name for name in chinese_families if name in available)
     application_font = QFont()
     application_font.setFamilies(families)
+    application.setPalette(theme_palette(COLORS))
+    application.setStyleSheet(stylesheet())
+    # The first application stylesheet can install a native font for item views.
+    application.setFont(font(base=application_font))
+    for window in application.topLevelWidgets():
+        if isinstance(window, QMainWindow) and window.isVisible():
+            apply_caption_colors(window, widget_colors(window))
+    return ACTIVE_SCHEME
+
+
+def theme_palette(colors):
     palette = QPalette()
     for name, token in {
         "Window": "surface_canvas",
@@ -648,21 +731,14 @@ def apply_theme(application, mode="light"):
         "ToolTipText": "component_tooltip_text",
         "Link": "accent_default",
     }.items():
-        palette.setColor(getattr(QPalette.ColorRole, name), QColor(COLORS[token]))
+        palette.setColor(getattr(QPalette.ColorRole, name), QColor(colors[token]))
     for name in ("Text", "WindowText", "ButtonText", "PlaceholderText"):
         palette.setColor(
             QPalette.ColorGroup.Disabled,
             getattr(QPalette.ColorRole, name),
-            QColor(COLORS["text_disabled"]),
+            QColor(colors["text_disabled"]),
         )
-    application.setPalette(palette)
-    application.setStyleSheet(stylesheet())
-    # The first application stylesheet can install a native font for item views.
-    application.setFont(font(base=application_font))
-    for window in application.topLevelWidgets():
-        if isinstance(window, QMainWindow) and window.isVisible():
-            apply_caption_colors(window, COLORS)
-    return ACTIVE_SCHEME
+    return palette
 
 
 def symbol_text(text, size=None):
@@ -672,7 +748,8 @@ def symbol_text(text, size=None):
     return f'<span style="{style}">{html.escape(text)}</span>'
 
 
-def title_styles(card=False, on_video=False, library=False, compact_card=False):
+def title_styles(card=False, on_video=False, library=False, compact_card=False, *, colors=None):
+    colors = COLORS if colors is None else colors
     small = FONT_SIZES["fullscreen_title_small"] if on_video else FONT_SIZES[
         "base" if library and not compact_card else "md"
     ]
@@ -686,9 +763,9 @@ def title_styles(card=False, on_video=False, library=False, compact_card=False):
         large_role = "card_title" if card else "lg"
     large = FONT_SIZES[large_role]
     mainline_weight = 600 if compact_card else 700
-    muted = COLORS["player_chrome_muted" if on_video else "text_muted"]
-    secondary = COLORS["player_chrome_secondary" if on_video else "text_secondary"]
-    primary = COLORS["player_chrome_text"] if on_video else COLORS["text_primary"]
+    muted = colors["player_chrome_muted" if on_video else "text_muted"]
+    secondary = colors["player_chrome_secondary" if on_video else "text_secondary"]
+    primary = colors["player_chrome_text"] if on_video else COLORS["text_primary"]
     return {
         "prefix": f"color:{muted}; font-size:{small}px; font-weight:400",
         "metadata": f"color:{secondary}; font-size:{small}px; font-weight:400",

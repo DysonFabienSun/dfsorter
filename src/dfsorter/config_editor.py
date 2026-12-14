@@ -47,7 +47,7 @@ from .game_identity import normalize_label
 from .game_identity_pane import GAME_SOURCES, GameIdentityPane, add_identity_rows
 from .history import EditHistory
 from .output import safe_stem
-from .theme import COLORS, SIZES, font, role, symbol_text, title_styles
+from .theme import COLORS, SIZES, font, role, symbol_text, title_styles, widget_colors
 from .widgets import PanelHeader, set_icon, success_check_icon, tool
 
 GAME_SUMMARY_ROLE = Qt.ItemDataRole.UserRole + 1
@@ -411,11 +411,11 @@ class GameListDelegate(QStyledItemDelegate):
         focused = bool(option.state & QStyle.StateFlag.State_HasFocus)
         row = option.rect
         if selected or hovered:
-            painter.fillRect(row, QColor(COLORS["accent_soft" if selected else "surface_hover"]))
+            painter.fillRect(row, QColor(widget_colors(self.parent())["accent_soft" if selected else "surface_hover"]))
         if selected:
-            painter.fillRect(QRect(row.left(), row.top(), 3, row.height()), QColor(COLORS["accent_default"]))
+            painter.fillRect(QRect(row.left(), row.top(), 3, row.height()), QColor(widget_colors(self.parent())["accent_default"]))
         if focused:
-            painter.setPen(QColor(COLORS["focus"]))
+            painter.setPen(QColor(widget_colors(self.parent())["focus"]))
             painter.drawRect(row.adjusted(0, 0, -1, -1))
 
         left = row.left() + 12
@@ -426,14 +426,14 @@ class GameListDelegate(QStyledItemDelegate):
         summary_metrics = QFontMetrics(summary_font)
         top = row.top() + (row.height() - title_metrics.height() - summary_metrics.height() - 2) // 2 - 1
         painter.setFont(title_font)
-        painter.setPen(QColor(COLORS["text_primary"]))
+        painter.setPen(QColor(widget_colors(self.parent())["text_primary"]))
         painter.drawText(
             QRect(left, top, width, title_metrics.height()),
             Qt.AlignmentFlag.AlignVCenter,
             title_metrics.elidedText(index.data(), Qt.TextElideMode.ElideRight, width),
         )
         painter.setFont(summary_font)
-        painter.setPen(QColor(COLORS["text_secondary"]))
+        painter.setPen(QColor(widget_colors(self.parent())["text_secondary"]))
         summary = " · ".join(filter(None, (index.data(GAME_SUMMARY_ROLE), index.data(GAME_SIZE_ROLE))))
         source = index.data(GAME_SOURCE_ROLE) or ""
         source_width = min(width, summary_metrics.horizontalAdvance(source))
@@ -455,7 +455,7 @@ class GameListDelegate(QStyledItemDelegate):
             visible_summary,
         )
         if additions:
-            painter.setPen(QColor(COLORS["accent_default"]))
+            painter.setPen(QColor(widget_colors(self.parent())["accent_default"]))
             painter.drawText(
                 QRect(left + summary_metrics.horizontalAdvance(visible_summary) + 4,
                       summary_top, additions_width, summary_metrics.height()),

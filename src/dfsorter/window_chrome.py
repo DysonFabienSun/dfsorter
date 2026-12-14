@@ -30,7 +30,7 @@ def apply_caption_colors(window, colors):
         set_attribute.restype = ctypes.c_int32
         handle = int(window.winId())
         ground = ctypes.c_uint32(colorref(colors["surface_ground"]))
-        text = ctypes.c_uint32(colorref(colors["text_primary"]))
+        text = ctypes.c_uint32(colorref(colors.get("caption_text", colors["text_primary"])))
         for attribute, value in ((DWMWA_CAPTION_COLOR, ground), (DWMWA_TEXT_COLOR, text),
                                  (DWMWA_BORDER_COLOR, ground)):
             result = set_attribute(handle, attribute, ctypes.byref(value), ctypes.sizeof(value))

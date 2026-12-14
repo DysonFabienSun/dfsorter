@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 from .config import title
 from .overview import compact_capture_time, relative_capture_time
 from .parsing import query_clips
-from .theme import SIZES, role, title_styles
+from .theme import SIZES, role, title_styles, widget_colors
 from .ui_menus import FilterMenuButton
 from .widgets import (
     CLIP_ROLE,
@@ -226,6 +226,7 @@ class ClipLibrary:
                         card=True,
                         library=False,
                         compact_card=compact_card,
+                        colors=widget_colors(window),
                     ),
                     mainline_separator=" | ",
                     underline_first_mainline_word=(clip.get("tag") or "").strip().casefold()

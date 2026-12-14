@@ -3,12 +3,14 @@ import shutil
 import pytest
 import yaml
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton, QToolButton, QWidget
 
 from dfsorter.app_paths import ROOT
 from dfsorter.catalogue import Catalogue
 from dfsorter.interface_mode import is_lite
+from dfsorter.theme import GEIST_FONT, THEMES, lite_heading_font, widget_colors
 from dfsorter.ui import Window
 
 
@@ -240,3 +242,76 @@ def test_restart_command_repeats_the_original_launch(monkeypatch, frozen, orig_a
     else:
         monkeypatch.delattr(ui.sys, "frozen", raising=False)
     assert ui.restart_command() == expected
+
+
+def test_lite_slate_dark_isolates_windows(open_window, application, app_root, monkeypatch):
+    full = open_window()
+    monkeypatch.setenv("DFSORTER_INTERFACE", "lite")
+    lite = open_window()
+    assert widget_colors(lite)["surface_ground"] == "#111820"
+    assert lite.panel_ground.grab().toImage().pixelColor(0, 0) == QColor("#111820")
+    assert widget_colors(full)["surface_ground"] == THEMES["dark"]["surface_ground"]
+    assert full.panel_ground.grab().toImage().pixelColor(0, 0) == QColor("#0B0E13")
+    assert application.palette().color(QPalette.ColorRole.Window) == QColor("#0B0E13")
+
+    class StyleHints:
+        scheme = Qt.ColorScheme.Dark
+
+        def colorScheme(self):
+            return self.scheme
+
+    hints = StyleHints()
+    monkeypatch.setattr(application, "styleHints", lambda: hints)
+    lite.set_theme("system", persist=False)
+    assert widget_colors(lite)["text_primary"] == "#DCE5ED"
+    hints.scheme = Qt.ColorScheme.Light
+    lite.system_theme_changed(hints.scheme)
+    assert widget_colors(lite) == THEMES["light"]
+    assert widget_colors(full) == THEMES["dark"]
+    hints.scheme = Qt.ColorScheme.Dark
+    lite.system_theme_changed(hints.scheme)
+    assert widget_colors(lite)["text_primary"] == "#DCE5ED"
+    monkeypatch.delattr(application, "styleHints")
+
+
+def test_lite_heading_font_registers_bundled_font_once(application, monkeypatch):
+    from dfsorter import theme
+
+    application.setProperty("liteHeadingFamily", None)
+    original = QFontDatabase.addApplicationFont
+    font_ids = []
+    paths = []
+
+    def register(path):
+        paths.append(path)
+        font_ids.append(original(path))
+        return font_ids[-1]
+
+    monkeypatch.setattr(QFontDatabase, "addApplicationFont", register)
+    try:
+        heading = lite_heading_font(application)
+        assert heading.family() == "Geist"
+        assert font_ids[0] >= 0
+        assert paths == [str(theme.resource_path(GEIST_FONT))]
+        assert heading.pixelSize() == 15
+        assert heading.weight() == QFont.Weight.DemiBold
+        assert lite_heading_font(application) == heading
+        assert len(font_ids) == 1
+    finally:
+        application.setProperty("liteHeadingFamily", None)
+        for font_id in font_ids:
+            QFontDatabase.removeApplicationFont(font_id)
+
+
+def test_lite_heading_font_falls_back_when_asset_is_missing(application, tmp_path, monkeypatch):
+    from dfsorter import theme
+
+    application.setProperty("liteHeadingFamily", None)
+    monkeypatch.setattr(theme, "resource_path", lambda _path: tmp_path / "missing.ttf")
+    try:
+        heading = lite_heading_font(application)
+        assert heading.families() == application.font().families()
+        assert heading.pixelSize() == 15
+        assert heading.weight() == QFont.Weight.DemiBold
+    finally:
+        application.setProperty("liteHeadingFamily", None)

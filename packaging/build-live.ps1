@@ -165,7 +165,7 @@ try {
         $playback = Join-Path $bundle 'runtime/mpv'
         New-Item -ItemType Directory -Force -Path $plugins, $mascot, $playback | Out-Null
         Copy-Item -Path (Join-Path $sitePackages 'PySide6/plugins/*') -Destination $plugins -Recurse -Force
-        foreach ($directory in @('icons', 'agent-skill')) {
+        foreach ($directory in @('icons', 'fonts', 'agent-skill')) {
             Copy-Item -LiteralPath (Join-Path $source "resources/$directory") `
                 -Destination (Join-Path $bundle "resources/$directory") -Recurse
         }

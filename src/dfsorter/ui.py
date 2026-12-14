@@ -89,9 +89,10 @@ from .session_page import SessionPage
 from .settings_dialog import SettingsDialog
 from .share_controller import ShareController
 from .theme import (
-    COLORS,
     SIZES,
+    apply_lite_theme,
     apply_theme,
+    widget_colors,
     resolved_scheme,
     role,
 )
@@ -241,7 +242,7 @@ class Window(QMainWindow):
                 self.save_settings()
         if self.settings.get("theme") not in {"system", "light", "dark"}:
             self.settings["theme"] = "light"
-        apply_theme(QApplication.instance(), self.settings["theme"])
+        application = QApplication.instance()
         self.opening_clip_ids = {clip["clip_id"] for clip in self.catalogue.clips()}
         if (
             choose_first_run
@@ -249,9 +250,14 @@ class Window(QMainWindow):
             and not source_override()
             and not valid_mode(self.settings.get("interface_mode"))
         ):
+            apply_theme(application, self.settings["theme"])
             self.settings["interface_mode"] = self.choose_interface()
             self.save_settings()
         self.lite = is_lite(self.settings)
+        if not self.lite or application.property("appearanceMode") is None:
+            apply_theme(application, self.settings["theme"])
+        if self.lite:
+            apply_lite_theme(self, application, self.settings["theme"])
         self.interface_pages = LITE_PAGES if self.lite else FULL_PAGES
         self.deleted_clip_counts = Counter()
         self.current_id = None
@@ -500,7 +506,7 @@ class Window(QMainWindow):
 
     def showEvent(self, event):
         super().showEvent(event)
-        apply_caption_colors(self, COLORS)
+        apply_caption_colors(self, widget_colors(self))
 
     def choose_interface(self):
         prompt = QMessageBox(self)
@@ -670,7 +676,10 @@ class Window(QMainWindow):
         self.settings["theme"] = mode
         if persist:
             self.save_settings()
-        apply_theme(QApplication.instance(), mode)
+        if self.lite:
+            apply_lite_theme(self, QApplication.instance(), mode)
+        else:
+            apply_theme(QApplication.instance(), mode)
         refresh_icons(self)
         if self.share_spinner.isActive():
             self.advance_share_spinner()
@@ -683,12 +692,12 @@ class Window(QMainWindow):
                 glyph.setPixmap(
                     icon(
                         name,
-                        COLORS[color_role] if color_role else None,
+                        widget_colors(self)[color_role] if color_role else None,
                         size=size,
                     ).pixmap(size, size)
                 )
         self.range_warning_icon.setPixmap(
-            icon("triangle-alert", COLORS["status_danger"], size=12).pixmap(12, 12)
+            icon("triangle-alert", widget_colors(self)["status_danger"], size=12).pixmap(12, 12)
         )
         self.editing_tip.refresh_theme()
         self.atomic_edit_notice.refresh_theme()

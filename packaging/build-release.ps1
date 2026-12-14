@@ -39,6 +39,7 @@ Copy-Item (Join-Path $dist 'DFSorterUpdater.exe') $portable
 Copy-Item (Join-Path $root '.venv/Lib/site-packages/PySide6/plugins') (Join-Path $portable '_internal/PySide6/plugins') -Recurse
 New-Item -ItemType Directory -Force (Join-Path $portable 'resources/mascot'), (Join-Path $portable 'runtime/mpv') | Out-Null
 Copy-Item (Join-Path $root 'resources/icons') (Join-Path $portable 'resources/icons') -Recurse
+Copy-Item (Join-Path $root 'resources/fonts') (Join-Path $portable 'resources/fonts') -Recurse
 Copy-Item (Join-Path $root 'resources/mascot/dfsorter.ico') (Join-Path $portable 'resources/mascot')
 Copy-Item (Join-Path $root 'runtime/mpv/libmpv-2.dll') (Join-Path $portable 'runtime/mpv')
 Copy-Item (Join-Path $root 'runtime/mpv/Copyright') (Join-Path $portable 'runtime/mpv')

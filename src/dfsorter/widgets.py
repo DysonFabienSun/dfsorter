@@ -60,7 +60,7 @@ from PySide6.QtWidgets import (
 )
 
 from .app_paths import resource_path
-from .theme import COLORS, FONT_SIZES, RADII, SIZES, font, game_color, role
+from .theme import COLORS, FONT_SIZES, RADII, SIZES, font, game_color, role, widget_colors
 
 ICONS = resource_path("resources/icons")
 CLIP_ROLE = Qt.ItemDataRole.UserRole + 1
@@ -171,13 +171,13 @@ class PanelFrame(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         bounds = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
         radius = RADII["structural"]
-        painter.setPen(QColor(COLORS["border_panel"]))
-        painter.setBrush(QColor(COLORS["surface_panel"]))
+        painter.setPen(QColor(widget_colors(self)["border_panel"]))
+        painter.setBrush(QColor(widget_colors(self)["surface_panel"]))
         painter.drawRoundedRect(bounds, radius, radius)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
-        painter.fillRect(2, 1, self.width() - 4, 1, QColor(COLORS["panel_highlight"]))
+        painter.fillRect(2, 1, self.width() - 4, 1, QColor(widget_colors(self)["panel_highlight"]))
         if self.active:
-            accent = QColor(COLORS["accent_default"])
+            accent = QColor(widget_colors(self)["accent_default"])
             width, height = self.width(), self.height()
             painter.fillRect(0, 0, 12, 2, accent)
             painter.fillRect(0, 0, 2, 12, accent)
@@ -205,10 +205,10 @@ class PanelGround(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        painter.fillRect(event.rect(), QColor(COLORS["surface_ground"]))
+        painter.fillRect(event.rect(), QColor(widget_colors(self)["surface_ground"]))
         if not self.show_drop:
             return
-        color = QColor(COLORS["panel_drop"])
+        color = QColor(widget_colors(self)["panel_drop"])
         extent = SIZES["panel_gap"]
         radius = RADII["structural"]
         for panel in self.panels:
@@ -221,7 +221,7 @@ class PanelGround(QWidget):
                 ring.addRoundedRect(inner.adjusted(-1, -1, 1, 1), radius + distance + 1,
                                     radius + distance + 1)
                 ring.addRoundedRect(inner, radius + distance, radius + distance)
-                color.setAlphaF(COLORS["panel_drop_opacity"] * ((extent - distance) / extent) ** 2)
+                color.setAlphaF(widget_colors(self)["panel_drop_opacity"] * ((extent - distance) / extent) ** 2)
                 painter.fillPath(ring, color)
 
 
@@ -481,7 +481,7 @@ class ShortcutHintButton(QPushButton):
 
         hint_rect = QRect(left + label_width + self.hint_gap, contents.y(), hint_width, contents.height())
         painter.setFont(hint_font)
-        painter.setPen(QColor(COLORS["text_muted" if self.isEnabled() else "text_disabled"]))
+        painter.setPen(QColor(widget_colors(self)["text_muted" if self.isEnabled() else "text_disabled"]))
         painter.drawText(hint_rect, Qt.AlignmentFlag.AlignCenter, self.shortcut_hint)
 
 
@@ -700,7 +700,7 @@ class ClipScrollFade(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
     def paintEvent(self, event):
-        color = QColor(COLORS["surface_sidebar"])
+        color = QColor(widget_colors(self)["surface_sidebar"])
         transparent = QColor(color)
         transparent.setAlpha(0)
         gradient = QLinearGradient(0, 0, 0, self.height())
@@ -958,7 +958,7 @@ class PulsingToolButton(QToolButton):
             return
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        color = QColor(COLORS[self.color_role])
+        color = QColor(widget_colors(self)[self.color_role])
         color.setAlphaF(self.outline_opacity)
         painter.setPen(QPen(color, 2))
         painter.setBrush(Qt.BrushStyle.NoBrush)
@@ -1243,7 +1243,7 @@ class ClipDelegate(QStyledItemDelegate):
             or self.parent().library_hover_row == previous_index.row()
         )
         if selected or hovered:
-            painter.setBrush(QColor(COLORS[
+            painter.setBrush(QColor(widget_colors(self.parent())[
                 ("status_danger_soft" if danger_selection else "accent_selection")
                 if selected else "surface_hover"
             ]))
@@ -1253,7 +1253,7 @@ class ClipDelegate(QStyledItemDelegate):
             else:
                 painter.drawRoundedRect(active_card, 3, 3)
         elif index.row() > 0 and not previous_active:
-            painter.setPen(QColor(COLORS["border_subtle"]))
+            painter.setPen(QColor(widget_colors(self.parent())["border_subtle"]))
             painter.drawLine(
                 content_start,
                 option.rect.top(),
@@ -1262,7 +1262,7 @@ class ClipDelegate(QStyledItemDelegate):
             )
         if focused:
             painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.setPen(QColor(COLORS["focus"]))
+            painter.setPen(QColor(widget_colors(self.parent())["focus"]))
             if selected and compact_card:
                 painter.drawRect(active_card)
             else:
@@ -1270,7 +1270,7 @@ class ClipDelegate(QStyledItemDelegate):
         if selected and not browse:
             painter.fillRect(
                 QRect(active_card.left(), active_card.top(), 2, active_card.height()),
-                QColor(COLORS["status_danger" if danger_selection else "accent_default"]),
+                QColor(widget_colors(self.parent())["status_danger" if danger_selection else "accent_default"]),
             )
         compact_time = data.get("compact_time")
         metadata_row = not browse
@@ -1283,12 +1283,12 @@ class ClipDelegate(QStyledItemDelegate):
         if browse:
             thumbnail = QRect(content_left, card.top() + (card.height() - SIZES["thumbnail_height"]) // 2,
                               SIZES["thumbnail_width"], SIZES["thumbnail_height"])
-            painter.fillRect(thumbnail, QColor(COLORS["surface_pressed"]))
+            painter.fillRect(thumbnail, QColor(widget_colors(self.parent())["surface_pressed"]))
             picture = data.get("thumbnail")
             if picture is not None and not picture.isNull():
                 painter.drawImage(thumbnail, picture)
             if selected:
-                outline = QColor(COLORS["accent_default"])
+                outline = QColor(widget_colors(self.parent())["accent_default"])
                 outline.setAlpha(140)
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.setPen(QPen(outline, 1))
@@ -1311,7 +1311,7 @@ class ClipDelegate(QStyledItemDelegate):
             title_metrics.height(),
         )
         verdict_glyph = data.get("verdict_glyph")
-        title_color = QColor(COLORS["text_muted" if verdict_glyph == "trash-2" else "text_primary"])
+        title_color = QColor(widget_colors(self.parent())["text_muted" if verdict_glyph == "trash-2" else "text_primary"])
         painter.setFont(title_font)
         painter.setPen(title_color)
         document = QTextDocument()
@@ -1397,7 +1397,7 @@ class ClipDelegate(QStyledItemDelegate):
         if time_rect is not None:
             time_rect.translate(0, optical_y)
             painter.setFont(detail_font)
-            painter.setPen(QColor(COLORS["text_secondary"]))
+            painter.setPen(QColor(widget_colors(self.parent())["text_secondary"]))
             painter.drawText(
                 time_rect,
                 Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
@@ -1411,7 +1411,7 @@ class ClipDelegate(QStyledItemDelegate):
         hdr_width = detail_metrics.horizontalAdvance(hdr_label)
         warning_icon_width = 13 if warning else 0
         painter.setClipRect(card)
-        painter.setPen(QColor(COLORS["text_secondary"]))
+        painter.setPen(QColor(widget_colors(self.parent())["text_secondary"]))
         if browse:
             capture = data["browse_details"].removesuffix(full_folder)
             if capture == data["browse_details"]:
@@ -1474,14 +1474,14 @@ class ClipDelegate(QStyledItemDelegate):
             )
             if rating is not None:
                 painter.setFont(rating_font)
-                painter.setPen(QColor(COLORS[f"rating_label_{rating}"]))
+                painter.setPen(QColor(widget_colors(self.parent())[f"rating_label_{rating}"]))
                 painter.drawText(
                     detail.adjusted(game_width + separator_width, 0, 0, 0),
                     Qt.AlignmentFlag.AlignVCenter,
                     rating_text,
                 )
             painter.setFont(detail_font)
-            painter.setPen(QColor(COLORS["text_secondary"]))
+            painter.setPen(QColor(widget_colors(self.parent())["text_secondary"]))
             folder_offset = game_width + separator_width + rating_width
             painter.drawText(
                 detail.adjusted(folder_offset, 0, 0, 0),
@@ -1496,7 +1496,7 @@ class ClipDelegate(QStyledItemDelegate):
                 + folder_width
             )
         if hdr_label:
-            painter.setPen(QColor(COLORS["hdr_label"]))
+            painter.setPen(QColor(widget_colors(self.parent())["hdr_label"]))
             painter.drawText(
                 detail.adjusted(warning_offset, 0, 0, 0),
                 Qt.AlignmentFlag.AlignVCenter,
@@ -1504,9 +1504,9 @@ class ClipDelegate(QStyledItemDelegate):
             )
             warning_offset += hdr_width
         if warning:
-            painter.setPen(QColor(COLORS["status_warning"]))
+            painter.setPen(QColor(widget_colors(self.parent())["status_warning"]))
             warning_x = detail.left() + warning_offset + 3
-            warning_icon = icon("triangle-alert", COLORS["status_warning"], size=12)
+            warning_icon = icon("triangle-alert", widget_colors(self.parent())["status_warning"], size=12)
             warning_icon.paint(painter, QRect(warning_x, detail.center().y() - 6, 12, 12))
             painter.drawText(
                 detail.adjusted(warning_offset + 13, 0, 0, 0),
@@ -1526,7 +1526,7 @@ class ClipDelegate(QStyledItemDelegate):
             ink = detail_metrics.tightBoundingRect(text)
             center_y = baseline + ink.y() + ink.height() / 2 - 1
             center = QPointF(area.left() + 3, center_y)
-        verdict_color = COLORS[{"keep": "status_success", "discard": "status_danger"}.get(
+        verdict_color = widget_colors(self.parent())[{"keep": "status_success", "discard": "status_danger"}.get(
             verdict, "text_muted"
         )]
         if verdict_glyph in {"star", "trash-2"}:
@@ -1539,11 +1539,11 @@ class ClipDelegate(QStyledItemDelegate):
             painter.drawEllipse(center, 4, 4)
         if data.get("project_workspace"):
             painter.setFont(detail_font)
-            painter.setPen(QColor(COLORS["text_secondary"]))
+            painter.setPen(QColor(widget_colors(self.parent())["text_secondary"]))
             status = QRect(detail.left(), detail.bottom() + 4, detail.width(), detail.height())
             member = data.get("project_member")
             if member:
-                icon("folder", COLORS["text_muted"], size=12).paint(
+                icon("folder", widget_colors(self.parent())["text_muted"], size=12).paint(
                     painter, QRect(status.left(), status.center().y() - 6, 12, 12)
                 )
                 status.adjust(16, 0, 0, 0)
@@ -1616,10 +1616,10 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         selected = bool(option.state & QStyle.StateFlag.State_Selected)
         hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
         focused = bool(option.state & QStyle.StateFlag.State_HasFocus)
-        fill = QColor(COLORS["surface_hover" if hovered and not selected else "surface_raised"])
-        border = QColor(COLORS["focus" if focused else "border_panel"])
+        fill = QColor(widget_colors(self.parent())["surface_hover" if hovered and not selected else "surface_raised"])
+        border = QColor(widget_colors(self.parent())["focus" if focused else "border_panel"])
         if selected:
-            border = QColor(COLORS["accent_default"])
+            border = QColor(widget_colors(self.parent())["accent_default"])
             fill = QColor(*(round(base * 0.93 + tint * 0.07)
                             for base, tint in zip(fill.getRgb(), border.getRgb())))
         painter.setBrush(fill)
@@ -1641,25 +1641,25 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         status_width = summary_metrics.horizontalAdvance(status)
         status_rect = QRect(right - status_width, top, status_width, path_metrics.height())
         painter.setFont(summary_font)
-        painter.setPen(QColor(COLORS["text_secondary"]))
+        painter.setPen(QColor(widget_colors(self.parent())["text_secondary"]))
         painter.drawText(status_rect, Qt.AlignmentFlag.AlignVCenter, status)
         if status:
             dot_color = "status_success" if data.get("enabled") else "status_warning"
-            painter.setBrush(QColor(COLORS[dot_color]))
+            painter.setBrush(QColor(widget_colors(self.parent())[dot_color]))
             painter.setPen(Qt.PenStyle.NoPen)
             painter.drawEllipse(QPointF(status_rect.left() - 8, status_rect.center().y()), 3, 3)
 
         title, path, marker = self.title_layout(option, index)
         painter.setFont(path_font)
-        painter.setPen(QColor(COLORS["text_primary"]))
+        painter.setPen(QColor(widget_colors(self.parent())["text_primary"]))
         painter.drawText(title, Qt.AlignmentFlag.AlignVCenter, path)
         if not marker.isEmpty():
             size = self._marker_icon_size
-            icon("radar", COLORS["accent_default"], size=size).paint(
+            icon("radar", widget_colors(self.parent())["accent_default"], size=size).paint(
                 painter, QRect(marker.left(), marker.top() + (marker.height() - size) // 2, size, size),
             )
             painter.setFont(summary_font)
-            painter.setPen(QColor(COLORS["accent_default"]))
+            painter.setPen(QColor(widget_colors(self.parent())["accent_default"]))
             painter.drawText(
                 marker.adjusted(size + self._marker_icon_gap, 0, 0, 0),
                 Qt.AlignmentFlag.AlignVCenter, self._marker_text,
@@ -1667,7 +1667,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
 
         summary_top = top + path_metrics.height() + 2
         painter.setFont(summary_font)
-        painter.setPen(QColor(COLORS["text_secondary"]))
+        painter.setPen(QColor(widget_colors(self.parent())["text_secondary"]))
         summary_new = data.get("summary_new", "")
         summary_new_width = summary_metrics.horizontalAdvance(summary_new)
         summary_width = max(0, right - left - summary_new_width)
@@ -1679,7 +1679,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             ),
         )
         if summary_new:
-            painter.setPen(QColor(COLORS["accent_default"]))
+            painter.setPen(QColor(widget_colors(self.parent())["accent_default"]))
             painter.drawText(
                 QRect(right - summary_new_width, summary_top, summary_new_width, summary_metrics.height()),
                 Qt.AlignmentFlag.AlignVCenter,
@@ -1691,7 +1691,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         if game_details:
             self._paint_game_chips(painter, game_details, detail_metrics, left, detail_top, right)
         else:
-            painter.setPen(QColor(COLORS["text_muted"]))
+            painter.setPen(QColor(widget_colors(self.parent())["text_muted"]))
             painter.drawText(
                 QRect(left, detail_top, right - left, detail_metrics.height()),
                 Qt.AlignmentFlag.AlignVCenter,
@@ -1723,12 +1723,12 @@ class CaptureFolderDelegate(QStyledItemDelegate):
                 text_width = metrics.horizontalAdvance(label)
             width = text_width + 2 * padding
             chip = QRectF(left + 0.5, top + 0.5, width - 1, height - 1)
-            painter.setPen(QColor(COLORS["border_panel"]))
-            painter.setBrush(QColor(COLORS["surface_raised"]))
+            painter.setPen(QColor(widget_colors(self.parent())["border_panel"]))
+            painter.setBrush(QColor(widget_colors(self.parent())["surface_raised"]))
             painter.drawRoundedRect(chip, radius, radius)
             x = left + padding
             for text, color in parts:
-                painter.setPen(QColor(COLORS[color]))
+                painter.setPen(QColor(widget_colors(self.parent())[color]))
                 painter.drawText(x, top + 2 + metrics.ascent(), text)
                 x += metrics.horizontalAdvance(text)
             if truncated:
