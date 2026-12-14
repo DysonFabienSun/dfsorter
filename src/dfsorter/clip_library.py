@@ -28,6 +28,7 @@ from .widgets import (
     ClipList,
     ClipScrollFade,
     FlowLayout,
+    add_search_icon,
     page,
     set_icon,
     tag_prefix,
@@ -769,6 +770,8 @@ class ClipLibrary:
         outer_left_layout.addWidget(library_body, 1)
         window.search = QLineEdit()
         window.search.setProperty("librarySearch", True)
+        if window.lite:
+            add_search_icon(window.search)
         window.search.setPlaceholderText(
             "Search clips" if window.lite else "Search or game:VAL agent:Jett kill:>=4"
         )
@@ -808,6 +811,8 @@ class ClipLibrary:
         role(window.browse_filters, "transparent")
         window.browse_search = QLineEdit()
         window.browse_search.setProperty("librarySearch", True)
+        if window.lite:
+            add_search_icon(window.browse_search)
         window.browse_search.setPlaceholderText("Search clips")
         window.browse_search.textChanged.connect(window.refresh_library_from_controls)
         browse_filters_layout.addWidget(window.browse_search)

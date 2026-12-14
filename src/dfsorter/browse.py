@@ -171,29 +171,29 @@ class BrowsePage(QWidget):
             self.verdict_buttons = {}
             self.verdict_group = QButtonGroup(self)
             self.verdict_switch = QWidget()
+            self.verdict_switch.setObjectName("liteVerdictSwitch")
+            self.verdict_switch.setMinimumSize(SIZES["lite_verdict_width"], SIZES["lite_verdict_height"])
             verdict_row = QHBoxLayout(self.verdict_switch)
-            verdict_row.setContentsMargins(0, 0, 0, 0)
-            verdict_row.setSpacing(0)
-            for verdict, label, key, position in (
-                (None, "Unsorted", "U", "first"),
-                ("keep", "★ Keep", "K", "middle"),
-                ("discard", "Delete later", "D", "last"),
+            verdict_row.setContentsMargins(4, 4, 4, 4)
+            verdict_row.setSpacing(3)
+            for verdict, label, key, glyph in (
+                (None, "Unsorted", "U", None),
+                ("keep", "Keep", "K", "star"),
+                ("discard", "Delete later", "D", "trash-2"),
             ):
                 button = ShortcutHintButton(label, key)
                 button.setCheckable(True)
-                button.setProperty("periodSegment", True)
-                button.setProperty("periodPosition", position)
-                button.setToolTip(f"{label.removeprefix('★ ')} · {key}")
+                button.setToolTip(f"{label} · {key}")
                 role(button, verdict or "undefined")
-                if verdict == "discard":
-                    set_icon(button, "trash-2")
-                    button.setIconSize(QSize(14, 14))
+                if glyph:
+                    size = SIZES["icon_sm"]
+                    set_icon(button, glyph, size=size)
+                    button.setIconSize(QSize(size, size))
                 button.clicked.connect(lambda checked, value=verdict: self.set_verdict(value))
                 self.verdict_group.addButton(button)
                 self.verdict_buttons[verdict] = button
-                verdict_row.addWidget(button)
-            verdict_row.addStretch()
-            layout.addWidget(self.verdict_switch)
+                verdict_row.addWidget(button, 1)
+            layout.addWidget(self.verdict_switch, 0, Qt.AlignmentFlag.AlignLeft)
         self.marker_buttons = []
         for icon_name, label, callback in [
             ("list-start", "Set In · I", lambda: self.mark("in")),

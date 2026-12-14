@@ -317,9 +317,20 @@ def test_share_bar_paints_folder_and_filename_on_one_baseline(browse, monkeypatc
     runs = [call.args for call in painter.drawText.call_args_list]
     assert [text for _, text in runs] == ["Clips", "  ·  ", "loadout", ".mp4"]
     assert all(isinstance(point, QPoint) for point, _ in runs)
-    metrics = page.share_header.range_label.fontMetrics()
-    baseline = (summary.height() - metrics.height()) // 2 + metrics.ascent()
-    assert {point.y() for point, _ in runs} == {baseline}
+    header = page.share_header
+
+    def text_baseline(label):
+        metrics = label.fontMetrics()
+        area = label.contentsRect()
+        return label.y() + area.y() + (area.height() - metrics.height()) // 2 + metrics.ascent()
+
+    baseline = text_baseline(header.range_label)
+    assert abs(text_baseline(header.heading) - baseline) <= 1
+    assert abs(text_baseline(header.arrow) - baseline) <= 1
+    assert all(abs(point.y() + summary.y() - baseline) <= 1 for point, _ in runs)
+    center = header.rect().center().y()
+    for control in (header.heading_icon, header.share_button, header.chevron):
+        assert abs(control.geometry().center().y() - center) <= 1
 
 
 def test_share_form_label_column_fits_widest_label(browse, application):

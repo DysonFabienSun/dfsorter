@@ -252,6 +252,9 @@ SIZES = {
     "lite_nav": 42,
     "lite_workspace_inset": 10,
     "lite_panel_header": 36,
+    "lite_share_header": 44,
+    "lite_verdict_width": 366,
+    "lite_verdict_height": 40,
     "lite_heading_inset": 15,
     "lite_heading_gap": 8,
     "card": 56,
@@ -486,7 +489,7 @@ def stylesheet(colors=None, *, lite=False):
         QPushButton, QToolButton, QToolButton#configYamlButton {
             background: %(surface_subtle)s; border: 1px solid %(border_subtle)s;
             border-top-color: %(button_edge_light)s; border-bottom-color: %(button_edge_dark)s;
-            border-radius: 4px; padding: 4px 8px; min-height: 20px;
+            border-radius: %(radius_control)spx; padding: 4px 8px; min-height: 20px;
         }
         QPushButton[role="primary"], QPushButton[role="prominentNeutral"], QPushButton[role="completed"] { min-height: 22px; }
         #browseClipDetails QPushButton { padding: 5px 9px; }
@@ -653,13 +656,39 @@ def stylesheet(colors=None, *, lite=False):
     if not lite:
         return base
     return base + """
+        QPushButton:enabled { background: %(surface_control)s; border-color: %(border_default)s; }
+        QPushButton:hover:enabled { background: %(surface_hover)s; border-color: %(border_strong)s; }
+        QPushButton:pressed:enabled { background: %(surface_pressed)s; }
+        QPushButton[role="primary"]:enabled { background: %(accent_default)s; border-color: %(accent_default)s; }
+        QPushButton[role="primary"]:hover:enabled { background: %(accent_hover)s; }
+        QPushButton[role="primary"]:pressed:enabled { background: %(accent_pressed)s; }
+        QPushButton[role="danger"]:enabled { background: %(status_danger_soft)s; }
+        QPushButton[shareAccepted="true"], QPushButton[shareCompleted="true"] {
+            background: %(status_success_soft)s; border-color: %(status_success)s;
+        }
+        QPushButton:focus:enabled, QToolButton:focus:enabled { border-color: %(focus)s; }
+        QWidget#libraryToolbar, QWidget#configSidebarSearch { border: none; }
+        QWidget#liteVerdictSwitch {
+            background: %(bg_library_search)s; border-radius: %(radius_control)spx;
+        }
+        #liteVerdictSwitch QPushButton { background: transparent; border: 1px solid transparent; padding: 4px 6px; }
+        #liteVerdictSwitch QPushButton:hover { background: %(surface_hover)s; }
+        #liteVerdictSwitch QPushButton:pressed { background: %(surface_pressed)s; }
+        #liteVerdictSwitch QPushButton[role="undefined"]:checked { background: %(surface_pressed)s; }
+        #liteVerdictSwitch QPushButton[role="keep"]:checked { background: %(status_success_soft)s; }
+        #liteVerdictSwitch QPushButton[role="discard"]:checked { background: %(status_danger_soft)s; }
+        #liteVerdictSwitch QPushButton:checked:hover { border-color: %(border_strong)s; }
+        #liteVerdictSwitch QPushButton:checked:pressed { border-color: %(text_muted)s; }
+        #liteVerdictSwitch QPushButton:focus { border-color: %(focus)s; }
+        #liteVerdictSwitch QPushButton:disabled { color: %(text_disabled)s; }
         QWidget[litePanelHeader="true"] { background: transparent; border: none; }
         QLabel[litePanelHeading="true"] { color: %(text_primary)s; }
-        QPushButton#navigation {
-            border: 1px solid transparent; border-radius: %(radius_control)spx;
+        QPushButton#navigation:enabled {
+            background: transparent; border: 1px solid transparent; border-radius: %(radius_control)spx;
             padding: 0 14px; min-height: 28px;
         }
-        QPushButton#navigation:checked { background: %(accent_selection)s; color: %(text_primary)s; }
+        QPushButton#navigation:hover:enabled { background: %(surface_hover)s; }
+        QPushButton#navigation:checked:enabled { background: %(accent_selection)s; color: %(text_primary)s; }
         QWidget[litePanelHeader="true"] QToolButton:focus,
         QToolButton[navUtilityStyle="ghost"]:focus { border: 1px solid %(focus)s; }
     """ % values

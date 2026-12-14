@@ -8,7 +8,7 @@ from PySide6.QtGui import QColor, QFontMetrics, QPainter
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QToolTip, QWidget
 
 from .theme import SIZES, mono_font, role, widget_colors
-from .widgets import panel_heading, set_icon, tool
+from .widgets import panel_heading, panel_heading_icon, set_icon, tool
 
 
 class ShareBarHeader(QWidget):
@@ -16,26 +16,42 @@ class ShareBarHeader(QWidget):
 
     def __init__(self, share_button):
         super().__init__()
-        self.setFixedHeight(40)
+        self.setMinimumHeight(SIZES['lite_share_header'])
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.share_button = share_button
         self.share_button.setCursor(Qt.CursorShape.ArrowCursor)
         row = QHBoxLayout(self)
-        padding = SIZES["panel_padding"]
+        padding = SIZES["lite_heading_inset"]
         row.setContentsMargins(padding, 0, padding, 0)
         row.setSpacing(8)
-        row.addWidget(panel_heading("Share"))
+        self.heading_icon = panel_heading_icon("share-2")
+        row.addWidget(self.heading_icon)
+        self.heading = panel_heading("Share", lite=True)
+        row.addWidget(self.heading)
         self.range_label = QLabel()
         row.addWidget(self.range_label)
-        arrow = QLabel("→")
-        role(arrow, "muted")
-        row.addWidget(arrow)
+        self.arrow = QLabel("→")
+        role(self.arrow, "muted")
+        row.addWidget(self.arrow)
         self.summary = ShareBarSummary()
         row.addWidget(self.summary, 1)
-        row.addWidget(share_button)
+        row.addWidget(share_button, 0, Qt.AlignmentFlag.AlignVCenter)
         self.chevron = tool("chevron-down", "Show share options", self.toggled.emit)
         self.chevron.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        row.addWidget(self.chevron)
+        row.addWidget(self.chevron, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.align_heading()
+
+    def align_heading(self):
+        reference = self.range_label.fontMetrics()
+        heading = self.heading.fontMetrics()
+        offset = ((reference.ascent() - reference.descent())
+                  - (heading.ascent() - heading.descent()))
+        self.heading.setContentsMargins(0, max(0, offset), 0, max(0, -offset))
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.FontChange:
+            self.align_heading()
 
     def set_expanded(self, expanded):
         label = "Hide share options" if expanded else "Show share options"

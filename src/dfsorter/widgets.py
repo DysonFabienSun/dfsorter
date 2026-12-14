@@ -43,6 +43,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLayout,
+    QLineEdit,
     QListWidget,
     QPushButton,
     QSizePolicy,
@@ -109,7 +110,6 @@ def panel_heading_icon(name):
     label.setProperty("headingIcon", name)
     label.setProperty("headingIconSize", size)
     label.setProperty("headingIconColorRole", "text_muted")
-    refresh_heading_icon(label)
     return label
 
 
@@ -915,8 +915,19 @@ def set_icon(control, name, color_role=None, *, size=24, y_offset=0, right_paddi
     )
 
 
+def add_search_icon(field):
+    size = SIZES["icon_md"]
+    marker = field.addAction(icon("search", size=size), QLineEdit.ActionPosition.LeadingPosition)
+    marker.setProperty("searchIcon", True)
+
+
 def refresh_icons(root):
     icon.cache_clear()
+    for field in root.findChildren(QLineEdit):
+        for action in field.actions():
+            if action.property("searchIcon"):
+                size = SIZES["icon_md"]
+                action.setIcon(icon("search", widget_colors(field)["text_muted"], size=size))
     for control in root.findChildren(QAbstractButton):
         name = control.property("iconName")
         if name:

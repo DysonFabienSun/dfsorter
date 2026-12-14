@@ -48,7 +48,7 @@ from .game_identity_pane import GAME_SOURCES, GameIdentityPane, add_identity_row
 from .history import EditHistory
 from .output import safe_stem
 from .theme import COLORS, SIZES, font, role, symbol_text, title_styles, widget_colors
-from .widgets import PanelHeader, set_icon, success_check_icon, tool
+from .widgets import PanelHeader, add_search_icon, set_icon, success_check_icon, tool
 
 GAME_SUMMARY_ROLE = Qt.ItemDataRole.UserRole + 1
 GAME_SIZE_ROLE = Qt.ItemDataRole.UserRole + 2
@@ -766,6 +766,8 @@ class ConfigEditor(QWidget):
         padding = SIZES["panel_padding"]
         search_layout.setContentsMargins(padding, padding, padding, 8)
         self.game_search = QLineEdit()
+        if window.lite:
+            add_search_icon(self.game_search)
         self.game_search.setPlaceholderText("Search games")
         self.game_search.setProperty("librarySearch", True)
         self.game_search.textChanged.connect(self.filter_games)

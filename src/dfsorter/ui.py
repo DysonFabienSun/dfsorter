@@ -507,6 +507,9 @@ class Window(QMainWindow):
         self.panel("Home")
         self._lite_layout_pending = self.lite
         self.reset_layout()
+        if self.lite:
+            for glyph in self.findChildren(QLabel):
+                refresh_heading_icon(glyph)
         self.schedule_preload()
         if not self.lite:
             self.restore_export_jobs()
