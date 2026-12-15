@@ -123,3 +123,5 @@ Earlier findings:
 - R1-A [must, owner] fixed (618be8c).
 - R1-B [note] → Ideas.
 Findings: none.
+
+Owner, 2026-12-15: labels in full caps. Applied by the reviewer in 013f9c7 via QFont AllUppercase with 106 % letter spacing, so the source strings stay "Full" / "Lite" for P14. `uv run pytest tests/test_interface_mode.py -k toolbar` → 3 passed. Capture script → all style and geometry checks passed. Crops in `.scratch/2026-12-15-019-mode-switch/caps/`.
