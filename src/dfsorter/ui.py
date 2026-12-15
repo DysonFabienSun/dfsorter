@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
     QDialog,
+    QFrame,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -349,9 +350,12 @@ class Window(QMainWindow):
                 navigation.addWidget(self.nav[name])
         navigation.addStretch()
         navigation.addSpacing(4)
-        self.build_interface_mode_switch()
-        navigation.addWidget(self.interface_mode_switch, 0, Qt.AlignmentFlag.AlignVCenter)
-        navigation.addSpacing(12)
+        mode_switch_host = self.build_interface_mode_switch()
+        navigation.addWidget(
+            mode_switch_host, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
+        # The host reserves half the dot width inside the gap after the frame.
+        navigation.addSpacing(12 - self.interface_mode_pending_dot.width() // 2)
         self.undo_button = tool("undo-2", "Undo · Ctrl+Z", lambda: self.undo(False))
         self.redo_button = tool("redo-2", "Redo · Ctrl+Shift+Z", lambda: self.undo(True))
         set_icon(self.undo_button, "undo-2", y_offset=-2)
@@ -543,34 +547,44 @@ class Window(QMainWindow):
         return "lite" if prompt.clickedButton() is lite else "full"
 
     def build_interface_mode_switch(self):
-        self.interface_mode_switch = QWidget()
-        self.interface_mode_switch.setObjectName("interfaceModeSwitch")
-        self.interface_mode_switch.setAccessibleName(
-            "Interface mode · Lite shows Home, Browse and Games only."
-        )
-        overlay = QGridLayout(self.interface_mode_switch)
+        host = QWidget()
+        host.setObjectName("interfaceModeSwitchHost")
+        overlay = QGridLayout(host)
         overlay.setContentsMargins(0, 0, 0, 0)
-        row = QHBoxLayout()
-        row.setSpacing(0)
-        overlay.addLayout(row, 0, 0)
-        self.interface_mode_buttons = {}
-        for mode, position in (("full", "first"), ("lite", "last")):
-            segment = button(
-                mode.title(), lambda checked=False, mode=mode: self.select_interface_mode(mode)
-            )
-            segment.setFont(font("sm"))
-            segment.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-            segment.setProperty("navUtility", True)
-            segment.setProperty("navUtilityStyle", "ghost")
-            segment.setProperty("periodSegment", True)
-            segment.setProperty("periodPosition", position)
-            segment.setCheckable(True)
-            row.addWidget(segment)
-            self.interface_mode_buttons[mode] = segment
         self.interface_mode_pending_dot = QWidget()
         self.interface_mode_pending_dot.setFixedSize(6, 6)
         self.interface_mode_pending_dot.setProperty("scanStatusDot", "warning")
         self.interface_mode_pending_dot.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        dot_radius = self.interface_mode_pending_dot.width() // 2
+        frame_row = QHBoxLayout()
+        frame_row.setContentsMargins(0, dot_radius, dot_radius, dot_radius)
+        overlay.addLayout(frame_row, 0, 0)
+
+        self.interface_mode_switch = QFrame()
+        self.interface_mode_switch.setObjectName("interfaceModeSwitch")
+        self.interface_mode_switch.setFixedHeight(28)
+        self.interface_mode_switch.setAccessibleName(
+            "Interface mode · Lite shows Home, Browse and Games only."
+        )
+        frame_row.addWidget(self.interface_mode_switch)
+        row = QHBoxLayout(self.interface_mode_switch)
+        row.setContentsMargins(1, 1, 1, 1)
+        row.setSpacing(0)
+        divider = QWidget()
+        divider.setObjectName("interfaceModeDivider")
+        divider.setFixedWidth(1)
+        self.interface_mode_buttons = {}
+        for mode in ("full", "lite"):
+            segment = button(
+                mode.title(), lambda checked=False, mode=mode: self.select_interface_mode(mode)
+            )
+            segment.setObjectName(f"interfaceMode{mode.title()}")
+            segment.setMinimumWidth(52)
+            segment.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            segment.setCheckable(True)
+            row.addWidget(segment, 1)
+            self.interface_mode_buttons[mode] = segment
+        row.insertWidget(1, divider)
         overlay.addWidget(
             self.interface_mode_pending_dot, 0, 0,
             Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight,
@@ -578,6 +592,7 @@ class Window(QMainWindow):
         self.interface_mode_pending_dot.raise_()
         self.interface_mode_switch.setEnabled(not source_override())
         self.refresh_interface_mode_switch()
+        return host
 
     def select_interface_mode(self, mode):
         if mode == self.saved_interface_mode():
@@ -601,7 +616,9 @@ class Window(QMainWindow):
         )
         self.interface_mode_switch.setToolTip(tooltip)
         for value, segment in self.interface_mode_buttons.items():
-            segment.setChecked(value == mode)
+            selected = value == mode
+            segment.setChecked(selected)
+            segment.setFont(font("md", "semibold" if selected else "medium"))
             segment.setToolTip(tooltip)
 
     def set_interface_mode(self, mode, parent):

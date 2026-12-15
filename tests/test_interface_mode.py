@@ -145,16 +145,26 @@ def test_toolbar_interface_mode_is_disabled_under_source_override(open_window, m
     assert switch.toolTip() == "Set by DFSORTER_INTERFACE for this source run."
 
 
-def test_toolbar_interface_mode_sits_immediately_left_of_undo(open_window):
+def test_toolbar_interface_mode_sits_immediately_left_of_undo(open_window, application):
     window = open_window()
     switch = window.interface_mode_switch
     toolbar = window.navigation_strip.layout()
-    switch_index = toolbar.indexOf(switch)
+    switch_index = toolbar.indexOf(switch.parentWidget())
     assert switch.objectName() == "interfaceModeSwitch"
-    assert all(segment.height() == 24 for segment in window.interface_mode_buttons.values())
+    assert switch.height() == 28
+    for segment in window.interface_mode_buttons.values():
+        assert segment.isVisible() and segment.width() >= 52
+        assert switch.rect().contains(segment.geometry())
     assert toolbar.itemAt(switch_index + 1).spacerItem() is not None
     assert toolbar.itemAt(switch_index + 2).widget() is window.undo_button
-    assert window.undo_button.x() - (switch.x() + switch.width()) == 12
+    switch_left = switch.mapTo(window.navigation_strip, QPoint()).x()
+    assert window.undo_button.x() - (switch_left + switch.width()) == 12
+    initial_width = switch.width()
+    window.resize(1, window.height())
+    application.processEvents()
+    switch_left = switch.mapTo(window.navigation_strip, QPoint()).x()
+    assert switch.width() == initial_width
+    assert window.nav["Config"].geometry().right() < switch_left
 
 
 @pytest.mark.parametrize("populated", [False, True], ids=["empty", "populated"])
