@@ -1,4 +1,4 @@
-from PySide6.QtCore import QEvent, Qt, QTimer
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -374,20 +374,7 @@ class SettingsDialog(QDialog):
         self.window.refresh_video_preferences()
 
     def save_interface_mode(self):
-        mode = self.interface_mode.currentData()
-        self.window.settings["interface_mode"] = mode
-        self.window.save_settings()
-        if (mode == "lite") == self.window.lite:
-            return
-        prompt = QMessageBox(self)
-        prompt.setWindowTitle("Restart DFSorter")
-        prompt.setText("The interface will change after DFSorter restarts.")
-        restart = prompt.addButton("Restart now", QMessageBox.ButtonRole.AcceptRole)
-        later = prompt.addButton("Later", QMessageBox.ButtonRole.RejectRole)
-        prompt.setDefaultButton(later)
-        prompt.exec()
-        if prompt.clickedButton() is restart:
-            QTimer.singleShot(0, self.window.request_restart)
+        self.window.set_interface_mode(self.interface_mode.currentData(), self)
 
     def save_update_source(self):
         self.window.settings["update_download_source"] = self.update_download_source.currentData()

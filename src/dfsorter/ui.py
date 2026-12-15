@@ -536,6 +536,21 @@ class Window(QMainWindow):
         prompt.exec()
         return "lite" if prompt.clickedButton() is lite else "full"
 
+    def set_interface_mode(self, mode, parent):
+        self.settings["interface_mode"] = mode
+        self.save_settings()
+        if (mode == "lite") == self.lite:
+            return
+        prompt = QMessageBox(parent)
+        prompt.setWindowTitle("Restart DFSorter")
+        prompt.setText("The interface will change after DFSorter restarts.")
+        restart = prompt.addButton("Restart now", QMessageBox.ButtonRole.AcceptRole)
+        later = prompt.addButton("Later", QMessageBox.ButtonRole.RejectRole)
+        prompt.setDefaultButton(later)
+        prompt.exec()
+        if prompt.clickedButton() is restart:
+            QTimer.singleShot(0, self.request_restart)
+
     def request_restart(self):
         self.restart_requested = True
         if not self.close() and not self.close_requested:
