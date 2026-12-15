@@ -3267,7 +3267,7 @@ File metadata, Limited and Full selections bypass this override. SDR recordings 
         <location filename="../src/dfsorter/settings_dialog.py" line="105"/>
         <location filename="../src/dfsorter/settings_dialog.py" line="157"/>
         <source> s</source>
-        <translation type="unfinished"></translation>
+        <translation> 秒</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="298"/>
@@ -3926,7 +3926,7 @@ Details: {path}</source>
     <message>
         <location filename="../src/dfsorter/ui_menus.py" line="228"/>
         <source>, </source>
-        <translation type="unfinished"></translation>
+        <translation>、</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui_menus.py" line="232"/>
@@ -4020,7 +4020,8 @@ Details: {path}</source>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="151"/>
         <source>{video_count} · {keep} Keep · {discard} Delete later · {pending} Unsorted
 {games_text} · {date_text} · {size_text}</source>
-        <translation type="unfinished"></translation>
+        <translation>{video_count} · {keep} 个保留 · {discard} 个稍后删除 · {pending} 个未整理
+{games_text} · {date_text} · {size_text}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="157"/>
