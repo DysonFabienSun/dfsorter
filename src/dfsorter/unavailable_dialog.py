@@ -147,9 +147,27 @@ class UnavailableClipsDialog(QDialog):
         games_text = ", ".join(f"{name} {count}" for name, count in sorted(games.items()))
         video_count = (translate("unavailable_dialog", "{count} video") if len(clips) == 1
                        else translate("unavailable_dialog", "{count} videos")).format(count=len(clips))
-        details = QLabel(
-            translate("unavailable_dialog", "{video_count} · {keep} Keep · {discard} Discard · {pending} Pending\n{games_text} · {date_text} · {size_text}").format(video_count=video_count, keep=verdicts['keep'], discard=verdicts['discard'], pending=verdicts['pending'], games_text=games_text, date_text=date_text, size_text=size_text)
-        )
+        if self.window.lite:
+            template = translate(
+                "unavailable_dialog",
+                "{video_count} · {keep} Keep · {discard} Delete later · {pending} Unsorted\n"
+                "{games_text} · {date_text} · {size_text}",
+            )
+        else:
+            template = translate(
+                "unavailable_dialog",
+                "{video_count} · {keep} Keep · {discard} Discard · {pending} Pending\n"
+                "{games_text} · {date_text} · {size_text}",
+            )
+        details = QLabel(template.format(
+            video_count=video_count,
+            keep=verdicts["keep"],
+            discard=verdicts["discard"],
+            pending=verdicts["pending"],
+            games_text=games_text,
+            date_text=date_text,
+            size_text=size_text,
+        ))
         details.setWordWrap(True)
         role(details, "muted")
         return details

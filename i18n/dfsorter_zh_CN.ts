@@ -4007,66 +4007,72 @@ Details: {path}</source>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="151"/>
+        <source>{video_count} · {keep} Keep · {discard} Delete later · {pending} Unsorted
+{games_text} · {date_text} · {size_text}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="157"/>
         <source>{video_count} · {keep} Keep · {discard} Discard · {pending} Pending
 {games_text} · {date_text} · {size_text}</source>
         <translation>{video_count} · {keep} 个保留 · {discard} 个舍弃 · {pending} 个待定
 {games_text} · {date_text} · {size_text}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="176"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="194"/>
         <source>Delete unavailable catalog entries</source>
         <translation>删除不可用的片库条目</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="179"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="197"/>
         <source>Remove {count} unavailable catalog entries, including metadata? {in_session} are in the current session and {in_projects} are in projects. A database backup will be saved first. No video files will be deleted.</source>
         <translation>移除 {count} 个不可用的片库条目及其元数据？其中 {in_session} 个在当前批次中，{in_projects} 个在项目中。会先保存数据库备份。不会删除任何视频文件。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="182"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="200"/>
         <source>Remove from catalog</source>
         <translation>从片库中移除</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="202"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="220"/>
         <source>Catalog entries removed. Backup: {backup}</source>
         <translation>已移除片库条目。备份：{backup}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="206"/>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="247"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="224"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="265"/>
         <source>Unavailable clips</source>
         <translation>不可用片段</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="214"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="232"/>
         <source>Replacement folder for unavailable clips</source>
         <translation>不可用片段的替换文件夹</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="220"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="238"/>
         <source>Review reassociation</source>
         <translation>检查重新关联</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="221"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="239"/>
         <source>{count} of {count_2} clips match in {destination}</source>
         <translation>{count_2} 个片段中有 {count} 个在 {destination} 中匹配</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="223"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="241"/>
         <source>{count} filenames absent · {count_2} cached size mismatches. Matched clips keep their metadata and project/session references. Unmatched clips remain at their original paths.</source>
         <translation>{count} 个文件名不存在 · {count_2} 个缓存大小不一致。匹配的片段会保留其元数据以及项目和批次引用。未匹配的片段保持原路径。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="226"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="244"/>
         <source>Matched:
 </source>
         <translation>已匹配：
 </translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="228"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="246"/>
         <source>
 
 Missing:
@@ -4077,7 +4083,7 @@ Missing:
 </translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="230"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="248"/>
         <source>
 
 Size mismatches:
@@ -4088,7 +4094,7 @@ Size mismatches:
 </translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/unavailable_dialog.py" line="233"/>
+        <location filename="../src/dfsorter/unavailable_dialog.py" line="251"/>
         <source>Reassociate matched clips</source>
         <translation>重新关联已匹配的片段</translation>
     </message>

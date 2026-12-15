@@ -1,4 +1,5 @@
 import shutil
+from pathlib import Path
 
 import pytest
 import yaml
@@ -23,6 +24,7 @@ from dfsorter.catalogue import Catalogue
 from dfsorter.interface_mode import is_lite
 from dfsorter.theme import GEIST_FONT, THEMES, lite_heading_font, widget_colors
 from dfsorter.ui import Window
+from dfsorter.unavailable_dialog import UnavailableClipsDialog
 
 
 @pytest.fixture
@@ -54,6 +56,29 @@ def open_window(application, app_root, close_window):
     yield open_app
     for window in reversed(windows):
         close_window(window, application)
+
+
+def test_unavailable_summary_uses_lite_verdicts(open_window, app_root):
+    settings_path = app_root / "data/settings.yaml"
+    settings_path.write_text("theme: dark\ninterface_mode: lite\n", encoding="utf-8")
+    window = open_window()
+    captures = app_root / "captures"
+    captures.mkdir()
+    folder_id = window.catalogue.add_folder(captures)
+    window.catalogue.ingest(folder_id, [
+        {"path": str(captures / f"{name}.mp4"), "game": "VALORANT"}
+        for name in ("keep", "delete-later", "unsorted")
+    ])
+    clips = {Path(clip["source_path"]).name: clip["clip_id"] for clip in window.catalogue.clips()}
+    window.catalogue.patch(clips["keep.mp4"], {"triage": "keep"})
+    window.catalogue.patch(clips["delete-later.mp4"], {"triage": "discard"})
+
+    dialog = UnavailableClipsDialog(window)
+    assert any(
+        label.text().startswith("3 videos · 1 Keep · 1 Delete later · 1 Unsorted\n")
+        for label in dialog.findChildren(QLabel)
+    )
+    dialog.close()
 
 
 def test_mode_override(monkeypatch):
