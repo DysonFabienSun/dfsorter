@@ -124,3 +124,17 @@ Earlier findings:
 Findings:
 - **R2-A** [must] src/dfsorter/browse.py:575: the Lite Browse working title (above the source filename) builds its rich text with `title_styles()` and no `colors`, so in Lite Dark its prefix and mainline use global Full Dark `#8A96A3`/`#EEF2F6` instead of Slate `#A1B1C0`/`#DCE5ED`. The same title in the library uses Slate, so the two surfaces disagree. R1 missed this sibling of R1-A. Expected: pass `colors=widget_colors(self)` (or the window palette) and refresh on theme change, as the library does. Add a Dark assertion on `working_title.text()` next to `test_lite_slate_rich_title_uses_window_palette_after_refresh`, covering the global-mutation case. Lite Light is unaffected, since global and window palettes match there.
 - **R2-B** [note] src/dfsorter/widgets.py:761: `tag_prefix` reads the tag colour from global `COLORS`. Slate inherits `tag` from Dark, so nothing visible differs today. If Slate ever overrides `tag`, it needs the same palette parameter.
+
+### R3 — 2026-12-15
+Verdict: pass
+Reviewed: 8477ffb..f39f8e3 (new since R2: a67bc43, f39f8e3)
+
+Checks run:
+- `uv run pytest -q tests/test_lite_browse.py -k "lite_slate_rich_title or working_title or title_keys_and_focus_save"` → 3 passed, 34 deselected (1 failed before the fix), plus scoped Ruff and `git diff --check`. Accepted from Execution notes at a67bc43; only a plan commit followed.
+- Reviewer read a67bc43. The working title now uses `title_styles(colors=widget_colors(self.window))`. Full windows have no `theme_colors`, so `widget_colors` falls back to `COLORS` and Full output is unchanged. The on-video and Full editor callers are untouched. The new test asserts Slate prefix and mainline after the global-primary mutation.
+
+Earlier findings:
+- R2-A [must] fixed (a67bc43), verified as above. Correction to R2: `browse.py:149` hides the rich working title in Lite (the inline editor and game-code label show instead), so the leak was latent, not visible. The fix still keeps the hidden label consistent if it's ever shown.
+- R2-B [note] tracked as F25.
+
+Findings: none.
