@@ -24,6 +24,7 @@ from PySide6.QtCore import (
 from PySide6.QtGui import (
     QAction,
     QFont,
+    QFontMetrics,
     QIcon,
 )
 from PySide6.QtGui import (
@@ -569,7 +570,8 @@ class Window(QMainWindow):
         )
         frame_row.addWidget(self.interface_mode_switch)
         row = QHBoxLayout(self.interface_mode_switch)
-        row.setContentsMargins(1, 1, 1, 1)
+        # The stylesheet border already insets the frame's contents by 1 px.
+        row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(0)
         divider = QWidget()
         divider.setObjectName("interfaceModeDivider")
@@ -581,7 +583,8 @@ class Window(QMainWindow):
             )
             segment.setObjectName(f"interfaceMode{mode.title()}")
             segment.setMinimumWidth(52)
-            segment.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            # Tab focus only, so a mouse click leaves no focus underline.
+            segment.setFocusPolicy(Qt.FocusPolicy.TabFocus)
             segment.setCheckable(True)
             row.addWidget(segment, 1)
             self.interface_mode_buttons[mode] = segment
@@ -625,6 +628,19 @@ class Window(QMainWindow):
             segment_font.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 106)
             segment.setFont(segment_font)
             segment.setToolTip(tooltip)
+        # Size both segments from the semibold label so they match and keep
+        # their width when the selection moves.
+        width_font = font("md", "semibold")
+        width_font.setCapitalization(QFont.Capitalization.AllUppercase)
+        width_font.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 106)
+        metrics = QFontMetrics(width_font)
+        width = max(
+            52,
+            *(metrics.horizontalAdvance(segment.text()) + 2 * 12 + 2
+              for segment in self.interface_mode_buttons.values()),
+        )
+        for segment in self.interface_mode_buttons.values():
+            segment.setFixedWidth(width)
 
     def set_interface_mode(self, mode, parent):
         self.settings["interface_mode"] = mode

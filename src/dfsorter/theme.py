@@ -610,12 +610,12 @@ def stylesheet(colors=None, *, lite=False):
         #interfaceModeSwitch QPushButton#interfaceModeLite {
             border-top-right-radius: %(radius_sm)spx; border-bottom-right-radius: %(radius_sm)spx;
         }
-        #interfaceModeSwitch QPushButton:checked { background: %(accent_soft)s; color: %(text_primary)s; }
-        #interfaceModeSwitch QPushButton:hover:enabled:!checked:!pressed { background: %(surface_hover)s; }
-        #interfaceModeSwitch QPushButton:pressed:enabled { background: %(surface_pressed)s; }
-        #interfaceModeSwitch QPushButton:focus:enabled { border-bottom-color: %(focus)s; }
+        #interfaceModeSwitch QPushButton:checked { background: %(accent_soft)s; border-bottom-color: %(accent_soft)s; color: %(text_primary)s; }
+        #interfaceModeSwitch QPushButton:hover:enabled:!checked:!pressed { background: %(surface_hover)s; border-bottom-color: %(surface_hover)s; }
+        #interfaceModeSwitch QPushButton:pressed:enabled { background: %(surface_pressed)s; border-bottom-color: %(surface_pressed)s; }
         #interfaceModeSwitch QPushButton:disabled { color: %(text_disabled)s; }
-        #interfaceModeSwitch QPushButton:checked:disabled { background: %(surface_subtle)s; }
+        #interfaceModeSwitch QPushButton:checked:disabled { background: %(surface_subtle)s; border-bottom-color: %(surface_subtle)s; }
+        #interfaceModeSwitch QPushButton:focus:enabled { border-bottom-color: %(focus)s; }
         QPushButton[navUtility="true"] { min-height: 24px; max-height: 24px; padding: 1px 6px; }
         QToolButton[navUtility="true"] { min-height: 22px; max-height: 22px; padding: 3px 2px 1px 2px; }
         QPushButton[navUtilityStyle="framed"], QToolButton[navUtilityStyle="framed"] { background: %(surface_subtle)s; border: 1px solid %(border_subtle)s; }
