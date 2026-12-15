@@ -1,6 +1,6 @@
 # P17 — Bring the D10 design to DFSorter Lite
 
-Status: review
+Status: in progress
 Base: 8477ffb
 Created: 2026-12-14 · Approved: 2026-12-14
 
@@ -102,3 +102,20 @@ Checks run:
 
 Findings:
 - **R1-A** [must] src/dfsorter/theme.py:838 and src/dfsorter/clip_library.py:227 — title_styles takes the prefix from the window palette but still reads non-video mainline text from global COLORS. Browse rich titles used #EEF2F6 instead of Slate #DCE5ED. Changing only the global primary to #334455 then reapplying Dark to Lite put #334455 into live library spans. A global Light palette can therefore leave dark titles on Slate after a switch. Honor the supplied palette throughout this role and add a targeted Dark isolation regression covering rich mainline text after refresh. Preserve Full and on-video behavior.
+
+### R2 — 2026-12-15
+Verdict: fix needed
+Reviewed: 8477ffb..20e4dd9 (new since R1: 491b0ce, 20e4dd9)
+
+Checks run:
+- `uv run pytest -q tests/test_lite_browse.py -k 'lite_slate_rich_title or title_keys_and_focus_save'` → 2 passed, and `tests/test_interface_mode.py::test_lite_slate_dark_isolates_windows` → 1 passed. Accepted from Execution notes at 491b0ce; only a plan commit followed.
+- Reviewer read the diff of 491b0ce. `title_styles` now takes non-video mainline colour from the supplied `colors`, and on-video and Full defaults are unchanged (`colors=None` falls back to `COLORS`).
+- Reviewer audited every `title_styles(` caller in `src/`. Only `clip_library.py:227` passes `colors=widget_colors(window)`. `browse.py:575` (the Lite Browse working title) passes nothing. `config_editor.py:1063` and `editing.py:1590/1597` are Full surfaces. `browse.py:516` is on-video.
+- Reviewer ran an offscreen probe of the Lite Dark `browse` fixture with `uv run pytest -q -s .scratch/2026-12-15-017-review-r2/test_probe.py` (output in `result.txt`). Library span is Slate `#A1B1C0`/`#DCE5ED`, so R1-A holds. The Browse working title renders `#8A96A3` prefix and `#EEF2F6` mainline (Full Dark).
+
+Earlier findings:
+- R1-A [must] fixed (491b0ce), verified by the accepted tests above and the reviewer probe of the library span.
+
+Findings:
+- **R2-A** [must] src/dfsorter/browse.py:575: the Lite Browse working title (above the source filename) builds its rich text with `title_styles()` and no `colors`, so in Lite Dark its prefix and mainline use global Full Dark `#8A96A3`/`#EEF2F6` instead of Slate `#A1B1C0`/`#DCE5ED`. The same title in the library uses Slate, so the two surfaces disagree. R1 missed this sibling of R1-A. Expected: pass `colors=widget_colors(self)` (or the window palette) and refresh on theme change, as the library does. Add a Dark assertion on `working_title.text()` next to `test_lite_slate_rich_title_uses_window_palette_after_refresh`, covering the global-mutation case. Lite Light is unaffected, since global and window palettes match there.
+- **R2-B** [note] src/dfsorter/widgets.py:761: `tag_prefix` reads the tag colour from global `COLORS`. Slate inherits `tag` from Dark, so nothing visible differs today. If Slate ever overrides `tag`, it needs the same palette parameter.

@@ -20,7 +20,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P14 | [Lite localization: wrapped strings, language setting, zh-CN](014-lite-localization.md) | draft | 2026-12-12 | F13 part 3; after P16 (string count after the UI round); Q24–Q27 answered |
 | P15 | [Docked panels on the night ground, with a matching light palette](015-docked-panels-theme.md) | done | 2026-12-12 | R4 pass, owner accepted; docked panels, header strips, ticks, caption, spacing round (S8–S10); R1-C waived, R1-D in patterns.md |
 | P16 | [Lite Browse: Clip panel, folded Share bar, one title, three-way verdict](016-lite-browse-clip-share.md) | done | 2026-12-13 | R4 pass, owner accepted; Clip panel, Share bar, one title, verdict switch, title pencil (Q14–Q17); R1-B test added, R1-C in P14 |
-| P17 | [Bring the D10 design to DFSorter Lite](017-lite-workspace.md) | review | 2026-12-15 | R1-A fixed in 491b0ce. |
+| P17 | [Bring the D10 design to DFSorter Lite](017-lite-workspace.md) | in progress | 2026-12-15 | R2: fix needed (R2-A Browse working title palette). |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -47,4 +47,6 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F21 Share the label column width between the learned-game Identity tab and the fields editor's Identity tab, so inputs don't shift when switching games (P10 R1-D). → P11
 - F22 Rewrite clips, folder mappings and single-game folders when a YAML game's canonical name is renamed in the editor, or keep the old name as an alias, so no restored learned game splits off (P11 R1-A).
 - F23 Split Full's Discard into not-for-export and delete-later (P13 Q19).
+- F24 Sector the inside of Full pages (Editing, Export, Session, Games) into docked panels like Browse (P15 Q1a).
+- F25 Pass the window palette to `tag_prefix` if Lite Slate ever overrides the tag colour (P17 R2-B).
 - F24 Sector the inside of Full pages (Editing, Export, Session, Games) into docked panels like Browse (P15 Q1a).
