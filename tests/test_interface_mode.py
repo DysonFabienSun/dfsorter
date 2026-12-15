@@ -221,7 +221,7 @@ def test_navigation_and_settings(open_window, application, app_root, mode):
     assert ("Reset clip metadata…" in actions) is not lite
     assert ("Edit tag…" in actions) is not lite
     assert ("Delete marked clips…" in actions) is lite
-    assert ("Delete rejected originals…" in actions) is not lite
+    assert ("Delete discarded originals…" in actions) is not lite
     assert "Manage unavailable clips…" in actions
     assert ("Edit clip…" in {action.text() for action in window.clip_context_menu.actions()}) is not lite
     window.panel("Browse")

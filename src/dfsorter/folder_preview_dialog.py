@@ -202,7 +202,7 @@ class FolderPreviewDialog(QDialog):
         result_heading = QHBoxLayout()
         result_heading.setSpacing(8)
         result_heading.addWidget(icon_label("video"))
-        self.summary = QLabel(("Catalogue: " if folder else "") + f"{len(found)} video{'s' if len(found) != 1 else ''}" + (" saved" if folder else " found"))
+        self.summary = QLabel(("Catalog: " if folder else "") + f"{len(found)} video{'s' if len(found) != 1 else ''}" + (" saved" if folder else " found"))
         self.summary.setFont(font("base", "semibold"))
         result_heading.addWidget(self.summary, 1)
         content_layout.addLayout(result_heading)

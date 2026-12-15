@@ -121,10 +121,10 @@ def require_bt2390(executable, cancelled=lambda: False):
     key = (str(path), stat.st_size, stat.st_mtime_ns, RECIPE_VERSION)
     while not _capability_lock.acquire(timeout=0.1):
         if cancelled():
-            raise InterruptedError("HDR processing cancelled")
+            raise InterruptedError("HDR processing canceled")
     try:
         if cancelled():
-            raise InterruptedError("HDR processing cancelled")
+            raise InterruptedError("HDR processing canceled")
         if key in _capabilities:
             if _capabilities[key]:
                 raise OSError(_capabilities[key])
@@ -146,7 +146,7 @@ def require_bt2390(executable, cancelled=lambda: False):
                 deadline = time.monotonic() + 15
                 while process.poll() is None:
                     if cancelled():
-                        raise InterruptedError("HDR processing cancelled")
+                        raise InterruptedError("HDR processing canceled")
                     if time.monotonic() >= deadline:
                         _capabilities[key] = BT2390_ERROR + " Capability check timed out."
                         raise OSError(_capabilities[key])

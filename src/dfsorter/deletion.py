@@ -68,7 +68,7 @@ def preview(catalogue, media_info=None, cancelled=lambda: False, progress=lambda
     explicitly_deleted = set() if clip_id is not None else catalogue.hidden_deleted_ids()
     for clip in catalogue.clips():
         if cancelled():
-            raise InterruptedError("Deletion preview cancelled; no files deleted")
+            raise InterruptedError("Deletion preview canceled; no files deleted")
         if clip_id is not None:
             if clip["clip_id"] != clip_id:
                 continue
@@ -262,13 +262,14 @@ def delete_reviewed(
     progress=lambda text: None,
     *,
     require_discard=True,
+    lite=False,
 ):
     results = []
     seen = set()
     for candidate in candidates:
         if cancelled():
             results.extend(
-                (remaining.path, "Cancelled; not deleted")
+                (remaining.path, "Canceled; not deleted")
                 for remaining in candidates[len(results) :]
             )
             break
@@ -286,7 +287,9 @@ def delete_reviewed(
                     (candidate.clip_id,),
                 ).fetchone()
                 if not current or (require_discard and current["triage"] != "discard"):
-                    raise ValueError("Clip is no longer discarded")
+                    raise ValueError(
+                        "Clip is no longer marked for deletion" if lite else "Clip is no longer discarded"
+                    )
                 if current["source_path"] != candidate.path:
                     raise ValueError("Source path changed; review again")
                 if signature(source_stat(candidate.path)) != candidate.signature:

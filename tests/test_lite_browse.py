@@ -576,7 +576,7 @@ def test_lite_delete_marked_footer_preview_and_result(browse, synchronous_deleti
 
 @pytest.mark.parametrize("browse", ["full"], indirect=True)
 def test_full_browse_uses_permanent_delete(browse, synchronous_deletion, monkeypatch):
-    action = next(action for action in browse.settings_menu.actions() if action.text() == "Delete rejected originals…")
+    action = next(action for action in browse.settings_menu.actions() if action.text() == "Delete discarded originals…")
     assert not action.isEnabled()
     assert not hasattr(browse, "browse_deletion_footer")
     source = browse.browse.clip["source_path"]

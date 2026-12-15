@@ -135,7 +135,7 @@ def test_startup_progress_fallback_and_cancellation(tmp_path, monkeypatch):
         progress(0.001)
         assert updates[-1][0] == 0  # A real output timestamp below 1%.
         Path(arguments[-1]).write_bytes(b"partial output")
-        raise InterruptedError("Share cancelled")
+        raise InterruptedError("Share canceled")
 
     monkeypatch.setattr(sharing, "run_process", run)
     with pytest.raises(InterruptedError):

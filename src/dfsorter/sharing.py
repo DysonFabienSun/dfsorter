@@ -12,7 +12,7 @@ from .share_profiles import frame_rate, share_quality, web_profile
 
 def run_process(arguments, cancelled=lambda: False, *, progress_file=None, progress=None):
     if cancelled():
-        raise InterruptedError("Share cancelled")
+        raise InterruptedError("Share canceled")
     with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
         process = subprocess.Popen(
             arguments,
@@ -42,7 +42,7 @@ def run_process(arguments, cancelled=lambda: False, *, progress_file=None, progr
                             pass
             while True:
                 if cancelled():
-                    raise InterruptedError("Share cancelled")
+                    raise InterruptedError("Share canceled")
                 collect_progress()
                 try:
                     process.wait(timeout=0.1)
@@ -271,7 +271,7 @@ def encode_share(
                     copied = 0
                     while chunk := input_file.read(1024 * 1024):
                         if cancelled():
-                            raise InterruptedError("Share cancelled")
+                            raise InterruptedError("Share canceled")
                         output.write(chunk)
                         copied += len(chunk)
                         if detailed_progress:

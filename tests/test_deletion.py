@@ -125,7 +125,7 @@ def test_partial_failure_cancel_and_missing(catalogue, clips):
     assert not catalogue.hidden_deleted_ids()
     assert all(status.startswith("Skipped / failed") for path, status in results)
     results = delete_reviewed(catalogue, reviewed, denied, cancelled=lambda: True)
-    assert all(status == "Cancelled; not deleted" for path, status in results)
+    assert all(status == "Canceled; not deleted" for path, status in results)
     assert len(calls) == 2
 
 

@@ -89,12 +89,12 @@ def verify_release(release, archive, cancelled=lambda: False, progress=lambda *_
     with archive.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             if cancelled():
-                raise InterruptedError("Update verification cancelled")
+                raise InterruptedError("Update verification canceled")
             digest.update(chunk)
             processed += len(chunk)
             progress(processed, total)
     if cancelled():
-        raise InterruptedError("Update verification cancelled")
+        raise InterruptedError("Update verification canceled")
     if digest.hexdigest().lower() != release["sha256"].lower():
         raise ValueError("Release ZIP SHA-256 mismatch")
 
@@ -125,13 +125,13 @@ def download_release(
             progress(downloaded, total)
             while chunk := response.read(1024 * 1024):
                 if cancelled():
-                    raise InterruptedError("Update download cancelled")
+                    raise InterruptedError("Update download canceled")
                 output.write(chunk)
                 digest.update(chunk)
                 downloaded += len(chunk)
                 progress(downloaded, total)
         if cancelled():
-            raise InterruptedError("Update download cancelled")
+            raise InterruptedError("Update download canceled")
         if digest.hexdigest().lower() != release["sha256"].lower():
             raise ValueError("Release ZIP SHA-256 mismatch")
         temporary.replace(destination)

@@ -835,11 +835,11 @@ class BrowsePage(QWidget):
         path = candidate.display_path or candidate.path
         title, message = (
             ("Move to Recycle Bin…", f"Move this video to the Recycle Bin?\n{path}\n\n"
-             "The catalogue record remains as unavailable.")
+             "The catalog record remains as unavailable.")
             if self.window.lite else
             ("Delete source permanently?", f"Permanently delete this video?\n{path}\n\n"
              "Bypasses the Recycle Bin and cannot be undone. "
-             "Catalogue records and project/session references remain as unavailable.")
+             "Catalog records and project/session references remain as unavailable.")
         )
         answer = QMessageBox.warning(
             self, title, message,
@@ -864,7 +864,7 @@ class BrowsePage(QWidget):
             lambda cancelled, progress: delete_reviewed(
                 self.window.catalogue, candidates,
                 remove=recycle_original if self.window.lite else delete_original, cancelled=cancelled,
-                progress=progress, require_discard=False,
+                progress=progress, require_discard=False, lite=self.window.lite,
             ), done,
         )
 

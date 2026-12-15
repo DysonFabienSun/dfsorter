@@ -1,6 +1,6 @@
 # P14 — Lite localization: American English, wrapped strings, language setting, zh-CN
 
-Status: ready
+Status: in progress
 Base: c5abc6e
 Created: 2026-12-12 · Updated: 2026-12-15 · Approved: 2026-12-15
 
@@ -92,5 +92,7 @@ Verified at Base `c5abc6e`.
 - Languages other than zh-CN; live retranslation; game config labels.
 
 ## Execution notes
+
+Baseline: `e63fe19`, 2026-12-15. The only changes since the plan base were the plan and glossary. Seven affected pytest cases passed before edits. The string inventory contained untranslated UI strings and British spelling, and the repository had no Qt translator or language selector.
 
 ## Review

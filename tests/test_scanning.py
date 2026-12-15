@@ -336,7 +336,7 @@ def test_concurrency_order_and_folder_cancellation(
     result = ScanCoordinator(catalogue, registry, cancelled.is_set).run(folders)
     assert len(result[0]) == 3
     assert len(catalogue.clips()) == 3
-    assert "cancelled" in result[1][0]
+    assert "canceled" in result[1][0]
     result = ScanCoordinator(catalogue, registry).run(
         [dict(path=str(tmp_path / "missing"), folder_id="bad"), folders[0]]
     )

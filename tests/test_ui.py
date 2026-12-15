@@ -6535,7 +6535,7 @@ def test_background_locks_immediately_until_cancel_finishes(window, application)
     assert window.worker is worker
     dialog.canceled.emit()
     assert dialog.isVisible()
-    assert dialog.labelText() == "Cancelling… Please wait."
+    assert dialog.labelText() == "Canceling… Please wait."
     release.set()
     assert wait_for(application, lambda: window.worker is None)
     assert results == [True]
@@ -6600,7 +6600,7 @@ def test_share_preparation_progress_states(window, application):
     for state in ("Cancelling", "Cancelled", "Failed"):
         job.state, job.percent = state, -1
         activities._refresh(job)
-        assert job.status.text() == state
+        assert job.status.text() == {"Cancelling": "Canceling", "Cancelled": "Canceled"}.get(state, state)
         assert job.bar.maximum() == (0 if state == "Cancelling" else 100)
     export = activities.submit("Export", "Export", lambda *args: None, paused=True)
     export.state = "Running"
@@ -6662,14 +6662,15 @@ def test_export_preparation_progress_states(window, application):
     assert job.bar.value() == 99
     for state in ("Failed", "Cancelled"):
         job.state, job.percent = state, -1
-        job.detail = "Export failed" if state == "Failed" else "Export cancelled"
+        job.detail = "Export failed" if state == "Failed" else "Export canceled"
         activities._refresh(job)
-        assert job.status.text() == state and job.bar.maximum() == 100
+        assert job.status.text() == ("Canceled" if state == "Cancelled" else state)
+        assert job.bar.maximum() == 100
         assert job.action.text() == "Resume export"
         capture(f"{state.lower()}-preparation")
         job.percent = 50
         activities._refresh(job)
-        assert job.status.text() == f"{state} · 50%"
+        assert job.status.text() == ("Canceled · 50%" if state == "Cancelled" else "Failed · 50%")
         capture(state.lower())
     job.state, job.percent, job.detail = "Completed", 100, "Export complete"
     activities._refresh(job)
@@ -7526,7 +7527,7 @@ def test_settings_cog_preserves_actions_without_menu_bar(window, application, tm
         "Capture folders…",
         "Reset clip metadata…",
         "Edit tag…",
-        "Delete rejected originals…",
+        "Delete discarded originals…",
         "Manage unavailable clips…",
         "Reset window and panes",
         "Exit",
@@ -7629,7 +7630,7 @@ def test_settings_remain_available_in_browse(window):
     assert actions["Settings…"].isEnabled()
     assert not actions["Reset clip metadata…"].isEnabled()
     assert not actions["Edit tag…"].isEnabled()
-    assert not actions["Delete rejected originals…"].isEnabled()
+    assert not actions["Delete discarded originals…"].isEnabled()
 
 
 def test_history_controls_availability(window, tmp_path):
@@ -8936,7 +8937,7 @@ def test_capture_folder_manager_stages_relink_and_retains_failed_draft(
         application.processEvents()
         assert dialog.windowTitle() == "Manage capture folder"
         assert dialog.add_button.text() == "Save"
-        assert dialog.summary.text() == "Catalogue: 1 video saved"
+        assert dialog.summary.text() == "Catalog: 1 video saved"
         assert "Paused" in " ".join(label.text() for label in dialog.findChildren(QLabel))
         counts = [label.text() for label in dialog.composition.findChildren(QLabel)]
         dialog.assignment.mode.setCurrentIndex(dialog.assignment.mode.findData("unclassified"))

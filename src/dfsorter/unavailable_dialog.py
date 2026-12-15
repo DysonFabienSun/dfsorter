@@ -60,7 +60,7 @@ class UnavailableClipsDialog(QDialog):
         self.resize(980, 620)
         layout = QVBoxLayout(self)
         intro = QLabel(
-            "Catalogue clips whose original video files are missing or unreachable. "
+            "Catalog clips whose original video files are missing or unreachable. "
             "Actions affect only unavailable entries in the selected folder."
         )
         intro.setWordWrap(True)
@@ -170,15 +170,15 @@ class UnavailableClipsDialog(QDialog):
             )
         )
         box = QMessageBox(self)
-        box.setWindowTitle("Delete unavailable catalogue entries")
+        box.setWindowTitle("Delete unavailable catalog entries")
         box.setText(path)
         box.setInformativeText(
-            f"Remove {len(clips)} unavailable catalogue entries, including metadata? "
+            f"Remove {len(clips)} unavailable catalog entries, including metadata? "
             f"{in_session} are in the current session and {in_projects} are in projects. "
             "A database backup will be saved first. No video files will be deleted."
         )
         box.setDetailedText("\n".join(clip["source_path"] for clip in clips))
-        remove = box.addButton("Remove from catalogue", QMessageBox.ButtonRole.DestructiveRole)
+        remove = box.addButton("Remove from catalog", QMessageBox.ButtonRole.DestructiveRole)
         role(remove, "danger")
         cancel = box.addButton(QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(cancel)
@@ -198,7 +198,7 @@ class UnavailableClipsDialog(QDialog):
             self.window.refresh_references()
             self.window.refresh_library()
             self.window.statusBar().showMessage(
-                f"Catalogue entries removed. Backup: {backup}", 20000
+                f"Catalog entries removed. Backup: {backup}", 20000
             )
             self.refresh()
         except (ValueError, OSError) as error:

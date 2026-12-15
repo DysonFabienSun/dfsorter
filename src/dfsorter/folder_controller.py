@@ -113,7 +113,7 @@ class FolderController:
 
                 def ingest(cancelled, progress):
                     if cancelled():
-                        raise InterruptedError("Import cancelled")
+                        raise InterruptedError("Import canceled")
                     with window.catalogue.connection() as database:
                         database.execute("BEGIN IMMEDIATE")
                         for game in new_games:
@@ -134,7 +134,7 @@ class FolderController:
                     window.refresh_references()
                     window.refresh_library()
 
-                return lambda: window.background(ingest, applied, "Updating catalogue…")
+                return lambda: window.background(ingest, applied, "Updating catalog…")
 
         def inspect_folder(cancelled, progress):
             coordinator = ScanCoordinator(window.catalogue, window.registry, cancelled, progress)
@@ -191,7 +191,7 @@ class FolderController:
                     new, rows, updates = window.catalogue.migration_plan(folder["folder_id"], destination)
                     found = sum(Path(path).is_file() for path, _ in updates)
                     if not window.confirm(
-                        f"Relink {len(rows)} catalogue clips to:\n{new}\n\n"
+                        f"Relink {len(rows)} catalog clips to:\n{new}\n\n"
                         f"{found} files found; {len(rows) - found} will be unavailable.\n"
                         "Keep clip metadata, projects and session references. No files will be moved."
                     ):
@@ -250,14 +250,14 @@ class FolderController:
         )
         dialog = QMessageBox(window)
         dialog.setWindowTitle("Remove capture folder" if folder else "Remove unlinked entries")
-        dialog.setText(folder["path"] if folder else "Unlinked catalogue clips")
+        dialog.setText(folder["path"] if folder else "Unlinked catalog clips")
         dialog.setInformativeText(
             f"{len(clips)} saved clips · {in_session} in the current session · {in_projects} in projects.\n\n"
-            "Remove entries from the catalogue, including their metadata and project/session references? "
+            "Remove entries from the catalog, including their metadata and project/session references? "
             "A database backup will be saved first. Original files will stay untouched."
         )
         dialog.setDetailedText("\n".join(clip["source_path"] for clip in clips))
-        remove = dialog.addButton("Remove from catalogue", QMessageBox.ButtonRole.DestructiveRole)
+        remove = dialog.addButton("Remove from catalog", QMessageBox.ButtonRole.DestructiveRole)
         role(remove, "danger")
         cancel = dialog.addButton(QMessageBox.StandardButton.Cancel)
         dialog.setDefaultButton(cancel)
@@ -307,7 +307,7 @@ class FolderController:
             window.refresh_references()
             window.refresh_library()
             if backup:
-                window.statusBar().showMessage(f"Catalogue entries removed. Backup: {backup}", 20000)
+                window.statusBar().showMessage(f"Catalog entries removed. Backup: {backup}", 20000)
             return True
         except Exception as error:
             window.error(error)
@@ -587,14 +587,14 @@ class FolderController:
         unlinked = window.catalogue.unlinked_clips()
         if unlinked:
             item = QListWidgetItem(
-                f"Unlinked catalogue clips\n{len(unlinked)} clips from removed folders · "
+                f"Unlinked catalog clips\n{len(unlinked)} clips from removed folders · "
                 "Select More → Remove saved entries… to review"
             )
             item.setData(Qt.ItemDataRole.UserRole, "__unlinked__")
             item.setData(
                 FOLDER_ROLE,
                 {
-                    "path": "Unlinked catalogue clips",
+                    "path": "Unlinked catalog clips",
                     "summary": f"{len(unlinked)} clips from removed folders",
                     "details": "Select More → Remove saved entries… to review",
                 },

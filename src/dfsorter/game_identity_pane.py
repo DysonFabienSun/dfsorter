@@ -69,7 +69,7 @@ class GameIdentityPane(QWidget):
         self.lite = window.lite
         description = QLabel(
             "Game fields are edited in Full mode." if read_only
-            else "Game identity stored in the catalogue."
+            else "Game identity stored in the catalog."
         )
         description.setWordWrap(read_only)
         role(description, "secondary")

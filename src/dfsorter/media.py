@@ -18,7 +18,7 @@ def inspect_media(path: Path, executable=None, cancelled=lambda: False, timeout=
     process = None
     try:
         if cancelled():
-            raise InterruptedError("Scan cancelled")
+            raise InterruptedError("Scan canceled")
         process = subprocess.Popen(
             [executable, "-v", "error", "-show_format", "-show_streams", "-of", "json", str(path)],
             stdout=subprocess.PIPE,
@@ -31,7 +31,7 @@ def inspect_media(path: Path, executable=None, cancelled=lambda: False, timeout=
         deadline = time.monotonic() + timeout
         while True:
             if cancelled():
-                raise InterruptedError("Scan cancelled")
+                raise InterruptedError("Scan canceled")
             if time.monotonic() >= deadline:
                 raise ValueError(f"Media inspection timed out after {timeout} seconds")
             try:
@@ -78,7 +78,7 @@ def discover_paths(
         root, followlinks=False, onerror=walk_error
     ):
         if cancelled():
-            raise InterruptedError("Scan cancelled")
+            raise InterruptedError("Scan canceled")
         subdirectories[:] = sorted(
             (name for name in subdirectories if not (Path(directory) / name).is_symlink()),
             key=str.casefold,
@@ -86,7 +86,7 @@ def discover_paths(
         progress(f"Discovering files: {len(found)} videos")
         for filename in sorted(filenames, key=str.casefold):
             if cancelled():
-                raise InterruptedError("Scan cancelled")
+                raise InterruptedError("Scan canceled")
             path = Path(directory) / filename
             if path.suffix.casefold() != ".mp4" or path.is_symlink():
                 continue

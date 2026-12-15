@@ -85,7 +85,7 @@ def button(text, callback):
     result.setMaximumWidth(260)
     if text in {"Create Session", "Export project"}:
         role(result, "primary")
-    elif text in {"Purge folder catalogue entries", "Delete project"}:
+    elif text in {"Purge folder catalog entries", "Delete project"}:
         role(result, "danger")
     return result
 

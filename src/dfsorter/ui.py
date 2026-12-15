@@ -736,7 +736,7 @@ class Window(QMainWindow):
                 ("Edit tag…", self.edit_tag, None),
             ]),
             None,
-            ("Delete marked clips…" if self.lite else "Delete rejected originals…", self.delete_rejected, None),
+            ("Delete marked clips…" if self.lite else "Delete discarded originals…", self.delete_rejected, None),
             ("Manage unavailable clips…", self.manage_unavailable_clips, None),
             ("Reset window and panes", self.reset_layout, None),
             None,
@@ -752,7 +752,7 @@ class Window(QMainWindow):
             if name in {
                 "Reset clip metadata…",
                 "Edit tag…",
-                "Delete rejected originals…",
+                "Delete discarded originals…",
             }:
                 self.browse_write_actions.append(action)
             if shortcut:
@@ -866,7 +866,7 @@ class Window(QMainWindow):
 
     def confirm(self, message):
         return (
-            QMessageBox.question(self, "Confirm catalogue operation", message)
+            QMessageBox.question(self, "Confirm catalog operation", message)
             == QMessageBox.StandardButton.Yes
         )
 
@@ -1766,7 +1766,7 @@ class Window(QMainWindow):
 
         def cancel():
             self.worker.cancelled.set()
-            progress.setLabelText("Cancelling… Please wait.")
+            progress.setLabelText("Canceling… Please wait.")
             progress.setCancelButton(None)
             progress.show()
 

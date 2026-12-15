@@ -189,7 +189,7 @@ def test_real_share(tmp_path, registry, codec, audio_count, trim, monkeypatch):
         def cancel_encoding(arguments, cancelled=lambda: False):
             if "-filter_complex" in arguments:
                 Path(arguments[-1]).write_bytes(b"partial")
-                raise InterruptedError("Share cancelled")
+                raise InterruptedError("Share canceled")
             return original(arguments, cancelled)
 
         monkeypatch.setattr(sharing, "run_process", cancel_encoding)

@@ -82,7 +82,7 @@ class ClipActions:
                 f"Moved {count} of {len(results)} reviewed originals to the Recycle Bin."
                 if window.lite else f"Deleted {count} of {len(results)} reviewed originals."
             )
-            layout.addWidget(QLabel(f"{summary} Catalogue records remain."))
+            layout.addWidget(QLabel(f"{summary} Catalog records remain."))
             details = QPlainTextEdit()
             details.setReadOnly(True)
             details.setPlainText("\n".join(
@@ -99,7 +99,7 @@ class ClipActions:
         window.background(
             lambda cancelled, progress: delete_reviewed(
                 window.catalogue, reviewed, remove=recycle_original if window.lite else delete_original,
-                cancelled=cancelled, progress=progress,
+                cancelled=cancelled, progress=progress, lite=window.lite,
             ),
             done,
         )

@@ -325,7 +325,8 @@ class Activities(QObject):
             "<1%" if job.percent == 0 and job.state == "Running"
             else f"{job.percent}%"
         )
-        job.status.setText(job.state if unknown else f"{job.state} · {percentage}")
+        state = {"Cancelled": "Canceled", "Cancelling": "Canceling"}.get(job.state, job.state)
+        job.status.setText(state if unknown else f"{state} · {percentage}")
         job.phase.setText(job.detail)
         job.phase.setVisible(bool(job.detail))
         job.phase.setToolTip(job.detail)

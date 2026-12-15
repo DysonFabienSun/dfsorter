@@ -23,7 +23,7 @@ No Git, Python, `uv`, FFmpeg, or 7-Zip installation is required. An unsigned rel
 
 The portable app checks for updates once on each launch and prompts only when a newer release is available. To check manually, choose **Settings → Check for updates…**. After confirmation, DFSorter closes, updates its files, and reopens. Update backups are kept in `backups\updates\` inside the extracted folder.
 
-The catalogue, settings, and editable game definitions remain in that folder under `data\` and `configs\games\`. Updates merge revised game defaults with local edits when the changes affect different settings. When both change the same setting, the local value is kept and the conflict is reported; incoming copies and conflict details appear in `configs\default-updates\`. Older installs without previous default files preserve edited definitions and offer incoming copies there for review. Capture recordings stay in their original locations. To move or back up DFSorter, close it first and copy the whole extracted folder.
+The catalog, settings, and editable game definitions remain in that folder under `data\` and `configs\games\`. Updates merge revised game defaults with local edits when the changes affect different settings. When both change the same setting, the local value is kept and the conflict is reported; incoming copies and conflict details appear in `configs\default-updates\`. Older installs without previous default files preserve edited definitions and offer incoming copies there for review. Capture recordings stay in their original locations. To move or back up DFSorter, close it first and copy the whole extracted folder.
 
 ## Quick Start
 
@@ -38,7 +38,7 @@ The sections below give a little more context for each part of the app. The top 
 
 ### Home
 
-Home manages capture folders and shows the clip library. Use **Rescan** to check for new recordings. Right-click a capture folder to pause or resume scanning, relink a moved folder, or remove it from the catalogue. **More…** also offers pause or resume scanning and **Rebuild media information…**. Pausing scanning keeps existing clip information but excludes that folder from new Sessions. Removing a folder from the catalogue does not delete its video files.
+Home manages capture folders and shows the clip library. Use **Rescan** to check for new recordings. Right-click a capture folder to pause or resume scanning, relink a moved folder, or remove it from the catalog. **More…** also offers pause or resume scanning and **Rebuild media information…**. Pausing scanning keeps existing clip information but excludes that folder from new Sessions. Removing a folder from the catalog does not delete its video files.
 
 ### Browse
 
@@ -68,7 +68,7 @@ The **Config** page manages game definitions used to recognize games, interpret 
 
 ## File & Data Storage
 
-DFSorter keeps its catalogue and settings in `data\` inside the extracted app folder. Editable game definitions live in `configs\games\`; disposable caches live in `cache\`. Capture recordings remain in their original folders. Share and Export create new files in the output folders selected for those actions.
+DFSorter keeps its catalog and settings in `data\` inside the extracted app folder. Editable game definitions live in `configs\games\`; disposable caches live in `cache\`. Capture recordings remain in their original folders. Share and Export create new files in the output folders selected for those actions.
 
 For a backup or move, close DFSorter and copy the entire extracted folder. Back up the source recordings separately if needed; they are not included in the DFSorter folder.
 

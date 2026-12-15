@@ -21,17 +21,17 @@ def size_text(size):
 class DeletionDialog(QDialog):
     def __init__(self, candidates, parent=None, *, recycle=False):
         super().__init__(parent)
-        self.setWindowTitle("Move marked clips to Recycle Bin" if recycle else "Permanently delete rejected originals")
+        self.setWindowTitle("Move marked clips to Recycle Bin" if recycle else "Permanently delete discarded originals")
         self.resize(1050, 620)
         self.candidates = tuple(item for item in candidates if not item.problem)
         layout = QVBoxLayout(self)
         warning = QLabel(
             "Includes all clips marked for deletion, even from disabled or removed capture folders. "
-            "Current filters do not apply. Catalogue records and sidecars remain."
+            "Current filters do not apply. Catalog records and sidecars remain."
             if recycle else
             "All discarded clips known to the library, including disabled or removed capture "
             "folders. Current filters do not apply. Only original video files are deleted; "
-            "catalogue records, project/session references and sidecars remain.\n"
+            "catalog records, project/session references and sidecars remain.\n"
             "Permanent deletion bypasses the Recycle Bin and cannot be undone."
         )
         warning.setWordWrap(True)
@@ -58,7 +58,7 @@ class DeletionDialog(QDialog):
                 [
                     folder,
                     f"{len(eligible)} to move / {len(items)} marked" if recycle
-                    else f"{len(eligible)} to delete / {len(items)} rejected",
+                    else f"{len(eligible)} to delete / {len(items)} discarded",
                     "",
                     size_text(sum(item.size for item in eligible)),
                 ],

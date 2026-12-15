@@ -70,7 +70,7 @@ class ScanCoordinator:
                 f"{phase}\nCached: {self.metrics['hits']} · "
                 f"Inspected: {self.metrics['probes']} · "
                 f"Warnings: {self.metrics['warnings']} · "
-                f"Catalogue updates: {self.metrics['updates']}"
+                f"Catalog updates: {self.metrics['updates']}"
             )
             self.last_progress = current
 
@@ -154,7 +154,7 @@ class ScanCoordinator:
                     if self.cancelled():
                         for future in pending:
                             future.cancel()
-                        raise InterruptedError("Scan cancelled")
+                        raise InterruptedError("Scan canceled")
                     while len(pending) < 2 and not exhausted:
                         next_item = next(remaining, None)
                         if next_item is None:
@@ -184,7 +184,7 @@ class ScanCoordinator:
             self.cache.update((entry["path"], entry) for entry in entries)
             self.metrics["database"] += time.perf_counter() - started
         if self.cancelled():
-            raise InterruptedError("Scan cancelled")
+            raise InterruptedError("Scan canceled")
         return found
 
     def run(self, folders):
@@ -200,7 +200,7 @@ class ScanCoordinator:
                 if profiles is None and folder.get("assignment_mode", "automatic") == "automatic":
                     profiles = nvidia_profiles.driver_profile_index()
                 found = self.folder(folder, profiles=profiles)
-                self.report("Updating catalogue", True)
+                self.report("Updating catalog", True)
                 started = time.perf_counter()
                 candidates = game_candidates(
                     self.registry, folder["path"], found, kind=folder.get("kind", "manual"),
@@ -215,7 +215,7 @@ class ScanCoordinator:
                 self.metrics["updates"] += len(found)
                 results.extend(found)
             except InterruptedError:
-                errors.append("Scan cancelled; current folder was not ingested")
+                errors.append("Scan canceled; current folder was not ingested")
                 break
             except (OSError, ValueError, sqlite3.Error) as error:
                 errors.append(str(error))

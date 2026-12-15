@@ -249,7 +249,7 @@ class SettingsDialog(QDialog):
         role(theme_explanation, "secondary")
         appearance_layout.addWidget(theme_explanation)
         export_group, export = self.preference_group("Export")
-        self.nier_hotkey_labels = QCheckBox("Nier: Automata Hotkey Labels")
+        self.nier_hotkey_labels = QCheckBox("Export hotkey labels")
         self.nier_hotkey_labels.setChecked(window.settings.get("nier_automata_hotkey_labels", False))
         self.nier_hotkey_labels.setToolTip(
             "Show [A]dd selected, [S]kip selected and [R]emove selected in Export only"

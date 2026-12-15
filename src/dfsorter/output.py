@@ -121,7 +121,7 @@ def copy_one(clip, directory: Path, stem: str, cancelled=lambda: False):
                 count = 0
                 while True:
                     if cancelled():
-                        raise InterruptedError("Copy cancelled")
+                        raise InterruptedError("Copy canceled")
                     chunk = input_file.read(1024 * 1024)
                     if not chunk:
                         break
@@ -226,7 +226,7 @@ def _hash_file(path, cancelled, advanced=lambda amount: None):
     with Path(path).open("rb") as source:
         while True:
             if cancelled():
-                raise InterruptedError("Export cancelled")
+                raise InterruptedError("Export canceled")
             chunk = source.read(1024 * 1024)
             if not chunk:
                 break
@@ -280,7 +280,7 @@ def _copy_resumable(item, directory, job_id, cancelled, advanced,
             copied = 0
             while chunk := input_file.read(1024 * 1024):
                 if cancelled():
-                    raise InterruptedError("Export cancelled")
+                    raise InterruptedError("Export canceled")
                 output.write(chunk)
                 digest.update(chunk)
                 copied += len(chunk)
@@ -292,7 +292,7 @@ def _copy_resumable(item, directory, job_id, cancelled, advanced,
         suffix = 0
         while True:
             if cancelled():
-                raise InterruptedError("Export cancelled")
+                raise InterruptedError("Export canceled")
             target = directory / f"{item['stem']}{f' ({suffix})' if suffix else ''}{source.suffix}"
             before_publish(target, temporary, copied, digest.hexdigest())
             try:
@@ -326,7 +326,7 @@ def run_export_manifest(catalogue, job_id, cancelled=lambda: False,
 
     def checkpoint():
         if cancelled():
-            raise InterruptedError("Export cancelled")
+            raise InterruptedError("Export canceled")
 
     def verify_output(target, size, checksum, *, hash_contents=True):
         if hash_contents:
@@ -395,7 +395,7 @@ def run_export_manifest(catalogue, job_id, cancelled=lambda: False,
             if item["completed"]:
                 continue
             if cancelled():
-                raise InterruptedError("Export cancelled")
+                raise InterruptedError("Export canceled")
             source = Path(item["source_path"])
             stat = source.stat()
             if (stat.st_size, stat.st_mtime_ns) != (

@@ -426,7 +426,7 @@ class ProjectWorkspace:
             "all visible rows. Up/Down selects the previous/next previewed clip; "
             "the preview buttons preserve bulk selection. "
             "The eye toggle shows or hides unavailable sources. "
-            "Without a project, the view selector is disabled and the catalogue is shown.\n\n"
+            "Without a project, the view selector is disabled and the catalog is shown.\n\n"
             "3. Remove exceptions in Assigned\n"
             "To include a broad set except a few recordings, add all matching first. "
             "Switch to Assigned, click the first exception, Ctrl-click the others, "

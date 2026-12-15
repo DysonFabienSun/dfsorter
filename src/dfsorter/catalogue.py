@@ -44,7 +44,7 @@ class Catalogue:
         with self.connection() as database:
             version = database.execute("PRAGMA user_version").fetchone()[0]
             if version > 12:
-                raise ValueError("This catalogue requires a newer DFSorter version")
+                raise ValueError("This catalog requires a newer DFSorter version")
             database.executescript("""
                 BEGIN IMMEDIATE;
                 CREATE TABLE IF NOT EXISTS clips (
@@ -578,7 +578,7 @@ class Catalogue:
                 transaction.execute("BEGIN IMMEDIATE")
             for label, candidate in (game_candidates or {}).items():
                 if cancelled():
-                    raise InterruptedError("Scan cancelled")
+                    raise InterruptedError("Scan canceled")
                 if candidate.get("configured"):
                     name = candidate["name"]
                     self._save_game_overlay(
@@ -590,7 +590,7 @@ class Catalogue:
                 learned[label] = name
             for item in discovered:
                 if cancelled():
-                    raise InterruptedError("Scan cancelled")
+                    raise InterruptedError("Scan canceled")
                 path = normalized(item["path"])
                 game = learned.get(item.get("learned_label"), item["game"])
                 discovered_paths.add(os.path.normcase(path))
@@ -612,7 +612,7 @@ class Catalogue:
                     )
                 transaction.execute("INSERT OR IGNORE INTO sources VALUES (?,?)", (folder_id, clip_id))
             if cancelled():
-                raise InterruptedError("Scan cancelled")
+                raise InterruptedError("Scan canceled")
             candidates = transaction.execute(
                 "SELECT clips.* FROM clips JOIN sources USING(clip_id) "
                 "WHERE sources.folder_id=? AND NOT EXISTS "
@@ -625,7 +625,7 @@ class Catalogue:
             ).fetchall()
             for clip in candidates:
                 if cancelled():
-                    raise InterruptedError("Scan cancelled")
+                    raise InterruptedError("Scan canceled")
                 path = clip["source_path"]
                 if os.path.normcase(path) in discovered_paths:
                     continue
@@ -638,7 +638,7 @@ class Catalogue:
             if removed:
                 self._purge_clips(transaction, [clip_id for clip_id, _game in removed])
             if cancelled():
-                raise InterruptedError("Scan cancelled")
+                raise InterruptedError("Scan canceled")
         if learned:
             for item in discovered:
                 item["game"] = learned.get(item.get("learned_label"), item["game"])
@@ -769,7 +769,7 @@ class Catalogue:
                 occupied.get(path.casefold()) not in (None, clip_id)
                 for clip_id, path in zip(matches, target_paths)
             ):
-                raise ValueError("Replacement files already belong to other catalogue clips")
+                raise ValueError("Replacement files already belong to other catalog clips")
             if linked_folder is None:
                 folder_id = uuid4().hex
                 database.execute(
@@ -1095,7 +1095,7 @@ class Catalogue:
         expected[1].sort()
         if current != expected:
             raise ValueError(
-                "Clip or project membership changed outside Editing. Review the newer catalogue state before saving."
+                "Clip or project membership changed outside Editing. Review the newer catalog state before saving."
             )
         fields = [
             "game", "triage", "rating", "tag", "mainline", "description",
@@ -1117,7 +1117,7 @@ class Catalogue:
             )
             if (persisted_clip, persisted_memberships) != expected:
                 raise ValueError(
-                    "Clip or project membership changed outside Editing. Review the newer catalogue state before saving."
+                    "Clip or project membership changed outside Editing. Review the newer catalog state before saving."
                 )
             project_ids = {
                 row[0] for row in database.execute("SELECT project_id FROM projects")
