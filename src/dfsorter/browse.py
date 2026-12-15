@@ -32,7 +32,7 @@ from .deletion import delete_original, delete_reviewed, preview, recycle_origina
 from .output import safe_stem, share_clip
 from .playback import Player
 from .share_profiles import share_quality
-from .theme import COLORS, SIZES, font, mono_font, role, title_styles
+from .theme import COLORS, SIZES, font, mono_font, role, title_styles, widget_colors
 from .widgets import (
     PanelFrame,
     PanelHeader,
@@ -572,7 +572,7 @@ class BrowsePage(QWidget):
             tag_prefix(self.clip, rich=True) + title(
                 self.clip, self.window.registry, rich=True, mainline_separator=" | ",
                 lowercase=self.window.settings.get("lowercase_generated_titles", True),
-                rich_styles=title_styles(),
+                rich_styles=title_styles(colors=widget_colors(self.window)),
                 underline_first_mainline_word=(self.clip.get("tag") or "").strip().casefold() == "3rd",
             ) if self.clip else ""
         )

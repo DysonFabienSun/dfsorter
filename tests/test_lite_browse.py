@@ -63,6 +63,16 @@ def test_lite_slate_rich_title_uses_window_palette_after_refresh(browse, monkeyp
     assert 'color:#A1B1C0; font-size:13px; font-weight:400">VAL </span>' in rich_title
 
 
+def test_lite_slate_working_title_uses_window_palette_after_refresh(browse, monkeypatch):
+    assert browse.set_lite_fields(browse.browse_id, mainline="Clean extraction")
+    monkeypatch.setitem(COLORS, "text_primary", "#334455")
+    browse.set_theme("dark", persist=False)
+
+    working_title = browse.browse.working_title.text()
+    assert 'color:#DCE5ED; font-size:16px; font-weight:700">clean extraction</span>' in working_title
+    assert 'color:#A1B1C0; font-size:13px; font-weight:400">VAL_</span>' in working_title
+
+
 def test_verdict_history_keeps_selected_clip(browse):
     clip_id = browse.browse_id
     browse.set_lite_fields(clip_id, triage="keep")
