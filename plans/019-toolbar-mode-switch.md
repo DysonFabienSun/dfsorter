@@ -1,6 +1,6 @@
 # P19 — Full / Lite switch on the main toolbar
 
-Status: in progress
+Status: review
 Base: 2e8c683
 Created: 2026-12-15 · Approved: 2026-12-15
 
@@ -24,11 +24,13 @@ Verified at Base `2e8c683`.
 
 ## Decisions
 - Q1 Look: a two-segment text toggle, `Full | Lite`, placed immediately left of Undo with the same gap as Undo → Redo before it and 12 px after it (owner: Q1a).
-  - **Sizing:** 24 px tall like the `navUtility` push buttons; 12 px regular text (`font("sm")`); ghost resting state.
-  - **States:** the current mode's segment uses the `accent_soft` fill with a 1 px `accent_default` inset border, like checked segments elsewhere. The other segment is transparent and hovers `surface_hover`.
-  - **Styling:** reuse the `periodSegment` / `periodPosition` properties for the joined corners, or move them to a shared `segment` property if P18 removed their only user. No local stylesheet.
   - **Naming:** object name `interfaceModeSwitch`. Accessible name and tooltip `Interface mode · Lite shows Home, Browse and Games only.`
   - **Both modes:** shown in Full and in Lite.
+- Q1 revised (owner, R1-A)
+  - Make the switch 28 px tall, with segments at least 52 px wide, 12 px horizontal padding, and 13 px medium text. Keep the 4 px leading gap and 12 px before Undo.
+  - Use one 1 px `border_default` outline with 4 px control corners and a 1 px `border_default` divider. Use dedicated switch selectors in the shared theme.
+  - Use `accent_soft` fill and semibold `text_primary` for the selected segment, with square inner corners. The unselected segment uses transparent fill and `text_secondary`. Hover on the unselected segment uses `surface_hover`. Pressed segments use `surface_pressed`.
+  - Center the 6 px pending dot on the top-right corner of the outline. Under the source override, use `border_subtle` for the outline and divider, `text_disabled` for both labels, and `surface_subtle` for the selected fill.
 - Q2 Pending state: the switch shows the **saved** mode, matching the Settings dropdown (owner: Q2a).
   - **When saved ≠ running:** a 6 px `status_warning` dot sits at the top-right corner of the switch. The tooltip becomes `Lite after restart · Lite shows Home, Browse and Games only.` (or `Full after restart · …`).
   - **When back in sync:** clicking back to the running mode saves it, closes no dialog and removes the dot (the existing method already skips the prompt when saved == running).
@@ -88,6 +90,12 @@ Follow-ups: P14 covers localization of the new strings as planned.
 Blocked: None.
 
 Summary: Full and Lite now share a toolbar mode switch and the same save-and-restart path as Settings. Settings already filters main-window input while open, so the toolbar refreshes when the dialog closes. The only scope change was the approved, standalone baseline test correction for P18.
+
+### Response to R1 — 2026-12-15
+
+- R1-A [must] fixed in `618be8c`. The 28 px switch has one outline, a divider, distinct label weights, and the pending dot centered on the outer corner. The owner's revised Q1 supersedes the ghost appearance in the original acceptance check. `uv run pytest tests/test_interface_mode.py` → 22 passed in 23.32 s.
+- `uv run python .scratch/2026-12-15-019-mode-switch/r1-a/capture.py` → visual and geometry checks passed in Qt offscreen for Full Dark, hover and press, pending Lite after Later, Lite Slate Dark, Lite Light, and the disabled source override. At 845×357 the switch kept its width with 85 px clear after Games. The outline remained 12 px from Undo.
+- Evidence in `.scratch/2026-12-15-019-mode-switch/r1-a/`: `full-dark-toolbar.png`, `full-dark-pending-toolbar.png`, `lite-dark-toolbar.png`, `lite-light-toolbar.png`, `full-dark-minimum-toolbar.png`, and `lite-dark-override-toolbar.png`.
 
 ## Review
 ### R1 — 2026-12-15
