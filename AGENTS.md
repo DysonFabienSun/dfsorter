@@ -56,6 +56,19 @@
 - Describe all application features and behavior in an impersonal manner. Do not address the user with "you", "your", or related second-person forms in labels, descriptions, tooltips, dialogs, help text, or status/error messages.
 - Refer directly to recordings, files, folders, drafts, and application state; for example, use "original files" instead of "your original files" and "folders no longer tracked" instead of "folders you stopped tracking".
 
+## Localization
+- English UI text uses American spelling (catalog, canceled, canceling, color). Internal names, files and settings keys keep their current spelling.
+- zh-CN follows the dfs-localization DFS rules and defaults, overridden by this glossary (owner, 2026-12-15, Q30–Q40):
+  - clip → 片段; video file → 视频; Session → 批次 (Create session 创建批次, Active session 当前批次)
+  - Full verdicts Pending / Keep / Discard → 待定 / 保留 / 舍弃; Lite Unsorted / ★ Keep / Delete later → 未整理 / ★ 保留 / 稍后删除
+  - library and catalog → 片库; catalog entry/record → 片库条目; capture folder → 录制文件夹
+  - Share → 分享; Output Jobs → 输出任务; Export (project copy) → 导出; project → 项目
+  - working title → 暂定标题; mainline → 主标题; game code → 游戏代号
+  - no-game state (Uncategorized / Unassigned / No game) → 未分类; the folder option "No game" → 不指定游戏
+  - In / Out → 入点 / 出点; range → 范围; unavailable → 不可用; Recycle Bin → 回收站
+  - FULL / LITE mode names stay in English in both languages.
+- Translations are written by Claude in `i18n/dfsorter_zh_CN.ts`; Codex wraps strings and maintains the plumbing.
+
 ## Icon Assets
 
 - The main Lucide icon library is `node_modules/lucide-static/icons` relative to this repository. Search it when choosing icons; available choices are not limited to the existing application assets.

@@ -1,48 +1,95 @@
-# P14 — Lite localization: wrapped strings, language setting, zh-CN
+# P14 — Lite localization: American English, wrapped strings, language setting, zh-CN
 
-Status: draft
-Base: 9f1c1eb
-Created: 2026-12-12 · Approved:
+Status: ready
+Base: c5abc6e
+Created: 2026-12-12 · Updated: 2026-12-15 · Approved: 2026-12-15
 
-> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+> **Executor:** read this whole file and `AGENTS.md` first (especially `## Localization`). The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. **S5 belongs to the coordinator (Claude), not the executor:** after S4, report with `worker_done` and stop; the coordinator writes the translations and then sends S6. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
 
 ## Goal
-Every string visible in Lite mode can be translated. DFSorter ships Simplified Chinese for those screens, and the language follows Windows unless it is changed in Settings.
-
-This plan runs after P13, because P13 adds and renames Lite strings.
+Every string visible in Lite mode can be translated. DFSorter ships Simplified Chinese for those screens, and the language follows Windows unless changed in Settings. Along the way the English UI moves to American spelling and three wording inconsistencies are fixed. Full-only pages follow in P20 on the same plumbing.
 
 ## Context
-Verified at 9f1c1eb.
-- No strings are wrapped today, and there is no translation infrastructure.
-- Qt tooling is already in the venv: `.venv/Scripts/pyside6-lupdate.exe`, `pyside6-lrelease.exe` and `pyside6-linguist.exe`.
-- Lite's screens draw on about 550 capitalised string literals in 12 modules, a rough count to be redone after P13: `ui`, `folder_controller`, `folder_preview_dialog`, `folder_mapping_table`, `browse`, `clip_library`, `playback`, `settings_dialog`, `clip_actions`, `widgets`, `activities` and `overview`.
-- P15 and P16 (done 2026-12-13) added Lite strings the inventory must include (P16 review note R1-C): panel headers **Library**, **Preview**, **Clip**, **Share**; verdict switch **Unsorted**, **★ Keep**, **Delete later** with tooltips **Unsorted · U**, **Keep · K**, **Delete later · D**; **More clip actions**, **Move to Recycle Bin…**; **Add a title**, **Edit title**, **Clip title**; Share bar **Whole clip**, **Selected range · mm:ss–mm:ss**, **No title**, **Show share options** / **Hide share options**, **Folder**, **Range**, **Saves as**, **Rename this share**, **Use clip title**, **Add a title or rename**. New module: `browse_share.py`. Recount the literals at the start of the inventory step.
-- The workflow is the `dfs-localization` skill. Claude does the review and translation itself. The project glossary goes in `AGENTS.md → ## Localization`.
+Verified at Base `c5abc6e`.
+- **Translation infrastructure:** none yet. There are no `tr()` / `QCoreApplication.translate` calls and no `QTranslator`. The venv has `pyside6-lupdate.exe`, `pyside6-lrelease.exe` and `pyside6-linguist.exe`.
+- **Packaging:** the build scripts already junction PySide6 `translations` (`packaging/build-release.ps1:14`, `build-live.ps1:134`), but no `.qm` is bundled.
+- **Inventory:** `.scratch/2026-12-15-l10n/strings.tsv` (`extract.py` regenerates it) has 1,683 candidate literals (1,272 unique). 761 unique strings are in Lite-visible modules, including non-UI text (SQL, ffmpeg filters, file names, registry keys) that must not be wrapped.
+- **Lite-visible modules:**
+  - Screens: `ui`, `browse`, `browse_share`, `clip_library`, `clip_actions`, `playback`, `widgets`, `ui_menus`, `window_chrome`, `page_transitions`, `date_input`, `ranges`, `overview`.
+  - Home, folders and Games: `folder_controller`, `folder_preview_dialog`, `folder_mapping_table`, `folder_assignment`, `scanning`, `nvidia`, `config_editor` (the Lite Games page), `game_identity_pane`, `game_identity`.
+  - Settings, jobs and updates: `settings_dialog`, `activities`, `share_controller`, `sharing`, `output`.
+  - Deletion and updates: `deletion`, `deletion_dialog`, `unavailable_dialog`, `update_ui`, `release_update`.
+  - User-facing `ValueError`/`OSError` messages in `catalogue.py`, `media.py` and `color.py` that reach those screens.
+- **Fonts:** Geist (`theme.py:236`) is loaded for Lite headings. It has no CJK glyphs, so Qt falls back to the Windows UI font.
+- **Display helpers:** `ui.py:776` `error`, `:867` `confirm`. Many raised messages are shown through `error(str(exception))`.
+- **Tests:** about 10 test files assert English text containing "catalogue" or "Cancelled" (`grep -rln "Cancelled\|catalogue" tests`).
+- **Workflow:** the `dfs-localization` skill. The glossary is now in `AGENTS.md → ## Localization`.
 
 ## Decisions
-- Q10 Mechanism: Qt `tr()` with a bundled zh-CN `.qm`. The language follows Windows by default, with Settings → General → Language offering System / English / 简体中文. Translation goes through the dfs-localization review (owner: Q10a).
+- Q10 Mechanism: Qt translation with a bundled zh-CN `.qm`; the language follows Windows by default; Settings → General → Language offers System / English / 简体中文 (owner: Q10a).
+- Q24 Scope: Lite-visible strings here; Full-only pages in P20 (owner: Q24a, confirmed as Q28a on 2026-12-15).
+- Q25 `.qm` handling: commit the `.ts`; generate `.qm` with the venv's `pyside6-lrelease` in the build scripts and in source runs/tests (owner: Q25a).
+- Q26 Language change applies after a restart (owner: Q26a).
+- Q28 Two plans: P14 (plumbing + Lite), P20 (Full-only pages, editing tips in `configs/tips/`, a zh-CN README). Game config field labels in `configs/games/` are not translated (owner: Q28a, Q29a).
+- Q30–Q40 zh-CN terms: as recorded in `AGENTS.md → ## Localization` (owner, all starred options).
+- Q41 American English (owner, 2026-12-15).
+  - **Spelling:** every user-visible English string, the README and the spec sentences that quote UI text use American spelling: catalogue → catalog, Cancelled → Canceled, Cancelling → Canceling, plus any other British spellings found.
+  - **Unchanged:** module, class, variable, file, database, settings-key and backup-file names (`catalogue.py`, `catalogue-*.db`, `data/catalogue.db`).
+  - **Tests:** tests asserting the old wording change with it.
+- Q42 One-off English fixes (owner, accepted):
+  - `folder_controller:255` "catalog" spelling: now consistent via Q41.
+  - "Delete rejected originals…", "Permanently delete rejected originals", "{n} to delete / {m} rejected" → "Delete discarded originals…", "Permanently delete discarded originals", "{n} to delete / {m} discarded".
+  - `deletion:289` "Clip is no longer discarded" → in Lite "Clip is no longer marked for deletion", in Full unchanged.
+  - `settings_dialog:252` group title "Nier: Automata Hotkey Labels" → "Export hotkey labels".
+- Q43 Wrapping rules.
+  - **API:**
+    - Strings go through `QCoreApplication.translate(context, source)`, with context = the module name (for example `"browse"`).
+    - A short module-level alias is allowed only if S2's spike proves `pyside6-lupdate` extracts it. Otherwise call `QCoreApplication.translate` directly (or `QT_TRANSLATE_NOOP` for module-level constants, translated at use).
+  - **What to wrap:** everything that can reach a label, button, tooltip, placeholder, accessible name, menu, dialog, status/progress text or a displayed error.
+  - **What not to wrap:** log messages, SQL, ffmpeg/ffprobe arguments, file names and patterns, registry keys, URLs, settings keys, the `{size} px`-style pure number formats, and keyboard shortcut key names (`Ctrl+Z`). The `Undo · Ctrl+Z` style tooltips wrap only the words.
+  - **Placeholders:** f-strings become a translated template with named fields, then `.format(...)`: `translate("activities", "{count} copied · {error}").format(count=…, error=…)`. Translators keep the `{names}`.
+  - **Plurals:** keep the existing English singular/plural branches as separate source strings (no Qt `%n` numerus); Chinese gets the same text for both.
+  - **Separators** ` · `, `…` and `→` stay inside the translated strings.
+  - **Composed sentences:** don't build them from fragments. Where the code concatenates fragments into one sentence (for example `"Scanning: " + …`), make it one template.
+  - **Mode-specific wording** (Lite vs Full) stays as separate source strings.
+- Q44 Language setting.
+  - **Key and storage:** `language: system | en | zh_CN` in settings, default `system`. `system` picks `zh_CN` when `QLocale.system()` is a Chinese locale (any `zh` language), else English. Missing or invalid values mean `system`.
+  - **Selector:** a Settings → General **Language** combo with items **System**, **English** and **简体中文**. The last two are always shown in their own language, and "System" is translated.
+  - **On change:** the setting saves at once and shows the existing Restart DFSorter prompt pattern with the text "The language will change after DFSorter restarts." and **Restart now** / **Later**. Reuse the P19 `set_interface_mode` prompt code by factoring a shared `prompt_restart(message, parent)`.
+  - **Visibility:** shown in Lite and Full.
+- Q45 Loading.
+  - **Translators:** a new module `src/dfsorter/i18n.py` installs two `QTranslator`s before any widget is built: app `dfsorter_zh_CN.qm`, then Qt's `qtbase_zh_CN.qm` from PySide6's translations folder, for standard dialog buttons.
+  - **Source runs:** compile `i18n/dfsorter_zh_CN.ts` → `cache/i18n/dfsorter_zh_CN.qm` at startup when the `.qm` is missing or older than the `.ts`, using the venv's `pyside6-lrelease`.
+  - **Frozen builds:** load `i18n/dfsorter_zh_CN.qm` next to the app, produced by `build-release.ps1` and `build-live.ps1`, which also copy `qtbase_zh_CN.qm`.
+  - **Failure:** a missing or invalid `.qm` falls back to English with one log line, never an error dialog.
+- Q46 Tests run in English: `conftest.py` forces `language: en` (or bypasses translator install) so existing assertions hold. One new test loads zh_CN and checks a handful of known strings.
+- Q47 Chinese text uses the system font fallback; no CJK font is bundled. `font()` sizes are unchanged. S6 checks the fit and reports overflows as follow-ups instead of resizing controls in this plan, unless a control becomes unusable (clipped primary text in a button), which S6 fixes.
 
-Answered by the owner on 2026-12-12 (`ok`): the `*` option is chosen for Q24–Q26. Q27 is superseded (see below).
-- Q24 Scope: a) strings visible in Lite only. Full-only pages stay English, and their strings are wrapped later on demand* b) the whole app.
-- Q25 `.qm` handling: a) commit the `.ts` file and generate the `.qm` in `packaging/build-release.ps1` and in tests with the venv's `pyside6-lrelease`* b) commit both.
-- Q26 Language change: a) applies after restart, like P12-Q12* b) live retranslation.
-- Q27 The audit model: superseded. Gemini 4 Hydrogen was tested blind on dflow's pre-review strings and caught 24 of 48 known issues, missing most meaning problems (`.scratch/2026-12-12-l10n-calibration/results.md`). The owner dropped Antigravity entirely, so Claude does the audit and translation (owner, 2026-12-12).
+## Constraints
+- English behavior and appearance are unchanged apart from Q41/Q42 wording.
+- Do not wrap or translate Full-only modules: `editing`, `project_workspace`, `project_export_dialog`, `session_page`, `session_queue`, `session_games`, `project_summary`, `field_presentation`, `tips` content. Shared modules are wrapped whole, including their Full-only branches.
+- No new dependency or download. `pyside6-lupdate`/`lrelease` come from the existing venv.
+- Settings, catalog and config file formats are unchanged except the new `language` key.
 
 ## Steps
-To be written after P13 lands and Q24–Q27 are answered:
-- the inventory and audit pass from dfs-localization;
-- the glossary questions to the owner;
-- wrapping;
-- the translator loading and the Language setting;
-- the translation;
-- a fit check at the narrowest supported width.
+- [ ] S1 American English and Q42 fixes across all user-visible strings (all modules, not only Lite), the README and spec sentences quoting UI text; update the affected tests. — check: `rg -n "Cancell|[Cc]atalogue" src/dfsorter --glob '*.py'` lists only identifiers, file names and non-UI text; the touched tests pass.
+- [ ] S2 Plumbing: `i18n.py` (Q45), the `.ts` path `i18n/dfsorter_zh_CN.ts`, the startup compile for source runs, the build-script `lrelease` and copy steps, the test fixture (Q46), and a spike proving which call form `pyside6-lupdate` extracts. — check: `uv run pyside6-lupdate src/dfsorter/browse.py -ts .scratch/…/probe.ts` shows the spike string; the app starts with and without a `.qm`.
+- [ ] S3 Wrap every Lite-visible string per Q43; generate `i18n/dfsorter_zh_CN.ts` with `pyside6-lupdate` over the wrapped modules; commit the `.ts` with empty translations. — check: the extract script, re-run, finds no unwrapped UI candidates in the Lite modules (list the remaining exclusions with reasons in Execution notes); the Lite UI tests in English pass (narrow selection, Dark).
+- [ ] S4 Language setting (Q44) with the shared restart prompt. — check: tests that System/English/简体中文 save `system`/`en`/`zh_CN` and prompt, and that `system` resolves from a mocked Chinese locale. **Then report with `worker_done` and stop.**
+- [ ] S5 *(coordinator)* Translate every message in `i18n/dfsorter_zh_CN.ts` following `AGENTS.md → ## Localization` and the DFS zh-CN rules; mark them finished; commit. — check: `pyside6-lrelease` reports 0 unfinished/untranslated for the Lite contexts.
+- [ ] S6 Fit and smoke check in zh-CN: Lite Home, Browse (Clip panel, Share bar open), Games, Settings, Output Jobs, delete-marked dialog, unavailable dialog, update dialog, the first-run chooser, in Dark and Light at 1400×950 and the minimum window width. Fix clipped primary button text; list the rest as follow-ups. Add the one zh_CN loader test (Q46). — check: the screenshots under `.scratch/2026-12-15-014-l10n/`; the new test passes.
 
 ## Acceptance checks
-To be written with the Steps.
+- [ ] `uv run pytest tests/test_interface_mode.py tests/test_i18n.py` → pass. The S1/S3 touched test cases pass (Dark, narrow selection).
+- [ ] `uv run pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/…/check.qm` → no untranslated messages.
+- [ ] English run, Dark: Lite Home/Browse look and read as before apart from the American spelling and Q42 wording.
+- [ ] Language 简体中文 + restart: Lite Home, Browse, Games, Settings, Output Jobs and the listed dialogs show Chinese with the glossary terms; standard dialog buttons (OK/Cancel) are Chinese; no primary button text clipped at the minimum width; Dark and Light captures.
+- [ ] Language System with a Chinese Windows locale → Chinese; English locale → English.
+- [ ] A missing `.qm` falls back to English with no dialog.
 
 ## Out of scope
-- Languages other than zh-CN.
-- Translating Full-only pages (subject to Q24).
+- Full-only pages, editing tips, the zh-CN README (P20).
+- Languages other than zh-CN; live retranslation; game config labels.
 
 ## Execution notes
 
