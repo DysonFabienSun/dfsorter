@@ -199,3 +199,16 @@ Earlier findings:
 - R1-B [should] open, awaiting the owner's call.
 - R1-C [note] open; goes to Ideas if not addressed.
 Findings: none.
+
+### R3 — 2026-12-15
+Verdict: pass
+Reviewed: 47f8f94..fa773dd
+Checks run:
+- Read the diff of `session_page.py`, `session_games.py`, `theme.py` and `test_ui.py` at d578313 (run by the reviewer).
+- `uv run pytest tests/test_ui.py::test_session_scope_summary_reflects_each_mode` and `::test_session_games_table_tracks_scope_period_and_active_session` → passed, accepted from the Response to R2 at d578313.
+- Read `.scratch/2026-12-15-018-session-queue/r1-bc/session-dark-selected.png` and `session-dark-all-expanded.png` (run by the reviewer).
+Earlier findings:
+- R1-B [should] fixed (d578313). Chips show the name in secondary text and the count in semibold primary ("Helldivers 2 **1**", "+16 more **70**"). The name elides around the count.
+- R1-C [note] fixed (d578313). "+15 more games" and "Show fewer" start at the swatch column (x≈806).
+Findings:
+- **R3-A** [note] With the Games table expanded, its vertical scrollbar narrows the scrolling rows, but the header and All games rows keep their full width. The right-hand columns drift by a few px: GB reads 1358 in the rows, 1362 in the header and 1370 in the total (`session-dark-all-expanded.png`). The expansion also takes height from the stack, hiding some run labels. That is acceptable, but worth a look if the table is touched again.
