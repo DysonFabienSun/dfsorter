@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from .overview import PERIOD_DAYS, library_overview
-from .theme import font, game_color, role
+from .theme import font, game_color, game_palette, role
 from .widgets import SessionGameBar, SessionProgressBar, VerdictBar, button, storage_gb
 
 
@@ -36,8 +36,9 @@ class SessionPage:
         window.session_game_bar.set_games(games)
         window.update_session_scope_outline()
         counts = Counter(games)
+        palette = window.session_game_bar.palette_tokens
         legend = " · ".join(
-            f'<span style="color:{game_color(game).name()}">■</span> '
+            f'<span style="color:{game_color(game, palette).name()}">■</span> '
             f'{html.escape(game or "Uncategorized")} ({count})'
             for game, count in counts.items()
         )
@@ -57,6 +58,7 @@ class SessionPage:
     def refresh_library_overview(self, clips=None):
         window = self.window
         clips = clips if clips is not None else window.catalogue.clips()
+        window.session_game_bar.palette_tokens = game_palette(clips)
         total, rows, undated, unavailable, sizes = library_overview(
             clips, window.media_info, window.overview_period, stat_for=window.source_stat
         )

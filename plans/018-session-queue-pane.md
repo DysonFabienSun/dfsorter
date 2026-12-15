@@ -1,6 +1,6 @@
 # P18 — Queue-first Session pane
 
-Status: ready
+Status: in progress
 Base: d91ef7f
 Created: 2026-12-15 · Approved: 2026-12-15
 
@@ -105,7 +105,7 @@ Verified at Base `d91ef7f`.
 - Follow `specs/ui-layout-guide.md` tokens: no local font sizes outside `font()` / theme roles. Dark is the primary check theme; Light must also render legibly.
 
 ## Steps
-- [ ] S1 Palette: add the Q3 tokens; replace `game_color` with a rank-based mapping built from `catalogue.clips()` and refreshed on catalogue change; paint Uncategorized hatched in the current game bar. — check: new `tests/test_session_queue.py::test_palette_rank_stable` (7 colours by all-time count, Other beyond, unchanged when filtered) passes.
+- [x] S1 Palette: add the Q3 tokens; replace `game_color` with a rank-based mapping built from `catalogue.clips()` and refreshed on catalogue change; paint Uncategorized hatched in the current game bar. — check: new `tests/test_session_queue.py::test_palette_rank_stable` (7 colours by all-time count, Other beyond, unchanged when filtered) passes.
 - [ ] S2 Captured filter (Q6, Q7, Q9): single-choice menu button in the shared row, visible on Session only; applied in `filtered_clips` for Session; drives `library_overview`'s period; remove the segmented period buttons. — check: test that 7 days narrows the Session list and the `All (N)` count, excludes undated clips, leaves Home unchanged, and resets to All time in a new window.
 - [ ] S3 Queue model (Q10) in `session_queue.py`. — check: `uv run pytest tests/test_session_queue.py -k segments` (runs, Mixed grouping, single-game merge, undated spans).
 - [ ] S4 `SessionQueueStack` (Q5, Q11) replaces `SessionGameBar` and the legend; scope wiring is kept in `update_session_scope_outline`. — check: tests for the cut position at N, drag/click setting First N and the spin box, All covering the stack, Selected ticks; a Dark offscreen grab.
@@ -131,5 +131,7 @@ Verified at Base `d91ef7f`.
 - Changing how a Session is created or frozen.
 
 ## Execution notes
+
+Baseline: `4d980441202c99aac22936c7bd2b2b682d745de7`, 2026-12-15. Clean worktree. Only the plan and its index differ from Base. `uv run pytest tests/test_overview.py tests/test_ui.py -k 'overview or inactive_session_game_bar or session_all_scope_count'` → 13 passed, 1 failed. The old pinned-setup layout places active progress at y=9 instead of the asserted y>10. S6 replaces that layout and S7 replaces the check.
 
 ## Review

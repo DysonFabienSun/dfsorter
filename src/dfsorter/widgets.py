@@ -68,7 +68,7 @@ from .theme import (
     RADII,
     SIZES,
     font,
-    game_color,
+    paint_game_color,
     lite_heading_font,
     role,
     widget_colors,
@@ -661,6 +661,7 @@ class SessionGameBar(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.games = ()
+        self.palette_tokens = {}
         self.first_count = 0
         self.scope_label = "First N"
         self.selected_indices = set()
@@ -687,11 +688,13 @@ class SessionGameBar(QWidget):
         for index, game in enumerate(self.games):
             left = round(index * self.width() / total)
             right = round((index + 1) * self.width() / total)
-            color = (
-                QColor(COLORS["session_scope_outline"])
-                if index in self.selected_indices else game_color(game)
-            )
-            painter.fillRect(QRect(left, bar_top, right - left, bar_height), color)
+            if right <= left:
+                continue
+            rect = QRect(left, bar_top, right - left, bar_height)
+            if index in self.selected_indices:
+                painter.fillRect(rect, QColor(COLORS["session_scope_outline"]))
+            else:
+                paint_game_color(painter, rect, game, self.palette_tokens)
         if total and self.first_count:
             right = round(min(self.first_count, total) * self.width() / total)
             if self.scope_label != "Selected":

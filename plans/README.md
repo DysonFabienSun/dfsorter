@@ -21,7 +21,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P15 | [Docked panels on the night ground, with a matching light palette](015-docked-panels-theme.md) | done | 2026-12-12 | R4 pass, owner accepted; docked panels, header strips, ticks, caption, spacing round (S8–S10); R1-C waived, R1-D in patterns.md |
 | P16 | [Lite Browse: Clip panel, folded Share bar, one title, three-way verdict](016-lite-browse-clip-share.md) | done | 2026-12-13 | R4 pass, owner accepted; Clip panel, Share bar, one title, verdict switch, title pencil (Q14–Q17); R1-B test added, R1-C in P14 |
 | P17 | [Bring the D10 design to DFSorter Lite](017-lite-workspace.md) | done | 2026-12-15 | R3 pass, owner accepted; D10 Lite workspace (Slate, Geist headings, 37% splitter, soft controls, folder reflow, aligned identities); R2-B → F25 |
-| P18 | [Queue-first Session pane](018-session-queue-pane.md) | ready | 2026-12-15 | Vertical queue stack, merged games table, fixed palette, Captured period filter; before P14 |
+| P18 | [Queue-first Session pane](018-session-queue-pane.md) | in progress | 2026-12-15 | Vertical queue stack, merged games table, fixed palette, Captured period filter; before P14 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

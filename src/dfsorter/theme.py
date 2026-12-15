@@ -1,8 +1,8 @@
 import html
-from hashlib import sha256
+from collections import Counter
 
 from PySide6.QtCore import QLocale, Qt
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -19,7 +19,16 @@ THEMES = {
     "light": {
         "surface_ground": "#DCE1E6",
         "surface_canvas": "#DCE1E6",
-        "game_segment_base": "#538C99",
+        "game_palette_1": "#C2457F",
+        "game_palette_2": "#6F55C9",
+        "game_palette_3": "#B87814",
+        "game_palette_4": "#3565C4",
+        "game_palette_5": "#6E8A1F",
+        "game_palette_6": "#B05E2B",
+        "game_palette_7": "#8C7650",
+        "game_other": "#A3ABB3",
+        "game_uncategorized": "#C9D0D6",
+        "game_uncategorized_hatch": "#DDE2E6",
         "session_scope_outline": "#00DFFF",
         "surface_workspace": "#FFFFFF",
         "surface_sidebar": "#FFFFFF",
@@ -97,7 +106,16 @@ THEMES = {
     "dark": {
         "surface_ground": "#0B0E13",
         "surface_canvas": "#0B0E13",
-        "game_segment_base": "#70ADB8",
+        "game_palette_1": "#E37BA8",
+        "game_palette_2": "#9C82E6",
+        "game_palette_3": "#E2A64E",
+        "game_palette_4": "#5E8FE8",
+        "game_palette_5": "#A9C35B",
+        "game_palette_6": "#D58C5C",
+        "game_palette_7": "#C7B08A",
+        "game_other": "#56616E",
+        "game_uncategorized": "#3A434E",
+        "game_uncategorized_hatch": "#2C343D",
         "session_scope_outline": "#00DFFF",
         "surface_workspace": "#11151B",
         "surface_sidebar": "#11151B",
@@ -297,12 +315,27 @@ SIZES = {
 }
 
 
-def game_color(game):
-    if not game:
-        return QColor(COLORS["text_muted"])
-    hue = int.from_bytes(sha256(game.casefold().encode("utf-8")).digest()[:4]) / 2**32
-    base = QColor(COLORS["game_segment_base"])
-    return QColor.fromHsvF(hue, base.hsvSaturationF(), base.valueF())
+def game_palette(clips):
+    counts = Counter(clip["game"] for clip in clips if clip["game"])
+    ranked = sorted(counts, key=lambda game: (-counts[game], game.casefold(), game))
+    return {game: f"game_palette_{rank}" for rank, game in enumerate(ranked[:7], 1)}
+
+
+def game_color(game, palette):
+    token = palette.get(game, "game_other") if game else "game_uncategorized"
+    return QColor(COLORS[token])
+
+
+def paint_game_color(painter, rect, game, palette):
+    painter.fillRect(rect, game_color(game, palette))
+    if game:
+        return
+    painter.save()
+    painter.setClipRect(rect, Qt.ClipOperation.IntersectClip)
+    painter.setPen(QPen(QColor(COLORS["game_uncategorized_hatch"]), 3))
+    for offset in range(rect.left() - rect.height(), rect.right() + 1, 8):
+        painter.drawLine(offset, rect.bottom(), offset + rect.height(), rect.top())
+    painter.restore()
 
 
 def font(size="md", weight="regular", base=None):
