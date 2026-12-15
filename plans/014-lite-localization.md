@@ -1,6 +1,6 @@
 # P14 — Lite localization: American English, wrapped strings, language setting, zh-CN
 
-Status: review
+Status: in progress
 Base: c5abc6e
 Created: 2026-12-12 · Updated: 2026-12-15 · Approved: 2026-12-15
 
@@ -123,3 +123,15 @@ Summary: S1–S6 are complete. The Chinese catalog and Qt standard button transl
 Blocked: None.
 
 ## Review
+### R1 — 2026-12-15
+Verdict: fix needed
+Reviewed: e63fe19..429089a (plus coordinator wording commits eed77f0 and the one after it)
+Checks run:
+- `uv run --no-sync pytest -q tests/test_interface_mode.py tests/test_i18n.py` → 32 passed; `pyside6-lrelease` → 798 finished, 0 unfinished. Both accepted from Execution notes at 429089a.
+- Read `src/dfsorter/i18n.py` and the diff stat (run by the reviewer). Translators install before widgets. Source runs compile from the `.ts` by mtime. Frozen builds load from `resources/i18n` (approved deviation). A missing `.qm` logs and falls back to English.
+- Read the zh-CN captures (run by the reviewer): Home, Browse, Settings surface and minimum-width delete-marked, Dark. Terms match the glossary, and no primary button is clipped.
+- Coordinator wording fixes after S6 (S5 owner): `Display code` → 游戏代号 (worker follow-up 2) in eed77f0; the delete-marked description no longer repeats 包括.
+Findings:
+- **R1-A** [must] `src/dfsorter/unavailable_dialog.py:151`: the row summary uses Full verdict words ("Keep · Discard · Pending") in Lite as well, so Lite shows 舍弃 / 待定 instead of 稍后删除 / 未整理 (worker follow-up 3). The English Lite text has the same problem. Expected: a Lite-specific source string "{video_count} · {keep} Keep · {discard} Delete later · {pending} Unsorted\n…", picked by `window.lite`, and the same for any other verdict counts this dialog shows. Leave the new message's translation empty; the coordinator fills it.
+- **R1-B** [should] `src/dfsorter/settings_dialog.py:105,157` hardcode the spin-box suffix `" s"`, which shows as "40 s" in Chinese. `ui_menus.py:228` joins Clips choices with `", "`, which shows as "未整理, 保留". Expected: wrap the suffix as a translatable source (" s"), and the separator as its own source (", "), so zh-CN can use " 秒" and "、".
+- **R1-C** [note] At the minimum width the delete-marked table scrolls horizontally to reach Date and Size / status (worker follow-up 1). Acceptable; the action buttons stay visible.
