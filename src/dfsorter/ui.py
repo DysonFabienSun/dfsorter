@@ -77,7 +77,7 @@ from .editing import FieldReminder as FieldReminder
 from .folder_controller import FolderController
 from .folder_controller import folder_storage as folder_storage
 from .history import EditHistory
-from .i18n import install_translators
+from .i18n import install_translators, read_settings
 from .interface_mode import LITE_PAGES, is_lite, source_override, valid_mode
 from .nvidia import detect_root as detect_nvidia_root
 from .output import share_clip as share_clip
@@ -126,6 +126,8 @@ from .widgets import (
     page as page,
 )
 from .window_chrome import apply_caption_colors
+
+translate = QCoreApplication.translate
 
 FULL_PAGES = ("Home", "Browse", "Session", "Editing", "Export", "Config")
 
@@ -235,7 +237,7 @@ class Window(QMainWindow):
             read_settings(self.settings_path) if settings_state is None else settings_state
         )
         if settings_error is not None:
-            self.registry.errors.append(f"Settings: {settings_error}")
+            self.registry.errors.append(translate("ui", "Settings: {settings_error}").format(settings_error=settings_error))
         if "playback_volume" in self.settings:
             stored_volume = self.settings["playback_volume"]
             normalized_volume = playback_volume(self.settings)
@@ -337,7 +339,15 @@ class Window(QMainWindow):
         navigation.setSpacing(0)
         self.nav = {}
         for name in self.interface_pages:
-            self.nav[name] = button("Games" if name == "Config" else name,
+            nav_labels = {
+                "Home": translate("ui", "Home"),
+                "Browse": translate("ui", "Browse"),
+                "Session": translate("ui", "Session"),
+                "Editing": translate("ui", "Editing"),
+                "Export": translate("ui", "Export"),
+                "Config": translate("ui", "Games"),
+            }
+            self.nav[name] = button(nav_labels[name],
                                     lambda checked=False, name=name: self.navigate_panel(name))
             self.nav[name].setObjectName("navigation")
             self.nav[name].setCheckable(True)
@@ -355,8 +365,8 @@ class Window(QMainWindow):
         )
         # The host reserves half the dot width inside the gap after the frame.
         navigation.addSpacing(12 - self.interface_mode_pending_dot.width() // 2)
-        self.undo_button = tool("undo-2", "Undo · Ctrl+Z", lambda: self.undo(False))
-        self.redo_button = tool("redo-2", "Redo · Ctrl+Shift+Z", lambda: self.undo(True))
+        self.undo_button = tool("undo-2", translate("ui", "Undo") + " · Ctrl+Z", lambda: self.undo(False))
+        self.redo_button = tool("redo-2", translate("ui", "Redo") + " · Ctrl+Shift+Z", lambda: self.undo(True))
         set_icon(self.undo_button, "undo-2", y_offset=-2)
         set_icon(self.redo_button, "redo-2", y_offset=-2)
         self.undo_button.setProperty("navUtilityStyle", "ghost")
@@ -366,7 +376,7 @@ class Window(QMainWindow):
         navigation.addSpacing(4)
         navigation.addWidget(self.redo_button, 0, Qt.AlignmentFlag.AlignVCenter)
         navigation.addSpacing(16)
-        self.activities_button = tool("list-todo", "Output Jobs", lambda: None)
+        self.activities_button = tool("list-todo", translate("ui", "Output Jobs"), lambda: None)
         self.activities_button.setFixedSize(26, 26)
         self.activities_button.setObjectName("activitiesButton")
         self.activities_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
@@ -378,12 +388,12 @@ class Window(QMainWindow):
         )
         navigation.addWidget(self.activities_button, 0, Qt.AlignmentFlag.AlignVCenter)
         navigation.addSpacing(12)
-        self.theme_button = tool("moon", "Switch to dark mode", self.toggle_theme)
+        self.theme_button = tool("moon", translate("ui", "Switch to dark mode"), self.toggle_theme)
         self.theme_button.setProperty("navUtility", True)
         self.theme_button.setProperty("navUtilityStyle", "ghost")
         navigation.addWidget(self.theme_button, 0, Qt.AlignmentFlag.AlignVCenter)
         navigation.addSpacing(4)
-        self.settings_button = tool("settings", "Settings and actions", lambda: None)
+        self.settings_button = tool("settings", translate("ui", "Settings and actions"), lambda: None)
         set_icon(self.settings_button, "settings", y_offset=-2)
         self.settings_button.setProperty("navUtilityStyle", "ghost")
         for control in (
@@ -408,7 +418,7 @@ class Window(QMainWindow):
         workspace_layout.addWidget(self.splitter)
         outer.addWidget(self.panel_ground, 1)
         self.clip_library.build()
-        self.library_strip = PanelHeader("Library", glyph="library" if self.lite else None)
+        self.library_strip = PanelHeader(translate("ui", "Library"), glyph="library" if self.lite else None)
         self.library_panel = PanelFrame(self.left, header=self.library_strip)
         self.editing_page.build_header()
         self.splitter.addWidget(self.library_panel)
@@ -461,7 +471,7 @@ class Window(QMainWindow):
         self.transition_image.setScaledContents(True)
         self.transition_image.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.transition_image.hide()
-        self.loading_label = QLabel("Loading…")
+        self.loading_label = QLabel(translate("ui", "Loading…"))
         self.loading_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         role(self.loading_label, "secondary")
         cover_layout.addWidget(self.loading_label)
@@ -523,7 +533,7 @@ class Window(QMainWindow):
         if not self.lite:
             self.restore_export_jobs()
         if self.registry.errors:
-            self.statusBar().showMessage("Configuration errors — see Games")
+            self.statusBar().showMessage(translate("ui", "Configuration errors — see Games"))
         QTimer.singleShot(0, self.rescan)
         if installed_release():
             QTimer.singleShot(0, lambda: self.check_for_updates(quiet=True))
@@ -536,10 +546,10 @@ class Window(QMainWindow):
 
     def choose_interface(self):
         prompt = QMessageBox(self)
-        prompt.setWindowTitle("Choose interface")
-        prompt.setText("Choose an interface for DFSorter.")
-        lite = prompt.addButton("Lite (recommended for new users)", QMessageBox.ButtonRole.AcceptRole)
-        full = prompt.addButton("Full", QMessageBox.ButtonRole.RejectRole)
+        prompt.setWindowTitle(translate("ui", "Choose interface"))
+        prompt.setText(translate("ui", "Choose an interface for DFSorter."))
+        lite = prompt.addButton(translate("ui", "Lite (recommended for new users)"), QMessageBox.ButtonRole.AcceptRole)
+        full = prompt.addButton(translate("ui", "Full"), QMessageBox.ButtonRole.RejectRole)
         prompt.setDefaultButton(lite)
         prompt.setEscapeButton(full)
         prompt.exec()
@@ -563,7 +573,7 @@ class Window(QMainWindow):
         self.interface_mode_switch.setObjectName("interfaceModeSwitch")
         self.interface_mode_switch.setFixedHeight(28)
         self.interface_mode_switch.setAccessibleName(
-            "Interface mode · Lite shows Home, Browse and Games only."
+            translate("ui", "Interface mode · Lite shows Home, Browse and Games only.")
         )
         frame_row.addWidget(self.interface_mode_switch)
         row = QHBoxLayout(self.interface_mode_switch)
@@ -610,10 +620,10 @@ class Window(QMainWindow):
         mode = running_mode if overridden else self.saved_interface_mode()
         pending = mode != running_mode
         self.interface_mode_pending_dot.setVisible(pending)
-        prefix = f"{mode.title()} after restart" if pending else "Interface mode"
+        prefix = translate("ui", "{value} after restart").format(value=mode.title()) if pending else translate("ui", "Interface mode")
         tooltip = (
-            "Set by DFSORTER_INTERFACE for this source run."
-            if overridden else f"{prefix} · Lite shows Home, Browse and Games only."
+            translate("ui", "Set by DFSORTER_INTERFACE for this source run.")
+            if overridden else translate("ui", "{prefix} · Lite shows Home, Browse and Games only.").format(prefix=prefix)
         )
         self.interface_mode_switch.setToolTip(tooltip)
         for value, segment in self.interface_mode_buttons.items():
@@ -647,10 +657,10 @@ class Window(QMainWindow):
         if (mode == "lite") == self.lite:
             return
         prompt = QMessageBox(parent)
-        prompt.setWindowTitle("Restart DFSorter")
-        prompt.setText("The interface will change after DFSorter restarts.")
-        restart = prompt.addButton("Restart now", QMessageBox.ButtonRole.AcceptRole)
-        later = prompt.addButton("Later", QMessageBox.ButtonRole.RejectRole)
+        prompt.setWindowTitle(translate("ui", "Restart DFSorter"))
+        prompt.setText(translate("ui", "The interface will change after DFSorter restarts."))
+        restart = prompt.addButton(translate("ui", "Restart now"), QMessageBox.ButtonRole.AcceptRole)
+        later = prompt.addButton(translate("ui", "Later"), QMessageBox.ButtonRole.RejectRole)
         prompt.setDefaultButton(later)
         prompt.exec()
         if prompt.clickedButton() is restart:
@@ -663,7 +673,7 @@ class Window(QMainWindow):
 
     def build_pages(self):
         self.page_strips = {}
-        strip_titles = {"Home": "Capture folders", "Session": "No active session", "Config": "Games"}
+        strip_titles = {"Home": translate("ui", "Capture folders"), "Session": translate("ui", "No active session"), "Config": translate("ui", "Games")}
         for name in FULL_PAGES:
             if self.lite and name == "Session":
                 continue
@@ -673,7 +683,7 @@ class Window(QMainWindow):
                 self.center.addWidget(widget)
                 if name != "Browse":
                     self.page_strips[name] = PanelHeader(
-                        "Game identity" if self.lite and name == "Config" else strip_titles.get(name, name),
+                        translate("ui", "Game identity") if self.lite and name == "Config" else strip_titles.get(name, name),
                         self.content_panel,
                         glyph={"Home": "folders", "Config": "id-card"}.get(name) if self.lite else None,
                     )
@@ -711,8 +721,8 @@ class Window(QMainWindow):
 
     def update_library_panel_count(self):
         count = self.library.count()
-        unit = "clip" if count == 1 else "clips"
-        self.library_strip.summary.setText(f"{count} {unit}")
+        label = translate("ui", "{count} clip") if count == 1 else translate("ui", "{count} clips")
+        self.library_strip.summary.setText(label.format(count=count))
 
     def make_library_filter_buttons(self):
         return self.clip_library.make_library_filter_buttons()
@@ -724,20 +734,20 @@ class Window(QMainWindow):
         self.settings_menu = QMenu(self)
         self.browse_write_actions = []
         actions = [
-            ("Settings…", self.open_settings, None),
-            ("Check for updates…", self.check_for_updates, None),
-            ("Capture folders…", lambda: self.panel("Home"), None),
+            (translate("ui", "Settings…"), self.open_settings, None),
+            (translate("ui", "Check for updates…"), self.check_for_updates, None),
+            (translate("ui", "Capture folders…"), lambda: self.panel("Home"), None),
             *([] if self.lite else [
                 None,
-                ("Reset clip metadata…", self.reset_metadata, None),
-                ("Edit tag…", self.edit_tag, None),
+                (translate("ui", "Reset clip metadata…"), self.reset_metadata, None),
+                (translate("ui", "Edit tag…"), self.edit_tag, None),
             ]),
             None,
-            ("Delete marked clips…" if self.lite else "Delete discarded originals…", self.delete_rejected, None),
-            ("Manage unavailable clips…", self.manage_unavailable_clips, None),
-            ("Reset window and panes", self.reset_layout, None),
+            (translate("ui", "Delete marked clips…") if self.lite else translate("ui", "Delete discarded originals…"), self.delete_rejected, None),
+            (translate("ui", "Manage unavailable clips…"), self.manage_unavailable_clips, None),
+            (translate("ui", "Reset window and panes"), self.reset_layout, None),
             None,
-            ("Exit", self.close, "Ctrl+Q"),
+            (translate("ui", "Exit"), self.close, "Ctrl+Q"),
         ]
         for entry in actions:
             if entry is None:
@@ -746,19 +756,15 @@ class Window(QMainWindow):
             name, callback, shortcut = entry
             action = QAction(name, self)
             action.triggered.connect(callback)
-            if name in {
-                "Reset clip metadata…",
-                "Edit tag…",
-                "Delete discarded originals…",
-            }:
+            if not self.lite and callback in {self.reset_metadata, self.edit_tag, self.delete_rejected}:
                 self.browse_write_actions.append(action)
             if shortcut:
                 action.setShortcut(shortcut)
             self.addAction(action)
             self.settings_menu.addAction(action)
         for name, callback, shortcut in [
-            ("Undo", lambda: self.undo(False), "Ctrl+Z"),
-            ("Redo", lambda: self.undo(True), "Ctrl+Shift+Z"),
+            (translate("ui", "Undo"), lambda: self.undo(False), "Ctrl+Z"),
+            (translate("ui", "Redo"), lambda: self.undo(True), "Ctrl+Shift+Z"),
         ]:
             action = QAction(name, self)
             action.triggered.connect(callback)
@@ -801,7 +807,9 @@ class Window(QMainWindow):
         scheme = resolved_scheme(QApplication.instance(), self.settings.get("theme", "light"))
         target = "dark" if scheme == "light" else "light"
         icon_name = "moon" if target == "dark" else "sun"
-        label = f"Switch to {target} mode"
+        label = (
+            translate("ui", "Switch to dark mode") if target == "dark" else translate("ui", "Switch to light mode")
+        )
         set_icon(self.theme_button, icon_name, y_offset=-2)
         self.theme_button.setToolTip(label)
         self.theme_button.setAccessibleName(label)
@@ -863,7 +871,7 @@ class Window(QMainWindow):
 
     def confirm(self, message):
         return (
-            QMessageBox.question(self, "Confirm catalog operation", message)
+            QMessageBox.question(self, translate("ui", "Confirm catalog operation"), message)
             == QMessageBox.StandardButton.Yes
         )
 
@@ -1016,7 +1024,7 @@ class Window(QMainWindow):
         self.pending_page_generation += 1
         self.pending_page = None
         self.pending_navigation_timer.stop()
-        if self.statusBar().currentMessage() == "Loading…":
+        if self.statusBar().currentMessage() == translate("ui", "Loading…"):
             self.statusBar().clearMessage()
         active_control = self.nav.get(self.current_panel)
         for control in self.nav.values():
@@ -1024,7 +1032,7 @@ class Window(QMainWindow):
 
     def show_pending_navigation_status(self):
         if self.pending_page is not None:
-            self.statusBar().showMessage("Loading…")
+            self.statusBar().showMessage(translate("ui", "Loading…"))
 
     def navigate_panel(self, name):
         if name not in self.interface_pages:
@@ -1114,7 +1122,7 @@ class Window(QMainWindow):
             self.workspace.prepare_entry_view()
         self.submit_resume = False
         if name == "Editing" and not self.atomic_edit and not self.catalogue.state("session"):
-            self.error("Create a session before entering Editing")
+            self.error(translate("ui", "Create a session before entering Editing"))
             return
         self._navigating = True
         if stamp != self.reference_stamp:
@@ -1721,11 +1729,13 @@ class Window(QMainWindow):
     def undo(self, redo=False):
         return self.clip_actions.undo(redo)
 
-    def background(self, function, done, label="Working…", *, quiet=False):
+    def background(self, function, done, label=None, *, quiet=False):
+        if label is None:
+            label = translate("ui", "Working…")
         if self.close_requested:
             return
         if self.worker is not None or self.activities.busy():
-            self.error("Wait for the current operation to finish")
+            self.error(translate("ui", "Wait for the current operation to finish"))
             return
         self.worker = Worker(function)
         results = []
@@ -1734,7 +1744,7 @@ class Window(QMainWindow):
 
             def failed_quietly(message):
                 if not self.close_requested:
-                    self.statusBar().showMessage(f"Automatic scan: {message}", 12000)
+                    self.statusBar().showMessage(translate("ui", "Automatic scan: {message}").format(message=message), 12000)
 
             self.worker.failed.connect(failed_quietly)
 
@@ -1750,12 +1760,12 @@ class Window(QMainWindow):
                         done(results[0])
                     except Exception as error:
                         logging.exception("Automatic scan refresh failed")
-                        self.statusBar().showMessage(f"Automatic scan: {error}", 12000)
+                        self.statusBar().showMessage(translate("ui", "Automatic scan: {error}").format(error=error), 12000)
 
             self.worker.finished.connect(finished_quietly)
             self.worker.start()
             return
-        progress = QProgressDialog(label, "Cancel", 0, 0, self)
+        progress = QProgressDialog(label, translate("ui", "Cancel"), 0, 0, self)
         progress.setWindowModality(Qt.WindowModality.ApplicationModal)
         progress.setMinimumDuration(0)
         progress.setAutoClose(False)
@@ -1763,7 +1773,7 @@ class Window(QMainWindow):
 
         def cancel():
             self.worker.cancelled.set()
-            progress.setLabelText("Canceling… Please wait.")
+            progress.setLabelText(translate("ui", "Canceling… Please wait."))
             progress.setCancelButton(None)
             progress.show()
 
@@ -2057,8 +2067,8 @@ class Window(QMainWindow):
         if self.activities.busy():
             if not self.close_requested:
                 answer = QMessageBox.question(
-                    self, "Exit while output jobs are active?",
-                    "Output jobs are queued or running. Exit and cancel them?",
+                    self, translate("ui", "Exit while output jobs are active?"),
+                    translate("ui", "Output jobs are queued or running. Exit and cancel them?"),
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                     QMessageBox.StandardButton.No,
                 )
@@ -2070,7 +2080,7 @@ class Window(QMainWindow):
             self.scan_retry_timer.stop()
             self.activities.cancel_all()
             if self.activities.busy():
-                self.statusBar().showMessage("Closing after output jobs stop…")
+                self.statusBar().showMessage(translate("ui", "Closing after output jobs stop…"))
                 event.ignore()
                 return
         if self.worker:
@@ -2078,7 +2088,7 @@ class Window(QMainWindow):
             self.scan_timer.stop()
             self.scan_retry_timer.stop()
             self.worker.cancelled.set()
-            self.statusBar().showMessage("Closing after the current operation stops…")
+            self.statusBar().showMessage(translate("ui", "Closing after the current operation stops…"))
             event.ignore()
             return
         if self.folder_size_worker:
@@ -2125,18 +2135,6 @@ def restart_command():
     return [sys.executable, *sys.orig_argv[1:]]
 
 
-def read_settings(path):
-    try:
-        settings = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        if not isinstance(settings, dict):
-            raise ValueError("Settings must be a mapping")
-        return settings, None
-    except FileNotFoundError:
-        return {}, None
-    except (OSError, ValueError, yaml.YAMLError) as error:
-        return {}, error
-
-
 def main():
     from logging.handlers import RotatingFileHandler
 
@@ -2175,10 +2173,11 @@ def main():
             0,
             lambda: QMessageBox.warning(
                 window,
-                "Game configuration conflicts",
-                "Some incoming game settings could not be merged. Local settings were kept.\n\n"
-                + "\n".join(config_notices)
-                + "\n\nDetails: configs/default-updates/merge-conflicts.txt",
+                translate("ui", "Game configuration conflicts"),
+                translate(
+                    "ui", "Some incoming game settings could not be merged. Local settings were kept."
+                    "\n\n{notices}\n\nDetails: {path}"
+                ).format(notices="\n".join(config_notices), path="configs/default-updates/merge-conflicts.txt"),
             ),
         )
     try:
@@ -2190,7 +2189,7 @@ def main():
             subprocess.Popen(restart_command())
         except OSError as error:
             logging.exception("Could not restart DFSorter")
-            QMessageBox.critical(None, "Restart failed", f"Could not restart DFSorter.\n\n{error}")
+            QMessageBox.critical(None, translate("ui", "Restart failed"), translate("ui", "Could not restart DFSorter.\n\n{error}").format(error=error))
     return result
 
 

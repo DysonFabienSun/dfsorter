@@ -4,9 +4,13 @@ import subprocess
 import time
 from pathlib import Path
 
+from PySide6.QtCore import QCoreApplication
+
 from .app_paths import tool
 from .folder_assignment import assigned_game, validate_assignment
 from .folder_mapping import folder_decision
+
+translate = QCoreApplication.translate
 
 
 def inspect_media(path: Path, executable=None, cancelled=lambda: False, timeout=20) -> dict:
@@ -18,7 +22,7 @@ def inspect_media(path: Path, executable=None, cancelled=lambda: False, timeout=
     process = None
     try:
         if cancelled():
-            raise InterruptedError("Scan canceled")
+            raise InterruptedError(translate("media", "Scan canceled"))
         process = subprocess.Popen(
             [executable, "-v", "error", "-show_format", "-show_streams", "-of", "json", str(path)],
             stdout=subprocess.PIPE,
@@ -31,16 +35,20 @@ def inspect_media(path: Path, executable=None, cancelled=lambda: False, timeout=
         deadline = time.monotonic() + timeout
         while True:
             if cancelled():
-                raise InterruptedError("Scan canceled")
+                raise InterruptedError(translate("media", "Scan canceled"))
             if time.monotonic() >= deadline:
-                raise ValueError(f"Media inspection timed out after {timeout} seconds")
+                raise ValueError(
+                    translate("media", "Media inspection timed out after {timeout} seconds").format(
+                        timeout=timeout
+                    )
+                )
             try:
                 stdout, stderr = process.communicate(timeout=0.1)
                 break
             except subprocess.TimeoutExpired:
                 pass
         if process.returncode:
-            raise ValueError(stderr.strip() or "Media inspection failed")
+            raise ValueError(stderr.strip() or translate("media", "Media inspection failed"))
         result = json.loads(stdout)
         data = result["format"]
         info["duration"] = float(data["duration"]) if "duration" in data else None
@@ -68,7 +76,7 @@ def discover_paths(
     assignment_mode, forced_game = validate_assignment(assignment_mode, forced_game, registry.games)
     root = root.resolve()
     if not root.is_dir():
-        raise ValueError(f"Capture folder unavailable: {root}")
+        raise ValueError(translate("media", "Capture folder unavailable: {root}").format(root=root))
     found = []
 
     def walk_error(error):
@@ -78,15 +86,15 @@ def discover_paths(
         root, followlinks=False, onerror=walk_error
     ):
         if cancelled():
-            raise InterruptedError("Scan canceled")
+            raise InterruptedError(translate("media", "Scan canceled"))
         subdirectories[:] = sorted(
             (name for name in subdirectories if not (Path(directory) / name).is_symlink()),
             key=str.casefold,
         )
-        progress(f"Discovering files: {len(found)} videos")
+        progress(translate("media", "Discovering files: {count} videos").format(count=len(found)))
         for filename in sorted(filenames, key=str.casefold):
             if cancelled():
-                raise InterruptedError("Scan canceled")
+                raise InterruptedError(translate("media", "Scan canceled"))
             path = Path(directory) / filename
             if path.suffix.casefold() != ".mp4" or path.is_symlink():
                 continue

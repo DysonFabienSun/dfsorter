@@ -3,9 +3,12 @@
 import re
 from datetime import date
 
+from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QToolButton
 
 from .ghost_input import Expansion, GhostInput
+
+translate = QCoreApplication.translate
 
 DATE_PATTERN = re.compile(r"(?:([0-9]{4})-)?([0-9]{1,2})-([0-9]{1,2})")
 
@@ -21,7 +24,9 @@ def parse_capture_date(text, *, today=None):
         year, month, day = match.groups()
         return date(int(year) if year else (today or date.today()).year, int(month), int(day))
     except ValueError:
-        raise ValueError("Capture dates must be valid dates in YYYY-M-D or M-D format") from None
+        raise ValueError(
+            translate("date_input", "Capture dates must be valid dates in YYYY-M-D or M-D format")
+        ) from None
 
 
 class DateInput(GhostInput):

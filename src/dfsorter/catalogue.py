@@ -10,9 +10,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
+from PySide6.QtCore import QCoreApplication
+
 from .folder_assignment import validate_assignment
 from .folder_mapping import rule_key
 from .game_identity import GAME_CODE_PATTERN, generate_code, normalize_label, slug
+
+translate = QCoreApplication.translate
 
 
 def normalized(path) -> str:
@@ -44,7 +48,9 @@ class Catalogue:
         with self.connection() as database:
             version = database.execute("PRAGMA user_version").fetchone()[0]
             if version > 12:
-                raise ValueError("This catalog requires a newer DFSorter version")
+                raise ValueError(
+                    translate("catalogue", "This catalog requires a newer DFSorter version")
+                )
             database.executescript("""
                 BEGIN IMMEDIATE;
                 CREATE TABLE IF NOT EXISTS clips (
@@ -217,11 +223,15 @@ class Catalogue:
             )
         if code is not None:
             if match:
-                raise ValueError("This game name is already used")
+                raise ValueError(translate("catalogue", "This game name is already used"))
             if not re.fullmatch(GAME_CODE_PATTERN, code):
-                raise ValueError("The code must contain 2–6 uppercase ASCII letters or digits")
+                raise ValueError(
+                    translate(
+                        "catalogue", "The code must contain 2–6 uppercase ASCII letters or digits"
+                    )
+                )
             if code in taken or any(game["code"] == code for game in games):
-                raise ValueError("This game code is already used")
+                raise ValueError(translate("catalogue", "This game code is already used"))
         if match:
             updated = self._game_aliases(match["name"], match["aliases"], (name, *aliases))
             cms_id = match["nvidia_cms_id"] or nvidia_cms_id
@@ -248,24 +258,28 @@ class Catalogue:
     def rename_game(self, old, name, code):
         name = normalize_label(name)
         if not name:
-            raise ValueError("A game name is required")
+            raise ValueError(translate("catalogue", "A game name is required"))
         if not re.fullmatch(GAME_CODE_PATTERN, code):
-            raise ValueError("The code must contain 2–6 uppercase ASCII letters or digits")
+            raise ValueError(
+                translate(
+                    "catalogue", "The code must contain 2–6 uppercase ASCII letters or digits"
+                )
+            )
         with self.connection() as database:
             database.execute("BEGIN IMMEDIATE")
             games = self._games(database, "SELECT * FROM games")
             source = next((game for game in games if game["name"] == old), None)
             if source is None:
-                raise ValueError("Game no longer exists")
+                raise ValueError(translate("catalogue", "Game no longer exists"))
             for game in games:
                 if game is source:
                     continue
                 if game["code"] == code:
-                    raise ValueError("This game code is already used")
+                    raise ValueError(translate("catalogue", "This game code is already used"))
                 if normalize_label(name).casefold() in {
                     normalize_label(label).casefold() for label in [game["name"], *game["aliases"]]
                 }:
-                    raise ValueError("This game name is already used")
+                    raise ValueError(translate("catalogue", "This game name is already used"))
             aliases = self._game_aliases(name, source["aliases"], (old,))
             database.execute(
                 "UPDATE games SET name=?,code=?,aliases=? WHERE game_id=?",
@@ -279,13 +293,13 @@ class Catalogue:
             database.execute("BEGIN IMMEDIATE")
             matches = self._games(database, "SELECT * FROM games WHERE name=?", (source,))
             if not matches or source == target:
-                raise ValueError("Choose two different games")
+                raise ValueError(translate("catalogue", "Choose two different games"))
             if config_id is not None:
                 self._fold_game(database, matches[0], target, config_id)
                 return
             destinations = self._games(database, "SELECT * FROM games WHERE name=?", (target,))
             if not destinations:
-                raise ValueError("Destination game no longer exists")
+                raise ValueError(translate("catalogue", "Destination game no longer exists"))
             old, survivor = matches[0], destinations[0]
             aliases = self._game_aliases(target, survivor["aliases"], (source,), old["aliases"])
             database.execute(
@@ -447,7 +461,7 @@ class Catalogue:
     def clip(self, clip_id):
         rows = self.rows("SELECT * FROM clips WHERE clip_id=?", (clip_id,))
         if not rows:
-            raise ValueError("Clip no longer exists")
+            raise ValueError(translate("catalogue", "Clip no longer exists"))
         clip = rows[0]
         clip["metadata"] = json.loads(clip["metadata"])
         return clip
@@ -488,7 +502,9 @@ class Catalogue:
             return
         folder = database.execute("SELECT kind FROM folders WHERE folder_id=?", (folder_id,)).fetchone()
         if folder is None or folder["kind"] != "manual":
-            raise ValueError("Game mappings require a manual capture folder")
+            raise ValueError(
+                translate("catalogue", "Game mappings require a manual capture folder")
+            )
         for game in new_games:
             self.learn_game(**game, source="folder", database=database)
         database.execute("DELETE FROM folder_rules WHERE folder_id=?", (folder_id,))
@@ -523,16 +539,18 @@ class Catalogue:
     def add_folder(self, path, forced_game=None, *, assignment_mode=None, kind="manual", database=None):
         assignment_mode, forced_game = validate_assignment(assignment_mode, forced_game)
         if kind == "nvidia" and assignment_mode != "automatic":
-            raise ValueError("NVIDIA folders detect games from NVIDIA's folder names")
+            raise ValueError(
+                translate("catalogue", "NVIDIA folders detect games from NVIDIA's folder names")
+            )
         path = Path(normalized(path))
         if not path.is_dir():
-            raise ValueError("Capture folder does not exist")
+            raise ValueError(translate("catalogue", "Capture folder does not exist"))
         folder_id = uuid4().hex
         with self.connection() if database is None else nullcontext(database) as transaction:
             if database is None:
                 transaction.execute("BEGIN IMMEDIATE")
             if folder_overlaps(path, transaction.execute("SELECT * FROM folders")):
-                raise ValueError("Capture folders must not overlap")
+                raise ValueError(translate("catalogue", "Capture folders must not overlap"))
             transaction.execute(
                 "INSERT INTO folders(folder_id,path,enabled,forced_game,assignment_mode,kind) "
                 "VALUES (?,?,1,?,?,?)", (folder_id, str(path), forced_game, assignment_mode, kind),
@@ -578,7 +596,7 @@ class Catalogue:
                 transaction.execute("BEGIN IMMEDIATE")
             for label, candidate in (game_candidates or {}).items():
                 if cancelled():
-                    raise InterruptedError("Scan canceled")
+                    raise InterruptedError(translate("catalogue", "Scan canceled"))
                 if candidate.get("configured"):
                     name = candidate["name"]
                     self._save_game_overlay(
@@ -590,7 +608,7 @@ class Catalogue:
                 learned[label] = name
             for item in discovered:
                 if cancelled():
-                    raise InterruptedError("Scan canceled")
+                    raise InterruptedError(translate("catalogue", "Scan canceled"))
                 path = normalized(item["path"])
                 game = learned.get(item.get("learned_label"), item["game"])
                 discovered_paths.add(os.path.normcase(path))
@@ -612,7 +630,7 @@ class Catalogue:
                     )
                 transaction.execute("INSERT OR IGNORE INTO sources VALUES (?,?)", (folder_id, clip_id))
             if cancelled():
-                raise InterruptedError("Scan canceled")
+                raise InterruptedError(translate("catalogue", "Scan canceled"))
             candidates = transaction.execute(
                 "SELECT clips.* FROM clips JOIN sources USING(clip_id) "
                 "WHERE sources.folder_id=? AND NOT EXISTS "
@@ -625,7 +643,7 @@ class Catalogue:
             ).fetchall()
             for clip in candidates:
                 if cancelled():
-                    raise InterruptedError("Scan canceled")
+                    raise InterruptedError(translate("catalogue", "Scan canceled"))
                 path = clip["source_path"]
                 if os.path.normcase(path) in discovered_paths:
                     continue
@@ -638,7 +656,7 @@ class Catalogue:
             if removed:
                 self._purge_clips(transaction, [clip_id for clip_id, _game in removed])
             if cancelled():
-                raise InterruptedError("Scan canceled")
+                raise InterruptedError(translate("catalogue", "Scan canceled"))
         if learned:
             for item in discovered:
                 item["game"] = learned.get(item.get("learned_label"), item["game"])
@@ -698,7 +716,10 @@ class Catalogue:
             }
             if not set(clip_ids) <= unlinked:
                 raise ValueError(
-                    "Some clips are linked to a folder now. Review the selection again."
+                    translate(
+                        "catalogue",
+                        "Some clips are linked to a folder now. Review the selection again.",
+                    )
                 )
             self._purge_clips(database, clip_ids)
         self._invalidate_removed_clips(clip_ids)
@@ -719,7 +740,9 @@ class Catalogue:
             if len(rows) != len(clip_ids) or any(
                 Path(row["source_path"]).is_file() for row in rows
             ):
-                raise ValueError("Clip availability changed. Review the list again.")
+                raise ValueError(
+                    translate("catalogue", "Clip availability changed. Review the list again.")
+                )
             self._purge_clips(database, clip_ids)
         self._invalidate_removed_clips(clip_ids)
         self.undo_stack.clear()
@@ -728,7 +751,7 @@ class Catalogue:
     def reassociate_unavailable(self, matches, destination):
         destination = Path(normalized(destination))
         if not destination.is_dir():
-            raise ValueError("Replacement folder is unavailable")
+            raise ValueError(translate("catalogue", "Replacement folder is unavailable"))
         matches = dict(matches)
         if not matches:
             return
@@ -740,7 +763,9 @@ class Catalogue:
         if linked_folder is None and any(
             Path(folder["path"]).is_relative_to(destination) for folder in folders
         ):
-            raise ValueError("Replacement folder overlaps a registered capture folder")
+            raise ValueError(
+                translate("catalogue", "Replacement folder overlaps a registered capture folder")
+            )
         with self.connection() as database:
             database.execute("BEGIN IMMEDIATE")
             rows = database.execute(
@@ -749,7 +774,9 @@ class Catalogue:
                 tuple(matches),
             ).fetchall()
             if len(rows) != len(matches):
-                raise ValueError("Clip list changed. Review the matches again.")
+                raise ValueError(
+                    translate("catalogue", "Clip list changed. Review the matches again.")
+                )
             old_paths = {row["clip_id"]: row["source_path"] for row in rows}
             target_paths = [normalized(path) for _old, path, _size in matches.values()]
             if len({path.casefold() for path in target_paths}) != len(target_paths) or any(
@@ -760,16 +787,20 @@ class Catalogue:
                 or Path(path).parent != destination
                 for clip_id, (old, path, size) in matches.items()
             ):
-                raise ValueError("Source availability changed. Review the matches again.")
-            existing = database.execute(
-                "SELECT clip_id, source_path FROM clips"
-            ).fetchall()
+                raise ValueError(
+                    translate("catalogue", "Source availability changed. Review the matches again.")
+                )
+            existing = database.execute("SELECT clip_id, source_path FROM clips").fetchall()
             occupied = {row["source_path"].casefold(): row["clip_id"] for row in existing}
             if any(
                 occupied.get(path.casefold()) not in (None, clip_id)
                 for clip_id, path in zip(matches, target_paths)
             ):
-                raise ValueError("Replacement files already belong to other catalog clips")
+                raise ValueError(
+                    translate(
+                        "catalogue", "Replacement files already belong to other catalog clips"
+                    )
+                )
             if linked_folder is None:
                 folder_id = uuid4().hex
                 database.execute(
@@ -808,13 +839,13 @@ class Catalogue:
                 return self.migration_plan(folder_id, destination, database=database)
         folders = {folder["folder_id"]: dict(folder) for folder in database.execute("SELECT * FROM folders")}
         if folder_id not in folders:
-            raise ValueError("Capture folder no longer exists")
+            raise ValueError(translate("catalogue", "Capture folder no longer exists"))
         old = Path(folders[folder_id]["path"])
         new = Path(normalized(destination))
         if not new.is_dir():
-            raise ValueError("Destination capture folder does not exist")
+            raise ValueError(translate("catalogue", "Destination capture folder does not exist"))
         if folder_overlaps(new, folders.values(), exclude=folder_id):
-            raise ValueError("Capture folders must not overlap")
+            raise ValueError(translate("catalogue", "Capture folders must not overlap"))
         rows = [dict(row) for row in database.execute(
             "SELECT clips.* FROM clips JOIN sources USING(clip_id) WHERE folder_id=?", (folder_id,)
         )]
@@ -827,7 +858,9 @@ class Catalogue:
         if len(targets) != len({Path(path) for path in targets}) or any(
             Path(path) in existing and existing[Path(path)] != clip_id for path, clip_id in updates
         ):
-            raise ValueError("Migration would collide with an existing source identity")
+            raise ValueError(
+                translate("catalogue", "Migration would collide with an existing source identity")
+            )
         return str(new), rows, updates
 
     def migrate(self, folder_id, destination):
@@ -842,9 +875,11 @@ class Catalogue:
             database.execute("BEGIN IMMEDIATE")
             row = database.execute("SELECT kind FROM folders WHERE folder_id=?", (folder_id,)).fetchone()
             if row is None:
-                raise ValueError("Capture folder no longer exists")
+                raise ValueError(translate("catalogue", "Capture folder no longer exists"))
             if row["kind"] == "nvidia" and mode is not None and mode != "automatic":
-                raise ValueError("NVIDIA folders detect games from NVIDIA's folder names")
+                raise ValueError(
+                    translate("catalogue", "NVIDIA folders detect games from NVIDIA's folder names")
+                )
             if destination is not None:
                 new, rows, updates = self.migration_plan(folder_id, destination, database=database)
                 database.executemany(
@@ -875,7 +910,7 @@ class Catalogue:
 
     def save_project(self, name, project_id=None):
         if not name.strip():
-            raise ValueError("Project name cannot be empty")
+            raise ValueError(translate("catalogue", "Project name cannot be empty"))
         project_id = project_id or uuid4().hex
         with self.connection() as database:
             database.execute(
@@ -906,14 +941,16 @@ class Catalogue:
         if (start, end) != (None, None) and (
             not isinstance(start, int) or not isinstance(end, int) or not 0 <= start < end
         ):
-            raise ValueError("In must be earlier than Out")
+            raise ValueError(translate("catalogue", "In must be earlier than Out"))
         with self.connection() as database:
             database.execute("BEGIN IMMEDIATE")
             row = database.execute(
                 "SELECT in_ms, out_ms FROM clips WHERE clip_id=?", (clip_id,)
             ).fetchone()
             if row is None or tuple(row) != tuple(expected):
-                raise ValueError("Saved range changed; range update is stale")
+                raise ValueError(
+                    translate("catalogue", "Saved range changed; range update is stale")
+                )
             if tuple(row) == (start, end):
                 return False
             database.execute(
@@ -935,15 +972,24 @@ class Catalogue:
             if not database.execute(
                 "SELECT 1 FROM projects WHERE project_id=?", (project_id,)
             ).fetchone():
-                raise ValueError("Project no longer exists")
+                raise ValueError(translate("catalogue", "Project no longer exists"))
             existing = {row[0] for row in database.execute("SELECT clip_id FROM clips")}
             if not set(ids) <= existing:
-                raise ValueError("Clip selection changed; no memberships were changed")
-            members = {row[0] for row in database.execute(
-                "SELECT clip_id FROM members WHERE project_id=?", (project_id,)
-            )}
+                raise ValueError(
+                    translate("catalogue", "Clip selection changed; no memberships were changed")
+                )
+            members = {
+                row[0]
+                for row in database.execute(
+                    "SELECT clip_id FROM members WHERE project_id=?", (project_id,)
+                )
+            }
             if expected is not None and any((clip_id in members) != expected for clip_id in ids):
-                raise ValueError("Membership history is stale; no memberships were changed")
+                raise ValueError(
+                    translate(
+                        "catalogue", "Membership history is stale; no memberships were changed"
+                    )
+                )
             changed = tuple(clip_id for clip_id in ids if (clip_id in members) != include)
             database.executemany(
                 "INSERT INTO members VALUES (?,?)" if include else
@@ -970,15 +1016,19 @@ class Catalogue:
             current = {row["clip_id"]: {**dict(row), "metadata": json.loads(row["metadata"])}
                        for row in rows}
             if current != {clip["clip_id"]: clip for clip in expected_clips}:
-                raise ValueError("Project changed during export preparation; review setup again")
+                raise ValueError(
+                    translate(
+                        "catalogue", "Project changed during export preparation; review setup again"
+                    )
+                )
             if not manifest.get("items") and not manifest.get("validation_errors"):
-                raise ValueError("No exportable clips")
+                raise ValueError(translate("catalogue", "No exportable clips"))
             updated = database.execute(
                 "UPDATE projects SET output_preferences=? WHERE project_id=?",
                 (json.dumps(preferences), project_id),
             )
             if not updated.rowcount:
-                raise ValueError("Project no longer exists")
+                raise ValueError(translate("catalogue", "Project no longer exists"))
             database.execute(
                 "INSERT INTO export_jobs VALUES (?,?,?,?)",
                 (job_id, json.dumps(manifest), "Queued", now()),
@@ -1021,23 +1071,23 @@ class Catalogue:
             "out_ms",
         }
         if set(patch) - allowed:
-            raise ValueError("Unsupported metadata field")
+            raise ValueError(translate("catalogue", "Unsupported metadata field"))
         for key, value in patch.items():
             if key == "metadata" and not replace_metadata:
                 clip[key].update(value)
             else:
                 clip[key] = value
         if clip["triage"] not in {None, "keep", "discard"}:
-            raise ValueError("Invalid triage")
+            raise ValueError(translate("catalogue", "Invalid triage"))
         if clip["rating"] is not None and (
             type(clip["rating"]) is not int or clip["rating"] not in range(1, 6)
         ):
-            raise ValueError("Rating must be 1 through 5")
+            raise ValueError(translate("catalogue", "Rating must be 1 through 5"))
         start, end = clip["in_ms"], clip["out_ms"]
         if not (start is None and end is None) and not (
             isinstance(start, int) and isinstance(end, int) and 0 <= start < end
         ):
-            raise ValueError("In/Out range must have 0 <= In < Out")
+            raise ValueError(translate("catalogue", "In/Out range must have 0 <= In < Out"))
         if (
             editing and clip["triage"] == "keep" and before[0]["triage"] != "keep"
             and auto_add_destination
@@ -1088,14 +1138,17 @@ class Catalogue:
             return False
         clip_id = baseline[0]["clip_id"]
         if draft[0]["clip_id"] != clip_id:
-            raise ValueError("Atomic edit snapshot does not match the clip")
+            raise ValueError(translate("catalogue", "Atomic edit snapshot does not match the clip"))
         current = self._snapshot(clip_id)
         current[1].sort()
         expected = deepcopy(baseline)
         expected[1].sort()
         if current != expected:
             raise ValueError(
-                "Clip or project membership changed outside Editing. Review the newer catalog state before saving."
+                translate(
+                    "catalogue",
+                    "Clip or project membership changed outside Editing. Review the newer catalog state before saving.",
+                )
             )
         fields = [
             "game", "triage", "rating", "tag", "mainline", "description",
@@ -1107,7 +1160,7 @@ class Catalogue:
             database.execute("BEGIN IMMEDIATE")
             persisted = database.execute("SELECT * FROM clips WHERE clip_id=?", (clip_id,)).fetchone()
             if persisted is None:
-                raise ValueError("Clip no longer exists")
+                raise ValueError(translate("catalogue", "Clip no longer exists"))
             persisted_clip = dict(persisted)
             persisted_clip["metadata"] = json.loads(persisted_clip["metadata"])
             persisted_memberships = sorted(
@@ -1117,14 +1170,20 @@ class Catalogue:
             )
             if (persisted_clip, persisted_memberships) != expected:
                 raise ValueError(
-                    "Clip or project membership changed outside Editing. Review the newer catalog state before saving."
+                    translate(
+                        "catalogue",
+                        "Clip or project membership changed outside Editing. Review the newer catalog state before saving.",
+                    )
                 )
             project_ids = {
                 row[0] for row in database.execute("SELECT project_id FROM projects")
             }
             if not set(memberships) <= project_ids:
                 raise ValueError(
-                    "A staged project no longer exists. Review project membership before saving."
+                    translate(
+                        "catalogue",
+                        "A staged project no longer exists. Review project membership before saving.",
+                    )
                 )
             database.execute(
                 "UPDATE clips SET " + ",".join(f"{key}=?" for key in fields)
@@ -1167,21 +1226,29 @@ class Catalogue:
 
     def create_session(self, ids, replace=False):
         if self.state("session") and not replace:
-            raise ValueError("End or explicitly replace the existing session")
+            raise ValueError(
+                translate("catalogue", "End or explicitly replace the existing session")
+            )
         existing = {clip["clip_id"] for clip in self.clips()}
         if not ids or len(ids) != len(set(ids)) or any(clip_id not in existing for clip_id in ids):
-            raise ValueError("Session needs a nonempty unique list of existing clips")
+            raise ValueError(
+                translate("catalogue", "Session needs a nonempty unique list of existing clips")
+            )
         if self.session_excluded_ids().intersection(ids):
-            raise ValueError("Clips from disabled capture folders cannot be added to a Session")
+            raise ValueError(
+                translate(
+                    "catalogue", "Clips from disabled capture folders cannot be added to a Session"
+                )
+            )
         clips = {clip["clip_id"]: clip for clip in self.clips()}
         if any(clips[clip_id]["triage"] is not None for clip_id in ids):
-            raise ValueError("Only pending clips can be added to a Session")
+            raise ValueError(translate("catalogue", "Only pending clips can be added to a Session"))
         self.set_state("session", {"ids": ids, "index": 0})
 
     def remove_from_session(self, clip_id):
         session = self.state("session")
         if not session or clip_id not in session["ids"]:
-            raise ValueError("Clip is not in the active Session")
+            raise ValueError(translate("catalogue", "Clip is not in the active Session"))
         previous = session["ids"]
         ids = [candidate for candidate in previous if candidate != clip_id]
         current = next(

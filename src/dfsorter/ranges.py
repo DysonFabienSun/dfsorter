@@ -1,7 +1,11 @@
 import sqlite3
 
+from PySide6.QtCore import QCoreApplication
+
 from .theme import COLORS
 from .widgets import icon
+
+translate = QCoreApplication.translate
 
 
 class RangeController:
@@ -33,16 +37,25 @@ class RangeController:
             return True
         start, end = window.range_endpoints()
         if start is None:
-            reason = "Set In to complete the range"
+            message = translate("ranges", "Set In to complete the range, or use Clear range.")
+            tooltip = translate("ranges", "Set In to complete the range, or use Clear range, before leaving this clip.")
         elif end is None:
-            reason = "Set Out to complete the range"
+            message = translate("ranges", "Set Out to complete the range, or use Clear range.")
+            tooltip = translate("ranges", "Set Out to complete the range, or use Clear range, before leaving this clip.")
         else:
-            reason = "Set In earlier than Out to complete a valid range"
-        window.range_block_message = f"{reason}, or use Clear range."
+            message = translate("ranges", "Set In earlier than Out to complete a valid range, or use Clear range.")
+            tooltip = translate(
+                "ranges", "Set In earlier than Out to complete a valid range, or use Clear range, before leaving this clip."
+            )
+        window.range_block_message = message
         window.update_range_warning()
         window.update_command_state()
-        warning = window.workspace.range_warning if window.current_panel == "Export" else window.range_warning
-        warning.setToolTip(f"{reason}, or use Clear range, before leaving this clip.")
+        warning = (
+            window.workspace.range_warning
+            if window.current_panel == "Export"
+            else window.range_warning
+        )
+        warning.setToolTip(tooltip)
         return False
 
     def update_range_warning(self):
@@ -56,11 +69,13 @@ class RangeController:
         warning = window.workspace.range_warning if window.current_panel == "Export" else window.range_warning
         glyph = window.workspace.range_warning_icon if window.current_panel == "Export" else window.range_warning_icon
         glyph.setPixmap(icon("triangle-alert", COLORS["status_danger"], size=12).pixmap(12, 12))
-        warning.setText("I/O not set" if missing else "I/O invalid")
+        warning.setText(
+            translate("ranges", "I/O not set") if missing else translate("ranges", "I/O invalid")
+        )
         warning.setToolTip(
-            "Set both In and Out to complete the range."
+            translate("ranges", "Set both In and Out to complete the range.")
             if missing
-            else "In must be earlier than Out."
+            else translate("ranges", "In must be earlier than Out.")
         )
         warning.setVisible(visible)
         glyph.setVisible(visible)

@@ -1,6 +1,6 @@
 import sqlite3
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, Qt
 from PySide6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
@@ -19,17 +19,23 @@ from .game_identity import identity_error, normalize_label
 from .theme import role
 from .widgets import button
 
-GAME_SOURCES = {"config": "Fields", "nvidia": "NVIDIA", "folder": "Folder"}
+translate = QCoreApplication.translate
+
+GAME_SOURCES = {
+    "config": QT_TRANSLATE_NOOP("game_identity_pane", "Fields"),
+    "nvidia": "NVIDIA",
+    "folder": QT_TRANSLATE_NOOP("game_identity_pane", "Folder"),
+}
 
 
 def add_identity_rows(form, name, code, aliases, *, example=None, source=None, clip_count=None, lite=False):
     rows = (
-        ("Canonical name", name, False),
-        ("Display code", code, False),
-        ("Command example", example, False),
-        ("Game aliases", aliases, False),
-        ("Source", source, True),
-        ("Clips", clip_count, True),
+        (translate("game_identity_pane", "Canonical name"), name, False),
+        (translate("game_identity_pane", "Display code"), code, False),
+        (translate("game_identity_pane", "Command example"), example, False),
+        (translate("game_identity_pane", "Game aliases"), aliases, False),
+        (translate("game_identity_pane", "Source"), source, True),
+        (translate("game_identity_pane", "Clips"), clip_count, True),
     )
     labels = []
     for text, field, muted in rows:
@@ -68,8 +74,9 @@ class GameIdentityPane(QWidget):
         body.setSpacing(8)
         self.lite = window.lite
         description = QLabel(
-            "Game fields are edited in Full mode." if read_only
-            else "Game identity stored in the catalog."
+            translate("game_identity_pane", "Game fields are edited in Full mode.")
+            if read_only
+            else translate("game_identity_pane", "Game identity stored in the catalog.")
         )
         description.setWordWrap(read_only)
         role(description, "secondary")
@@ -87,7 +94,7 @@ class GameIdentityPane(QWidget):
             body.addWidget(self.tabs, 1)
             identity = QWidget()
             identity_layout = QVBoxLayout(identity)
-            self.tabs.addTab(identity, "Identity")
+            self.tabs.addTab(identity, translate("game_identity_pane", "Identity"))
         if self.lite:
             body.addWidget(description)
 
@@ -123,21 +130,28 @@ class GameIdentityPane(QWidget):
         form.addRow(self.error)
         actions = QHBoxLayout()
         actions.addStretch()
-        self.merge_button = button("Merge into…", self.merge)
+        self.merge_button = button(translate("game_identity_pane", "Merge into…"), self.merge)
         actions.addWidget(self.merge_button)
         form.addRow(actions)
 
         if add_fields is not None:
             fields = QWidget()
             layout = QVBoxLayout(fields)
-            description = QLabel("Fields add structured metadata such as maps, agents and weapons.")
+            description = QLabel(
+                translate(
+                    "game_identity_pane",
+                    "Fields add structured metadata such as maps, agents and weapons.",
+                )
+            )
             description.setWordWrap(True)
             role(description, "muted")
             layout.addWidget(description)
-            self.fields_button = button("Add fields…", self.add_game_fields)
+            self.fields_button = button(
+                translate("game_identity_pane", "Add fields…"), self.add_game_fields
+            )
             layout.addWidget(self.fields_button, alignment=Qt.AlignmentFlag.AlignLeft)
             layout.addStretch()
-            self.tabs.addTab(fields, "Fields")
+            self.tabs.addTab(fields, translate("game_identity_pane", "Fields"))
 
         for control in ((self.code,) if self.lite else (self.name, self.code)):
             control.textChanged.connect(self.validate)
@@ -170,7 +184,7 @@ class GameIdentityPane(QWidget):
             self.code.setText(identity["code"])
         if self.source is not None:
             source = identity.get("source", "config" if identity["game_id"] else None)
-            self.source.setText(GAME_SOURCES.get(source, ""))
+            self.source.setText(translate("game_identity_pane", GAME_SOURCES.get(source, "")))
         if self.clip_count is not None:
             self.clip_count.setText(str(self.count_clips()))
         if self.lite:
@@ -236,21 +250,42 @@ class GameIdentityPane(QWidget):
             (name for name in self.window.registry.games if name != source), key=str.casefold,
         )
         target, accepted = QInputDialog.getItem(
-            self, "Merge game", "Destination game", others, editable=False,
+            self,
+            translate("game_identity_pane", "Merge game"),
+            translate("game_identity_pane", "Destination game"),
+            others,
+            editable=False,
         )
         if not accepted:
             return
         confirmation = QMessageBox(self)
-        confirmation.setWindowTitle("Merge game")
+        confirmation.setWindowTitle(translate("game_identity_pane", "Merge game"))
         confirmation.setTextFormat(Qt.TextFormat.PlainText)
-        confirmation.setText(f"Merge {source} into {target}?")
+        confirmation.setText(
+            translate("game_identity_pane", "Merge {source} into {target}?").format(
+                source=source, target=target
+            )
+        )
         count = self.count_clips()
         confirmation.setInformativeText(
-            f"{count} {'clip' if count == 1 else 'clips'} will move to {target}. "
-            f"{source}'s names become aliases of {target}."
+            (
+                translate(
+                    "game_identity_pane",
+                    "{count} clip will move to {target}. {source}'s names become aliases of {target}.",
+                )
+                if count == 1
+                else translate(
+                    "game_identity_pane",
+                    "{count} clips will move to {target}. {source}'s names become aliases of {target}.",
+                )
+            ).format(count=count, target=target, source=source)
         )
-        confirmation.setStandardButtons(QMessageBox.StandardButton.Cancel | QMessageBox.StandardButton.Yes)
-        confirmation.button(QMessageBox.StandardButton.Yes).setText("Merge")
+        confirmation.setStandardButtons(
+            QMessageBox.StandardButton.Cancel | QMessageBox.StandardButton.Yes
+        )
+        confirmation.button(QMessageBox.StandardButton.Yes).setText(
+            translate("game_identity_pane", "Merge")
+        )
         confirmation.setDefaultButton(QMessageBox.StandardButton.Cancel)
         if confirmation.exec() != QMessageBox.StandardButton.Yes:
             return

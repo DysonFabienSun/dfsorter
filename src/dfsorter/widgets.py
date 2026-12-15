@@ -5,6 +5,7 @@ from functools import lru_cache
 
 import shiboken6
 from PySide6.QtCore import (
+    QCoreApplication,
     QEasingCurve,
     QEvent,
     QItemSelection,
@@ -72,6 +73,8 @@ from .theme import (
     role,
     widget_colors,
 )
+
+translate = QCoreApplication.translate
 
 ICONS = resource_path("resources/icons")
 CLIP_ROLE = Qt.ItemDataRole.UserRole + 1
@@ -305,9 +308,9 @@ class ScanStatusBar(QStatusBar):
 
     def show_scan_summary(self, cached, inspected, warnings, errors):
         self.clearMessage()
-        self.metrics_label.setText(f"Scan: {cached} cached, {inspected} inspected")
-        unit = "warning" if warnings == 1 else "warnings"
-        self.warnings_label.setText(f"{warnings} {unit}" if warnings else "")
+        self.metrics_label.setText(translate("widgets", "Scan: {cached} cached, {inspected} inspected").format(cached=cached, inspected=inspected))
+        warning = translate("widgets", "{count} warning") if warnings == 1 else translate("widgets", "{count} warnings")
+        self.warnings_label.setText(warning.format(count=warnings) if warnings else "")
         self.scan_warnings.setVisible(warnings > 0)
         details = " · ".join(errors)
         self.scan_details.setText(details)
@@ -476,7 +479,7 @@ class ShortcutHintButton(QPushButton):
     def __init__(self, text, shortcut_hint, parent=None):
         super().__init__(text, parent)
         self.shortcut_hint = shortcut_hint
-        self.setAccessibleDescription(f"Shortcut {shortcut_hint}")
+        self.setAccessibleDescription(translate("widgets", "Shortcut {shortcut_hint}").format(shortcut_hint=shortcut_hint))
 
     def hint_font(self):
         return font("xs", base=self.font())
@@ -536,9 +539,9 @@ class SessionProgressBar(QWidget):
         self.processed = processed
         self.last_processed = last_processed
         total = len(self.states)
-        self.setAccessibleName(f"{processed} of {total} clips processed")
+        self.setAccessibleName(translate("widgets", "{processed} of {total} clips processed").format(processed=processed, total=total))
         self.setToolTip(
-            f"{processed} of {total} clips processed; cursor after clip {last_processed}"
+            translate("widgets", "{processed} of {total} clips processed; cursor after clip {last_processed}").format(processed=processed, total=total, last_processed=last_processed)
         )
         self.update()
 
@@ -572,7 +575,7 @@ class SessionProgressBar(QWidget):
                     painter.restore()
         cursor = round(self.last_processed * bar_width / total) if total else 0
         cursor = max(0, min(bar_width - 2, cursor))
-        label = f"{self.processed} processed ({self.processed / total:.0%})" if total else "0 processed (0%)"
+        label = translate("widgets", "{processed} processed ({value:.0%})").format(processed=self.processed, value=self.processed / total) if total else translate("widgets", "0 processed (0%)")
         draw_session_cursor(painter, bar_width, cursor, label)
 
 
@@ -1078,7 +1081,7 @@ class FilenamePreview(QWidget):
         role(self, "filenamePreview")
         self.setFont(font("sm"))
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        self.setAccessibleName("Live filename preview")
+        self.setAccessibleName(translate("widgets", "Live filename preview"))
         self._text = ""
         self.spans = []
         self.tag_spans = []
@@ -1353,8 +1356,8 @@ class ClipDelegate(QStyledItemDelegate):
             )
         painter.setFont(detail_font)
         verdict = data.get("triage")
-        warning = "  Unavailable" if data.get("unavailable") else ""
-        full_folder = data.get("folder") or "Unlinked"
+        warning = translate("widgets", "  Unavailable") if data.get("unavailable") else ""
+        full_folder = data.get("folder") or translate("widgets", "Unlinked")
         hdr_label = " HDR" if data.get("hdr") else ""
         hdr_width = detail_metrics.horizontalAdvance(hdr_label)
         warning_icon_width = 13 if warning else 0
@@ -1395,7 +1398,7 @@ class ClipDelegate(QStyledItemDelegate):
                 + hdr_width
             )
             flexible_width = max(0, detail.width() - fixed_width)
-            game_name = data.get("game") or "Unassigned"
+            game_name = data.get("game") or translate("widgets", "Unassigned")
             folder_budget = max(
                 flexible_width // 2, flexible_width - detail_metrics.horizontalAdvance(game_name)
             )
@@ -1495,7 +1498,7 @@ class ClipDelegate(QStyledItemDelegate):
                     painter, QRect(status.left(), status.center().y() - 6, 12, 12)
                 )
                 status.adjust(16, 0, 0, 0)
-            text = "In project" if member else "Outside project"
+            text = translate("widgets", "In project") if member else translate("widgets", "Outside project")
             if data.get("project_reason"):
                 text += " · " + data["project_reason"]
             painter.drawText(
@@ -1507,7 +1510,6 @@ class ClipDelegate(QStyledItemDelegate):
 
 class CaptureFolderDelegate(QStyledItemDelegate):
     _marker_text = "NVIDIA"
-    _marker_tooltip = "Found automatically from NVIDIA App settings"
     _marker_icon_size = 12
     _marker_icon_gap = 4
     _card_gap = 6
@@ -1578,7 +1580,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         if event is not None and event.type() == QEvent.Type.ToolTip:
             _, _, marker = self.title_layout(option, index)
             if marker.contains(event.pos()):
-                QToolTip.showText(event.globalPos(), self._marker_tooltip, view.viewport(), marker)
+                QToolTip.showText(event.globalPos(), translate("widgets", "Found automatically from NVIDIA App settings"), view.viewport(), marker)
                 return True
         return super().helpEvent(event, view, option, index)
 
@@ -1683,9 +1685,9 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         for detail in details:
             parts = [(detail["text"], "text_secondary")]
             if detail["new"]:
-                parts.append((f" ({detail['new']} new)", "accent_default"))
+                parts.append((translate("widgets", " ({new} new)").format(new=detail['new']), "accent_default"))
             if detail.get("deleted"):
-                parts.append((f" ({detail['deleted']} deleted)", "status_danger"))
+                parts.append((translate("widgets", " ({deleted} deleted)").format(deleted=detail['deleted']), "status_danger"))
             text_width = sum(metrics.horizontalAdvance(text) for text, _ in parts)
             if self.lite and left > start and right - left < text_width + 2 * padding:
                 left = start
@@ -1731,8 +1733,8 @@ class Rating(QWidget):
         self.step = SIZES["rating"] + SIZES["rating_gap"]
         self.setFixedSize(self.step * 5, SIZES["toolbar"])
         self.setMouseTracking(True)
-        self.setAccessibleName("Rating, one to five stars; right-click to clear")
-        self.setToolTip("Click a star to rate · Right-click to clear · R then 1–5")
+        self.setAccessibleName(translate("widgets", "Rating, one to five stars; right-click to clear"))
+        self.setToolTip(translate("widgets", "Click a star to rate · Right-click to clear") + " · R then 1–5")
 
     def paintEvent(self, event):
         painter = QPainter(self)

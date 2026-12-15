@@ -2,7 +2,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, QSignalBlocker, Qt, QUrl
+from PySide6.QtCore import QCoreApplication, QPoint, QSignalBlocker, Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -18,7 +18,12 @@ from PySide6.QtWidgets import (
 )
 
 from .config import title
-from .overview import PERIOD_DAYS, capture_period_bounds, compact_capture_time, relative_capture_time
+from .overview import (
+    PERIOD_DAYS,
+    capture_period_bounds,
+    compact_capture_time,
+    relative_capture_time,
+)
 from .parsing import query_clips
 from .theme import SIZES, role, title_styles, widget_colors
 from .ui_menus import ChoiceFilterButton, FilterMenuButton
@@ -35,6 +40,8 @@ from .widgets import (
     tool,
 )
 
+translate = QCoreApplication.translate
+
 
 class ClipLibrary:
     def __init__(self, window):
@@ -42,13 +49,36 @@ class ClipLibrary:
 
     def make_library_filter_buttons(self):
         options = (
-            [("Unsorted", None), ("Keep", "keep"), ("Delete later", "discard")]
-            if self.window.lite else [("Pending", None), ("Keep", "keep"), ("Discard", "discard")]
+            [
+                (translate("clip_library", "Unsorted"), None),
+                (translate("clip_library", "Keep"), "keep"),
+                (translate("clip_library", "Delete later"), "discard"),
+            ]
+            if self.window.lite
+            else [
+                (translate("clip_library", "Pending"), None),
+                (translate("clip_library", "Keep"), "keep"),
+                (translate("clip_library", "Discard"), "discard"),
+            ]
         )
         return (
-            FilterMenuButton("Clips", "All clips", options, selected={None, "keep"}),
-            FilterMenuButton("Games", "All games", [("Uncategorized", "")]),
-            FilterMenuButton("Projects", "All clips", empty_text="No projects"),
+            FilterMenuButton(
+                translate("clip_library", "Clips"),
+                translate("clip_library", "All clips"),
+                options,
+                selected={None, "keep"},
+                summarize_verdicts=True,
+            ),
+            FilterMenuButton(
+                translate("clip_library", "Games"),
+                translate("clip_library", "All games"),
+                [(translate("clip_library", "Uncategorized"), "")],
+            ),
+            FilterMenuButton(
+                translate("clip_library", "Projects"),
+                translate("clip_library", "All clips"),
+                empty_text=translate("clip_library", "No projects"),
+            ),
         )
 
     def library_filter_buttons(self, panel):
@@ -90,7 +120,9 @@ class ClipLibrary:
                 window.library.setCurrentItem(candidate)
                 window.library.scrollToItem(candidate)
                 if widened:
-                    window.statusBar().showMessage("Filters widened to show this clip", 12000)
+                    window.statusBar().showMessage(
+                        translate("clip_library", "Filters widened to show this clip"), 12000
+                    )
                 break
 
     def widen_browse_filters(self, clip_id):
@@ -130,13 +162,21 @@ class ClipLibrary:
         source = Path(clip["source_path"])
         try:
             if not source.parent.is_dir():
-                raise OSError(f"Source folder is unavailable: {source.parent}")
+                raise OSError(
+                    translate("clip_library", "Source folder is unavailable: {parent}").format(
+                        parent=source.parent
+                    )
+                )
             if source.is_file() and sys.platform == "win32":
                 subprocess.Popen(["explorer.exe", "/select,", str(source)])
             elif not QDesktopServices.openUrl(QUrl.fromLocalFile(str(source.parent))):
-                raise OSError(f"Could not open source folder: {source.parent}")
+                raise OSError(
+                    translate("clip_library", "Could not open source folder: {parent}").format(
+                        parent=source.parent
+                    )
+                )
         except OSError as error:
-            QMessageBox.warning(window, "Open file location", str(error))
+            QMessageBox.warning(window, translate("clip_library", "Open file location"), str(error))
 
     def restore_library_scroll(self, position):
         window = self.window
@@ -160,7 +200,10 @@ class ClipLibrary:
                 (project["name"], project["project_id"]) for project in projects
             ])
             games.set_options(
-                [("Uncategorized", ""), *((name, name) for name in window.registry.games)]
+                [
+                    (translate("clip_library", "Uncategorized"), ""),
+                    *((name, name) for name in window.registry.games),
+                ]
             )
         if not window.lite:
             window.workspace.refresh_references()
@@ -175,7 +218,11 @@ class ClipLibrary:
         window = self.window
         previous = item.data(CLIP_ROLE) or {}
         compact_card = window.current_panel in {"Home", "Session", "Editing", "Export"}
-        available = "" if window.source_available(clip["source_path"]) else " [unavailable]"
+        available = (
+            ""
+            if window.source_available(clip["source_path"])
+            else translate("clip_library", " [unavailable]")
+        )
         selected = ["mainline"] if window.lite else None
         card_title = tag_prefix(clip) + title(
             {**clip, "mainline": (clip.get("mainline") or "").strip()},
@@ -200,12 +247,18 @@ class ClipLibrary:
         folder_name = window.clip_folder_names.get(clip["clip_id"], "Unlinked")
         hdr = bool(window.media_info.get(clip["source_path"], {}).get("hdr"))
         details = browse_details or (
-            f"{clip['game'] or 'Unassigned'}{rating} · {folder_name}"
+            translate("clip_library", "{game}{rating} · {folder}").format(
+                game=clip["game"] or translate("clip_library", "Unassigned"),
+                rating=rating,
+                folder=folder_name,
+            )
         )
         item.setText(f"{card_title}\n{details}{' HDR' if hdr else ''}{available}")
         tooltip = item.text()
         if window.current_panel in {"Browse", "Home", "Session"} and captured is not None:
-            tooltip += "\nCaptured: " + captured.astimezone().strftime("%Y-%m-%d %H:%M:%S")
+            tooltip += translate("clip_library", "\nCaptured: {timestamp}").format(
+                timestamp=captured.astimezone().strftime("%Y-%m-%d %H:%M:%S")
+            )
         item.setToolTip(tooltip + "\n" + clip["source_path"])
         item.setData(Qt.ItemDataRole.UserRole, clip["clip_id"])
         item.setData(
@@ -319,7 +372,16 @@ class ClipLibrary:
         window = self.window
         tooltip = item.toolTip().split("\nThumbnail unavailable:", 1)[0]
         failure = window.thumbnails.errors.get(key)
-        item.setToolTip(tooltip + (f"\nThumbnail unavailable: {failure}" if failure else ""))
+        item.setToolTip(
+            tooltip
+            + (
+                translate("clip_library", "\nThumbnail unavailable: {failure}").format(
+                    failure=failure
+                )
+                if failure
+                else ""
+            )
+        )
 
     def thumbnail_ready(self, clip_id, key, image):
         window = self.window
@@ -416,8 +478,11 @@ class ClipLibrary:
     def update_time_sort_control(self):
         window = self.window
         newest = window.browse_newest if window.current_panel == "Browse" else window.library_newest
-        current, other = ("Newest", "oldest") if newest else ("Oldest", "newest")
-        label = f"{current} first · Switch to {other} first"
+        label = (
+            translate("clip_library", "Newest first · Switch to oldest first")
+            if newest
+            else translate("clip_library", "Oldest first · Switch to newest first")
+        )
         window.time_sort.setToolTip(label)
         window.time_sort.setAccessibleName(label)
 
@@ -443,9 +508,9 @@ class ClipLibrary:
         window.unavailable_toggle.setChecked(checked)
         set_icon(window.unavailable_toggle, "eye" if checked else "eye-off")
         label = (
-            "Unavailable clips shown · Hide unavailable clips"
+            translate("clip_library", "Unavailable clips shown · Hide unavailable clips")
             if checked
-            else "Unavailable clips hidden · Show unavailable clips"
+            else translate("clip_library", "Unavailable clips hidden · Show unavailable clips")
         )
         window.unavailable_toggle.setToolTip(label)
         window.unavailable_toggle.setAccessibleName(label)
@@ -533,8 +598,12 @@ class ClipLibrary:
     def update_browse_deletion_footer(self, clips):
         window = self.window
         deleted = window.catalogue.hidden_deleted_ids()
-        count = sum(clip["triage"] == "discard" and clip["clip_id"] not in deleted for clip in clips)
-        window.browse_deletion_count.setText(f"{count} marked for deletion")
+        count = sum(
+            clip["triage"] == "discard" and clip["clip_id"] not in deleted for clip in clips
+        )
+        window.browse_deletion_count.setText(
+            translate("clip_library", "{count} marked for deletion").format(count=count)
+        )
         window.browse_deletion_footer.setVisible(count > 0)
 
     def refresh_library(self, *, reset_selection=False):
@@ -779,7 +848,9 @@ class ClipLibrary:
         if window.lite:
             add_search_icon(window.search)
         window.search.setPlaceholderText(
-            "Search clips" if window.lite else "Search or game:VAL agent:Jett kill:>=4"
+            translate("clip_library", "Search clips")
+            if window.lite
+            else translate("clip_library", "Search or game:VAL agent:Jett kill:>=4")
         )
         window.search.textChanged.connect(window.refresh_library_from_controls)
         toolbar_layout.addWidget(window.search)
@@ -798,19 +869,27 @@ class ClipLibrary:
                 control.selectionChanged.connect(window.refresh_library_from_controls)
                 filter_row.addWidget(control)
         if not window.lite:
-            window.captured_filter = ChoiceFilterButton("Captured", PERIOD_DAYS, "All time")
+            window.captured_filter = ChoiceFilterButton(
+                translate("clip_library", "Captured"),
+                {period: translate("overview", period) for period in PERIOD_DAYS},
+                "All time",
+            )
             window.captured_filter.hide()
             window.captured_filter.selectionChanged.connect(window.session_page.change_capture_period)
             filter_row.addWidget(window.captured_filter)
             filter_row.addStretch()
         window.unavailable_toggle = tool(
-            "eye-off", "Unavailable clips hidden · Show unavailable clips", window.toggle_unavailable
+            "eye-off",
+            translate("clip_library", "Unavailable clips hidden · Show unavailable clips"),
+            window.toggle_unavailable,
         )
         window.unavailable_toggle.setCheckable(True)
         window.update_unavailable_control()
         filter_row.addWidget(window.unavailable_toggle)
         window.time_sort = tool(
-            "arrow-down-up", "Oldest first · Switch to newest first", window.toggle_time_sort
+            "arrow-down-up",
+            translate("clip_library", "Oldest first · Switch to newest first"),
+            window.toggle_time_sort,
         )
         filter_row.addWidget(window.time_sort)
         filter_layout.addLayout(filter_row)
@@ -823,7 +902,7 @@ class ClipLibrary:
         window.browse_search.setProperty("librarySearch", True)
         if window.lite:
             add_search_icon(window.browse_search)
-        window.browse_search.setPlaceholderText("Search clips")
+        window.browse_search.setPlaceholderText(translate("clip_library", "Search clips"))
         window.browse_search.textChanged.connect(window.refresh_library_from_controls)
         browse_filters_layout.addWidget(window.browse_search)
         toolbar_layout.insertWidget(1, window.browse_filters)
@@ -861,9 +940,13 @@ class ClipLibrary:
         window.library.customContextMenuRequested.connect(window.show_clip_context_menu)
         window.clip_context_menu = QMenu(window.library)
         if not window.lite:
-            window.edit_clip_action = window.clip_context_menu.addAction("Edit clip…")
+            window.edit_clip_action = window.clip_context_menu.addAction(
+                translate("clip_library", "Edit clip…")
+            )
             window.edit_clip_action.triggered.connect(window.edit_context_clip)
-        window.open_file_location_action = window.clip_context_menu.addAction("Open file location")
+        window.open_file_location_action = window.clip_context_menu.addAction(
+            translate("clip_library", "Open file location")
+        )
         window.open_file_location_action.triggered.connect(window.open_context_file_location)
         window.context_clip_id = None
         left_layout.addWidget(window.library, 1)
@@ -874,7 +957,7 @@ class ClipLibrary:
             window.browse_deletion_count = QLabel()
             role(window.browse_deletion_count, "muted")
             footer.addWidget(window.browse_deletion_count, 1)
-            delete_marked = QPushButton("Delete marked…")
+            delete_marked = QPushButton(translate("clip_library", "Delete marked…"))
             role(delete_marked, "danger")
             delete_marked.clicked.connect(window.delete_rejected)
             footer.addWidget(delete_marked)

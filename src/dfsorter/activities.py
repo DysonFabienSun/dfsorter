@@ -4,10 +4,21 @@ import logging
 import subprocess
 import sys
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QObject, QPoint, QSize, Qt, QThread, QTimer, QUrl, Signal
+from PySide6.QtCore import (
+    QCoreApplication,
+    QEvent,
+    QObject,
+    QPoint,
+    QSize,
+    Qt,
+    QThread,
+    QTimer,
+    QUrl,
+    Signal,
+)
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -24,6 +35,8 @@ from PySide6.QtWidgets import (
 
 from .theme import COLORS, role
 from .widgets import icon, set_icon
+
+translate = QCoreApplication.translate
 
 
 class OutputWorker(QThread):
@@ -54,7 +67,7 @@ class OutputJob:
     subtitle: str = ""
     state: str = "Queued"
     percent: int = 0
-    detail: str = "Waiting to start"
+    detail: str = field(default_factory=lambda: translate("activities", "Waiting to start"))
     worker: OutputWorker | None = None
     result: object = None
     row: QWidget | None = None
@@ -97,13 +110,13 @@ class Activities(QObject):
         header_layout.setSpacing(0)
         heading_row = QHBoxLayout()
         heading_row.setContentsMargins(0, 0, 0, 5)
-        heading = QLabel("Output Jobs")
+        heading = QLabel(translate("activities", "Output Jobs"))
         role(heading, "paneHeading")
         heading_row.addWidget(heading, 1)
         self.close_button = QToolButton(header)
         self.close_button.setObjectName("activitiesClose")
-        self.close_button.setToolTip("Close Output Jobs")
-        self.close_button.setAccessibleName("Close Output Jobs")
+        self.close_button.setToolTip(translate("activities", "Close Output Jobs"))
+        self.close_button.setAccessibleName(translate("activities", "Close Output Jobs"))
         set_icon(self.close_button, "x", size=16)
         self.close_button.setFixedSize(24, 24)
         self.close_button.installEventFilter(self)
@@ -133,10 +146,10 @@ class Activities(QObject):
         empty_icon.setFixedSize(24, 24)
         empty_icon.setPixmap(icon("inbox", COLORS["text_muted"], size=20).pixmap(20, 20))
         empty_layout.addWidget(empty_icon, 0, Qt.AlignmentFlag.AlignHCenter)
-        empty_title = QLabel("No active jobs")
+        empty_title = QLabel(translate("activities", "No active jobs"))
         role(empty_title, "paneHeading")
         empty_layout.addWidget(empty_title, 0, Qt.AlignmentFlag.AlignHCenter)
-        empty_hint = QLabel("Exports and shared clips will appear here.")
+        empty_hint = QLabel(translate("activities", "Exports and shared clips will appear here."))
         role(empty_hint, "secondary")
         empty_layout.addWidget(empty_hint, 0, Qt.AlignmentFlag.AlignHCenter)
         empty_layout.addStretch()
@@ -167,7 +180,7 @@ class Activities(QObject):
                         record_id=record_id, forget=forget, clip_id=clip_id,
                         destination=destination)
         if paused:
-            job.detail = "Resume to continue unfinished copies"
+            job.detail = translate("activities", "Resume to continue unfinished copies")
         self.jobs.append(job)
         self._add_row(job)
         self._update_button()
@@ -255,13 +268,13 @@ class Activities(QObject):
         job.status.setObjectName("outputJobStatus")
         job.status_dot = QLabel("●", card)
         job.status_dot.setObjectName("outputJobStatusDot")
-        job.action = QPushButton("Cancel")
+        job.action = QPushButton(translate("activities", "Cancel"))
         job.action.setObjectName("outputJobAction")
         job.action.clicked.connect(lambda: self.cancel(job) if self._active(job)
                                    else self.resume(job) if self._resumable(job)
                                    else self.dismiss(job))
         actions.addWidget(job.action)
-        job.dismiss_button = QPushButton("Forget")
+        job.dismiss_button = QPushButton(translate("activities", "Forget"))
         job.dismiss_button.clicked.connect(lambda: self.dismiss(job))
         actions.addWidget(job.dismiss_button)
         actions.addStretch()
@@ -325,8 +338,22 @@ class Activities(QObject):
             "<1%" if job.percent == 0 and job.state == "Running"
             else f"{job.percent}%"
         )
-        state = {"Cancelled": "Canceled", "Cancelling": "Canceling"}.get(job.state, job.state)
-        job.status.setText(state if unknown else f"{state} · {percentage}")
+        state = {
+            "Queued": translate("activities", "Queued"),
+            "Running": translate("activities", "Running"),
+            "Paused": translate("activities", "Paused"),
+            "Cancelling": translate("activities", "Canceling"),
+            "Cancelled": translate("activities", "Canceled"),
+            "Failed": translate("activities", "Failed"),
+            "Completed": translate("activities", "Completed"),
+        }.get(job.state, job.state)
+        job.status.setText(
+            state
+            if unknown
+            else translate("activities", "{state} · {percentage}").format(
+                state=state, percentage=percentage
+            )
+        )
         job.phase.setText(job.detail)
         job.phase.setVisible(bool(job.detail))
         job.phase.setToolTip(job.detail)
@@ -336,7 +363,11 @@ class Activities(QObject):
         reveal_file = (job.kind == "Share" and job.state == "Completed"
                        and isinstance(job.result, str) and Path(job.result).is_file())
         set_icon(job.open_button, "file-search" if reveal_file else "folder-open", size=16)
-        open_label = "Show shared file in Explorer" if reveal_file else "Open output folder in Explorer"
+        open_label = (
+            translate("activities", "Show shared file in Explorer")
+            if reveal_file
+            else translate("activities", "Open output folder in Explorer")
+        )
         job.open_button.setToolTip(open_label)
         job.open_button.setAccessibleName(open_label)
         job.open_button.setVisible(bool(job.destination))
@@ -346,11 +377,19 @@ class Activities(QObject):
         job.bar.style().unpolish(job.bar)
         job.bar.style().polish(job.bar)
         job.action.setText(
-            "Cancel" if self._active(job) else "Resume export" if self._resumable(job) else "Dismiss"
+            translate("activities", "Cancel")
+            if self._active(job)
+            else translate("activities", "Resume export")
+            if self._resumable(job)
+            else translate("activities", "Dismiss")
         )
         job.action.setEnabled(job.state != "Cancelling")
         job.dismiss_button.setVisible(bool(job.record_id) and not self._active(job))
-        job.dismiss_button.setText("Dismiss" if job.state == "Completed" else "Forget")
+        job.dismiss_button.setText(
+            translate("activities", "Dismiss")
+            if job.state == "Completed"
+            else translate("activities", "Forget")
+        )
         job.bar.setVisible(True)
 
     def open_destination(self, job):
@@ -365,15 +404,25 @@ class Activities(QObject):
             else:
                 target.mkdir(parents=True, exist_ok=True)
                 if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(target))):
-                    raise OSError(f"Could not open output folder: {target}")
+                    raise OSError(
+                        translate("activities", "Could not open output folder: {target}").format(
+                            target=target
+                        )
+                    )
         except OSError as error:
-            QMessageBox.warning(self.parent(), "Open output folder", str(error))
+            QMessageBox.warning(
+                self.parent(), translate("activities", "Open output folder"), str(error)
+            )
 
     def _update_button(self):
         active = sum(self._active(job) for job in self.jobs)
         attention = sum(job.state in {"Paused", "Failed", "Cancelled"} for job in self.jobs)
         count = active + attention
-        label = f"Output Jobs ({count})" if count else "Output Jobs"
+        label = (
+            translate("activities", "Output Jobs ({count})").format(count=count)
+            if count
+            else translate("activities", "Output Jobs")
+        )
         self.button.setText("")
         self.button.setToolTip(label)
         self.button.setAccessibleName(label)
@@ -400,7 +449,11 @@ class Activities(QObject):
             if job.state != "Queued" or (job.kind == "Share" and share_running):
                 continue
             job.state = "Running"
-            job.detail = "Preparing export…" if job.kind == "Export" else "Preparing…"
+            job.detail = (
+                translate("activities", "Preparing export…")
+                if job.kind == "Export"
+                else translate("activities", "Preparing…")
+            )
             job.percent = -1
             worker = OutputWorker(job.function)
             job.worker = worker
@@ -438,13 +491,19 @@ class Activities(QObject):
             job.detail = str(worker.error)
         elif getattr(worker.result, "error", None):
             count = len(worker.result.completed)
-            job.detail = f"{count} copied · {worker.result.error}"
+            job.detail = translate("activities", "{count} copied · {error}").format(
+                count=count, error=worker.result.error
+            )
         elif job.kind == "Export" and worker.result is not None:
-            job.detail = "Export complete"
+            job.detail = translate("activities", "Export complete")
         elif job.state == "Completed":
-            job.detail = "Shared clip saved" if job.kind == "Share" else str(worker.result)
+            job.detail = (
+                translate("activities", "Shared clip saved")
+                if job.kind == "Share"
+                else str(worker.result)
+            )
         else:
-            job.detail = "Stopped"
+            job.detail = translate("activities", "Stopped")
         if job.state == "Completed" and job.forget:
             try:
                 job.forget(job.record_id)
@@ -463,7 +522,7 @@ class Activities(QObject):
     def cancel(self, job):
         if job.state == "Queued":
             job.state = "Cancelled"
-            job.detail = "Stopped before starting"
+            job.detail = translate("activities", "Stopped before starting")
             self._refresh(job)
             self._update_button()
             self.changed.emit()
@@ -471,7 +530,7 @@ class Activities(QObject):
                 self.idle.emit()
         elif job.state == "Running":
             job.state = "Cancelling"
-            job.detail = "Waiting for cleanup…"
+            job.detail = translate("activities", "Waiting for cleanup…")
             job.worker.cancelled.set()
             self._refresh(job)
             self.changed.emit()
@@ -489,7 +548,7 @@ class Activities(QObject):
             self.auto_close_timer.stop()
         job.state = "Queued"
         job.percent = 0
-        job.detail = "Waiting to resume"
+        job.detail = translate("activities", "Waiting to resume")
         self._refresh(job)
         self._update_button()
         self._schedule()
@@ -501,8 +560,12 @@ class Activities(QObject):
             return
         if job.forget:
             answer = QMessageBox.question(
-                self.parent(), "Forget export job?",
-                "The saved export job will be removed. Completed copies will remain.",
+                self.parent(),
+                translate("activities", "Forget export job?"),
+                translate(
+                    "activities",
+                    "The saved export job will be removed. Completed copies will remain.",
+                ),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
                 QMessageBox.StandardButton.Cancel,
             )

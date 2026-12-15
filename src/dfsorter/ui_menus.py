@@ -1,9 +1,13 @@
-from PySide6.QtCore import QRect, Qt, Signal
+from collections.abc import Mapping
+
+from PySide6.QtCore import QCoreApplication, QRect, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup, QColor, QPainter
 from PySide6.QtWidgets import QMenu, QPushButton, QStyleOptionMenuItem
 
 from .theme import COLORS, SIZES
 from .widgets import icon
+
+translate = QCoreApplication.translate
 
 
 class CheckMenu(QMenu):
@@ -109,12 +113,14 @@ class ChoiceFilterButton(QPushButton):
     def __init__(self, label, options, selected):
         super().__init__()
         self.label = label
-        self.setAccessibleName(f"{label} filter")
+        self.setAccessibleName(translate("ui_menus", "{label} filter").format(label=label))
         menu = CheckMenu(self)
         self.choices = QActionGroup(menu)
         self.choices.setExclusive(True)
-        for option in options:
-            action = menu.addAction(option)
+        options = options if isinstance(options, Mapping) else {option: option for option in options}
+        for option, text in options.items():
+            action = menu.addAction(text)
+            action.setData(option)
             action.setCheckable(True)
             self.choices.addAction(action)
             action.setChecked(option == selected)
@@ -124,10 +130,10 @@ class ChoiceFilterButton(QPushButton):
 
     @property
     def selected(self):
-        return self.choices.checkedAction().text()
+        return self.choices.checkedAction().data()
 
     def _update_text(self):
-        self.setText(f"{self.label}: {self.selected}")
+        self.setText(translate("ui_menus", "{label}: {selected}").format(label=self.label, selected=self.choices.checkedAction().text()))
 
     def _choose(self, _action):
         self._update_text()
@@ -138,10 +144,11 @@ class ChoiceFilterButton(QPushButton):
 class FilterMenuButton(QPushButton):
     selectionChanged = Signal()
 
-    def __init__(self, label, all_label, options=(), selected=None, empty_text=None):
+    def __init__(self, label, all_label, options=(), selected=None, empty_text=None, *, summarize_verdicts=False):
         super().__init__(label)
         self.label = label
         self.all_label = all_label
+        self.summarize_verdicts = summarize_verdicts or label == "Clips"
         self.empty_text = empty_text
         self._all_selected = selected is None or not selected
         self._selected = set(selected or ())
@@ -149,7 +156,7 @@ class FilterMenuButton(QPushButton):
         self._option_actions = {}
         self._menu = CheckMenu(self)
         self.setMenu(self._menu)
-        self.setAccessibleName(f"{label} filter")
+        self.setAccessibleName(translate("ui_menus", "{label} filter").format(label=label))
         self._all_action = self._menu.addAction(all_label)
         self._all_action.setCheckable(True)
         self._all_action.triggered.connect(self._toggle_all)
@@ -215,14 +222,14 @@ class FilterMenuButton(QPushButton):
 
     def _update_selection(self):
         selected = self.selected_values()
-        if self.label == "Clips":
+        if self.summarize_verdicts:
             choices = (
-                "all" if self._all_selected
+                translate("ui_menus", "all") if self._all_selected
                 else ", ".join(label.lower() for label, value in self._options if value in selected)
             )
-            self.setText(f"Clips: {choices}")
+            self.setText(translate("ui_menus", "Clips: {choices}").format(choices=choices))
         else:
-            self.setText(f"{self.label} ({len(selected)})")
+            self.setText(translate("ui_menus", "{label} ({count})").format(label=self.label, count=len(selected)))
         self.setMinimumWidth(self.sizeHint().width())
         self._all_action.setChecked(self._all_selected)
         for value, action in self._option_actions.items():

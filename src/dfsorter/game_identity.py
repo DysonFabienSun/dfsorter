@@ -1,6 +1,10 @@
 import hashlib
 import re
 
+from PySide6.QtCore import QCoreApplication
+
+translate = QCoreApplication.translate
+
 GAME_CODE_MAX_LENGTH = 6
 GAME_CODE_PATTERN = r"[A-Z0-9]{2,6}"
 
@@ -12,15 +16,15 @@ def normalize_label(label: str) -> str:
 def identity_error(name, code, registry, *, own_id=None, pending=()):
     match = registry.game(name)
     if not name:
-        return "Enter a game name."
+        return translate("game_identity", "Enter a game name.")
     if ((match and match.game_id != own_id)
             or any(game["name"].casefold() == name.casefold() for game in pending)):
-        return "This game name is already used."
+        return translate("game_identity", "This game name is already used.")
     if not re.fullmatch(GAME_CODE_PATTERN, code):
-        return "Enter a code with 2–6 uppercase letters or digits."
+        return translate("game_identity", "Enter a code with 2–6 uppercase letters or digits.")
     if (any(game.code == code and game.game_id != own_id for game in registry.games.values())
             or any(game["code"] == code for game in pending)):
-        return "This game code is already used."
+        return translate("game_identity", "This game code is already used.")
     return ""
 
 
@@ -51,4 +55,6 @@ def generate_code(name: str, taken) -> str:
         candidate = code[:min(len(code) - 1, 6 - len(suffix))] + suffix
         if candidate not in taken:
             return candidate
-    raise ValueError(f"No available display code for {name}")
+    raise ValueError(
+        translate("game_identity", "No available display code for {name}").format(name=name)
+    )

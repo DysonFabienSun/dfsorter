@@ -2,6 +2,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
@@ -15,6 +16,8 @@ from PySide6.QtWidgets import (
 )
 
 from .theme import font, role
+
+translate = QCoreApplication.translate
 
 
 def unavailable_groups(catalogue):
@@ -35,7 +38,7 @@ def match_unavailable(clips, destination, media_info):
         try:
             stamp = target.stat()
             if not target.is_file():
-                raise OSError("Not a file")
+                raise OSError(translate("unavailable_dialog", "Not a file"))
         except OSError:
             missing.append(clip["source_path"])
             continue
@@ -56,12 +59,12 @@ class UnavailableClipsDialog(QDialog):
         super().__init__(window)
         self.window = window
         self.dismissed = set()
-        self.setWindowTitle("Manage unavailable clips")
+        self.setWindowTitle(translate("unavailable_dialog", "Manage unavailable clips"))
         self.resize(980, 620)
         layout = QVBoxLayout(self)
         intro = QLabel(
-            "Catalog clips whose original video files are missing or unreachable. "
-            "Actions affect only unavailable entries in the selected folder."
+            translate("unavailable_dialog", "Catalog clips whose original video files are missing or unreachable. "
+            "Actions affect only unavailable entries in the selected folder.")
         )
         intro.setWordWrap(True)
         role(intro, "secondary")
@@ -74,7 +77,7 @@ class UnavailableClipsDialog(QDialog):
         self.rows.setSpacing(12)
         scroll.setWidget(self.content)
         layout.addWidget(scroll, 1)
-        close = QPushButton("Close")
+        close = QPushButton(translate("unavailable_dialog", "Close"))
         close.clicked.connect(self.accept)
         footer = QHBoxLayout()
         footer.addStretch()
@@ -91,7 +94,7 @@ class UnavailableClipsDialog(QDialog):
         groups = unavailable_groups(self.window.catalogue)
         visible = [(path, clips) for path, clips in groups.items() if path not in self.dismissed]
         if not visible:
-            empty = QLabel("No unavailable clips need review.")
+            empty = QLabel(translate("unavailable_dialog", "No unavailable clips need review."))
             role(empty, "secondary")
             self.rows.addWidget(empty)
         for path, clips in visible:
@@ -106,9 +109,9 @@ class UnavailableClipsDialog(QDialog):
             folder.setToolTip(path)
             header.addWidget(folder, 1)
             for label, action in (
-                ("Do nothing", self.dismiss),
-                ("Delete…", self.delete),
-                ("Reassociate…", self.reassociate),
+                (translate("unavailable_dialog", "Do nothing"), self.dismiss),
+                (translate("unavailable_dialog", "Delete…"), self.delete),
+                (translate("unavailable_dialog", "Reassociate…"), self.reassociate),
             ):
                 button = QPushButton(label)
                 button.clicked.connect(lambda checked=False, path=path, action=action: action(path))
@@ -120,7 +123,7 @@ class UnavailableClipsDialog(QDialog):
 
     def summary(self, clips):
         verdicts = Counter(clip["triage"] or "pending" for clip in clips)
-        games = Counter(clip["game"] or "Uncategorized" for clip in clips)
+        games = Counter(clip["game"] or translate("unavailable_dialog", "Uncategorized") for clip in clips)
         cached = [self.window.media_info.get(clip["source_path"], {}) for clip in clips]
         dates = []
         for info in cached:
@@ -132,20 +135,20 @@ class UnavailableClipsDialog(QDialog):
                     pass
         known_sizes = [info["size"] for info in cached if info.get("size") is not None]
         date_text = (
-            f"{min(dates):%Y-%m-%d}–{max(dates):%Y-%m-%d} ({len(dates)} dated)"
+            translate("unavailable_dialog", "{first:%Y-%m-%d}–{last:%Y-%m-%d} ({count} dated)").format(first=min(dates), last=max(dates), count=len(dates))
             if dates
-            else "Date unavailable"
+            else translate("unavailable_dialog", "Date unavailable")
         )
         size_text = (
-            f"{sum(known_sizes) / (1024**3):.2f} GB cached ({len(known_sizes)} of {len(clips)})"
+            translate("unavailable_dialog", "{total:.2f} GB cached ({count} of {count_2})").format(total=sum(known_sizes) / 1024 ** 3, count=len(known_sizes), count_2=len(clips))
             if known_sizes
-            else "Size unavailable"
+            else translate("unavailable_dialog", "Size unavailable")
         )
         games_text = ", ".join(f"{name} {count}" for name, count in sorted(games.items()))
-        video_count = f"{len(clips)} {'video' if len(clips) == 1 else 'videos'}"
+        video_count = (translate("unavailable_dialog", "{count} video") if len(clips) == 1
+                       else translate("unavailable_dialog", "{count} videos")).format(count=len(clips))
         details = QLabel(
-            f"{video_count} · {verdicts['keep']} Keep · {verdicts['discard']} Discard · "
-            f"{verdicts['pending']} Pending\n{games_text} · {date_text} · {size_text}"
+            translate("unavailable_dialog", "{video_count} · {keep} Keep · {discard} Discard · {pending} Pending\n{games_text} · {date_text} · {size_text}").format(video_count=video_count, keep=verdicts['keep'], discard=verdicts['discard'], pending=verdicts['pending'], games_text=games_text, date_text=date_text, size_text=size_text)
         )
         details.setWordWrap(True)
         role(details, "muted")
@@ -170,15 +173,13 @@ class UnavailableClipsDialog(QDialog):
             )
         )
         box = QMessageBox(self)
-        box.setWindowTitle("Delete unavailable catalog entries")
+        box.setWindowTitle(translate("unavailable_dialog", "Delete unavailable catalog entries"))
         box.setText(path)
         box.setInformativeText(
-            f"Remove {len(clips)} unavailable catalog entries, including metadata? "
-            f"{in_session} are in the current session and {in_projects} are in projects. "
-            "A database backup will be saved first. No video files will be deleted."
+            translate("unavailable_dialog", "Remove {count} unavailable catalog entries, including metadata? {in_session} are in the current session and {in_projects} are in projects. A database backup will be saved first. No video files will be deleted.").format(count=len(clips), in_session=in_session, in_projects=in_projects)
         )
         box.setDetailedText("\n".join(clip["source_path"] for clip in clips))
-        remove = box.addButton("Remove from catalog", QMessageBox.ButtonRole.DestructiveRole)
+        remove = box.addButton(translate("unavailable_dialog", "Remove from catalog"), QMessageBox.ButtonRole.DestructiveRole)
         role(remove, "danger")
         cancel = box.addButton(QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(cancel)
@@ -198,11 +199,11 @@ class UnavailableClipsDialog(QDialog):
             self.window.refresh_references()
             self.window.refresh_library()
             self.window.statusBar().showMessage(
-                f"Catalog entries removed. Backup: {backup}", 20000
+                translate("unavailable_dialog", "Catalog entries removed. Backup: {backup}").format(backup=backup), 20000
             )
             self.refresh()
         except (ValueError, OSError) as error:
-            QMessageBox.warning(self, "Unavailable clips", str(error))
+            QMessageBox.warning(self, translate("unavailable_dialog", "Unavailable clips"), str(error))
 
     def reassociate(self, path):
         clips = unavailable_groups(self.window.catalogue).get(path, [])
@@ -210,28 +211,26 @@ class UnavailableClipsDialog(QDialog):
             self.refresh()
             return
         destination = QFileDialog.getExistingDirectory(
-            self, "Replacement folder for unavailable clips"
+            self, translate("unavailable_dialog", "Replacement folder for unavailable clips")
         )
         if not destination:
             return
         matches, missing, mismatched = match_unavailable(clips, destination, self.window.media_info)
         preview = QMessageBox(self)
-        preview.setWindowTitle("Review reassociation")
-        preview.setText(f"{len(matches)} of {len(clips)} clips match in {destination}")
+        preview.setWindowTitle(translate("unavailable_dialog", "Review reassociation"))
+        preview.setText(translate("unavailable_dialog", "{count} of {count_2} clips match in {destination}").format(count=len(matches), count_2=len(clips), destination=destination))
         preview.setInformativeText(
-            f"{len(missing)} filenames absent · {len(mismatched)} cached size mismatches. "
-            "Matched clips keep their metadata and project/session references. "
-            "Unmatched clips remain at their original paths."
+            translate("unavailable_dialog", "{count} filenames absent · {count_2} cached size mismatches. Matched clips keep their metadata and project/session references. Unmatched clips remain at their original paths.").format(count=len(missing), count_2=len(mismatched))
         )
         preview.setDetailedText(
-            "Matched:\n"
+            translate("unavailable_dialog", "Matched:\n")
             + "\n".join(path for _old, path, _size in matches.values())
-            + "\n\nMissing:\n"
+            + translate("unavailable_dialog", "\n\nMissing:\n")
             + "\n".join(missing)
-            + "\n\nSize mismatches:\n"
+            + translate("unavailable_dialog", "\n\nSize mismatches:\n")
             + "\n".join(mismatched)
         )
-        apply = preview.addButton("Reassociate matched clips", QMessageBox.ButtonRole.AcceptRole)
+        apply = preview.addButton(translate("unavailable_dialog", "Reassociate matched clips"), QMessageBox.ButtonRole.AcceptRole)
         apply.setEnabled(bool(matches))
         cancel = preview.addButton(QMessageBox.StandardButton.Cancel)
         preview.setDefaultButton(cancel)
@@ -245,4 +244,4 @@ class UnavailableClipsDialog(QDialog):
             self.window.refresh_library()
             self.refresh()
         except (ValueError, OSError) as error:
-            QMessageBox.warning(self, "Unavailable clips", str(error))
+            QMessageBox.warning(self, translate("unavailable_dialog", "Unavailable clips"), str(error))

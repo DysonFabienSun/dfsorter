@@ -11,11 +11,19 @@ import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
+
 from .app_paths import ROOT
+from .i18n import install_translators, read_settings
+
+translate = QCoreApplication.translate
 
 REPO = "DysonFabienSun/dfsorter"
 ASSET_SUFFIX = "-Windows-x64.zip"
-DOWNLOAD_SOURCES = (("gh-proxy.org", "gh-proxy"), ("GitHub (direct)", "github"))
+DOWNLOAD_SOURCES = (
+    ("gh-proxy.org", "gh-proxy"),
+    (QT_TRANSLATE_NOOP("release_update", "GitHub (direct)"), "github"),
+)
 DEFAULT_DOWNLOAD_SOURCE = "gh-proxy"
 
 
@@ -56,7 +64,11 @@ def installed_release(root=ROOT):
 def version_tuple(version):
     value = version.removeprefix("v").split(".")
     if len(value) != 3 or not all(part.isdigit() for part in value):
-        raise ValueError(f"Invalid release version: {version}")
+        raise ValueError(
+            translate("release_update", "Invalid release version: {version}").format(
+                version=version
+            )
+        )
     return tuple(map(int, value))
 
 
@@ -72,7 +84,7 @@ def latest_release():
     asset_name = f"DFSorter-{tag}{ASSET_SUFFIX}"
     asset = next((item for item in release["assets"] if item["name"] == asset_name), None)
     if not asset or not asset.get("digest", "").startswith("sha256:"):
-        raise ValueError("Release ZIP or SHA-256 digest missing")
+        raise ValueError(translate("release_update", "Release ZIP or SHA-256 digest missing"))
     return {
         "version": release["tag_name"].removeprefix("v"),
         "url": asset["browser_download_url"],
@@ -89,14 +101,14 @@ def verify_release(release, archive, cancelled=lambda: False, progress=lambda *_
     with archive.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             if cancelled():
-                raise InterruptedError("Update verification canceled")
+                raise InterruptedError(translate("release_update", "Update verification canceled"))
             digest.update(chunk)
             processed += len(chunk)
             progress(processed, total)
     if cancelled():
-        raise InterruptedError("Update verification canceled")
+        raise InterruptedError(translate("release_update", "Update verification canceled"))
     if digest.hexdigest().lower() != release["sha256"].lower():
-        raise ValueError("Release ZIP SHA-256 mismatch")
+        raise ValueError(translate("release_update", "Release ZIP SHA-256 mismatch"))
 
 
 def download_release(
@@ -125,15 +137,15 @@ def download_release(
             progress(downloaded, total)
             while chunk := response.read(1024 * 1024):
                 if cancelled():
-                    raise InterruptedError("Update download canceled")
+                    raise InterruptedError(translate("release_update", "Update download canceled"))
                 output.write(chunk)
                 digest.update(chunk)
                 downloaded += len(chunk)
                 progress(downloaded, total)
         if cancelled():
-            raise InterruptedError("Update download canceled")
+            raise InterruptedError(translate("release_update", "Update download canceled"))
         if digest.hexdigest().lower() != release["sha256"].lower():
-            raise ValueError("Release ZIP SHA-256 mismatch")
+            raise ValueError(translate("release_update", "Release ZIP SHA-256 mismatch"))
         temporary.replace(destination)
     finally:
         temporary.unlink(missing_ok=True)
@@ -155,24 +167,38 @@ def _verify_archive(archive, destination, version):
                 or (len(path.parts) > 1 and path.parts[1] not in MANAGED)
                 or (entry.external_attr >> 16) & 0o170000 == 0o120000
             ):
-                raise ValueError(f"Invalid release ZIP entry: {entry.filename}")
+                raise ValueError(
+                    translate("release_update", "Invalid release ZIP entry: {filename}").format(
+                        filename=entry.filename
+                    )
+                )
             if not entry.is_dir():
                 if entry.filename in seen:
-                    raise ValueError(f"Duplicate release ZIP entry: {entry.filename}")
+                    raise ValueError(
+                        translate(
+                            "release_update", "Duplicate release ZIP entry: {filename}"
+                        ).format(filename=entry.filename)
+                    )
                 seen.add(entry.filename)
         package.extractall(destination)
     staged = destination / "DFSorter"
     manifest = json.loads((staged / "release.json").read_text(encoding="utf-8"))
     if manifest.get("version") != version or manifest.get("repo") != REPO:
-        raise ValueError("Release manifest does not match the selected version")
+        raise ValueError(
+            translate("release_update", "Release manifest does not match the selected version")
+        )
     if set(manifest.get("managed", [])) != MANAGED:
-        raise ValueError("Release manifest has an unexpected file layout")
+        raise ValueError(
+            translate("release_update", "Release manifest has an unexpected file layout")
+        )
     files = manifest.get("files")
     if not isinstance(files, dict) or not files:
-        raise ValueError("Release file hashes missing")
+        raise ValueError(translate("release_update", "Release file hashes missing"))
     actual = {path.relative_to(staged).as_posix() for path in staged.rglob("*") if path.is_file()}
     if actual != set(files) | {"release.json"}:
-        raise ValueError("Release ZIP contains unexpected or missing files")
+        raise ValueError(
+            translate("release_update", "Release ZIP contains unexpected or missing files")
+        )
     for name, expected in files.items():
         path = PurePosixPath(name)
         if (
@@ -181,16 +207,24 @@ def _verify_archive(archive, destination, version):
             or ".." in path.parts
             or path.parts[0] not in MANAGED
         ):
-            raise ValueError(f"Invalid release file path: {name}")
+            raise ValueError(
+                translate("release_update", "Invalid release file path: {name}").format(name=name)
+            )
         target = staged.joinpath(*path.parts)
         digest = hashlib.sha256()
         if not target.is_file():
-            raise ValueError(f"Release file missing: {name}")
+            raise ValueError(
+                translate("release_update", "Release file missing: {name}").format(name=name)
+            )
         with target.open("rb") as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(chunk)
         if digest.hexdigest() != expected:
-            raise ValueError(f"Release file verification failed: {name}")
+            raise ValueError(
+                translate("release_update", "Release file verification failed: {name}").format(
+                    name=name
+                )
+            )
     return staged
 
 
@@ -213,7 +247,9 @@ def _wait_for_exit(pid):
         raise ctypes.WinError(ctypes.get_last_error())
     try:
         if kernel.WaitForSingleObject(handle, 120_000) != 0:
-            raise TimeoutError("DFSorter did not close before the update")
+            raise TimeoutError(
+                translate("release_update", "DFSorter did not close before the update")
+            )
     finally:
         kernel.CloseHandle(handle)
 
@@ -222,16 +258,20 @@ def apply_update(root, archive, version, parent_pid=0, expected_sha256=None):
     root = Path(root).resolve()
     old = installed_release(root)
     if not old or version_tuple(version) <= version_tuple(old["version"]):
-        raise ValueError("Update must be newer than the installed portable release")
+        raise ValueError(
+            translate("release_update", "Update must be newer than the installed portable release")
+        )
     if set(old.get("managed", [])) != MANAGED:
-        raise ValueError("Installed release layout is not recognized")
+        raise ValueError(translate("release_update", "Installed release layout is not recognized"))
     if expected_sha256:
         digest = hashlib.sha256()
         with Path(archive).open("rb") as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(chunk)
         if digest.hexdigest() != expected_sha256.lower():
-            raise ValueError("Downloaded release ZIP changed after verification")
+            raise ValueError(
+                translate("release_update", "Downloaded release ZIP changed after verification")
+            )
     work = root / "cache" / "update"
     staged_directory = work / f"staged-{version}"
     if staged_directory.exists():
@@ -284,6 +324,9 @@ def updater_main():
     parser.add_argument("--parent-pid", type=int, required=True)
     parser.add_argument("--sha256", required=True)
     args = parser.parse_args()
+    application = QCoreApplication.instance() or QCoreApplication([sys.argv[0]])
+    settings, _error = read_settings(args.root / "data/settings.yaml")
+    install_translators(application, args.root, settings.get("language"), bundle_root=args.root)
     try:
         apply_update(args.root, args.archive, args.version, args.parent_pid, args.sha256)
     except Exception as error:
@@ -293,7 +336,9 @@ def updater_main():
         if os.name == "nt":
             import ctypes
 
-            ctypes.windll.user32.MessageBoxW(0, str(error), "DFSorter update failed", 0x10)
+            ctypes.windll.user32.MessageBoxW(
+                0, str(error), translate("release_update", "DFSorter update failed"), 0x10
+            )
         return 1
     return 0
 

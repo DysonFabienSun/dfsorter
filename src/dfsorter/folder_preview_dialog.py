@@ -1,7 +1,7 @@
 from collections import Counter
 from ntpath import basename, splitdrive
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QCoreApplication, QSize, Qt
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -22,6 +22,8 @@ from .folder_mapping_table import FolderMappingTable
 from .theme import COLORS, font, role
 from .widgets import icon
 
+translate = QCoreApplication.translate
+
 
 class AssignmentControls(QWidget):
     def __init__(self, games, mode="automatic", game=None, *, kind="manual"):
@@ -30,32 +32,45 @@ class AssignmentControls(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(4)
         row = QHBoxLayout()
-        label = QLabel("Game assignment")
+        label = QLabel(translate("folder_preview_dialog", "Game assignment"))
         label.setFont(font("base", "semibold"))
         row.addWidget(label)
         self.mode = QComboBox()
         for value, label in MODES.items():
-            self.mode.addItem(label, value)
+            self.mode.addItem(translate("folder_assignment", label), value)
         row.addWidget(self.mode, 1)
         layout.addLayout(row)
         self.game = QComboBox()
-        self.game.addItem("Select a game…", None)
+        self.game.addItem(translate("folder_preview_dialog", "Select a game…"), None)
         for name in games:
             self.game.addItem(name, name)
         if game and game not in games:
-            self.game.addItem(f"{game} (configuration unavailable)", game)
+            self.game.addItem(
+                translate("folder_preview_dialog", "{game} (configuration unavailable)").format(
+                    game=game
+                ),
+                game,
+            )
         self.games = games
         layout.addWidget(self.game)
         note = QLabel(
-            "Applies to this folder, all subfolders, and future discoveries. "
-            "Scans preserve existing assigned games and can fill missing games."
+            translate(
+                "folder_preview_dialog",
+                "Applies to this folder, all subfolders, and future discoveries. "
+                "Scans preserve existing assigned games and can fill missing games.",
+            )
         )
         note.setWordWrap(True)
         role(note, "muted")
         layout.addWidget(note)
         guidance = QLabel(
-            "NVIDIA folders detect games from NVIDIA's folder names"
-            if kind == "nvidia" else "Additional games can be added from Games… on Home."
+            translate(
+                "folder_preview_dialog", "NVIDIA folders detect games from NVIDIA's folder names"
+            )
+            if kind == "nvidia"
+            else translate(
+                "folder_preview_dialog", "Additional games can be added from Games… on Home."
+            )
         )
         guidance.setWordWrap(True)
         role(guidance, "muted")
@@ -118,7 +133,7 @@ class FolderPathLabel(QLabel):
 
     def contextMenuEvent(self, event):
         menu = QMenu(self)
-        copy_path = menu.addAction("Copy full path")
+        copy_path = menu.addAction(translate("folder_preview_dialog", "Copy full path"))
         if menu.exec(event.globalPos()) == copy_path:
             QApplication.clipboard().setText(self.directory)
 
@@ -143,7 +158,11 @@ class FolderPreviewDialog(QDialog):
                  save_handler=None, remove_handler=None, kind="manual", registry=None, rules=None,
                  profiles=None, lite=False):
         super().__init__(parent)
-        self.setWindowTitle("Manage capture folder" if folder else "Add capture folder")
+        self.setWindowTitle(
+            translate("folder_preview_dialog", "Manage capture folder")
+            if folder
+            else translate("folder_preview_dialog", "Add capture folder")
+        )
         self.folder = folder
         kind = folder.get("kind", kind) if folder else kind
         self.save_handler = save_handler
@@ -172,7 +191,7 @@ class FolderPreviewDialog(QDialog):
 
         folder_row = QHBoxLayout()
         folder_row.setSpacing(8)
-        folder_label = QLabel("Folder")
+        folder_label = QLabel(translate("folder_preview_dialog", "Folder"))
         folder_label.setFont(font("base", "semibold"))
         folder_row.addWidget(folder_label)
         path_field = QWidget()
@@ -184,13 +203,21 @@ class FolderPreviewDialog(QDialog):
         self.folder_path = FolderPathLabel(directory)
         path_layout.addWidget(self.folder_path, 1)
         folder_row.addWidget(path_field, 1)
-        edit_folder = QPushButton("Relink folder…" if folder else "Edit folder…")
+        edit_folder = QPushButton(
+            translate("folder_preview_dialog", "Relink folder…")
+            if folder
+            else translate("folder_preview_dialog", "Edit folder…")
+        )
         edit_folder.clicked.connect(self.choose_folder)
         folder_row.addWidget(edit_folder)
         content_layout.addLayout(folder_row)
         content_layout.addSpacing(12)
         if folder:
-            status = QLabel("Scanning: " + ("Enabled" if folder["enabled"] else "Paused"))
+            status = QLabel(
+                translate("folder_preview_dialog", "Scanning: Enabled")
+                if folder["enabled"]
+                else translate("folder_preview_dialog", "Scanning: Paused")
+            )
             role(status, "secondary")
             content_layout.addWidget(status)
             content_layout.addSpacing(12)
@@ -202,7 +229,15 @@ class FolderPreviewDialog(QDialog):
         result_heading = QHBoxLayout()
         result_heading.setSpacing(8)
         result_heading.addWidget(icon_label("video"))
-        self.summary = QLabel(("Catalog: " if folder else "") + f"{len(found)} video{'s' if len(found) != 1 else ''}" + (" saved" if folder else " found"))
+        if folder:
+            saved_one = translate("folder_preview_dialog", "Catalog: {count} video saved")
+            saved_many = translate("folder_preview_dialog", "Catalog: {count} videos saved")
+            summary = saved_one if len(found) == 1 else saved_many
+        else:
+            found_one = translate("folder_preview_dialog", "{count} video found")
+            found_many = translate("folder_preview_dialog", "{count} videos found")
+            summary = found_one if len(found) == 1 else found_many
+        self.summary = QLabel(summary.format(count=len(found)))
         self.summary.setFont(font("base", "semibold"))
         result_heading.addWidget(self.summary, 1)
         content_layout.addLayout(result_heading)
@@ -221,10 +256,16 @@ class FolderPreviewDialog(QDialog):
         if kind == "manual" and registry is not None:
             self.mapping = FolderMappingTable(directory, found, registry, rules or {}, profiles, lite=lite)
         self.explanation = QLabel(
-            "Games come from the nearest folder name or the choice below. "
-            "Clips in folders set to No game stay unclassified."
-            if self.mapping is not None else
-            "Automatic detection uses the nearest recognized folder name, including the selected folder."
+            translate(
+                "folder_preview_dialog",
+                "Games come from the nearest folder name or the choice below. "
+                "Clips in folders set to No game stay unclassified.",
+            )
+            if self.mapping is not None
+            else translate(
+                "folder_preview_dialog",
+                "Automatic detection uses the nearest recognized folder name, including the selected folder.",
+            )
         )
         self.explanation.setWordWrap(True)
         role(self.explanation, "muted")
@@ -232,7 +273,11 @@ class FolderPreviewDialog(QDialog):
         content_layout.addWidget(self.explanation)
         if self.warnings:
             warning = QLabel(
-                f"{self.warnings} media inspection warning{'s' if self.warnings != 1 else ''}"
+                (
+                    translate("folder_preview_dialog", "{warnings} media inspection warning")
+                    if self.warnings == 1
+                    else translate("folder_preview_dialog", "{warnings} media inspection warnings")
+                ).format(warnings=self.warnings)
             )
             role(warning, "muted")
             content_layout.addSpacing(4)
@@ -249,7 +294,10 @@ class FolderPreviewDialog(QDialog):
         tip_layout.setSpacing(8)
         tip_layout.addWidget(icon_label("info", "accent_default"))
         tip_text = QLabel(
-            "To include other game folders, use Edit folder… to select their parent recordings folder."
+            translate(
+                "folder_preview_dialog",
+                "To include other game folders, use Edit folder… to select their parent recordings folder.",
+            )
         )
         tip_text.setWordWrap(True)
         tip_layout.addWidget(tip_text, 1)
@@ -269,7 +317,7 @@ class FolderPreviewDialog(QDialog):
         actions.setContentsMargins(0, 0, 0, 0)
         actions.setSpacing(8)
         if folder:
-            self.remove_button = QPushButton("Remove folder…")
+            self.remove_button = QPushButton(translate("folder_preview_dialog", "Remove folder…"))
             role(self.remove_button, "danger")
             self.remove_button.clicked.connect(self.remove_saved_folder)
             actions.addWidget(self.remove_button)
@@ -281,13 +329,17 @@ class FolderPreviewDialog(QDialog):
         self.mapping_change_note.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         role(self.mapping_change_note, "muted")
         actions.addWidget(self.mapping_change_note, 1)
-        add = QPushButton("Save" if folder else "Add folder")
+        add = QPushButton(
+            translate("folder_preview_dialog", "Save")
+            if folder
+            else translate("folder_preview_dialog", "Add folder")
+        )
         self.add_button = add
         role(add, "primary")
         add.setDefault(True)
         add.clicked.connect(self.save)
         actions.addWidget(add)
-        cancel = QPushButton("Cancel")
+        cancel = QPushButton(translate("folder_preview_dialog", "Cancel"))
         cancel.clicked.connect(self.reject)
         actions.addWidget(cancel)
         layout.addLayout(actions)
@@ -347,7 +399,9 @@ class FolderPreviewDialog(QDialog):
         self.result_rows.append((entry, name, amount))
 
     def choose_folder(self):
-        directory = QFileDialog.getExistingDirectory(self, "Capture folder", self.directory)
+        directory = QFileDialog.getExistingDirectory(
+            self, translate("folder_preview_dialog", "Capture folder"), self.directory
+        )
         if directory:
             self.edit_directory = directory
             if self.folder:
@@ -373,7 +427,11 @@ class FolderPreviewDialog(QDialog):
             items = self.found if self.folder else self.assigned_items()
         self.mapping_change_note.setVisible(bool(change_count))
         self.mapping_change_note.setText(
-            f"{change_count} {'clip' if change_count == 1 else 'clips'} will change game."
+            (
+                translate("folder_preview_dialog", "{count} clip will change game.")
+                if change_count == 1
+                else translate("folder_preview_dialog", "{count} clips will change game.")
+            ).format(count=change_count)
         )
         counts = Counter(item["game"] or None for item in items)
         entries = sorted(counts.items(), key=lambda item: (item[0] is None, item[0] or ""))
@@ -382,12 +440,23 @@ class FolderPreviewDialog(QDialog):
         for index, (entry, name, amount) in enumerate(self.result_rows):
             entry.setVisible(index < len(entries))
             if index < len(entries):
-                name.setText(entries[index][0] or "No game")
+                name.setText(entries[index][0] or translate("folder_preview_dialog", "No game"))
                 amount.setText(str(entries[index][1]))
         self.results_scroll.row_count = len(entries)
         self.results_scroll.updateGeometry()
         conflicts = sum(bool(item["game"]) and item["game"] != self.forced_game for item in self.found)
         self.assignment_note.setText(
-            f"{conflicts} video{'s' if conflicts != 1 else ''} detected as other games will be assigned to {self.forced_game}."
-            if not self.folder and self.forced_game and conflicts else ""
+            (
+                translate(
+                    "folder_preview_dialog",
+                    "{count} video detected as other games will be assigned to {game}.",
+                )
+                if conflicts == 1
+                else translate(
+                    "folder_preview_dialog",
+                    "{count} videos detected as other games will be assigned to {game}.",
+                )
+            ).format(count=conflicts, game=self.forced_game)
+            if not self.folder and self.forced_game and conflicts
+            else ""
         )

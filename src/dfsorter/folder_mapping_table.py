@@ -2,7 +2,7 @@ from copy import copy
 from pathlib import Path
 from uuid import uuid4
 
-from PySide6.QtCore import QSignalBlocker, Qt, Signal
+from PySide6.QtCore import QCoreApplication, QSignalBlocker, Qt, Signal
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -23,13 +23,15 @@ from .game_identity import generate_code, identity_error, normalize_label, slug
 from .theme import font, role
 from .widgets import button
 
+translate = QCoreApplication.translate
+
 
 class NewFolderGameDialog(QDialog):
     def __init__(self, folder_name, registry, pending, parent, *, lite=False, profiles=None):
         super().__init__(parent)
         self.registry = registry
         self.pending = pending
-        self.setWindowTitle("New game")
+        self.setWindowTitle(translate("folder_mapping_table", "New game"))
         self.setMinimumWidth(440)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
@@ -40,11 +42,17 @@ class NewFolderGameDialog(QDialog):
             self.profile_names = sorted(set(index.values()), key=str.casefold)
         if self.profile_names:
             self.profile_search = QLineEdit()
-            self.profile_search.setPlaceholderText("Search driver profiles")
-            self.profile_search.setAccessibleName("Search driver profiles")
+            self.profile_search.setPlaceholderText(
+                translate("folder_mapping_table", "Search driver profiles")
+            )
+            self.profile_search.setAccessibleName(
+                translate("folder_mapping_table", "Search driver profiles")
+            )
             layout.addWidget(self.profile_search)
             self.profile_list = QListWidget()
-            self.profile_list.setAccessibleName("Driver profiles")
+            self.profile_list.setAccessibleName(
+                translate("folder_mapping_table", "Driver profiles")
+            )
             layout.addWidget(self.profile_list, 1)
         form = QFormLayout()
         self.name = QLineEdit("" if self.profile_names else normalize_label(folder_name))
@@ -53,8 +61,8 @@ class NewFolderGameDialog(QDialog):
             game["code"] for game in pending
         }
         self.code = QLineEdit(self.generated_code(self.name.text()) if not self.profile_names else "")
-        form.addRow("&Name", self.name)
-        form.addRow("&Code", self.code)
+        form.addRow(translate("folder_mapping_table", "&Name"), self.name)
+        form.addRow(translate("folder_mapping_table", "&Code"), self.code)
         layout.addLayout(form)
         self.error = QLabel()
         self.error.setWordWrap(True)
@@ -62,8 +70,8 @@ class NewFolderGameDialog(QDialog):
         layout.addWidget(self.error)
         actions = QHBoxLayout()
         actions.addStretch()
-        actions.addWidget(button("Cancel", self.reject))
-        self.create = button("Create", self.accept)
+        actions.addWidget(button(translate("folder_mapping_table", "Cancel"), self.reject))
+        self.create = button(translate("folder_mapping_table", "Create"), self.accept)
         self.create.setDefault(True)
         role(self.create, "primary")
         actions.addWidget(self.create)
@@ -142,7 +150,13 @@ class FolderMappingTable(QWidget):
         layout.setVerticalSpacing(4)
         layout.setColumnStretch(0, 1)
         layout.setColumnStretch(2, 1)
-        for column, title in enumerate(("Game folder", "Clips", "Game")):
+        for column, title in enumerate(
+            (
+                translate("folder_mapping_table", "Game folder"),
+                translate("folder_mapping_table", "Clips"),
+                translate("folder_mapping_table", "Game"),
+            )
+        ):
             heading = QLabel(title)
             heading.setFont(font("base", "semibold"))
             layout.addWidget(heading, 0, column)
@@ -160,7 +174,7 @@ class FolderMappingTable(QWidget):
                 group.setContentsMargins(0, 0, 0, 0)
                 group.setSpacing(0)
                 group.addWidget(path)
-                hint = QLabel("(this folder)")
+                hint = QLabel(translate("folder_mapping_table", "(this folder)"))
                 role(hint, "muted")
                 group.addWidget(hint)
             else:
@@ -168,8 +182,12 @@ class FolderMappingTable(QWidget):
             count = QLabel(str(len(row.items)))
             count.setFont(font("md", "semibold"))
             combo = QComboBox()
-            combo.setAccessibleName(f"Game for {name}")
-            combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            combo.setAccessibleName(
+                translate("folder_mapping_table", "Game for {name}").format(name=name)
+            )
+            combo.setSizeAdjustPolicy(
+                QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+            )
             combo.setMinimumContentsLength(14)
             layout.addWidget(label, index, 0)
             layout.addWidget(count, index, 1, Qt.AlignmentFlag.AlignRight)
@@ -195,15 +213,34 @@ class FolderMappingTable(QWidget):
             detected = effective_game(row.folder / "_", self.root, draft, fallback, self.profiles)
             with QSignalBlocker(combo):
                 combo.clear()
-                combo.addItem(f"Detected: {detected or 'no game'}", ("detect", None))
+                combo.addItem(
+                    translate("folder_mapping_table", "Detected: {game}").format(
+                        game=detected or translate("folder_mapping_table", "no game")
+                    ),
+                    ("detect", None),
+                )
                 combo.insertSeparator(combo.count())
                 for name in names:
-                    combo.addItem(f"{name} (new)" if name in pending else name, ("game", name))
-                if key in self.rules and self.rules[key] is not None and self.rules[key] not in names:
+                    combo.addItem(
+                        translate("folder_mapping_table", "{name} (new)").format(name=name)
+                        if name in pending
+                        else name,
+                        ("game", name),
+                    )
+                if (
+                    key in self.rules
+                    and self.rules[key] is not None
+                    and self.rules[key] not in names
+                ):
                     name = self.rules[key]
-                    combo.addItem(f"{name} (configuration unavailable)", ("game", name))
-                combo.addItem("New game…", ("new", None))
-                combo.addItem("No game", ("game", None))
+                    combo.addItem(
+                        translate(
+                            "folder_mapping_table", "{name} (configuration unavailable)"
+                        ).format(name=name),
+                        ("game", name),
+                    )
+                combo.addItem(translate("folder_mapping_table", "New game…"), ("new", None))
+                combo.addItem(translate("folder_mapping_table", "No game"), ("game", None))
                 if key in self.rules:
                     selected = next(
                         index for index in range(combo.count())

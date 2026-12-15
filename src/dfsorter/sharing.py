@@ -5,14 +5,18 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from PySide6.QtCore import QCoreApplication
+
 from .app_paths import tool
 from .color import BT2390_ERROR, ColorPolicy, require_bt2390
 from .share_profiles import frame_rate, share_quality, web_profile
 
+translate = QCoreApplication.translate
+
 
 def run_process(arguments, cancelled=lambda: False, *, progress_file=None, progress=None):
     if cancelled():
-        raise InterruptedError("Share canceled")
+        raise InterruptedError(translate("sharing", "Share canceled"))
     with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
         process = subprocess.Popen(
             arguments,
@@ -42,7 +46,7 @@ def run_process(arguments, cancelled=lambda: False, *, progress_file=None, progr
                             pass
             while True:
                 if cancelled():
-                    raise InterruptedError("Share canceled")
+                    raise InterruptedError(translate("sharing", "Share canceled"))
                 collect_progress()
                 try:
                     process.wait(timeout=0.1)
@@ -53,7 +57,8 @@ def run_process(arguments, cancelled=lambda: False, *, progress_file=None, progr
             errors.seek(0)
             if process.returncode:
                 raise OSError(
-                    errors.read().decode("utf-8", "replace")[-4000:] or "Media processing failed"
+                    errors.read().decode("utf-8", "replace")[-4000:]
+                    or translate("sharing", "Media processing failed")
                 )
             output.seek(0)
             return output.read()
@@ -66,7 +71,7 @@ def run_process(arguments, cancelled=lambda: False, *, progress_file=None, progr
 def probe(path, cancelled=lambda: False):
     executable = tool("ffprobe")
     if not executable:
-        raise ValueError("Share requires ffprobe on PATH")
+        raise ValueError(translate("sharing", "Share requires ffprobe on PATH"))
     return json.loads(
         run_process(
             [executable, "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)],
@@ -82,31 +87,31 @@ def encode_share(
     """Create a share; detailed progress uses -1 while output time is unknown."""
     executable = tool("ffmpeg")
     if not executable:
-        raise ValueError("Share requires ffmpeg on PATH")
+        raise ValueError(translate("sharing", "Share requires ffmpeg on PATH"))
     source = Path(clip["source_path"])
     before = source.stat()
     if detailed_progress:
-        detailed_progress(-1, "Inspecting source…")
+        detailed_progress(-1, translate("sharing", "Inspecting source…"))
     info = probe(source, cancelled)
     videos = [stream for stream in info["streams"] if stream["codec_type"] == "video"]
     audio = [stream for stream in info["streams"] if stream["codec_type"] == "audio"]
     if not videos:
-        raise ValueError("Source has no video stream")
+        raise ValueError(translate("sharing", "Source has no video stream"))
     hdr = videos[0].get("color_transfer") in {"smpte2084", "arib-std-b67"}
     color_policy = (color_policy or ColorPolicy()).for_source(source)
     if hdr and color_policy.mapping == "bt2390":
         if detailed_progress:
-            detailed_progress(-1, "Checking HDR processing…")
+            detailed_progress(-1, translate("sharing", "Checking HDR processing…"))
         require_bt2390(executable, cancelled)
     web = web_profile(videos[0]) if share_quality(quality) == "web_1080p" else None
     duration = float(info["format"]["duration"])
     start, end = 0.0, duration
     if selected_range:
         if clip["in_ms"] is None or clip["out_ms"] is None:
-            raise ValueError("A saved valid In/Out range is required")
+            raise ValueError(translate("sharing", "A saved valid In/Out range is required"))
         start, end = clip["in_ms"] / 1000, clip["out_ms"] / 1000
         if not 0 <= start < end <= duration + 0.001:
-            raise ValueError("Saved range is outside the source duration")
+            raise ValueError(translate("sharing", "Saved range is outside the source duration"))
     seeking = selected_range and start > 0
     destination.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".dfsorter-share-", dir=destination) as directory:
@@ -177,10 +182,17 @@ def encode_share(
                 ["-c:v", "libx264", "-preset", "medium", *rate_control],
             ]
         for attempt, encoder in enumerate(encoders):
-            progress(f"Sharing {source.name}: {encoder[1]} · {end - start:.2f} seconds")
+            progress(
+                translate("sharing", "Sharing {name}: {value} · {value_2:.2f} seconds").format(
+                    name=source.name, value=encoder[1], value_2=end - start
+                )
+            )
             if detailed_progress:
                 detailed_progress(
-                    -1, "Retrying with software encoding…" if attempt else "Starting encoding…"
+                    -1,
+                    translate("sharing", "Retrying with software encoding…")
+                    if attempt
+                    else translate("sharing", "Starting encoding…"),
                 )
             try:
                 command = arguments + encoder + (
@@ -199,11 +211,17 @@ def encode_share(
                     progress_file.unlink(missing_ok=True)
                     command = command[:-1] + ["-progress", str(progress_file), command[-1]]
                     run_process(
-                        command, cancelled, progress_file=progress_file,
-                        progress=lambda seconds: detailed_progress(
-                            min(88, int(seconds * 88 / max(0.001, end - start))),
-                            f"Encoding {source.name}",
-                        ) if seconds > 0 else None,
+                        command,
+                        cancelled,
+                        progress_file=progress_file,
+                        progress=lambda seconds: (
+                            detailed_progress(
+                                min(88, int(seconds * 88 / max(0.001, end - start))),
+                                translate("sharing", "Encoding {name}").format(name=source.name),
+                            )
+                            if seconds > 0
+                            else None
+                        ),
                     )
                 else:
                     run_process(command, cancelled)
@@ -221,9 +239,13 @@ def encode_share(
                 logging.warning(
                     "NVIDIA Share encoding unavailable; retrying with x264", exc_info=True
                 )
-                progress("NVIDIA encoding unavailable; retrying with software encoding")
+                progress(
+                    translate(
+                        "sharing", "NVIDIA encoding unavailable; retrying with software encoding"
+                    )
+                )
         if detailed_progress:
-            detailed_progress(90, "Validating output")
+            detailed_progress(90, translate("sharing", "Validating output"))
         result = probe(temporary, cancelled)
         output_video = [stream for stream in result["streams"] if stream["codec_type"] == "video"]
         output_audio = [stream for stream in result["streams"] if stream["codec_type"] == "audio"]
@@ -232,28 +254,28 @@ def encode_share(
             or output_video[0]["codec_name"] != "h264"
             or len(output_audio) != bool(audio)
         ):
-            raise OSError("Share output failed codec/stream validation")
+            raise OSError(translate("sharing", "Share output failed codec/stream validation"))
         if web and (
             (output_video[0]["width"], output_video[0]["height"]) != (web.width, web.height)
             or output_video[0].get("pix_fmt") != "yuv420p"
             or output_video[0].get("profile") != "High"
             or frame_rate(output_video[0]) > 60
         ):
-            raise OSError("Share output failed web profile validation")
+            raise OSError(translate("sharing", "Share output failed web profile validation"))
         if hdr and any(
             output_video[0].get(field) != "bt709"
             for field in ("color_primaries", "color_transfer", "color_space")
         ):
-            raise OSError("Share output failed SDR color validation")
+            raise OSError(translate("sharing", "Share output failed SDR color validation"))
         if hdr and output_video[0].get("color_range") != "tv":
-            raise OSError("Share output failed SDR range validation")
+            raise OSError(translate("sharing", "Share output failed SDR range validation"))
         if any(stream["codec_name"] != "aac" or stream["channels"] != 2 for stream in output_audio):
-            raise OSError("Share output failed audio validation")
+            raise OSError(translate("sharing", "Share output failed audio validation"))
         if abs(float(result["format"]["duration"]) - (end - start)) > 0.15:
-            raise OSError("Share output failed duration validation")
+            raise OSError(translate("sharing", "Share output failed duration validation"))
         after = source.stat()
         if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
-            raise OSError("Source changed during sharing")
+            raise OSError(translate("sharing", "Source changed during sharing"))
         suffix = 0
         total_bytes = temporary.stat().st_size
         while True:
@@ -271,13 +293,13 @@ def encode_share(
                     copied = 0
                     while chunk := input_file.read(1024 * 1024):
                         if cancelled():
-                            raise InterruptedError("Share canceled")
+                            raise InterruptedError(translate("sharing", "Share canceled"))
                         output.write(chunk)
                         copied += len(chunk)
                         if detailed_progress:
                             detailed_progress(
                                 min(99, 95 + int(copied * 4 / max(1, total_bytes))),
-                                "Saving shared clip",
+                                translate("sharing", "Saving shared clip"),
                             )
                 return str(target)
             except BaseException:

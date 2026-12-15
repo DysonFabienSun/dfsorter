@@ -3,12 +3,14 @@
 from html import escape
 from ntpath import basename
 
-from PySide6.QtCore import QEvent, QPoint, QSize, Qt, Signal
+from PySide6.QtCore import QCoreApplication, QEvent, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QPainter
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QToolTip, QWidget
 
 from .theme import SIZES, mono_font, role, widget_colors
 from .widgets import panel_heading, panel_heading_icon, set_icon, tool
+
+translate = QCoreApplication.translate
 
 
 class ShareBarHeader(QWidget):
@@ -26,7 +28,7 @@ class ShareBarHeader(QWidget):
         row.setSpacing(8)
         self.heading_icon = panel_heading_icon("share-2")
         row.addWidget(self.heading_icon)
-        self.heading = panel_heading("Share", lite=True)
+        self.heading = panel_heading(translate("browse_share", "Share"), lite=True)
         row.addWidget(self.heading)
         self.range_label = QLabel()
         row.addWidget(self.range_label)
@@ -36,7 +38,9 @@ class ShareBarHeader(QWidget):
         self.summary = ShareBarSummary()
         row.addWidget(self.summary, 1)
         row.addWidget(share_button, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.chevron = tool("chevron-down", "Show share options", self.toggled.emit)
+        self.chevron = tool(
+            "chevron-down", translate("browse_share", "Show share options"), self.toggled.emit
+        )
         self.chevron.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         row.addWidget(self.chevron, 0, Qt.AlignmentFlag.AlignVCenter)
         self.align_heading()
@@ -54,7 +58,11 @@ class ShareBarHeader(QWidget):
             self.align_heading()
 
     def set_expanded(self, expanded):
-        label = "Hide share options" if expanded else "Show share options"
+        label = (
+            translate("browse_share", "Hide share options")
+            if expanded
+            else translate("browse_share", "Show share options")
+        )
         set_icon(self.chevron, "chevron-up" if expanded else "chevron-down")
         self.chevron.setAccessibleName(label)
         self.chevron.setToolTip(label)
@@ -80,7 +88,7 @@ class ShareBarSummary(QWidget):
         self.folder = ""
         self.name = ""
         self.name_font = mono_font()
-        self.setAccessibleName("No title")
+        self.setAccessibleName(translate("browse_share", "No title"))
 
     def set_summary(self, folder, name):
         if (folder, name) != (self.folder, self.name):
@@ -90,7 +98,7 @@ class ShareBarSummary(QWidget):
             self.update()
 
     def filename(self):
-        return f"{self.name}.mp4" if self.name else "No title"
+        return f"{self.name}.mp4" if self.name else translate("browse_share", "No title")
 
     def sizeHint(self):
         metrics = QFontMetrics(self.name_font)
@@ -108,7 +116,7 @@ class ShareBarSummary(QWidget):
         name_metrics = QFontMetrics(self.name_font)
         separator = "  ·  "
         suffix = ".mp4" if self.name else ""
-        name = self.name or "No title"
+        name = self.name or translate("browse_share", "No title")
         name_width = self.width()
         folder = ""
         minimum_name_width = name_metrics.horizontalAdvance("…" + suffix)

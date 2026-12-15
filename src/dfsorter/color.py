@@ -11,10 +11,20 @@ from datetime import datetime
 from ntpath import basename
 from pathlib import Path
 
-HDR_RANGES = (("Automatic", "automatic"), ("File metadata", "metadata"), ("Limited", "limited"), ("Full", "full"))
-HDR_MAPPINGS = (("BT.2390", "bt2390"), ("Legacy — Hable", "hable"))
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
+
+translate = QCoreApplication.translate
+
+HDR_RANGES = (
+    (QT_TRANSLATE_NOOP("color", "Automatic"), "automatic"),
+    (QT_TRANSLATE_NOOP("color", "File metadata"), "metadata"),
+    (QT_TRANSLATE_NOOP("color", "Limited"), "limited"),
+    (QT_TRANSLATE_NOOP("color", "Full"), "full"),
+)
+HDR_MAPPINGS = (("BT.2390", "bt2390"), (QT_TRANSLATE_NOOP("color", "Legacy — Hable"), "hable"))
 RECIPE_VERSION = "hdr-v2"
-BT2390_ERROR = (
+BT2390_ERROR = QT_TRANSLATE_NOOP(
+    "color",
     "BT.2390 HDR processing is unavailable. Select Legacy — Hable in Settings → Video "
     "or use FFmpeg with working Vulkan and libplacebo support."
 )
@@ -77,11 +87,19 @@ class ColorPolicy:
 
     @property
     def summary(self):
-        source_range = dict((value, label) for label, value in HDR_RANGES)[self.source_range]
+        source_range = translate(
+            "color", dict((value, label) for label, value in HDR_RANGES)[self.source_range]
+        )
+        mapping = translate(
+            "color", dict((value, label) for label, value in HDR_MAPPINGS)[self.mapping]
+        )
         if self.input_range == "automatic" and self.source_range == "limited":
-            source_range += " · NVIDIA filename"
-        mapping = dict((value, label) for label, value in HDR_MAPPINGS)[self.mapping]
-        return f"HDR → SDR: {mapping} · Input range: {source_range}"
+            message = translate(
+                "color", "HDR → SDR: {mapping} · Input range: {range} · NVIDIA filename"
+            )
+        else:
+            message = translate("color", "HDR → SDR: {mapping} · Input range: {range}")
+        return message.format(mapping=mapping, range=source_range)
 
     def device_arguments(self):
         return (["-init_hw_device", "vulkan=dfsorter", "-filter_hw_device", "dfsorter"]
@@ -121,13 +139,15 @@ def require_bt2390(executable, cancelled=lambda: False):
     key = (str(path), stat.st_size, stat.st_mtime_ns, RECIPE_VERSION)
     while not _capability_lock.acquire(timeout=0.1):
         if cancelled():
-            raise InterruptedError("HDR processing canceled")
+            raise InterruptedError(translate("color", "HDR processing canceled"))
     try:
         if cancelled():
-            raise InterruptedError("HDR processing canceled")
+            raise InterruptedError(translate("color", "HDR processing canceled"))
         if key in _capabilities:
             if _capabilities[key]:
-                raise OSError(_capabilities[key])
+                raise OSError(
+                    _capabilities[key].replace(BT2390_ERROR, translate("color", BT2390_ERROR), 1)
+                )
             return
         policy = ColorPolicy()
         arguments = [
@@ -146,10 +166,14 @@ def require_bt2390(executable, cancelled=lambda: False):
                 deadline = time.monotonic() + 15
                 while process.poll() is None:
                     if cancelled():
-                        raise InterruptedError("HDR processing canceled")
+                        raise InterruptedError(translate("color", "HDR processing canceled"))
                     if time.monotonic() >= deadline:
                         _capabilities[key] = BT2390_ERROR + " Capability check timed out."
-                        raise OSError(_capabilities[key])
+                        raise OSError(
+                            _capabilities[key].replace(
+                                BT2390_ERROR, translate("color", BT2390_ERROR), 1
+                            )
+                        )
                     try:
                         process.wait(timeout=0.1)
                     except subprocess.TimeoutExpired:
@@ -165,12 +189,14 @@ def require_bt2390(executable, cancelled=lambda: False):
                     process.kill()
                     process.wait()
         if _capabilities[key]:
-            raise OSError(_capabilities[key])
+            raise OSError(
+                _capabilities[key].replace(BT2390_ERROR, translate("color", BT2390_ERROR), 1)
+            )
     except InterruptedError:
         raise
     except OSError as error:
-        if str(error).startswith(BT2390_ERROR):
+        if str(error).startswith((BT2390_ERROR, translate("color", BT2390_ERROR))):
             raise
-        raise OSError(f"{BT2390_ERROR}\n{error}") from error
+        raise OSError(f"{translate('color', BT2390_ERROR)}\n{error}") from error
     finally:
         _capability_lock.release()

@@ -4,11 +4,15 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
+from PySide6.QtCore import QCoreApplication
+
 from . import nvidia, nvidia_profiles
 from .app_paths import tool
 from .catalogue import normalized
 from .game_identity import normalize_label, slug
 from .media import discover_paths, inspect_media
+
+translate = QCoreApplication.translate
 
 
 def game_candidates(registry, root, found, *, kind):
@@ -67,10 +71,16 @@ class ScanCoordinator:
         current = time.monotonic()
         if force or current - self.last_progress >= 0.1:
             self.progress(
-                f"{phase}\nCached: {self.metrics['hits']} · "
-                f"Inspected: {self.metrics['probes']} · "
-                f"Warnings: {self.metrics['warnings']} · "
-                f"Catalog updates: {self.metrics['updates']}"
+                translate(
+                    "scanning",
+                    "{phase}\nCached: {hits} · Inspected: {probes} · Warnings: {warnings} · Catalog updates: {updates}",
+                ).format(
+                    phase=phase,
+                    hits=self.metrics["hits"],
+                    probes=self.metrics["probes"],
+                    warnings=self.metrics["warnings"],
+                    updates=self.metrics["updates"],
+                )
             )
             self.last_progress = current
 
@@ -99,7 +109,13 @@ class ScanCoordinator:
             after = path.stat()
             if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
                 return (
-                    {**item, **empty, "error": "File changed during inspection; retry next scan"},
+                    {
+                        **item,
+                        **empty,
+                        "error": translate(
+                            "scanning", "File changed during inspection; retry next scan"
+                        ),
+                    },
                     None,
                     False,
                     True,
@@ -119,7 +135,7 @@ class ScanCoordinator:
 
     def folder(self, folder, *, profiles=None):
         started = time.perf_counter()
-        self.report("Discovering files", True)
+        self.report(translate("scanning", "Discovering files"), True)
         kind = folder.get("kind", "manual")
         folder_id = folder.get("folder_id")
         rules = (
@@ -144,7 +160,7 @@ class ScanCoordinator:
         entries = []
         invalidated = []
         started = time.perf_counter()
-        self.report("Inspecting media", True)
+        self.report(translate("scanning", "Inspecting media"), True)
         try:
             with ThreadPoolExecutor(max_workers=2) as pool:
                 pending = {}
@@ -154,7 +170,7 @@ class ScanCoordinator:
                     if self.cancelled():
                         for future in pending:
                             future.cancel()
-                        raise InterruptedError("Scan canceled")
+                        raise InterruptedError(translate("scanning", "Scan canceled"))
                     while len(pending) < 2 and not exhausted:
                         next_item = next(remaining, None)
                         if next_item is None:
@@ -174,7 +190,7 @@ class ScanCoordinator:
                         self.metrics["hits"] += hit
                         self.metrics["probes"] += probed
                         self.metrics["warnings"] += bool(item["error"])
-                    self.report("Inspecting media")
+                    self.report(translate("scanning", "Inspecting media"))
         finally:
             self.metrics["probing"] += time.perf_counter() - started
             started = time.perf_counter()
@@ -184,7 +200,7 @@ class ScanCoordinator:
             self.cache.update((entry["path"], entry) for entry in entries)
             self.metrics["database"] += time.perf_counter() - started
         if self.cancelled():
-            raise InterruptedError("Scan canceled")
+            raise InterruptedError(translate("scanning", "Scan canceled"))
         return found
 
     def run(self, folders):
@@ -193,14 +209,18 @@ class ScanCoordinator:
         profiles = None
         self.metrics["learned_games"] = False
         if not self.executable:
-            errors.append("ffprobe unavailable; uncached media metadata cannot be inspected")
+            errors.append(
+                translate(
+                    "scanning", "ffprobe unavailable; uncached media metadata cannot be inspected"
+                )
+            )
             self.metrics["warnings"] += 1
         for folder in folders:
             try:
                 if profiles is None and folder.get("assignment_mode", "automatic") == "automatic":
                     profiles = nvidia_profiles.driver_profile_index()
                 found = self.folder(folder, profiles=profiles)
-                self.report("Updating catalog", True)
+                self.report(translate("scanning", "Updating catalog"), True)
                 started = time.perf_counter()
                 candidates = game_candidates(
                     self.registry, folder["path"], found, kind=folder.get("kind", "manual"),
@@ -215,12 +235,14 @@ class ScanCoordinator:
                 self.metrics["updates"] += len(found)
                 results.extend(found)
             except InterruptedError:
-                errors.append("Scan canceled; current folder was not ingested")
+                errors.append(
+                    translate("scanning", "Scan canceled; current folder was not ingested")
+                )
                 break
             except (OSError, ValueError, sqlite3.Error) as error:
                 errors.append(str(error))
                 self.metrics["warnings"] += 1
-        self.report("Scan finished", True)
+        self.report(translate("scanning", "Scan finished"), True)
         self.metrics["deleted"] = deleted
         logging.info("Scan metrics: %s", self.metrics)
         return results, errors, self.metrics

@@ -1,6 +1,6 @@
 from copy import deepcopy
 
-from PySide6.QtCore import QSize, Qt, QTimer
+from PySide6.QtCore import QCoreApplication, QSize, Qt, QTimer
 from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -19,6 +19,8 @@ from .output import safe_stem
 from .share_profiles import share_quality
 from .theme import COLORS, role
 from .widgets import button, icon, set_icon, success_check_icon
+
+translate = QCoreApplication.translate
 
 
 class ShareController:
@@ -106,8 +108,13 @@ class ShareController:
         ):
             completed = bool(clip_id and self.share_completed and context == (pane, clip_id))
             control.setEnabled(bool(clip_id) and not sharing and not completed)
-            hint = ("Share in progress · Open Output Jobs for progress" if sharing
-                    else "Shared" if completed else "Share")
+            hint = (
+                translate("share_controller", "Share in progress · Open Output Jobs for progress")
+                if sharing
+                else translate("share_controller", "Shared")
+                if completed
+                else translate("share_controller", "Share")
+            )
             control.setToolTip(hint)
             control.setAccessibleName(hint)
             if control.property("shareCompleted") != completed:
@@ -170,18 +177,29 @@ class ShareController:
         if self.share_completed and self.share_context == (window.current_panel, clip["clip_id"]):
             return
         dialog = QDialog(window)
-        dialog.setWindowTitle("Share clip")
+        dialog.setWindowTitle(translate("share_controller", "Share clip"))
         layout = QFormLayout(dialog)
         mode = QComboBox()
         valid_range = clip["in_ms"] is not None and clip["out_ms"] is not None
         if valid_range:
             mode.addItem(
-                f"Selected range · {clip['in_ms'] / 1000:.3f}–{clip['out_ms'] / 1000:.3f}s · {(clip['out_ms'] - clip['in_ms']) / 1000:.3f}s",
+                translate(
+                    "share_controller",
+                    "Selected range · {value:.3f}–{value_2:.3f}s · {value_3:.3f}s",
+                ).format(
+                    value=clip["in_ms"] / 1000,
+                    value_2=clip["out_ms"] / 1000,
+                    value_3=(clip["out_ms"] - clip["in_ms"]) / 1000,
+                ),
                 True,
             )
-        mode.addItem("Whole clip", False)
-        layout.addRow("Share", mode)
-        layout.addRow(QLabel("H.264 MP4 · All audio tracks mixed to stereo AAC"))
+        mode.addItem(translate("share_controller", "Whole clip"), False)
+        layout.addRow(translate("share_controller", "Share"), mode)
+        layout.addRow(
+            QLabel(
+                translate("share_controller", "H.264 MP4 · All audio tracks mixed to stereo AAC")
+            )
+        )
         color_policy = ColorPolicy.from_settings(window.settings).for_source(clip["source_path"])
         if window.media_info.get(clip["source_path"], {}).get("hdr"):
             color_summary = QLabel(color_policy.summary)
@@ -189,31 +207,42 @@ class ShareController:
             role(color_summary, "secondary")
             layout.addRow(color_summary)
         if window.atomic_edit and window.command.text():
-            window.error("Submit the command with Enter before sharing.")
+            window.error(
+                translate("share_controller", "Submit the command with Enter before sharing.")
+            )
             return
         if window.atomic_edit and not window.ensure_range_complete():
             return
         if window.current_panel in {"Editing", "Export"} and window.has_pending_range():
             layout.addRow(
-                QLabel("Range changes are pending; selected range uses the saved markers.")
+                QLabel(
+                    translate(
+                        "share_controller",
+                        "Range changes are pending; selected range uses the saved markers.",
+                    )
+                )
             )
         destination = QLineEdit(window.settings.get("share_folder", ""))
-        layout.addRow("Output folder", destination)
+        layout.addRow(translate("share_controller", "Output folder"), destination)
 
         def browse():
-            folder = QFileDialog.getExistingDirectory(dialog, "Share folder", destination.text())
+            folder = QFileDialog.getExistingDirectory(
+                dialog, translate("share_controller", "Share folder"), destination.text()
+            )
             if folder:
                 destination.setText(folder)
 
-        layout.addRow(button("Browse", browse))
+        layout.addRow(button(translate("share_controller", "Browse"), browse))
         custom = QLineEdit()
         custom.setObjectName("shareCustomFilename")
-        custom.setPlaceholderText("Leave empty to generate; .mp4 is appended")
-        layout.addRow("Custom filename stem", custom)
-        all_fields = QCheckBox("All fields")
+        custom.setPlaceholderText(
+            translate("share_controller", "Leave empty to generate; .mp4 is appended")
+        )
+        layout.addRow(translate("share_controller", "Custom filename stem"), custom)
+        all_fields = QCheckBox(translate("share_controller", "All fields"))
         all_fields.setObjectName("shareAllFields")
         layout.addRow(all_fields)
-        prefix = QCheckBox("Game code prefix")
+        prefix = QCheckBox(translate("share_controller", "Game code prefix"))
         prefix.setObjectName("shareGamePrefix")
         layout.addRow(prefix)
         game = window.registry.game(clip["game"])
@@ -257,7 +286,7 @@ class ShareController:
             return
         folder = destination.text().strip()
         if not folder:
-            window.error("Choose a share folder")
+            window.error(translate("share_controller", "Choose a share folder"))
             return
         window.settings["share_folder"] = folder
         window.save_settings()
@@ -271,7 +300,10 @@ class ShareController:
         lowercase = window.settings.get("lowercase_generated_titles", True)
         stem = custom_name or title(clip, window.registry, fields, include_prefix, lowercase=lowercase)
         window.activities.submit(
-            "Share", f"Share · {clip['game'] or 'Unassigned'}",
+            "Share",
+            translate("share_controller", "Share · {game}").format(
+                game=clip["game"] or translate("share_controller", "Unassigned")
+            ),
             lambda cancelled, progress: share_clip(
                 clip,
                 window.registry,

@@ -5,7 +5,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QCoreApplication, Qt, QTimer
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
@@ -28,6 +28,8 @@ from .folder_preview_dialog import FolderPathLabel, FolderPreviewDialog
 from .scanning import ScanCoordinator, game_candidates
 from .theme import font, role
 from .widgets import FOLDER_ROLE, CaptureFolderDelegate, button, set_icon, storage_gb
+
+translate = QCoreApplication.translate
 
 
 def folder_storage(paths, cancelled):
@@ -78,9 +80,11 @@ class FolderController:
         if window.current_panel == "Browse":
             return
         if window.worker is not None:
-            window.error("Wait for the current operation to finish")
+            window.error(translate("folder_controller", "Wait for the current operation to finish"))
             return
-        directory = directory or QFileDialog.getExistingDirectory(window, "Capture folder")
+        directory = directory or QFileDialog.getExistingDirectory(
+            window, translate("folder_controller", "Capture folder")
+        )
         if not directory:
             return
         directory = str(Path(directory).resolve())
@@ -113,7 +117,7 @@ class FolderController:
 
                 def ingest(cancelled, progress):
                     if cancelled():
-                        raise InterruptedError("Import canceled")
+                        raise InterruptedError(translate("folder_controller", "Import canceled"))
                     with window.catalogue.connection() as database:
                         database.execute("BEGIN IMMEDIATE")
                         for game in new_games:
@@ -134,7 +138,9 @@ class FolderController:
                     window.refresh_references()
                     window.refresh_library()
 
-                return lambda: window.background(ingest, applied, "Updating catalog…")
+                return lambda: window.background(
+                    ingest, applied, translate("folder_controller", "Updating catalog…")
+                )
 
         def inspect_folder(cancelled, progress):
             coordinator = ScanCoordinator(window.catalogue, window.registry, cancelled, progress)
@@ -143,14 +149,14 @@ class FolderController:
             if not coordinator.executable:
                 for item in found:
                     if item.get("duration") is None:
-                        item["error"] = "ffprobe unavailable"
+                        item["error"] = translate("folder_controller", "ffprobe unavailable")
             logging.info("Folder preview metrics: %s", coordinator.metrics)
             return found, profiles
 
         window.background(
             inspect_folder,
             done,
-            label="Inspecting capture folder…",
+            label=translate("folder_controller", "Inspecting capture folder…"),
         )
 
     def mapping_draft(self, dialog):
@@ -191,9 +197,10 @@ class FolderController:
                     new, rows, updates = window.catalogue.migration_plan(folder["folder_id"], destination)
                     found = sum(Path(path).is_file() for path, _ in updates)
                     if not window.confirm(
-                        f"Relink {len(rows)} catalog clips to:\n{new}\n\n"
-                        f"{found} files found; {len(rows) - found} will be unavailable.\n"
-                        "Keep clip metadata, projects and session references. No files will be moved."
+                        translate(
+                            "folder_controller",
+                            "Relink {count} catalog clips to:\n{new}\n\n{found} files found; {count_2} will be unavailable.\nKeep clip metadata, projects and session references. No files will be moved.",
+                        ).format(count=len(rows), new=new, found=found, count_2=len(rows) - found)
                     ):
                         return False
                 window.catalogue.update_folder(
@@ -228,7 +235,7 @@ class FolderController:
         if window.current_panel == "Browse":
             return
         if window.worker is not None:
-            window.error("Wait for the current operation to finish")
+            window.error(translate("folder_controller", "Wait for the current operation to finish"))
             return
         folder_id = window.selected_id(window.folders)
         for folder in window.catalogue.folders():
@@ -249,15 +256,25 @@ class FolderController:
             )
         )
         dialog = QMessageBox(window)
-        dialog.setWindowTitle("Remove capture folder" if folder else "Remove unlinked entries")
-        dialog.setText(folder["path"] if folder else "Unlinked catalog clips")
+        dialog.setWindowTitle(
+            translate("folder_controller", "Remove capture folder")
+            if folder
+            else translate("folder_controller", "Remove unlinked entries")
+        )
+        dialog.setText(
+            folder["path"] if folder else translate("folder_controller", "Unlinked catalog clips")
+        )
         dialog.setInformativeText(
-            f"{len(clips)} saved clips · {in_session} in the current session · {in_projects} in projects.\n\n"
-            "Remove entries from the catalog, including their metadata and project/session references? "
-            "A database backup will be saved first. Original files will stay untouched."
+            translate(
+                "folder_controller",
+                "{count} saved clips · {in_session} in the current session · {in_projects} in projects.\n\nRemove entries from the catalog, including their metadata and project/session references? A database backup will be saved first. Original files will stay untouched.",
+            ).format(count=len(clips), in_session=in_session, in_projects=in_projects)
         )
         dialog.setDetailedText("\n".join(clip["source_path"] for clip in clips))
-        remove = dialog.addButton("Remove from catalog", QMessageBox.ButtonRole.DestructiveRole)
+        remove = dialog.addButton(
+            translate("folder_controller", "Remove from catalog"),
+            QMessageBox.ButtonRole.DestructiveRole,
+        )
         role(remove, "danger")
         cancel = dialog.addButton(QMessageBox.StandardButton.Cancel)
         dialog.setDefaultButton(cancel)
@@ -271,7 +288,7 @@ class FolderController:
         if window.current_panel == "Browse":
             return
         if window.worker is not None:
-            window.error("Wait for the current operation to finish")
+            window.error(translate("folder_controller", "Wait for the current operation to finish"))
             return
         folder_id = saved_folder_id or window.selected_id(window.folders)
         folder = next(
@@ -307,7 +324,12 @@ class FolderController:
             window.refresh_references()
             window.refresh_library()
             if backup:
-                window.statusBar().showMessage(f"Catalog entries removed. Backup: {backup}", 20000)
+                window.statusBar().showMessage(
+                    translate(
+                        "folder_controller", "Catalog entries removed. Backup: {backup}"
+                    ).format(backup=backup),
+                    20000,
+                )
             return True
         except Exception as error:
             window.error(error)
@@ -334,7 +356,9 @@ class FolderController:
         ):
             action.setEnabled(folder is not None and window.worker is None and not window.activities.busy())
         window.folder_toggle_action.setText(
-            "Pause scanning" if not folder or folder["enabled"] else "Resume scanning"
+            translate("folder_controller", "Pause scanning")
+            if not folder or folder["enabled"]
+            else translate("folder_controller", "Resume scanning")
         )
         window.folder_unlinked_remove_action.setVisible(folder_id == "__unlinked__")
         window.folder_unlinked_remove_action.setEnabled(
@@ -348,12 +372,26 @@ class FolderController:
         if folder_bytes is not None:
             size_text = storage_gb(folder_bytes)
         else:
-            size_text = "Size unavailable" if path in window.folder_sizes else "Calculating size…"
-        summary = f"{data['summary_base']} · {size_text}"
+            size_text = (
+                translate("folder_controller", "Size unavailable")
+                if path in window.folder_sizes
+                else translate("folder_controller", "Calculating size…")
+            )
+        summary = translate("folder_controller", "{summary_base} · {size_text}").format(
+            summary_base=data["summary_base"], size_text=size_text
+        )
         if summary == data.get("summary"):
             return
         data["summary"] = summary
-        text = f"{path}\n{data['status']} · {summary}{data['summary_new']}\n{data['details']}"
+        text = translate(
+            "folder_controller", "{path}\n{status} · {summary}{summary_new}\n{details}"
+        ).format(
+            path=path,
+            status=data["status"],
+            summary=summary,
+            summary_new=data["summary_new"],
+            details=data["details"],
+        )
         item.setText(text)
         item.setToolTip(text)
         item.setData(FOLDER_ROLE, data)
@@ -422,12 +460,18 @@ class FolderController:
         window.nvidia_detection_row.setVisible(show)
         if show:
             moved = any(folder["kind"] == "nvidia" for folder in folders)
-            title = "NVIDIA now saves to" if moved else "NVIDIA recordings found"
+            title = (
+                translate("folder_controller", "NVIDIA now saves to")
+                if moved
+                else translate("folder_controller", "NVIDIA recordings found")
+            )
             window.nvidia_detection_title.setText(title)
             window.nvidia_detection_path.directory = str(root)
             window.nvidia_detection_path.setToolTip(str(root))
             window.nvidia_detection_path.update_text()
-            window.nvidia_detection_row.setAccessibleName(f"{title} {root}")
+            window.nvidia_detection_row.setAccessibleName(
+                translate("folder_controller", "{title} {root}").format(title=title, root=root)
+            )
 
     def dismiss_nvidia_folder(self):
         window = self.window
@@ -440,7 +484,7 @@ class FolderController:
         if window.nvidia_root is None or window.close_requested:
             return
         if window.worker is not None or window.activities.busy():
-            window.error("Wait for the current operation to finish")
+            window.error(translate("folder_controller", "Wait for the current operation to finish"))
             return
         try:
             folder_id = window.catalogue.add_folder(window.nvidia_root, kind="nvidia")
@@ -477,9 +521,16 @@ class FolderController:
                     metrics["hits"], metrics["probes"], metrics["warnings"], errors,
                 )
             elif errors:
-                window.statusBar().showMessage("Automatic scan: " + " · ".join(errors), 12000)
+                window.statusBar().showMessage(
+                    translate("folder_controller", "Automatic scan: {errors}").format(
+                        errors=" · ".join(errors)
+                    ),
+                    12000,
+                )
 
-        window.background(scan, done, label="Discovering files…", quiet=quiet)
+        window.background(
+            scan, done, label=translate("folder_controller", "Discovering files…"), quiet=quiet
+        )
 
     def request_auto_scan(self):
         window = self.window
@@ -542,11 +593,18 @@ class FolderController:
                 stamp = window.source_stat(clips[clip_id]["source_path"])
                 if stamp is not None:
                     new_bytes += stamp.st_size
-            new_size_text = f" (+{storage_gb(new_bytes)} new)" if new_bytes else ""
+            new_size_text = (
+                translate("folder_controller", " (+{size} new)").format(size=storage_gb(new_bytes))
+                if new_bytes
+                else ""
+            )
             linked_clip_count += len(ids)
             game_details = [
                 {
-                    "text": f"{'No game' if name is None else name}: {counts[name]}",
+                    "text": translate("folder_controller", "{game}: {count}").format(
+                        game=translate("folder_controller", "No game") if name is None else name,
+                        count=counts[name],
+                    ),
                     "new": new_counts[name],
                     "deleted": deleted_counts[name],
                 }
@@ -557,22 +615,38 @@ class FolderController:
             ]
             games = "   ".join(
                 detail["text"]
-                + (f" ({detail['new']} new)" if detail["new"] else "")
-                + (f" ({detail['deleted']} deleted)" if detail["deleted"] else "")
+                + (
+                    translate("folder_controller", " ({new} new)").format(new=detail["new"])
+                    if detail["new"]
+                    else ""
+                )
+                + (
+                    translate("folder_controller", " ({deleted} deleted)").format(
+                        deleted=detail["deleted"]
+                    )
+                    if detail["deleted"]
+                    else ""
+                )
                 for detail in game_details
             )
             item = QListWidgetItem()
             item.setData(Qt.ItemDataRole.UserRole, folder["folder_id"])
-            summary = f"{assignment_summary(folder)} · {len(ids)} clips"
+            summary = translate("folder_controller", "{value} · {count} clips").format(
+                value=assignment_summary(folder), count=len(ids)
+            )
             if folder["kind"] == "manual" and folder["assignment_mode"] == "automatic":
                 unclassified = sum(clips[clip_id]["game"] is None for clip_id in ids)
                 if unclassified:
-                    summary += f" · {unclassified} without a game"
+                    summary += translate(
+                        "folder_controller", " · {unclassified} without a game"
+                    ).format(unclassified=unclassified)
             window.update_folder_size_row(
                 item,
                 {
                     "path": folder["path"],
-                    "status": "Enabled" if folder["enabled"] else "Paused",
+                    "status": translate("folder_controller", "Enabled")
+                    if folder["enabled"]
+                    else translate("folder_controller", "Paused"),
                     "enabled": bool(folder["enabled"]),
                     "summary_base": summary,
                     "summary_new": new_size_text,
@@ -587,16 +661,22 @@ class FolderController:
         unlinked = window.catalogue.unlinked_clips()
         if unlinked:
             item = QListWidgetItem(
-                f"Unlinked catalog clips\n{len(unlinked)} clips from removed folders · "
-                "Select More → Remove saved entries… to review"
+                translate(
+                    "folder_controller",
+                    "Unlinked catalog clips\n{count} clips from removed folders · Select More → Remove saved entries… to review",
+                ).format(count=len(unlinked))
             )
             item.setData(Qt.ItemDataRole.UserRole, "__unlinked__")
             item.setData(
                 FOLDER_ROLE,
                 {
-                    "path": "Unlinked catalog clips",
-                    "summary": f"{len(unlinked)} clips from removed folders",
-                    "details": "Select More → Remove saved entries… to review",
+                    "path": translate("folder_controller", "Unlinked catalog clips"),
+                    "summary": translate(
+                        "folder_controller", "{count} clips from removed folders"
+                    ).format(count=len(unlinked)),
+                    "details": translate(
+                        "folder_controller", "Select More → Remove saved entries… to review"
+                    ),
                 },
             )
             item.setToolTip(
@@ -607,10 +687,21 @@ class FolderController:
                 window.folders.setCurrentItem(item)
         if window.folders.count() == 1 and window.folders.currentRow() < 0:
             window.folders.setCurrentRow(0)
-        folder_word = "folder" if len(folders) == 1 else "folders"
-        clip_word = "clip" if linked_clip_count == 1 else "clips"
+        folder_label = (
+            translate("folder_controller", "{count} folder")
+            if len(folders) == 1
+            else translate("folder_controller", "{count} folders")
+        )
+        clip_label = (
+            translate("folder_controller", "{count} clip")
+            if linked_clip_count == 1
+            else translate("folder_controller", "{count} clips")
+        )
         window.folder_summary.setText(
-            f"{len(folders)} {folder_word} · {linked_clip_count} {clip_word}"
+            translate("folder_controller", "{folders} · {clips}").format(
+                folders=folder_label.format(count=len(folders)),
+                clips=clip_label.format(count=linked_clip_count),
+            )
         )
         return clips
 
@@ -618,47 +709,69 @@ class FolderController:
         window = self.window
         home = window.pages["Home"][1]
         explanation = QLabel(
-            "Add folders containing recordings. Rescans discover new clips; source media is never modified."
+            translate(
+                "folder_controller",
+                "Add folders containing recordings. Rescans discover new clips; source media is never modified.",
+            )
         )
         explanation.setWordWrap(True)
         role(explanation, "secondary")
         home.addWidget(explanation)
         window.folder_summary = window.page_strips["Home"].summary
         folder_controls = QHBoxLayout()
-        window.add_folder_button = button("Add folder…", lambda: window.add_folder())
+        window.add_folder_button = button(
+            translate("folder_controller", "Add folder…"), lambda: window.add_folder()
+        )
         role(window.add_folder_button, "prominentNeutral")
         window.add_folder_button.setProperty("captureFolderAction", True)
         set_icon(window.add_folder_button, "folder-plus", "accent_default")
         folder_controls.addWidget(window.add_folder_button)
-        window.game_configs_button = button("Games…", lambda: window.navigate_panel("Config"))
+        window.game_configs_button = button(
+            translate("folder_controller", "Games…"), lambda: window.navigate_panel("Config")
+        )
         window.game_configs_button.setProperty("captureFolderAction", True)
         folder_controls.addWidget(window.game_configs_button)
-        window.rescan_button = button("Rescan", window.rescan)
+        window.rescan_button = button(translate("folder_controller", "Rescan"), window.rescan)
         window.rescan_button.setProperty("captureFolderAction", True)
         set_icon(window.rescan_button, "refresh-cw")
         window.rescan_button.setToolTip(
-            "Find new files in all enabled folders. Reuse cached media information for unchanged files."
+            translate(
+                "folder_controller",
+                "Find new files in all enabled folders. Reuse cached media information for unchanged files.",
+            )
         )
         folder_controls.addWidget(window.rescan_button)
         window.folder_more = QToolButton()
         window.folder_more.setObjectName("captureFolderMenuButton")
         window.folder_more.setProperty("captureFolderAction", True)
-        window.folder_more.setText("More…")
-        window.folder_more.setToolTip("More capture folder actions")
+        window.folder_more.setText(translate("folder_controller", "More…"))
+        window.folder_more.setToolTip(translate("folder_controller", "More capture folder actions"))
         window.folder_more.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
         window.folder_menu = QMenu(window.folder_more)
-        window.folder_toggle_action = window.folder_menu.addAction("Pause scanning", window.toggle_folder)
-        window.folder_edit_action = window.folder_menu.addAction("Edit capture folder…", window.edit_capture_folder)
+        window.folder_toggle_action = window.folder_menu.addAction(
+            translate("folder_controller", "Pause scanning"), window.toggle_folder
+        )
+        window.folder_edit_action = window.folder_menu.addAction(
+            translate("folder_controller", "Edit capture folder…"), window.edit_capture_folder
+        )
         window.folder_toggle_action.setToolTip(
-            "Pause scanning and exclude this folder from new sessions. Existing clips and sessions remain."
+            translate(
+                "folder_controller",
+                "Pause scanning and exclude this folder from new sessions. Existing clips and sessions remain.",
+            )
         )
         window.folder_unlinked_remove_action = window.folder_menu.addAction(
-            "Remove saved entries…", window.remove_folder
+            translate("folder_controller", "Remove saved entries…"), window.remove_folder
         )
         window.folder_menu.addSeparator()
-        rebuild = window.folder_menu.addAction("Rebuild media information…", window.reinspect)
+        rebuild = window.folder_menu.addAction(
+            translate("folder_controller", "Rebuild media information…"), window.reinspect
+        )
         rebuild.setToolTip(
-            "Rescan all enabled folders and reread every file’s media information, ignoring the cache."
+            translate(
+                "folder_controller",
+                "Rescan all enabled folders and reread every file’s media information, ignoring the cache.",
+            )
         )
         window.folder_menu.setToolTipsVisible(True)
         window.folder_menu.aboutToShow.connect(window.update_folder_actions)
@@ -683,9 +796,12 @@ class FolderController:
         folder_surfaces.addWidget(window.folders, 1)
         home.addLayout(folder_surfaces, 1)
         note = QLabel(
-            "Right-click a folder to edit its settings or pause or resume scanning.\n"
-            "Paused folders remain in the library but are excluded from new sessions. "
-            "Unlinked clips are saved entries from folders no longer tracked."
+            translate(
+                "folder_controller",
+                "Right-click a folder to edit its settings or pause or resume scanning.\n"
+                "Paused folders remain in the library but are excluded from new sessions. "
+                "Unlinked clips are saved entries from folders no longer tracked.",
+            )
         )
         note.setWordWrap(True)
         role(note, "muted")
@@ -714,11 +830,17 @@ class FolderController:
         window.nvidia_detection_path = path
         labels.addWidget(path)
         layout.addLayout(labels, 1)
-        window.nvidia_detection_add = button("Add", self.add_nvidia_folder)
+        window.nvidia_detection_add = button(
+            translate("folder_controller", "Add"), self.add_nvidia_folder
+        )
         layout.addWidget(window.nvidia_detection_add)
         window.nvidia_detection_dismiss = button("×", self.dismiss_nvidia_folder)
-        window.nvidia_detection_dismiss.setAccessibleName("Dismiss NVIDIA recording folder")
-        window.nvidia_detection_dismiss.setToolTip("Dismiss NVIDIA recording folder")
+        window.nvidia_detection_dismiss.setAccessibleName(
+            translate("folder_controller", "Dismiss NVIDIA recording folder")
+        )
+        window.nvidia_detection_dismiss.setToolTip(
+            translate("folder_controller", "Dismiss NVIDIA recording folder")
+        )
         layout.addWidget(window.nvidia_detection_dismiss)
         row.hide()
         folder_surfaces.addWidget(row)

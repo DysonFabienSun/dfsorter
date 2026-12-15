@@ -2,6 +2,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from PySide6.QtCore import (
+    QCoreApplication,
     QElapsedTimer,
     QEvent,
     QObject,
@@ -28,6 +29,8 @@ from .color import ColorPolicy
 from .mpv_backend import MpvBackend
 from .theme import COLORS, SIZES, font, role
 from .widgets import icon, set_icon, tool
+
+translate = QCoreApplication.translate
 
 
 def start_offset_seconds(settings):
@@ -131,7 +134,7 @@ class RangeSlider(QSlider):
         self.pending_out = None
         self.setMinimumHeight(30)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.setAccessibleName("Clip timeline")
+        self.setAccessibleName(translate("playback", "Clip timeline"))
 
     def move_pointer(self, event):
         fraction = (event.position().x() - 8) / max(1, self.width() - 16)
@@ -376,7 +379,7 @@ class Player(QWidget):
         self.fast_indicator.setObjectName("fastIndicator")
         self.fast_indicator.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.fast_indicator.setFont(font("sm", "bold"))
-        self.fast_indicator.setAccessibleName("Fast-forward 3×")
+        self.fast_indicator.setAccessibleName(translate("playback", "Fast-forward 3×"))
         indicator_policy = self.fast_indicator.sizePolicy()
         indicator_policy.setRetainSizeWhenHidden(True)
         self.fast_indicator.setSizePolicy(indicator_policy)
@@ -386,13 +389,15 @@ class Player(QWidget):
         self.fast_indicator_timer.setInterval(120)
         self.fast_indicator_timer.timeout.connect(self.animate_fast_indicator)
         controls = QHBoxLayout()
-        self.previous_button = tool("skip-back", "Previous clip", self.previous.emit)
+        self.previous_button = tool(
+            "skip-back", translate("playback", "Previous clip"), self.previous.emit
+        )
         controls.addWidget(self.previous_button)
-        self.play = tool("play", "Play / Pause · Space", self.toggle)
+        self.play = tool("play", translate("playback", "Play / Pause") + " · Space", self.toggle)
         controls.addWidget(self.play)
-        self.next_button = tool("skip-forward", "Next clip", self.next.emit)
+        self.next_button = tool("skip-forward", translate("playback", "Next clip"), self.next.emit)
         controls.addWidget(self.next_button)
-        self.mute = tool("volume-2", "Mute / unmute", lambda: None)
+        self.mute = tool("volume-2", translate("playback", "Mute / unmute"), lambda: None)
         self.mute.setCheckable(True)
         self.mute.toggled.connect(self.audio.setMuted)
         self.audio.mutedChanged.connect(
@@ -409,7 +414,7 @@ class Player(QWidget):
         self.volume.setValue(initial_volume)
         self.volume.setFixedHeight(18)
         self.volume.setMaximumWidth(100)
-        self.volume.setAccessibleName("Volume")
+        self.volume.setAccessibleName(translate("playback", "Volume"))
         self.volume.valueChanged.connect(self.set_volume)
         controls.addWidget(self.volume, 0, Qt.AlignmentFlag.AlignVCenter)
         self.time = QLabel("0:00 / 0:00")
@@ -798,7 +803,11 @@ class Player(QWidget):
         self.awaiting_frame = False
         if not clip or not Path(clip["source_path"]).is_file():
             self.media.setSource(QUrl())
-            self.set_status("Source unavailable" if clip else "No clip selected")
+            self.set_status(
+                translate("playback", "Source unavailable")
+                if clip
+                else translate("playback", "No clip selected")
+            )
             self.loading_finished.emit()
             return
         self.awaiting_frame = True
@@ -883,7 +892,7 @@ class Player(QWidget):
             self.media.stop()
             self.retry_load = True
             self.play.setEnabled(True)
-            self.set_status("Video preview timed out. Press Play to retry.")
+            self.set_status(translate("playback", "Video preview timed out. Press Play to retry."))
             self.loading_finished.emit()
 
     def position(self, milliseconds):

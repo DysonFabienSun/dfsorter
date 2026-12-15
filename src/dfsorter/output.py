@@ -7,8 +7,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from time import monotonic
 
+from PySide6.QtCore import QCoreApplication
+
 from .config import has_review_metadata, title
 from .file_ops import replace_with_retry
+
+translate = QCoreApplication.translate
 
 
 def safe_stem(value: str, *, text_spans=None) -> str:
@@ -68,19 +72,25 @@ def validate(clips, registry):
         if clip["triage"] == "discard":
             continue
         if clip["triage"] is None:
-            reasons.append("verdict is pending")
+            reasons.append(translate("output", "verdict is pending"))
         else:
             game = registry.game(clip["game"])
             if not game:
-                reasons.append("assign a configured game")
+                reasons.append(translate("output", "assign a configured game"))
             else:
                 if not has_review_metadata(clip, game):
-                    reasons.append("add at least one metadata field or mainline")
+                    reasons.append(
+                        translate("output", "add at least one metadata field or mainline")
+                    )
             if not Path(clip["source_path"]).is_file():
-                reasons.append("source unavailable")
+                reasons.append(translate("output", "source unavailable"))
         if reasons:
             errors.append(
-                (clip["clip_id"], f"{Path(clip['source_path']).name}: " + "; ".join(reasons))
+                (
+                    clip["clip_id"],
+                    translate("output", "{name}: ").format(name=Path(clip["source_path"]).name)
+                    + "; ".join(reasons),
+                )
             )
     return errors
 
@@ -96,7 +106,9 @@ def check_destination(destination, folders):
     destination = Path(destination).resolve()
     for folder in folders:
         if destination.is_relative_to(Path(folder["path"]).resolve()):
-            raise ValueError("Output must be outside all configured capture folders")
+            raise ValueError(
+                translate("output", "Output must be outside all configured capture folders")
+            )
     return destination
 
 
@@ -121,7 +133,7 @@ def copy_one(clip, directory: Path, stem: str, cancelled=lambda: False):
                 count = 0
                 while True:
                     if cancelled():
-                        raise InterruptedError("Copy canceled")
+                        raise InterruptedError(translate("output", "Copy canceled"))
                     chunk = input_file.read(1024 * 1024)
                     if not chunk:
                         break
@@ -132,7 +144,7 @@ def copy_one(clip, directory: Path, stem: str, cancelled=lambda: False):
                     before.st_size,
                     before.st_mtime_ns,
                 ):
-                    raise OSError("Source changed during copying")
+                    raise OSError(translate("output", "Source changed during copying"))
             return str(target)
         except BaseException:
             output.close()
@@ -170,7 +182,7 @@ def export_project(
         directory = destination
         if group_rating:
             directory /= f"R{clip['rating']}" if clip["rating"] else "unrated"
-        progress(f"Copying {Path(clip['source_path']).name}")
+        progress(translate("output", "Copying {name}").format(name=Path(clip["source_path"]).name))
         try:
             result.completed.append(copy_one(clip, directory, stem, cancelled=cancelled))
         except (OSError, InterruptedError) as error:
@@ -200,7 +212,14 @@ def prepare_export_manifest(clips, registry, destination, folders, formats=None,
                 raise
             source_stat = None
             if not any(clip_id == clip["clip_id"] for clip_id, _ in errors):
-                errors.append((clip["clip_id"], f"{source.name}: {error}"))
+                errors.append(
+                    (
+                        clip["clip_id"],
+                        translate("output", "{name}: {error}").format(
+                            name=source.name, error=error
+                        ),
+                    )
+                )
         options = (formats or {}).get(clip["game"], {})
         name = safe_stem(export_title(
             clip, registry, options.get("fields"), options.get("prefix", True),
@@ -226,7 +245,7 @@ def _hash_file(path, cancelled, advanced=lambda amount: None):
     with Path(path).open("rb") as source:
         while True:
             if cancelled():
-                raise InterruptedError("Export canceled")
+                raise InterruptedError(translate("output", "Export canceled"))
             chunk = source.read(1024 * 1024)
             if not chunk:
                 break
@@ -280,7 +299,7 @@ def _copy_resumable(item, directory, job_id, cancelled, advanced,
             copied = 0
             while chunk := input_file.read(1024 * 1024):
                 if cancelled():
-                    raise InterruptedError("Export canceled")
+                    raise InterruptedError(translate("output", "Export canceled"))
                 output.write(chunk)
                 digest.update(chunk)
                 copied += len(chunk)
@@ -288,11 +307,11 @@ def _copy_resumable(item, directory, job_id, cancelled, advanced,
             after = source.stat()
             if (copied != before.st_size or (after.st_size, after.st_mtime_ns)
                     != (before.st_size, before.st_mtime_ns)):
-                raise OSError("Source changed during copying")
+                raise OSError(translate("output", "Source changed during copying"))
         suffix = 0
         while True:
             if cancelled():
-                raise InterruptedError("Export canceled")
+                raise InterruptedError(translate("output", "Export canceled"))
             target = directory / f"{item['stem']}{f' ({suffix})' if suffix else ''}{source.suffix}"
             before_publish(target, temporary, copied, digest.hexdigest())
             try:
@@ -317,7 +336,7 @@ def run_export_manifest(catalogue, job_id, cancelled=lambda: False,
     """Verify recorded outputs, then continue only the unfinished frozen entries."""
     record = next((job for job in catalogue.export_jobs() if job["job_id"] == job_id), None)
     if record is None:
-        raise ValueError("Export job no longer exists")
+        raise ValueError(translate("output", "Export job no longer exists"))
     manifest = deepcopy(record["manifest"])
     catalogue.save_export_job(job_id, manifest, "Running")
     result = CopyResult()
@@ -326,27 +345,37 @@ def run_export_manifest(catalogue, job_id, cancelled=lambda: False,
 
     def checkpoint():
         if cancelled():
-            raise InterruptedError("Export canceled")
+            raise InterruptedError(translate("output", "Export canceled"))
 
     def verify_output(target, size, checksum, *, hash_contents=True):
         if hash_contents:
-            progress.phase(f"Verifying {target.name}")
+            progress.phase(translate("output", "Verifying {name}").format(name=target.name))
         if not target.is_file() or target.stat().st_size != size:
-            raise ValueError(f"Completed export copy changed: {target}. Repair the file before resuming.")
+            raise ValueError(
+                translate(
+                    "output",
+                    "Completed export copy changed: {target}. Repair the file before resuming.",
+                ).format(target=target)
+            )
         if hash_contents:
             try:
                 actual = _hash_file(target, cancelled, progress.advanced)
             finally:
                 progress.emit()
             if actual != checksum:
-                raise ValueError(f"Completed export copy changed: {target}. Repair the file before resuming.")
+                raise ValueError(
+                    translate(
+                        "output",
+                        "Completed export copy changed: {target}. Repair the file before resuming.",
+                    ).format(target=target)
+                )
 
     try:
-        progress.phase("Preparing export…")
+        progress.phase(translate("output", "Preparing export…"))
         checkpoint()
         if manifest.get("validation_errors"):
             raise ValueError("\n".join(manifest["validation_errors"]))
-        progress.phase("Checking destination…")
+        progress.phase(translate("output", "Checking destination…"))
         checkpoint()
         check_destination(manifest["destination"], catalogue.folders())
         recovered = set()
@@ -355,7 +384,7 @@ def run_export_manifest(catalogue, job_id, cancelled=lambda: False,
             pending = item.get("pending")
             if not pending:
                 continue
-            progress.phase("Recovering previous output…")
+            progress.phase(translate("output", "Recovering previous output…"))
             checkpoint()
             target = Path(pending["target"])
             temporary = Path(pending["temporary"])
@@ -369,7 +398,7 @@ def run_export_manifest(catalogue, job_id, cancelled=lambda: False,
                     "sha256": pending["sha256"],
                 }
                 recovered.add(item["clip_id"])
-            progress.phase("Recovering previous output…")
+            progress.phase(translate("output", "Recovering previous output…"))
             temporary.unlink(missing_ok=True)
             item["pending"] = None
             catalogue.save_export_job(job_id, manifest, "Running")
@@ -377,7 +406,7 @@ def run_export_manifest(catalogue, job_id, cancelled=lambda: False,
             checkpoint()
             if directory.is_dir():
                 for temporary in directory.glob(f".dfsorter-export-{job_id}-*.part"):
-                    progress.phase("Recovering previous output…")
+                    progress.phase(translate("output", "Recovering previous output…"))
                     checkpoint()
                     temporary.unlink(missing_ok=True)
         for item in manifest["items"]:
@@ -395,15 +424,17 @@ def run_export_manifest(catalogue, job_id, cancelled=lambda: False,
             if item["completed"]:
                 continue
             if cancelled():
-                raise InterruptedError("Export canceled")
+                raise InterruptedError(translate("output", "Export canceled"))
             source = Path(item["source_path"])
             stat = source.stat()
-            if (stat.st_size, stat.st_mtime_ns) != (
-                item["source_size"], item["source_mtime_ns"]
-            ):
-                raise ValueError(f"Source changed since export was queued: {source}")
+            if (stat.st_size, stat.st_mtime_ns) != (item["source_size"], item["source_mtime_ns"]):
+                raise ValueError(
+                    translate("output", "Source changed since export was queued: {source}").format(
+                        source=source
+                    )
+                )
             directory = Path(manifest["destination"]) / item["directory"]
-            progress.phase(f"Copying {source.name}")
+            progress.phase(translate("output", "Copying {name}").format(name=source.name))
             def before_publish(target, temporary, size, checksum):
                 item["pending"] = {
                     "target": str(target), "temporary": str(temporary),
@@ -411,7 +442,7 @@ def run_export_manifest(catalogue, job_id, cancelled=lambda: False,
                 }
                 catalogue.save_export_job(job_id, manifest, "Running")
             def on_abort():
-                progress.phase("Cleaning unfinished output…")
+                progress.phase(translate("output", "Cleaning unfinished output…"))
                 item["pending"] = None
                 catalogue.save_export_job(job_id, manifest, "Running")
             target, checksum = _copy_resumable(
@@ -428,7 +459,7 @@ def run_export_manifest(catalogue, job_id, cancelled=lambda: False,
             catalogue.save_export_job(job_id, manifest, "Running")
         checkpoint()
         catalogue.save_export_job(job_id, manifest, "Completed")
-        detailed_progress(100, "Export complete")
+        detailed_progress(100, translate("output", "Export complete"))
     except (OSError, ValueError, InterruptedError) as error:
         result.error = str(error)
         result.cancelled = isinstance(error, InterruptedError)

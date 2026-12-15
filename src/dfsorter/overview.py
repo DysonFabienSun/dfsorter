@@ -3,13 +3,17 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from stat import S_ISREG
 
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
+
+translate = QCoreApplication.translate
+
 PERIOD_DAYS = {
-    "7 days": 7,
-    "30 days": 30,
-    "3 months": 90,
-    "6 months": 180,
-    "1 year": 365,
-    "All time": None,
+    QT_TRANSLATE_NOOP("overview", "7 days"): 7,
+    QT_TRANSLATE_NOOP("overview", "30 days"): 30,
+    QT_TRANSLATE_NOOP("overview", "3 months"): 90,
+    QT_TRANSLATE_NOOP("overview", "6 months"): 180,
+    QT_TRANSLATE_NOOP("overview", "1 year"): 365,
+    QT_TRANSLATE_NOOP("overview", "All time"): None,
 }
 
 
@@ -29,45 +33,72 @@ def capture_datetime(clip, media_info, stat_for=None):
         return None
 
 
-def relative_capture_time(captured, current_time=None):
-    if captured is None:
-        return "Date unavailable"
+def _capture_age(captured, current_time):
     now = (current_time or datetime.now().astimezone()).astimezone()
     local = captured.astimezone(now.tzinfo)
     seconds = max(0, (now - local).total_seconds())
     days = (now.date() - local.date()).days
     if days < 1:
         if seconds < 60:
-            return "Just now"
+            return 0, "minute"
         if seconds < 3600:
-            count, unit = int(seconds // 60), "minute"
-        else:
-            count, unit = int(seconds // 3600), "hour"
-    elif days == 1:
-        return "Yesterday"
-    elif days < 30:
-        count, unit = days, "day"
-    elif days < 365:
-        count, unit = days // 30, "month"
-    else:
-        count, unit = days // 365, "year"
-    return f"{count} {unit}{'' if count == 1 else 's'} ago"
+            return int(seconds // 60), "minute"
+        return int(seconds // 3600), "hour"
+    if days < 30:
+        return days, "day"
+    if days < 365:
+        return days // 30, "month"
+    return days // 365, "year"
+
+
+def relative_capture_time(captured, current_time=None):
+    if captured is None:
+        return translate("overview", "Date unavailable")
+    count, unit = _capture_age(captured, current_time)
+    if count == 0:
+        return translate("overview", "Just now")
+    if (count, unit) == (1, "day"):
+        return translate("overview", "Yesterday")
+    labels = {
+        "minute": (
+            translate("overview", "{count} minute ago"),
+            translate("overview", "{count} minutes ago"),
+        ),
+        "hour": (
+            translate("overview", "{count} hour ago"),
+            translate("overview", "{count} hours ago"),
+        ),
+        "day": (
+            translate("overview", "{count} day ago"),
+            translate("overview", "{count} days ago"),
+        ),
+        "month": (
+            translate("overview", "{count} month ago"),
+            translate("overview", "{count} months ago"),
+        ),
+        "year": (
+            translate("overview", "{count} year ago"),
+            translate("overview", "{count} years ago"),
+        ),
+    }
+    singular, plural = labels[unit]
+    return (singular if count == 1 else plural).format(count=count)
 
 
 def compact_capture_time(captured, current_time=None):
     """Short relative label for the right edge of Home and Session cards."""
-    label = relative_capture_time(captured, current_time)
-    if label == "Date unavailable":
+    if captured is None:
         return "—"
-    if label == "Just now":
-        return "now"
-    if label == "Yesterday":
-        return "1d ago"
-    count, unit, _ago = label.split()
-    suffix = {"minute": "m", "hour": "h", "day": "d", "month": "mo", "year": "y"}[
-        unit.rstrip("s")
-    ]
-    return f"{count}{suffix} ago"
+    count, unit = _capture_age(captured, current_time)
+    if count == 0:
+        return translate("overview", "now")
+    return {
+        "minute": translate("overview", "{count}m ago"),
+        "hour": translate("overview", "{count}h ago"),
+        "day": translate("overview", "{count}d ago"),
+        "month": translate("overview", "{count}mo ago"),
+        "year": translate("overview", "{count}y ago"),
+    }[unit].format(count=count)
 
 
 def capture_period_bounds(period, current_time=None):
@@ -100,7 +131,7 @@ def library_overview(clips, media_info, period="All time", current_time=None, st
                 continue
         elif bounds is not None and not bounds[0] <= captured <= bounds[1]:
             continue
-        game = clip["game"] or "Uncategorized"
+        game = clip["game"] or translate("overview", "Uncategorized")
         state = clip["triage"] or "pending"
         counts.setdefault(game, Counter())[state] += 1
         sizes[game] += stamp.st_size

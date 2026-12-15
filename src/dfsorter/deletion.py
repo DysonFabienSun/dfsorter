@@ -8,6 +8,10 @@ from datetime import datetime
 from pathlib import Path
 from uuid import UUID
 
+from PySide6.QtCore import QCoreApplication
+
+translate = QCoreApplication.translate
+
 
 @dataclass(frozen=True)
 class Candidate:
@@ -46,10 +50,10 @@ def source_stat(path):
     source = Path(path)
     for part in (source, *source.parents):
         if part.is_symlink() or part.is_junction():
-            raise ValueError("Symbolic links and junctions are excluded")
+            raise ValueError(translate("deletion", "Symbolic links and junctions are excluded"))
     details = source.stat(follow_symlinks=False)
     if not stat.S_ISREG(details.st_mode):
-        raise ValueError("Not a regular video file")
+        raise ValueError(translate("deletion", "Not a regular video file"))
     return details
 
 
@@ -68,7 +72,9 @@ def preview(catalogue, media_info=None, cancelled=lambda: False, progress=lambda
     explicitly_deleted = set() if clip_id is not None else catalogue.hidden_deleted_ids()
     for clip in catalogue.clips():
         if cancelled():
-            raise InterruptedError("Deletion preview canceled; no files deleted")
+            raise InterruptedError(
+                translate("deletion", "Deletion preview canceled; no files deleted")
+            )
         if clip_id is not None:
             if clip["clip_id"] != clip_id:
                 continue
@@ -78,17 +84,17 @@ def preview(catalogue, media_info=None, cancelled=lambda: False, progress=lambda
             continue
         path = clip["source_path"]
         displayed = display_path(path)
-        progress(f"Checking {path}")
+        progress(translate("deletion", "Checking {path}").format(path=path))
         try:
             details = source_stat(path)
             captured = (media_info or {}).get(path, {}).get("created")
             date = (
-                f"{captured} (media)"
+                translate("deletion", "{captured} (media)").format(captured=captured)
                 if captured
                 else datetime.fromtimestamp(details.st_mtime)
                 .astimezone()
                 .isoformat(timespec="seconds")
-                + " (file modified)"
+                + translate("deletion", " (file modified)")
             )
             candidates.append(
                 Candidate(
@@ -102,14 +108,22 @@ def preview(catalogue, media_info=None, cancelled=lambda: False, progress=lambda
             )
         except (OSError, ValueError) as error:
             candidates.append(
-                Candidate(clip["clip_id"], path, 0, None, "Unavailable", str(error), displayed)
+                Candidate(
+                    clip["clip_id"],
+                    path,
+                    0,
+                    None,
+                    translate("deletion", "Unavailable"),
+                    str(error),
+                    displayed,
+                )
             )
     return tuple(candidates)
 
 
 def delete_original(path, expected):
     if os.name != "nt":
-        raise OSError("Safe permanent deletion currently requires Windows")
+        raise OSError(translate("deletion", "Safe permanent deletion currently requires Windows"))
     import msvcrt
 
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -141,7 +155,7 @@ def delete_original(path, expected):
         raise
     try:
         if signature(os.fstat(descriptor)) != expected:
-            raise ValueError("File changed since preview; review again")
+            raise ValueError(translate("deletion", "File changed since preview; review again"))
         source_stat(path)
         disposition = wintypes.BOOL(True)
         if not kernel.SetFileInformationByHandle(
@@ -182,8 +196,12 @@ def _check_recycle_result(result, action):
         return
     status = result & 0xFFFFFFFF
     if status in {0x80270036, 0x8027003A}:  # COPYENGINE_E_RECYCLE_FORCE_NUKE / BIN_NOT_FOUND
-        raise OSError("No Recycle Bin on this drive")
-    raise OSError(f"{action} failed (0x{status:08X})")
+        raise OSError(translate("deletion", "No Recycle Bin on this drive"))
+    raise OSError(
+        translate("deletion", "{action} failed (0x{status:08X})").format(
+            action=action, status=status
+        )
+    )
 
 
 def _shell_recycle(path):
@@ -208,7 +226,8 @@ def _shell_recycle(path):
 
     with ExitStack() as cleanup:
         _check_recycle_result(
-            initialize(None, 2), "Windows Shell initialization"  # COINIT_APARTMENTTHREADED
+            initialize(None, 2),
+            translate("deletion", "Windows Shell initialization"),  # COINIT_APARTMENTTHREADED
         )
         cleanup.callback(ole.CoUninitialize)
 
@@ -222,35 +241,39 @@ def _shell_recycle(path):
         iid_shell_item = ctypes.byref(_IID_ISHELLITEM)
         _check_recycle_result(
             create_item(str(path), None, iid_shell_item, ctypes.byref(source)),
-            "Opening video in the Windows Shell",
+            translate("deletion", "Opening video in the Windows Shell"),
         )
         get_parent = _com_method(source, 4, hresult, output_pointer)  # IShellItem::GetParent
-        _check_recycle_result(get_parent(source, ctypes.byref(parent)), "Opening source folder")
+        _check_recycle_result(
+            get_parent(source, ctypes.byref(parent)), translate("deletion", "Opening source folder")
+        )
         _check_recycle_result(
             known_folder(ctypes.byref(_FOLDERID_RECYCLEBIN), 0, None, iid_shell_item, ctypes.byref(recycle_bin)),
-            "Opening Recycle Bin",
+            translate("deletion", "Opening Recycle Bin"),
         )
         bind = _com_method(parent, 3, hresult, pointer, guid_pointer, guid_pointer, output_pointer)
         _check_recycle_result(
             bind(parent, None, ctypes.byref(_BHID_TRANSFER), ctypes.byref(_IID_ITRANSFERSOURCE),
                  ctypes.byref(transfer)),
-            "Opening recycle operation",
+            translate("deletion", "Opening recycle operation"),
         )
         # ITransferSource::RecycleItem has a distinct vtable slot from RemoveItem.
         recycle_item = _com_method(transfer, 8, hresult, pointer, pointer, ctypes.c_int, output_pointer)
         _check_recycle_result(
             recycle_item(transfer, source, recycle_bin, 0, ctypes.byref(recycled)),
-            "Moving video to Recycle Bin",
+            translate("deletion", "Moving video to Recycle Bin"),
         )
         if not recycled:
-            raise OSError("Windows Shell did not confirm recycling the video")
+            raise OSError(
+                translate("deletion", "Windows Shell did not confirm recycling the video")
+            )
 
 
 def recycle_original(path, expected):
     if os.name != "nt":
-        raise OSError("Moving videos to the Recycle Bin requires Windows")
+        raise OSError(translate("deletion", "Moving videos to the Recycle Bin requires Windows"))
     if signature(source_stat(path)) != expected:
-        raise ValueError("File changed since preview; review again")
+        raise ValueError(translate("deletion", "File changed since preview; review again"))
     _shell_recycle(Path(path).absolute())
 
 
@@ -269,16 +292,18 @@ def delete_reviewed(
     for candidate in candidates:
         if cancelled():
             results.extend(
-                (remaining.path, "Canceled; not deleted")
+                (remaining.path, translate("deletion", "Canceled; not deleted"))
                 for remaining in candidates[len(results) :]
             )
             break
-        progress(f"Deleting {candidate.path}")
+        progress(translate("deletion", "Deleting {path}").format(path=candidate.path))
         try:
             if candidate.problem or candidate.signature is None:
-                raise ValueError(candidate.problem or "No reviewed file information")
+                raise ValueError(
+                    candidate.problem or translate("deletion", "No reviewed file information")
+                )
             if candidate.path in seen:
-                raise ValueError("Duplicate path; not deleted again")
+                raise ValueError(translate("deletion", "Duplicate path; not deleted again"))
             seen.add(candidate.path)
             with catalogue.connection() as database:
                 database.execute("BEGIN IMMEDIATE")
@@ -288,17 +313,26 @@ def delete_reviewed(
                 ).fetchone()
                 if not current or (require_discard and current["triage"] != "discard"):
                     raise ValueError(
-                        "Clip is no longer marked for deletion" if lite else "Clip is no longer discarded"
+                        translate("deletion", "Clip is no longer marked for deletion")
+                        if lite
+                        else translate("deletion", "Clip is no longer discarded")
                     )
                 if current["source_path"] != candidate.path:
-                    raise ValueError("Source path changed; review again")
+                    raise ValueError(translate("deletion", "Source path changed; review again"))
                 if signature(source_stat(candidate.path)) != candidate.signature:
-                    raise ValueError("File changed since preview; review again")
+                    raise ValueError(
+                        translate("deletion", "File changed since preview; review again")
+                    )
                 remove(candidate.path, candidate.signature)
                 database.execute(
                     "INSERT OR IGNORE INTO deleted_sources VALUES (?)", (candidate.clip_id,)
                 )
             results.append((candidate.path, "Deleted"))
         except (OSError, ValueError) as error:
-            results.append((candidate.path, f"Skipped / failed: {error}"))
+            results.append(
+                (
+                    candidate.path,
+                    translate("deletion", "Skipped / failed: {error}").format(error=error),
+                )
+            )
     return results

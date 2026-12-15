@@ -5,7 +5,17 @@ import subprocess
 from copy import deepcopy
 from types import SimpleNamespace
 
-from PySide6.QtCore import QEvent, QItemSelectionModel, QRect, QSize, Qt, QTimer, QUrl
+from PySide6.QtCore import (
+    QT_TRANSLATE_NOOP,
+    QCoreApplication,
+    QEvent,
+    QItemSelectionModel,
+    QRect,
+    QSize,
+    Qt,
+    QTimer,
+    QUrl,
+)
 from PySide6.QtGui import QBrush, QColor, QDesktopServices, QDrag, QFontMetrics, QIcon, QPalette
 from PySide6.QtWidgets import (
     QAbstractItemDelegate,
@@ -50,26 +60,30 @@ from .output import safe_stem
 from .theme import COLORS, SIZES, font, role, symbol_text, title_styles, widget_colors
 from .widgets import PanelHeader, add_search_icon, set_icon, success_check_icon, tool
 
+translate = QCoreApplication.translate
+
 GAME_SUMMARY_ROLE = Qt.ItemDataRole.UserRole + 1
 GAME_SIZE_ROLE = Qt.ItemDataRole.UserRole + 2
 GAME_ADDITIONS_ROLE = Qt.ItemDataRole.UserRole + 3
 GAME_SOURCE_ROLE = Qt.ItemDataRole.UserRole + 4
 GAME_IDENTITY_ROLE = Qt.ItemDataRole.UserRole + 5
 YAML_IDENTITY_ROLE = Qt.ItemDataRole.UserRole + 6
-MATCHING_HELP_TITLE = "How matching works"
-AGENT_PROMPT_COPIED = "Agent prompt copied."
-EXTERNAL_CHANGE_NOTICE = (
+MATCHING_HELP_TITLE = QT_TRANSLATE_NOOP("config_editor", "How matching works")
+AGENT_PROMPT_COPIED = QT_TRANSLATE_NOOP("config_editor", "Agent prompt copied.")
+EXTERNAL_CHANGE_NOTICE = QT_TRANSLATE_NOOP(
+    "config_editor",
     "Game configuration files changed on disk. Reload applies them; "
-    "unsaved edits must be saved or discarded first."
+    "unsaved edits must be saved or discarded first.",
 )
-MATCHING_HELP = (
+MATCHING_HELP = QT_TRANSLATE_NOOP(
+    "config_editor",
     "Matching ignores case: JETT, jett and Jett all match the value Jett.\n"
     "Values are saved and shown with the spelling in this list.\n"
     "Working titles and generated filenames are lowercased only when Settings → "
     "Lowercase working titles and generated filenames is on.\n"
     "The field name works as a prefix (weapon:vandal); prefix aliases add shorter forms.\n"
     "Aliases are other spellings of a value; they cannot repeat a value, another alias, "
-    "a field name or a prefix."
+    "a field name or a prefix.",
 )
 
 
@@ -104,7 +118,9 @@ def parse_value_rows(rows):
         if value:
             folded = value.casefold()
             if folded in seen_values:
-                errors[row, 0] = f"Duplicate named value: {value}"
+                errors[row, 0] = translate(
+                    "config_editor", "Duplicate named value: {value}"
+                ).format(value=value)
             seen_values.add(folded)
             values.append(value)
 
@@ -112,7 +128,7 @@ def parse_value_rows(rows):
     for row, (value, text) in enumerate(rows):
         entries = split_aliases(text)
         if entries and not value:
-            errors[row, 0] = "Value is required for these aliases"
+            errors[row, 0] = translate("config_editor", "Value is required for these aliases")
             continue
         for alias in entries:
             folded = alias.casefold()
@@ -123,29 +139,38 @@ def parse_value_rows(rows):
     return values, aliases, errors
 
 
+def field_count_summary(code, count):
+    template = (
+        translate("config_editor", "{code} · {count} field")
+        if count == 1
+        else translate("config_editor", "{code} · {count} fields")
+    )
+    return template.format(code=code, count=count)
+
+
 class AddFieldDialog(QDialog):
     def __init__(self, fields, parent=None):
         super().__init__(parent)
         self.fields = fields
-        self.setWindowTitle("Add field")
+        self.setWindowTitle(translate("config_editor", "Add field"))
         self.setMinimumWidth(440)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(8)
         form = QFormLayout()
         self.kind = QComboBox()
-        self.kind.addItem("Built-in: Kill — 3K", "kill")
-        self.kind.addItem("Built-in: Clutch — 1v4", "clutch")
-        self.kind.addItem("Custom field", "custom")
+        self.kind.addItem(translate("config_editor", "Built-in: Kill — 3K"), "kill")
+        self.kind.addItem(translate("config_editor", "Built-in: Clutch — 1v4"), "clutch")
+        self.kind.addItem(translate("config_editor", "Custom field"), "custom")
         for index, key in enumerate(("kill", "clutch")):
             self.kind.model().item(index).setEnabled(key not in fields)
         self.kind.setCurrentIndex(2)
         self.key = QLineEdit()
         self.field_type = QComboBox()
         self.field_type.addItems(["freeform", "enum"])
-        form.addRow("Field", self.kind)
-        form.addRow("Stable field key", self.key)
-        form.addRow("Type", self.field_type)
+        form.addRow(translate("config_editor", "Field"), self.kind)
+        form.addRow(translate("config_editor", "Stable field key"), self.key)
+        form.addRow(translate("config_editor", "Type"), self.field_type)
         layout.addLayout(form)
         self.error = QLabel()
         self.error.setWordWrap(True)
@@ -153,8 +178,8 @@ class AddFieldDialog(QDialog):
         layout.addWidget(self.error)
         actions = QHBoxLayout()
         actions.addStretch()
-        actions.addWidget(action("Cancel", self.reject))
-        self.add_button = action("Add field", self.accept)
+        actions.addWidget(action(translate("config_editor", "Cancel"), self.reject))
+        self.add_button = action(translate("config_editor", "Add field"), self.accept)
         role(self.add_button, "primary")
         actions.addWidget(self.add_button)
         layout.addLayout(actions)
@@ -171,7 +196,14 @@ class AddFieldDialog(QDialog):
         if custom:
             valid = valid and key not in GLOBAL_FIELDS | {"kill", "clutch"}
         self.add_button.setEnabled(valid)
-        self.error.setText("Enter a unique lowercase field key; built-in and global names are reserved." if not valid else "")
+        self.error.setText(
+            translate(
+                "config_editor",
+                "Enter a unique lowercase field key; built-in and global names are reserved.",
+            )
+            if not valid
+            else ""
+        )
 
     def field_definition(self):
         key = self.kind.currentData()
@@ -189,7 +221,7 @@ class NewGameDialog(QDialog):
         self.directory = directory
         self.identity = identity
         self.validate_identity = validate_identity
-        self.setWindowTitle("New game")
+        self.setWindowTitle(translate("config_editor", "New game"))
         self.setMinimumWidth(440)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
@@ -200,13 +232,20 @@ class NewGameDialog(QDialog):
         if identity:
             self.name.setText(identity["name"])
             self.code.setText(identity["code"])
-        form.addRow("Canonical game name", self.name)
-        form.addRow("Display code", self.code)
+        form.addRow(translate("config_editor", "Canonical game name"), self.name)
+        form.addRow(translate("config_editor", "Display code"), self.code)
         layout.addLayout(form)
         requirements = QLabel(
-            ("Name: unique official name.\n" if identity else
-             "Name: unique official name, suitable for a filename.\n") +
-            "Code: unique, 2–6 uppercase letters or digits (e.g. VAL, BF6)."
+            (
+                translate("config_editor", "Name: unique official name.\n")
+                if identity
+                else translate(
+                    "config_editor", "Name: unique official name, suitable for a filename.\n"
+                )
+            )
+            + translate(
+                "config_editor", "Code: unique, 2–6 uppercase letters or digits (e.g. VAL, BF6)."
+            )
         )
         requirements.setWordWrap(True)
         role(requirements, "muted")
@@ -217,8 +256,8 @@ class NewGameDialog(QDialog):
         layout.addWidget(self.error)
         actions = QHBoxLayout()
         actions.addStretch()
-        cancel = action("Cancel", self.reject)
-        self.create = action("Create draft", self.accept)
+        cancel = action(translate("config_editor", "Cancel"), self.reject)
+        self.create = action(translate("config_editor", "Create draft"), self.accept)
         role(self.create, "primary")
         actions.addWidget(cancel)
         actions.addWidget(self.create)
@@ -242,7 +281,9 @@ class NewGameDialog(QDialog):
         else:
             path = new_game_path(self.directory, name)
         if not re.fullmatch(GAME_CODE_PATTERN, code):
-            raise ValueError("Display code requires 2–6 uppercase letters or digits.")
+            raise ValueError(
+                translate("config_editor", "Display code requires 2–6 uppercase letters or digits.")
+            )
         draft = initial_game_draft(name, code)
         validate_candidate(self.directory, path.name, draft)
         if self.validate_identity:
@@ -500,27 +541,34 @@ class Rows(QWidget):
         self.table.model().rowsRemoved.connect(self.table.fit_height)
         header.geometriesChanged.connect(self.table.fit_height)
         self.table.setToolTip(
-            "Double-click or type to edit · Enter on the last row adds a row · "
-            "Ctrl+V pastes lines as rows · Delete removes selected rows"
+            translate(
+                "config_editor",
+                "Double-click or type to edit · Enter on the last row adds a row · "
+                "Ctrl+V pastes lines as rows · Delete removes selected rows",
+            )
         )
         self.table.viewport().installEventFilter(self)
         self.table.installEventFilter(self)
         self.table.itemChanged.connect(lambda _: self.rows_changed())
         body.addWidget(self.table)
-        self.remove_button = action("Remove row", self.remove)
+        self.remove_button = action(translate("config_editor", "Remove row"), self.remove)
         self.remove_button.setEnabled(False)
         self.table.itemSelectionChanged.connect(self.update_remove_button)
         self.search = QLineEdit()
         self.search.setProperty("configRowSearch", True)
         self.search.setFixedHeight(self.remove_button.sizeHint().height())
-        self.search.setPlaceholderText("Search rows")
+        self.search.setPlaceholderText(translate("config_editor", "Search rows"))
         self.search.textChanged.connect(self.update_search)
-        self.previous_match = tool("chevron-up", "Previous match", lambda: self.move_match(-1))
-        self.next_match = tool("chevron-down", "Next match", lambda: self.move_match(1))
+        self.previous_match = tool(
+            "chevron-up", translate("config_editor", "Previous match"), lambda: self.move_match(-1)
+        )
+        self.next_match = tool(
+            "chevron-down", translate("config_editor", "Next match"), lambda: self.move_match(1)
+        )
         actions = QHBoxLayout()
         actions.setContentsMargins(0, 0, 0, 0)
         actions.setSpacing(4)
-        actions.addWidget(action("Add row", self.add))
+        actions.addWidget(action(translate("config_editor", "Add row"), self.add))
         actions.addWidget(self.remove_button)
         actions.addWidget(self.search, 1)
         actions.addWidget(self.previous_match)
@@ -753,12 +801,18 @@ class ConfigEditor(QWidget):
         self.loading = False
         self.files_loaded = False
         self.promoting_game_id = None
-        self.sidebar_header = PanelHeader("Games", glyph="gamepad-2" if window.lite else None)
+        self.sidebar_header = PanelHeader(
+            translate("config_editor", "Games"), glyph="gamepad-2" if window.lite else None
+        )
         self.sidebar_header.setObjectName("configSidebarHeader")
         if not window.lite:
-            self.new_game_button = tool("plus", "New game", lambda: self.new_game())
+            self.new_game_button = tool(
+                "plus", translate("config_editor", "New game"), lambda: self.new_game()
+            )
             self.sidebar_header.add_action(self.new_game_button)
-        self.reload_button = tool("refresh-cw", "Reload game configurations", self.reload)
+        self.reload_button = tool(
+            "refresh-cw", translate("config_editor", "Reload game configurations"), self.reload
+        )
         self.sidebar_header.add_action(self.reload_button)
         self.sidebar_search = QWidget(window.left)
         self.sidebar_search.setObjectName("configSidebarSearch")
@@ -768,7 +822,7 @@ class ConfigEditor(QWidget):
         self.game_search = QLineEdit()
         if window.lite:
             add_search_icon(self.game_search)
-        self.game_search.setPlaceholderText("Search games")
+        self.game_search.setPlaceholderText(translate("config_editor", "Search games"))
         self.game_search.setProperty("librarySearch", True)
         self.game_search.textChanged.connect(self.filter_games)
         search_layout.addWidget(self.game_search)
@@ -798,7 +852,9 @@ class ConfigEditor(QWidget):
         body = QVBoxLayout(self.fields_editor)
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(8)
-        description = QLabel("Edit game fields stored in configs/games.")
+        description = QLabel(
+            translate("config_editor", "Edit game fields stored in configs/games.")
+        )
         role(description, "secondary")
         body.addWidget(description)
         self.tabs = QTabWidget()
@@ -808,16 +864,18 @@ class ConfigEditor(QWidget):
         self.build_title()
         self.recovery = QPlainTextEdit()
         self.recovery.setPlaceholderText(
-            "Repair the YAML, then save to return to the structured editor."
+            translate(
+                "config_editor", "Repair the YAML, then save to return to the structured editor."
+            )
         )
         self.recovery.textChanged.connect(self.mark_dirty)
-        self.tabs.addTab(self.recovery, "Repair YAML")
+        self.tabs.addTab(self.recovery, translate("config_editor", "Repair YAML"))
         self.tabs.setTabVisible(3, False)
         self.status = QLabel()
         self.status.setWordWrap(True)
         self.status.hide()
         body.addWidget(self.status)
-        self.revert_button = action("Revert", self.revert)
+        self.revert_button = action(translate("config_editor", "Revert"), self.revert)
         self.yaml_button = self.build_yaml_button()
         actions = row(self.yaml_button, self.revert_button)
         self.validation_message = QLabel()
@@ -825,7 +883,7 @@ class ConfigEditor(QWidget):
         role(self.validation_message, "error")
         self.validation_message.hide()
         actions.addWidget(self.validation_message, 1)
-        self.save_button = action("Save", self.save)
+        self.save_button = action(translate("config_editor", "Save"), self.save)
         role(self.save_button, "primary")
         self.tabs.currentChanged.connect(self.clear_save_confirmation)
         self.tabs.currentChanged.connect(self.clear_agent_prompt)
@@ -849,15 +907,19 @@ class ConfigEditor(QWidget):
     def build_yaml_button(self):
         button = QToolButton()
         button.setObjectName("configYamlButton")
-        button.setText("Open YAML folder")
+        button.setText(translate("config_editor", "Open YAML folder"))
         button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
         button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
         button.clicked.connect(self.window.open_configs)
         menu = QMenu(button)
         menu.setToolTipsVisible(True)
-        self.show_yaml_action = menu.addAction("Show game file in Explorer", self.show_yaml_file)
-        self.agent_guide_action = menu.addAction("Open agent guide", self.open_agent_guide)
-        menu.addAction("Copy agent prompt", self.copy_agent_prompt)
+        self.show_yaml_action = menu.addAction(
+            translate("config_editor", "Show game file in Explorer"), self.show_yaml_file
+        )
+        self.agent_guide_action = menu.addAction(
+            translate("config_editor", "Open agent guide"), self.open_agent_guide
+        )
+        menu.addAction(translate("config_editor", "Copy agent prompt"), self.copy_agent_prompt)
         menu.aboutToShow.connect(self.update_yaml_menu)
         button.setMenu(menu)
         self.update_yaml_menu()
@@ -873,7 +935,9 @@ class ConfigEditor(QWidget):
         self.show_yaml_action.setEnabled(self.selected_yaml_path() is not None)
         has_guide = agent_guide_path().is_file()
         self.agent_guide_action.setEnabled(has_guide)
-        self.agent_guide_action.setToolTip("" if has_guide else "Agent guide not found")
+        self.agent_guide_action.setToolTip(
+            "" if has_guide else translate("config_editor", "Agent guide not found")
+        )
 
     def show_yaml_file(self):
         path = self.selected_yaml_path()
@@ -881,7 +945,12 @@ class ConfigEditor(QWidget):
             try:
                 subprocess.Popen(["explorer.exe", "/select,", str(path)])
             except OSError as error:
-                self.message(f"Could not show the game file in Explorer: {error}", True)
+                self.message(
+                    translate(
+                        "config_editor", "Could not show the game file in Explorer: {error}"
+                    ).format(error=error),
+                    True,
+                )
 
     def open_agent_guide(self):
         path = agent_guide_path()
@@ -899,17 +968,17 @@ class ConfigEditor(QWidget):
             f"After each change, read {report} and fix every problem it lists.\n"
             "Requested change: "
         )
-        self.message(AGENT_PROMPT_COPIED)
+        self.message(translate("config_editor", AGENT_PROMPT_COPIED))
 
     def clear_agent_prompt(self):
-        if self.status.text() == AGENT_PROMPT_COPIED:
+        if self.status.text() == translate("config_editor", AGENT_PROMPT_COPIED):
             self.message("")
 
     def clear_save_confirmation(self):
         if self.window.lite:
             return
         if self.save_button.property("role") == "completed":
-            self.save_button.setText("Save")
+            self.save_button.setText(translate("config_editor", "Save"))
             self.save_button.setIcon(QIcon())
             role(self.save_button, "primary")
 
@@ -941,7 +1010,7 @@ class ConfigEditor(QWidget):
             control.textChanged.connect(self.mark_dirty)
         self.game_aliases = Rows(["Accepted game alias"], self.mark_dirty)
         add_identity_rows(form, self.name, self.code, self.game_aliases, example=self.example)
-        self.tabs.addTab(page, "Identity")
+        self.tabs.addTab(page, translate("config_editor", "Identity"))
 
     def build_fields(self):
         page = QWidget()
@@ -957,8 +1026,15 @@ class ConfigEditor(QWidget):
         left_layout.setContentsMargins(0, 0, 0, 0)
         left_layout.setSpacing(8)
         left_layout.addWidget(self.fields, 1)
-        self.remove_field_button = action("Remove field", self.remove_field)
-        left_layout.addLayout(row(action("Add field", self.add_field), self.remove_field_button))
+        self.remove_field_button = action(
+            translate("config_editor", "Remove field"), self.remove_field
+        )
+        left_layout.addLayout(
+            row(
+                action(translate("config_editor", "Add field"), self.add_field),
+                self.remove_field_button,
+            )
+        )
         left.setMinimumWidth(140)
         split.addWidget(left)
         detail = QWidget()
@@ -968,24 +1044,32 @@ class ConfigEditor(QWidget):
         self.field_type = QComboBox()
         self.field_type.addItems(["enum", "freeform"])
         self.field_type.currentIndexChanged.connect(self.field_type_changed)
-        self.multiple = QCheckBox("Allow multiple ordered values")
+        self.multiple = QCheckBox(translate("config_editor", "Allow multiple ordered values"))
         self.multiple.toggled.connect(self.mark_dirty)
         self.reserved_note = QLabel(
-            "Reserved engine field. Parsing and value format are controlled by DFSorter."
+            translate(
+                "config_editor",
+                "Reserved engine field. Parsing and value format are controlled by DFSorter.",
+            )
         )
         self.reserved_note.setWordWrap(True)
         role(self.reserved_note, "secondary")
         form.addRow("", self.reserved_note)
         self.matching_help = tool(
-            "circle-help", MATCHING_HELP,
-            lambda: QMessageBox.information(self, MATCHING_HELP_TITLE, MATCHING_HELP),
+            "circle-help",
+            translate("config_editor", MATCHING_HELP),
+            lambda: QMessageBox.information(
+                self,
+                translate("config_editor", MATCHING_HELP_TITLE),
+                translate("config_editor", MATCHING_HELP),
+            ),
         )
-        self.matching_help.setAccessibleName(MATCHING_HELP_TITLE)
+        self.matching_help.setAccessibleName(translate("config_editor", MATCHING_HELP_TITLE))
         set_icon(self.matching_help, "circle-help", "text_secondary")
         self.type_row = QHBoxLayout()
         self.type_row.addWidget(self.field_type, 1)
         self.type_row.addWidget(self.matching_help)
-        type_label = QLabel("Type")
+        type_label = QLabel(translate("config_editor", "Type"))
         type_label.setBuddy(self.field_type)
         form.addRow(type_label, self.type_row)
         form.addRow("", self.multiple)
@@ -998,9 +1082,9 @@ class ConfigEditor(QWidget):
             ["Source value", "Target field", "Target value"], self.mark_dirty,
             hint="A source value fills another field when it is empty; explicit values take priority.",
         )
-        form.addRow("Prefix aliases", self.prefixes)
-        form.addRow("Enum values", self.values)
-        form.addRow("Inference links", self.links)
+        form.addRow(translate("config_editor", "Prefix aliases"), self.prefixes)
+        form.addRow(translate("config_editor", "Enum values"), self.values)
+        form.addRow(translate("config_editor", "Inference links"), self.links)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(detail)
@@ -1008,18 +1092,21 @@ class ConfigEditor(QWidget):
         split.setStretchFactor(0, 0)
         split.setStretchFactor(1, 1)
         outer.addWidget(split)
-        self.tabs.addTab(page, "Fields")
+        self.tabs.addTab(page, translate("config_editor", "Fields"))
 
     def build_title(self):
         page = QWidget()
         outer = QVBoxLayout(page)
         outer.setSpacing(8)
-        heading_label = QLabel("Title & review")
+        heading_label = QLabel(translate("config_editor", "Title & review"))
         role(heading_label, "paneHeading")
         outer.addWidget(heading_label)
         hint = QLabel(
-            "Drag rows to set the shared order. Title inclusion and checklist visibility are independent.\n"
-            "Suggested fields show an amber ! when missing; they never block Keep or Export."
+            translate(
+                "config_editor",
+                "Drag rows to set the shared order. Title inclusion and checklist visibility are independent.\n"
+                "Suggested fields show an amber ! when missing; they never block Keep or Export.",
+            )
         )
         hint.setWordWrap(True)
         role(hint, "secondary")
@@ -1027,8 +1114,13 @@ class ConfigEditor(QWidget):
         self.presentation = FieldPresentation()
         self.presentation.changed.connect(self.presentation_changed)
         outer.addWidget(self.presentation, 1)
-        for text, name in (("Working title preview · sample values", "title_preview"),
-                           ("Editing checklist preview · empty fields", "review_preview")):
+        for text, name in (
+            (translate("config_editor", "Working title preview · sample values"), "title_preview"),
+            (
+                translate("config_editor", "Editing checklist preview · empty fields"),
+                "review_preview",
+            ),
+        ):
             label = QLabel(text)
             role(label, "secondary")
             outer.addWidget(label)
@@ -1038,10 +1130,15 @@ class ConfigEditor(QWidget):
             preview.setTextFormat(Qt.TextFormat.RichText)
             setattr(self, name, preview)
             outer.addWidget(preview)
-        legend = QLabel(f"{symbol_text('✓')} populated · {symbol_text('◇')} inferred · ! suggested · o optional · x invalid")
+        legend = QLabel(
+            translate(
+                "config_editor",
+                "{value} populated · {value_2} inferred · ! suggested · o optional · x invalid",
+            ).format(value=symbol_text("✓"), value_2=symbol_text("◇"))
+        )
         role(legend, "secondary")
         outer.addWidget(legend)
-        self.tabs.addTab(page, "Title && review")
+        self.tabs.addTab(page, translate("config_editor", "Title && review"))
 
     def presentation_changed(self):
         self.break_history_group()
@@ -1058,16 +1155,30 @@ class ConfigEditor(QWidget):
             metadata[key] = [value] if definition.get("multiple") else value
         game = SimpleNamespace(name=self.name.text(), code=self.code.text(), display_order=[key for key, included, _ in entries if included])
         registry = SimpleNamespace(game=lambda name: game)
-        clip = {"game": self.name.text(), "metadata": metadata, "mainline": "Example mainline", "source_path": "example.mp4"}
-        self.title_preview.setText(title(
-            clip, registry, rich=True, mainline_separator=" | ", rich_styles=title_styles(),
-            lowercase=self.window.settings.get("lowercase_generated_titles", True),
-        ))
-        self.review_preview.setText(" &nbsp; ".join(
-            f'<span style="color:{COLORS["status_warning" if review == "Suggested" else "text_muted"]}">'
-            f'{"!" if review == "Suggested" else "o"}&nbsp;{html.escape(key)}</span>'
-            for key, _, review in entries if review != "Hidden"
-        ))
+        clip = {
+            "game": self.name.text(),
+            "metadata": metadata,
+            "mainline": translate("config_editor", "Example mainline"),
+            "source_path": "example.mp4",
+        }
+        self.title_preview.setText(
+            title(
+                clip,
+                registry,
+                rich=True,
+                mainline_separator=" | ",
+                rich_styles=title_styles(),
+                lowercase=self.window.settings.get("lowercase_generated_titles", True),
+            )
+        )
+        self.review_preview.setText(
+            " &nbsp; ".join(
+                f'<span style="color:{COLORS["status_warning" if review == "Suggested" else "text_muted"]}">'
+                f"{'!' if review == 'Suggested' else 'o'}&nbsp;{html.escape(key)}</span>"
+                for key, _, review in entries
+                if review != "Hidden"
+            )
+        )
         preview_font = self.review_preview.font()
         preview_font.setPixelSize(self.window.editing_bottom_size())
         self.review_preview.setFont(preview_font)
@@ -1154,10 +1265,14 @@ class ConfigEditor(QWidget):
                 if item.data(Qt.ItemDataRole.UserRole) == name:
                     item.setText(self.name.text())
                     count = len(self.draft.get("fields", {}))
-                    summary = f"{self.code.text()} · {count} {'field' if count == 1 else 'fields'}"
+                    summary = field_count_summary(self.code.text(), count)
                     item.setData(GAME_SUMMARY_ROLE, summary)
-                    item.setData(GAME_SIZE_ROLE, "Unsaved")
-                    item.setToolTip(f"{self.name.text()}\n{summary} · Unsaved")
+                    item.setData(GAME_SIZE_ROLE, translate("config_editor", "Unsaved"))
+                    item.setToolTip(
+                        translate("config_editor", "{value}\n{summary} · Unsaved").format(
+                            value=self.name.text(), summary=summary
+                        )
+                    )
         self.validate_draft()
         if self.dirty:
             self.clear_save_confirmation()
@@ -1176,41 +1291,57 @@ class ConfigEditor(QWidget):
                 if prefix:
                     folded = prefix.casefold()
                     if folded in seen_prefixes:
-                        errors[self.prefixes][(row, 0)] = f"Duplicate prefix alias: {prefix}"
+                        errors[self.prefixes][(row, 0)] = translate(
+                            "config_editor", "Duplicate prefix alias: {prefix}"
+                        ).format(prefix=prefix)
                     seen_prefixes.add(folded)
             for row, (source, target, value) in enumerate(self.links.values()):
                 if not (source or target or value):
                     continue
                 if not source:
-                    errors[self.links][(row, 0)] = "Link source value is required"
+                    errors[self.links][(row, 0)] = translate(
+                        "config_editor", "Link source value is required"
+                    )
                 elif self.field_type.currentText() == "enum" and source not in canonical:
-                    errors[self.links][(row, 0)] = f"Unknown source value: {source}"
+                    errors[self.links][(row, 0)] = translate(
+                        "config_editor", "Unknown source value: {source}"
+                    ).format(source=source)
                 if not target:
-                    errors[self.links][(row, 1)] = "Link target field is required"
+                    errors[self.links][(row, 1)] = translate(
+                        "config_editor", "Link target field is required"
+                    )
                 elif target not in fields:
-                    errors[self.links][(row, 1)] = f"Unknown target field: {target}"
+                    errors[self.links][(row, 1)] = translate(
+                        "config_editor", "Unknown target field: {target}"
+                    ).format(target=target)
                 if not value:
-                    errors[self.links][(row, 2)] = "Link target value is required"
+                    errors[self.links][(row, 2)] = translate(
+                        "config_editor", "Link target value is required"
+                    )
                 elif target in {"kill", "clutch"}:
                     try:
                         number = int(value)
                         if number < (0 if target == "kill" else 1):
                             raise ValueError
                     except ValueError:
-                        errors[self.links][(row, 2)] = f"Invalid {target} link value: {value}"
+                        errors[self.links][(row, 2)] = translate(
+                            "config_editor", "Invalid {target} link value: {value}"
+                        ).format(target=target, value=value)
                 elif target in fields and fields[target].get("type") == "enum":
                     target_values = (
                         canonical if target == self.field_key else set(fields[target].get("values", []))
                     )
                     if value not in target_values:
-                        errors[self.links][(row, 2)] = f"Unknown {target} value: {value}"
+                        errors[self.links][(row, 2)] = translate(
+                            "config_editor", "Unknown {target} value: {value}"
+                        ).format(target=target, value=value)
         for rows, invalid in errors.items():
             rows.set_invalid_cells(invalid)
         try:
             if self.tabs.currentIndex() == 3:
                 candidate = yaml_parser().load(self.recovery.toPlainText())
                 if not isinstance(candidate, dict):
-                    raise ValueError("Game YAML must contain a mapping")
+                    raise ValueError(translate("config_editor", "Game YAML must contain a mapping"))
             else:
                 candidate = self.collect()
             if (
@@ -1218,8 +1349,14 @@ class ConfigEditor(QWidget):
                 and isinstance(self.source.document, dict)
                 and candidate.get("name") != self.source.document.get("name")
             ):
-                raise ValueError("Canonical names of existing games cannot be changed")
-            error = next((message for invalid in errors.values() for message in invalid.values()), "")
+                raise ValueError(
+                    translate(
+                        "config_editor", "Canonical names of existing games cannot be changed"
+                    )
+                )
+            error = next(
+                (message for invalid in errors.values() for message in invalid.values()), ""
+            )
             if not error:
                 validate_candidate(self.directory, self.source.path.name, candidate)
                 allowed = self.promoting_game_id
@@ -1291,7 +1428,7 @@ class ConfigEditor(QWidget):
         if not self.revert_armed:
             return
         self.revert_armed = False
-        self.revert_button.setText("Revert")
+        self.revert_button.setText(translate("config_editor", "Revert"))
         role(self.revert_button, "secondary")
 
     def select_table(self, selected):
@@ -1383,11 +1520,12 @@ class ConfigEditor(QWidget):
             item = QListWidgetItem(game.name if game else path.stem)
             item.setData(
                 GAME_SUMMARY_ROLE,
-                f"{game.code} · {len(game.fields)} {'field' if len(game.fields) == 1 else 'fields'}"
-                if game else "Invalid configuration",
+                field_count_summary(game.code, len(game.fields))
+                if game
+                else translate("config_editor", "Invalid configuration"),
             )
             item.setData(GAME_SIZE_ROLE, yaml_size_text(size))
-            item.setData(GAME_SOURCE_ROLE, GAME_SOURCES["config"])
+            item.setData(GAME_SOURCE_ROLE, translate("game_identity_pane", GAME_SOURCES["config"]))
             item.setData(Qt.ItemDataRole.UserRole, path.name)
             if self.window.lite:
                 aliases = [*draft.get("aliases", ()), *overlays.get(game.game_id, ())] if game else []
@@ -1454,7 +1592,7 @@ class ConfigEditor(QWidget):
             item = QListWidgetItem(identity["name"])
             item.setData(GAME_SUMMARY_ROLE, identity["code"])
             item.setData(GAME_IDENTITY_ROLE, identity)
-            source = GAME_SOURCES[identity["source"]]
+            source = translate("game_identity_pane", GAME_SOURCES[identity["source"]])
             item.setData(GAME_SOURCE_ROLE, source)
             item.setToolTip(f'{identity["name"]}\n{identity["code"]} · {source}')
             yield item
@@ -1502,21 +1640,29 @@ class ConfigEditor(QWidget):
         registry = self.window.registry
         match = registry.game(name) if isinstance(name, str) else None
         if match and match.game_id != own_id:
-            raise ValueError("This game name is already used.")
+            raise ValueError(translate("config_editor", "This game name is already used."))
         if any(game.code == code and game.game_id != own_id for game in registry.games.values()):
-            raise ValueError("This game code is already used.")
+            raise ValueError(translate("config_editor", "This game code is already used."))
 
     def show_external_change_notice(self, visible):
         if self.window.lite:
             return
         if visible:
-            self.message(EXTERNAL_CHANGE_NOTICE)
-        elif self.status.text() == EXTERNAL_CHANGE_NOTICE:
+            self.message(translate("config_editor", EXTERNAL_CHANGE_NOTICE))
+        elif self.status.text() == translate("config_editor", EXTERNAL_CHANGE_NOTICE):
             self.message("")
 
     def set_named_value_row(self, item, game_name):
         count = self.window.named_value_additions[game_name]
-        additions = f"(+{count} named {'value' if count == 1 else 'values'})" if count else ""
+        additions = (
+            (
+                translate("config_editor", "(+{count} named value)")
+                if count == 1
+                else translate("config_editor", "(+{count} named values)")
+            ).format(count=count)
+            if count
+            else ""
+        )
         item.setData(GAME_ADDITIONS_ROLE, additions)
         item.setToolTip(
             f'{item.text()}\n{item.data(GAME_SUMMARY_ROLE)} · {item.data(GAME_SIZE_ROLE)}'
@@ -1582,13 +1728,21 @@ class ConfigEditor(QWidget):
             return True
         self.validate_draft()
         choice = QMessageBox(self)
-        choice.setWindowTitle("Unsaved configuration")
-        choice.setText("Save changes to the current game configuration?")
+        choice.setWindowTitle(translate("config_editor", "Unsaved configuration"))
+        choice.setText(
+            translate("config_editor", "Save changes to the current game configuration?")
+        )
         warning = (
-            "The new game draft has not been saved. Discarding it will lose the entire draft; "
-            "no configuration file will be created."
-            if self.source is not None and self.source.digest is None else
-            "Unsaved changes will be lost if discarded. The saved configuration will remain unchanged."
+            translate(
+                "config_editor",
+                "The new game draft has not been saved. Discarding it will lose the entire draft; "
+                "no configuration file will be created.",
+            )
+            if self.source is not None and self.source.digest is None
+            else translate(
+                "config_editor",
+                "Unsaved changes will be lost if discarded. The saved configuration will remain unchanged.",
+            )
         )
         choice.setInformativeText(warning)
         choice.setStandardButtons(
@@ -1777,15 +1931,21 @@ class ConfigEditor(QWidget):
         reserved = self.field_key in {"kill", "clutch"}
         if self.field_key == "kill":
             self.reserved_note.setText(
-                "Kill count is a single number entered as XK, such as 3K. "
-                "DFSorter parses and displays the count automatically. "
-                "Its format and aliases cannot be edited."
+                translate(
+                    "config_editor",
+                    "Kill count is a single number entered as XK, such as 3K. "
+                    "DFSorter parses and displays the count automatically. "
+                    "Its format and aliases cannot be edited.",
+                )
             )
         elif self.field_key == "clutch":
             self.reserved_note.setText(
-                "Clutch is a single opponent count entered as 1vX, such as 1v4. "
-                "It is available when this game includes the clutch field. "
-                "Its format and aliases cannot be edited."
+                translate(
+                    "config_editor",
+                    "Clutch is a single opponent count entered as 1vX, such as 1v4. "
+                    "It is available when this game includes the clutch field. "
+                    "Its format and aliases cannot be edited.",
+                )
             )
         self.field_form.setRowVisible(self.reserved_note, reserved)
         self.field_form.setRowVisible(self.type_row, not reserved)
@@ -1823,11 +1983,20 @@ class ConfigEditor(QWidget):
         self.field_form.setRowVisible(self.values, not reserved)
         freeform = self.field_type.currentText() == "freeform"
         self.field_form.labelForField(self.values).setText(
-            "Named values" if freeform else "Enum values"
+            translate("config_editor", "Named values")
+            if freeform
+            else translate("config_editor", "Enum values")
         )
         self.values.hint.setText(
-            "Optional shortcuts accepted without a prefix. Any other text still works with the field prefix."
-            if freeform else "Accepted values, stored with this spelling. Aliases are extra spellings for the same value."
+            translate(
+                "config_editor",
+                "Optional shortcuts accepted without a prefix. Any other text still works with the field prefix.",
+            )
+            if freeform
+            else translate(
+                "config_editor",
+                "Accepted values, stored with this spelling. Aliases are extra spellings for the same value.",
+            )
         )
         self.values.hint.show()
         self.field_form.setRowVisible(self.links, not reserved)
@@ -1869,18 +2038,29 @@ class ConfigEditor(QWidget):
                 continue
             if not source or not target or not value:
                 raise ValueError(
-                    "Each inference link needs a source, target field, and target value"
+                    translate(
+                        "config_editor",
+                        "Each inference link needs a source, target field, and target value",
+                    )
                 )
             destination = draft["fields"].get(target, {})
             if target in {"kill", "clutch"}:
                 try:
                     value = int(value)
                 except ValueError as error:
-                    raise ValueError(f"{target} link target must be a number") from error
+                    raise ValueError(
+                        translate("config_editor", "{target} link target must be a number").format(
+                            target=target
+                        )
+                    ) from error
             if destination.get("multiple"):
                 links.setdefault(source, {}).setdefault(target, []).append(value)
             elif target in links.setdefault(source, {}):
-                raise ValueError(f"Duplicate scalar link: {source} → {target}")
+                raise ValueError(
+                    translate("config_editor", "Duplicate scalar link: {source} → {target}").format(
+                        source=source, target=target
+                    )
+                )
             else:
                 links[source][target] = value
         if links:
@@ -1903,7 +2083,12 @@ class ConfigEditor(QWidget):
             or key in self.draft["fields"]
             or key in GLOBAL_FIELDS
         ):
-            self.message("Enter a unique lowercase field key that is not reserved.", True)
+            self.message(
+                translate(
+                    "config_editor", "Enter a unique lowercase field key that is not reserved."
+                ),
+                True,
+            )
             return
         try:
             self.capture_field()
@@ -1980,7 +2165,11 @@ class ConfigEditor(QWidget):
         for key in set(old_fields) - set(new_fields):
             count = sum(clip["metadata"].get(key) not in (None, "", []) for clip in clips)
             if count:
-                affected.append(f"Field {key}: {count} clips")
+                affected.append(
+                    translate("config_editor", "Field {key}: {count} clips").format(
+                        key=key, count=count
+                    )
+                )
         for key in set(old_fields) & set(new_fields):
             removed = set(old_fields[key].get("values", [])) - set(
                 new_fields[key].get("values", [])
@@ -1996,7 +2185,11 @@ class ConfigEditor(QWidget):
                     for clip in clips
                 )
                 if count:
-                    affected.append(f"{key} = {value}: {count} clips")
+                    affected.append(
+                        translate("config_editor", "{key} = {value}: {count} clips").format(
+                            key=key, value=value, count=count
+                        )
+                    )
         return "\n".join(affected)
 
     def save(self):
@@ -2017,15 +2210,21 @@ class ConfigEditor(QWidget):
                 if self.source.digest is not None and draft["name"] != self.source.document.get(
                     "name"
                 ):
-                    raise ValueError("Canonical names of existing games cannot be changed")
+                    raise ValueError(
+                        translate(
+                            "config_editor", "Canonical names of existing games cannot be changed"
+                        )
+                    )
                 usage = self.impact(draft)
                 if usage:
                     response = QMessageBox.warning(
                         self,
-                        "Schema change",
-                        "Existing clip metadata remains stored, but these values may no longer be accepted or shown:\n\n"
-                        + usage
-                        + "\n\nSave the configuration?",
+                        translate("config_editor", "Schema change"),
+                        translate(
+                            "config_editor",
+                            "Existing clip metadata remains stored, but these values may no longer be "
+                            "accepted or shown:\n\n{affected}\n\nSave the configuration?",
+                        ).format(affected=usage),
                         QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
                         QMessageBox.StandardButton.Cancel,
                     )
@@ -2053,7 +2252,7 @@ class ConfigEditor(QWidget):
                 if operation := history.pending():
                     operation.after = deepcopy(self.last_state)
                 self.saved_histories[filename] = deepcopy(history)
-            self.save_button.setText("Saved")
+            self.save_button.setText(translate("config_editor", "Saved"))
             self.save_button.setIcon(success_check_icon(16))
             role(self.save_button, "completed")
             return True
@@ -2067,14 +2266,18 @@ class ConfigEditor(QWidget):
             return
         if not self.revert_armed:
             self.revert_armed = True
-            self.revert_button.setText("Confirm revert")
+            self.revert_button.setText(translate("config_editor", "Confirm revert"))
             role(self.revert_button, "danger")
             return
         before = self.history_state()
         self.restore_state(self.initial_states[self.source.path.name])
         self.edit_history().record(before, self.last_state)
         self.window.update_history_controls()
-        self.message("Initial configuration restored as a draft. Save to apply it.")
+        self.message(
+            translate(
+                "config_editor", "Initial configuration restored as a draft. Save to apply it."
+            )
+        )
 
     def reload_saved(self):
         self.cancel_revert()
@@ -2134,9 +2337,15 @@ class ConfigEditor(QWidget):
                 self.games.takeItem(self.games.row(current))
         item = QListWidgetItem(name)
         item.setData(Qt.ItemDataRole.UserRole, path.name)
-        item.setData(GAME_SUMMARY_ROLE, f"{code} · 0 fields")
-        item.setData(GAME_SIZE_ROLE, "Unsaved")
-        item.setToolTip(f"{name}\n{code} · 0 fields · Unsaved")
+        item.setData(
+            GAME_SUMMARY_ROLE, translate("config_editor", "{code} · 0 fields").format(code=code)
+        )
+        item.setData(GAME_SIZE_ROLE, translate("config_editor", "Unsaved"))
+        item.setToolTip(
+            translate("config_editor", "{name}\n{code} · 0 fields · Unsaved").format(
+                name=name, code=code
+            )
+        )
         self.insert_game_item(item)
         self.games.setCurrentItem(item)
         self.games.blockSignals(False)
@@ -2158,4 +2367,6 @@ class ConfigEditor(QWidget):
         self.saved_states[filename] = deepcopy(self.last_state)
         self.update_dirty()
         self.update_yaml_menu()
-        self.message("New game draft. Save to create the configuration file.")
+        self.message(
+            translate("config_editor", "New game draft. Save to create the configuration file.")
+        )

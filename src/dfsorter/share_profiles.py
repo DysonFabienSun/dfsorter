@@ -3,7 +3,12 @@
 from dataclasses import dataclass
 from fractions import Fraction
 
-SHARE_QUALITY_CHOICES = (("Native resolution", "native"), ("Web · 1080p", "web_1080p"))
+from PySide6.QtCore import QT_TRANSLATE_NOOP
+
+SHARE_QUALITY_CHOICES = (
+    (QT_TRANSLATE_NOOP("share_profiles", "Native resolution"), "native"),
+    (QT_TRANSLATE_NOOP("share_profiles", "Web · 1080p"), "web_1080p"),
+)
 
 
 def share_quality(value):

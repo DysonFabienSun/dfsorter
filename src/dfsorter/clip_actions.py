@@ -1,6 +1,6 @@
 from copy import deepcopy
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QCoreApplication, QTimer
 from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -15,6 +15,8 @@ from .deletion_dialog import DeletionDialog
 from .editing import editable_clip_id
 from .unavailable_dialog import UnavailableClipsDialog
 
+translate = QCoreApplication.translate
+
 
 class ClipActions:
     def __init__(self, window):
@@ -25,7 +27,7 @@ class ClipActions:
         if (window.current_panel == "Browse" and not window.lite) or window.atomic_edit:
             return
         if window.worker is not None:
-            window.error("Wait for the current operation to finish")
+            window.error(translate("clip_actions", "Wait for the current operation to finish"))
             return
         window.background(
             lambda cancelled, progress: preview(
@@ -39,7 +41,7 @@ class ClipActions:
         if window.atomic_edit:
             return
         if window.worker is not None:
-            window.error("Wait for the current operation to finish")
+            window.error(translate("clip_actions", "Wait for the current operation to finish"))
             return
         dialog = UnavailableClipsDialog(window)
         dialog.exec()
@@ -59,7 +61,7 @@ class ClipActions:
         if not accepted:
             return
         if window.lite and window.activities.busy():
-            window.error("Wait for the current operation to finish")
+            window.error(translate("clip_actions", "Wait for the current operation to finish"))
             return
         window.player.load(None)
         window.export_player.load(None)
@@ -74,21 +76,39 @@ class ClipActions:
                 window.render_clip()
             window.export_selection()
             report = QDialog(window)
-            report.setWindowTitle("Recycle Bin results" if window.lite else "Deletion results")
+            report.setWindowTitle(
+                translate("clip_actions", "Recycle Bin results")
+                if window.lite
+                else translate("clip_actions", "Deletion results")
+            )
             report.resize(850, 500)
             layout = QVBoxLayout(report)
             count = sum(status == "Deleted" for path, status in results)
             summary = (
-                f"Moved {count} of {len(results)} reviewed originals to the Recycle Bin."
-                if window.lite else f"Deleted {count} of {len(results)} reviewed originals."
+                translate(
+                    "clip_actions",
+                    "Moved {count} of {count_2} reviewed originals to the Recycle Bin.",
+                ).format(count=count, count_2=len(results))
+                if window.lite
+                else translate(
+                    "clip_actions", "Deleted {count} of {count_2} reviewed originals."
+                ).format(count=count, count_2=len(results))
             )
-            layout.addWidget(QLabel(f"{summary} Catalog records remain."))
+            layout.addWidget(
+                QLabel(
+                    translate("clip_actions", "{summary} Catalog records remain.").format(
+                        summary=summary
+                    )
+                )
+            )
             details = QPlainTextEdit()
             details.setReadOnly(True)
-            details.setPlainText("\n".join(
-                f"{'Moved to Recycle Bin' if window.lite and status == 'Deleted' else status}: {path}"
-                for path, status in results
-            ))
+            details.setPlainText(
+                "\n".join(
+                    f"{translate('clip_actions', 'Moved to Recycle Bin') if window.lite and status == 'Deleted' else translate('deletion', 'Deleted') if status == 'Deleted' else status}: {path}"
+                    for path, status in results
+                )
+            )
             layout.addWidget(details)
             close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
             close.rejected.connect(report.reject)
@@ -115,8 +135,8 @@ class ClipActions:
             return
         value, accepted = QInputDialog.getText(
             window,
-            "Tag",
-            "Optional tag",
+            translate("clip_actions", "Tag"),
+            translate("clip_actions", "Optional tag"),
             text=clip["tag"] or "",
         )
         if accepted:
@@ -135,7 +155,7 @@ class ClipActions:
             window.current_id if window.current_panel == "Editing" else window.selected_id(window.library)
         )
         if not clip_id:
-            raise ValueError("Select a clip first")
+            raise ValueError(translate("clip_actions", "Select a clip first"))
         return window.effective_clip() if window.atomic_edit else window.catalogue.clip(clip_id)
 
     def change_game(self):
@@ -144,15 +164,23 @@ class ClipActions:
             return
         try:
             clip = window.selected_clip()
-            options = ["Unassigned", *window.registry.games]
+            options = [translate("clip_actions", "Unassigned"), *window.registry.games]
             name, accepted = QInputDialog.getItem(
-                window, "Change game", "New game", options, editable=False
+                window,
+                translate("clip_actions", "Change game"),
+                translate("clip_actions", "New game"),
+                options,
+                editable=False,
             )
             game = None if name == "Unassigned" else name
             if (
                 accepted
                 and game != clip["game"]
-                and window.confirm("Changing game clears all game-specific metadata. Continue?")
+                and window.confirm(
+                    translate(
+                        "clip_actions", "Changing game clears all game-specific metadata. Continue?"
+                    )
+                )
             ):
                 if window.atomic_edit:
                     window.atomic_edit.draft = window.catalogue.draft_snapshot(
@@ -177,7 +205,10 @@ class ClipActions:
         try:
             clip = window.selected_clip()
             if window.confirm(
-                "Reset notes, structured metadata, triage, rating and range? Source, game and project memberships stay unchanged."
+                translate(
+                    "clip_actions",
+                    "Reset notes, structured metadata, triage, rating and range? Source, game and project memberships stay unchanged.",
+                )
             ):
                 reset_patch = {
                         "metadata": {},
@@ -209,7 +240,7 @@ class ClipActions:
         if not window.lite or window.current_panel != "Browse" or not clip_id or clip_id != window.browse_id:
             return False
         if patch.keys() - {"mainline", "triage"}:
-            raise ValueError("Unsupported Lite clip field")
+            raise ValueError(translate("clip_actions", "Unsupported Lite clip field"))
         try:
             snapshot = window.catalogue.snapshot(clip_id)
             draft = window.catalogue.draft_snapshot(snapshot, patch)
@@ -242,7 +273,8 @@ class ClipActions:
                 window.current_panel != "Browse"
                 and (
                     not window.atomic_edit
-                    or action.text() in {"Reset clip metadata…", "Edit tag…"}
+                    or action.text()
+                    in {translate("ui", "Reset clip metadata…"), translate("ui", "Edit tag…")}
                 )
             )
 
@@ -275,7 +307,12 @@ class ClipActions:
             history.undo_stack.clear()
             history.redo_stack.clear()
             window.update_history_controls()
-            window.error("Clip state changed outside this history; previous edits can no longer be undone.")
+            window.error(
+                translate(
+                    "clip_actions",
+                    "Clip state changed outside this history; previous edits can no longer be undone.",
+                )
+            )
             return
         try:
             snapshot = window.catalogue.snapshot(clip_id) if browsing else window.effective_snapshot()

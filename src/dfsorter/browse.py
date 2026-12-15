@@ -3,7 +3,7 @@
 from copy import deepcopy
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QEventLoop, QSize, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QEventLoop, QSize, Qt
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -43,16 +43,18 @@ from .widgets import (
     tool,
 )
 
+translate = QCoreApplication.translate
+
 
 class InlineClipTitle(QLineEdit):
     def __init__(self):
         super().__init__()
         self.setProperty("inlineTitle", True)
-        self.setPlaceholderText("Add a title")
-        self.setAccessibleName("Clip title")
+        self.setPlaceholderText(translate("browse", "Add a title"))
+        self.setAccessibleName(translate("browse", "Clip title"))
         self.pencil = QToolButton(self)
-        self.pencil.setToolTip("Edit title")
-        self.pencil.setAccessibleName("Edit title")
+        self.pencil.setToolTip(translate("browse", "Edit title"))
+        self.pencil.setAccessibleName(translate("browse", "Edit title"))
         self.pencil.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.pencil.setFixedSize(14, 14)
         self.pencil.setIconSize(self.pencil.size())
@@ -126,12 +128,20 @@ class BrowsePage(QWidget):
         self.player.volume_changed.connect(window.set_playback_volume)
         self.player.previous.connect(lambda: window.navigate(-1))
         self.player.next.connect(lambda: window.navigate(1))
-        self.preview_panel = PanelFrame(self.player, header=PanelHeader("Preview", glyph="monitor-play" if window.lite else None))
+        self.preview_panel = PanelFrame(
+            self.player,
+            header=PanelHeader(
+                translate("browse", "Preview"), glyph="monitor-play" if window.lite else None
+            ),
+        )
         layout.addWidget(self.preview_panel, 1)
         self.details = QWidget()
         if not window.lite:
             self.details.setObjectName("browseClipDetails")
-        self.clip_panel = PanelFrame(self.details, header=PanelHeader("Clip", glyph="film" if window.lite else None))
+        self.clip_panel = PanelFrame(
+            self.details,
+            header=PanelHeader(translate("browse", "Clip"), glyph="film" if window.lite else None),
+        )
         layout.addWidget(self.clip_panel)
         layout = QVBoxLayout(self.details)
         layout.setContentsMargins(padding, padding, padding, padding)
@@ -157,17 +167,21 @@ class BrowsePage(QWidget):
             self.title_input.editingFinished.connect(self.save_title)
             self.title_input.textChanged.connect(self.update_share)
             title_row.addWidget(self.title_input, 1)
-            self.clip_actions = tool("ellipsis", "More clip actions")
+            self.clip_actions = tool("ellipsis", translate("browse", "More clip actions"))
             self.clip_actions.setProperty("panelMenu", True)
             self.clip_actions.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
             menu = QMenu(self.clip_actions)
-            self.recycle_action = menu.addAction("Move to Recycle Bin…", self.delete_source)
+            self.recycle_action = menu.addAction(
+                translate("browse", "Move to Recycle Bin…"), self.delete_source
+            )
             menu.aboutToShow.connect(self.update_clip_actions)
             self.clip_actions.setMenu(menu)
             self.clip_actions.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
             self.clip_panel.header.add_action(self.clip_actions)
         else:
-            self.delete_button = tool("trash-2", "Delete source…", self.delete_source)
+            self.delete_button = tool(
+                "trash-2", translate("browse", "Delete source…"), self.delete_source
+            )
             role(self.delete_button, "danger")
             set_icon(self.delete_button, "trash-2", "status_danger")
             title_row.addWidget(self.delete_button, 0, Qt.AlignmentFlag.AlignTop)
@@ -183,9 +197,9 @@ class BrowsePage(QWidget):
             verdict_row.setContentsMargins(4, 4, 4, 4)
             verdict_row.setSpacing(3)
             for verdict, label, key, glyph in (
-                (None, "Unsorted", "U", None),
-                ("keep", "Keep", "K", "star"),
-                ("discard", "Delete later", "D", "trash-2"),
+                (None, translate("browse", "Unsorted"), "U", None),
+                ("keep", translate("browse", "Keep"), "K", "star"),
+                ("discard", translate("browse", "Delete later"), "D", "trash-2"),
             ):
                 button = ShortcutHintButton(label, key)
                 button.setCheckable(True)
@@ -202,38 +216,44 @@ class BrowsePage(QWidget):
             layout.addWidget(self.verdict_switch, 0, Qt.AlignmentFlag.AlignLeft)
         self.marker_buttons = []
         for icon_name, label, callback in [
-            ("list-start", "Set In · I", lambda: self.mark("in")),
-            ("list-end", "Set Out · O", lambda: self.mark("out")),
-            ("brackets", "Clear range", self.clear_range),
+            ("list-start", translate("browse", "Set In") + " · I", lambda: self.mark("in")),
+            ("list-end", translate("browse", "Set Out") + " · O", lambda: self.mark("out")),
+            ("brackets", translate("browse", "Clear range"), self.clear_range),
         ]:
             control = tool(icon_name, label, callback)
             self.player.controls.addWidget(control)
             self.marker_buttons.append(control)
-        self.edit_button = tool("pencil", "Edit clip…", self.edit_clip)
-        self.edit_button.setAccessibleName("Edit clip")
+        self.edit_button = tool("pencil", translate("browse", "Edit clip…"), self.edit_clip)
+        self.edit_button.setAccessibleName(translate("browse", "Edit clip"))
         self.edit_button.setEnabled(False)
         self.player.controls.addWidget(self.edit_button)
         self.edit_button.setVisible(not window.lite)
-        self.fullscreen_share_button = tool("share-2", "Share clip…", self.show_share_form)
+        self.fullscreen_share_button = tool(
+            "share-2", translate("browse", "Share clip…"), self.show_share_form
+        )
         self.fullscreen_share_button.hide()
         self.player.controls.addWidget(self.fullscreen_share_button)
-        self.fullscreen_button = tool("maximize", "Fullscreen · F / F11", self.toggle_fullscreen)
+        self.fullscreen_button = tool(
+            "maximize", translate("browse", "Fullscreen") + " · F / F11", self.toggle_fullscreen
+        )
         self.player.controls.addWidget(self.fullscreen_button)
         self.destination = QLineEdit(window.settings.get("share_folder", ""))
-        self.destination.setAccessibleName("Share output folder")
+        self.destination.setAccessibleName(translate("browse", "Share output folder"))
         self.destination.textChanged.connect(self.update_share)
-        choose = tool("folder-open", "Choose output folder…", self.choose_folder)
+        choose = tool(
+            "folder-open", translate("browse", "Choose output folder…"), self.choose_folder
+        )
         self.mode = QComboBox()
         self.mode.setObjectName("browseShareMode")
-        self.mode.addItem("Whole clip", False)
-        self.mode.addItem("Selected range", True)
+        self.mode.addItem(translate("browse", "Whole clip"), False)
+        self.mode.addItem(translate("browse", "Selected range"), True)
         self.mode.currentIndexChanged.connect(self.update_share)
         self.range_status = QLabel()
         role(self.range_status, "secondary")
         self.color_summary = QLabel()
         self.color_summary.setWordWrap(True)
-        info = QLabel("H.264 MP4 · All audio tracks mixed to stereo AAC")
-        self.share_button = QPushButton("Share")
+        info = QLabel(translate("browse", "H.264 MP4 · All audio tracks mixed to stereo AAC"))
+        self.share_button = QPushButton(translate("browse", "Share"))
         role(self.share_button, "primary")
         self.share_button.clicked.connect(self.share)
         if window.lite:
@@ -269,17 +289,17 @@ class BrowsePage(QWidget):
         form.setHorizontalSpacing(6)
         form.setColumnStretch(5, 1)
         self.custom_title = QLineEdit()
-        self.custom_title.setPlaceholderText("Required; .mp4 is appended")
-        self.custom_title.setAccessibleName("Custom title")
+        self.custom_title.setPlaceholderText(translate("browse", "Required; .mp4 is appended"))
+        self.custom_title.setAccessibleName(translate("browse", "Custom title"))
         self.custom_title.textChanged.connect(self.update_share)
-        form.addWidget(QLabel("Custom title"), 0, 0)
+        form.addWidget(QLabel(translate("browse", "Custom title")), 0, 0)
         form.addWidget(self.custom_title, 0, 1, 1, 4)
         self.destination.setFixedWidth(480)
-        form.addWidget(QLabel("Output folder"), 1, 0)
+        form.addWidget(QLabel(translate("browse", "Output folder")), 1, 0)
         form.addWidget(self.destination, 1, 1)
         form.addWidget(choose, 1, 2)
         self.mode.setFixedWidth(140)
-        mode_label = QLabel("Share")
+        mode_label = QLabel(translate("browse", "Share"))
         mode_label.setContentsMargins(12, 0, 0, 0)
         form.addWidget(mode_label, 1, 3)
         form.addWidget(self.mode, 1, 4)
@@ -303,7 +323,13 @@ class BrowsePage(QWidget):
         form.setHorizontalSpacing(12)
         form.setVerticalSpacing(8)
         form.setColumnStretch(1, 1)
-        for row, text in enumerate(("Folder", "Range", "Saves as")):
+        for row, text in enumerate(
+            (
+                translate("browse", "Folder"),
+                translate("browse", "Range"),
+                translate("browse", "Saves as"),
+            )
+        ):
             label = QLabel(text)
             role(label, "secondary")
             form.addWidget(label, row, 0)
@@ -328,12 +354,16 @@ class BrowsePage(QWidget):
         self.share_rename_input = QLineEdit()
         self.share_rename_input.setFont(mono_font())
         self.share_rename_input.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
-        self.share_rename_input.setAccessibleName("Share name")
+        self.share_rename_input.setAccessibleName(translate("browse", "Share name"))
         self.share_rename_input.installEventFilter(self)
         self.share_rename_input.hide()
         name_row.addWidget(self.share_rename_input, 1)
-        self.share_rename_button = tool("pencil", "Rename this share", self.start_share_rename)
-        self.share_reset_button = tool("rotate-ccw", "Use clip title", self.reset_share_name)
+        self.share_rename_button = tool(
+            "pencil", translate("browse", "Rename this share"), self.start_share_rename
+        )
+        self.share_reset_button = tool(
+            "rotate-ccw", translate("browse", "Use clip title"), self.reset_share_name
+        )
         for button in (self.share_rename_button, self.share_reset_button):
             button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
             name_row.addWidget(button)
@@ -490,9 +520,16 @@ class BrowsePage(QWidget):
             else:
                 window.restoreGeometry(geometry)
             window.splitter.setSizes(sizes)
-        set_icon(self.fullscreen_button, "minimize" if enabled else "maximize",
-                 "player_chrome_text" if enabled else None)
-        label = "Exit fullscreen · Esc / F / F11" if enabled else "Fullscreen · F / F11"
+        set_icon(
+            self.fullscreen_button,
+            "minimize" if enabled else "maximize",
+            "player_chrome_text" if enabled else None,
+        )
+        label = (
+            translate("browse", "Exit fullscreen") + " · Esc / F / F11"
+            if enabled
+            else translate("browse", "Fullscreen") + " · F / F11"
+        )
         self.fullscreen_button.setToolTip(label)
         self.fullscreen_button.setAccessibleName(label)
         self.player.setFocus()
@@ -746,13 +783,20 @@ class BrowsePage(QWidget):
             self.mode.setCurrentIndex(1 if valid else 0)
         if valid:
             self.range_status.setText(
-                f"Temporary range · {self.in_ms / 1000:.3f}–{self.out_ms / 1000:.3f}s"
-                f" · {(self.out_ms - self.in_ms) / 1000:.3f}s"
+                translate(
+                    "browse", "Temporary range · {start:.3f}–{end:.3f}s · {duration:.3f}s"
+                ).format(
+                    start=self.in_ms / 1000,
+                    end=self.out_ms / 1000,
+                    duration=(self.out_ms - self.in_ms) / 1000,
+                )
             )
         elif self.in_ms is not None or self.out_ms is not None:
-            self.range_status.setText("I/O incomplete or invalid · correct markers to share range")
+            self.range_status.setText(
+                translate("browse", "I/O incomplete or invalid · correct markers to share range")
+            )
         else:
-            self.range_status.setText("I/O changes apply to this preview only")
+            self.range_status.setText(translate("browse", "I/O changes apply to this preview only"))
         self.update_share()
 
     def update_share(self, *args):
@@ -772,24 +816,39 @@ class BrowsePage(QWidget):
             self.delete_button.setEnabled(available)
         name = self.effective_share_name()
         if self.window.lite:
-            range_label = "Whole clip"
+            range_label = translate("browse", "Whole clip")
             if self.mode.currentData() and self.valid_range():
-                start, end = (f"{ms // 60000:02d}:{ms // 1000 % 60:02d}"
-                              for ms in (self.in_ms, self.out_ms))
-                range_label = f"Selected range · {start}–{end}"
+                start, end = (
+                    f"{ms // 60000:02d}:{ms // 1000 % 60:02d}" for ms in (self.in_ms, self.out_ms)
+                )
+                range_label = translate("browse", "Selected range · {start}–{end}").format(
+                    start=start, end=end
+                )
             self.share_header.range_label.setText(range_label)
             self.share_header.summary.set_summary(self.destination.text().strip(), name)
             self.share_name_label.set_summary("", name)
             self.share_reset_button.setVisible(bool(self.share_override))
             self.share_rename_button.setEnabled(available)
         self.fullscreen_share_button.setEnabled(available and not sharing and not completed)
-        share_label = "Share in progress" if sharing else "Shared" if completed else "Share"
+        share_label = (
+            translate("browse", "Share in progress")
+            if sharing
+            else translate("browse", "Shared")
+            if completed
+            else translate("browse", "Share")
+        )
         if self.share_button.text() != share_label:
             self.share_button.setText(share_label)
-        hint = ("Share in progress · Open Output Jobs for progress" if sharing
-                else "Shared" if completed else "Share")
+        hint = (
+            translate("browse", "Share in progress · Open Output Jobs for progress")
+            if sharing
+            else translate("browse", "Shared")
+            if completed
+            else translate("browse", "Share")
+        )
         self.share_button.setToolTip(
-            "Add a title or rename" if self.window.lite and not name and not sharing and not completed
+            translate("browse", "Add a title or rename")
+            if self.window.lite and not name and not sharing and not completed
             else hint
         )
         self.fullscreen_share_button.setToolTip(hint)
@@ -823,7 +882,7 @@ class BrowsePage(QWidget):
         if not self.clip or self.window.worker is not None or self.window.atomic_edit:
             return
         if self.window.lite and self.window.activities.busy():
-            self.window.error("Wait for the current operation to finish")
+            self.window.error(translate("browse", "Wait for the current operation to finish"))
             return
         candidates = preview(self.window.catalogue, self.window.media_info, clip_id=self.clip["clip_id"])
         if not candidates:
@@ -834,12 +893,21 @@ class BrowsePage(QWidget):
             return
         path = candidate.display_path or candidate.path
         title, message = (
-            ("Move to Recycle Bin…", f"Move this video to the Recycle Bin?\n{path}\n\n"
-             "The catalog record remains as unavailable.")
-            if self.window.lite else
-            ("Delete source permanently?", f"Permanently delete this video?\n{path}\n\n"
-             "Bypasses the Recycle Bin and cannot be undone. "
-             "Catalog records and project/session references remain as unavailable.")
+            (
+                translate("browse", "Move to Recycle Bin…"),
+                translate(
+                    "browse",
+                    "Move this video to the Recycle Bin?\n{path}\n\nThe catalog record remains as unavailable.",
+                ).format(path=path),
+            )
+            if self.window.lite
+            else (
+                translate("browse", "Delete source permanently?"),
+                translate(
+                    "browse",
+                    "Permanently delete this video?\n{path}\n\nBypasses the Recycle Bin and cannot be undone. Catalog records and project/session references remain as unavailable.",
+                ).format(path=path),
+            )
         )
         answer = QMessageBox.warning(
             self, title, message,
@@ -856,8 +924,12 @@ class BrowsePage(QWidget):
             self.leave()
             self.window.refresh_library()
             status = results[0][1]
-            if self.window.lite and status == "Deleted":
-                status = "Moved to Recycle Bin"
+            if status == "Deleted":
+                status = (
+                    translate("browse", "Moved to Recycle Bin")
+                    if self.window.lite
+                    else translate("deletion", "Deleted")
+                )
             self.window.statusBar().showMessage(status, 12000)
 
         self.window.background(
@@ -869,7 +941,9 @@ class BrowsePage(QWidget):
         )
 
     def choose_folder(self):
-        folder = QFileDialog.getExistingDirectory(self, "Share folder", self.destination.text())
+        folder = QFileDialog.getExistingDirectory(
+            self, translate("browse", "Share folder"), self.destination.text()
+        )
         if folder:
             self.destination.setText(folder)
 
@@ -890,7 +964,10 @@ class BrowsePage(QWidget):
         self.window.settings["share_folder"] = destination
         self.window.save_settings()
         self.window.activities.submit(
-            "Share", f"Share · {clip['game'] or 'Unassigned'}",
+            "Share",
+            translate("browse", "Share · {game}").format(
+                game=clip["game"] or translate("browse", "Unassigned")
+            ),
             lambda cancelled, progress: share_clip(
                 clip, self.window.registry, destination, folders, custom=custom,
                 selected_range=selected_range, cancelled=cancelled,

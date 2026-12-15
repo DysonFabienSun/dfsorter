@@ -6,13 +6,26 @@ import sys
 from pathlib import Path
 
 import PySide6
-from PySide6.QtCore import QLocale, QTranslator
+import yaml
+from PySide6.QtCore import QCoreApplication, QLocale, QTranslator
 
 from .app_paths import resource_path
 
 
 def language_preference(value):
     return value if value in ("en", "zh_CN") else "system"
+
+
+def read_settings(path):
+    try:
+        settings = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        if not isinstance(settings, dict):
+            raise ValueError(QCoreApplication.translate("i18n", "Settings must be a mapping"))
+        return settings, None
+    except FileNotFoundError:
+        return {}, None
+    except (OSError, ValueError, yaml.YAMLError) as error:
+        return {}, error
 
 
 def resolve_language(value):
@@ -43,11 +56,16 @@ def _compile_translation(source, target):
         temporary.unlink(missing_ok=True)
 
 
-def install_translators(application, root, preference):
+def install_translators(application, root, preference, *, bundle_root=None):
     language = resolve_language(preference)
-    if getattr(sys, "frozen", False):
-        app_path = resource_path("resources/i18n/dfsorter_zh_CN.qm")
-        qt_path = resource_path("resources/i18n/qtbase_zh_CN.qm")
+    if bundle_root is not None or getattr(sys, "frozen", False):
+        catalogs = (
+            bundle_root / "resources/i18n"
+            if bundle_root is not None
+            else resource_path("resources/i18n")
+        )
+        app_path = catalogs / "dfsorter_zh_CN.qm"
+        qt_path = catalogs / "qtbase_zh_CN.qm"
     else:
         app_path = root / "cache/i18n/dfsorter_zh_CN.qm"
         qt_path = Path(PySide6.__file__).parent / "translations/qtbase_zh_CN.qm"
