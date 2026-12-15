@@ -1,6 +1,6 @@
 # P18 — Queue-first Session pane
 
-Status: in progress
+Status: review
 Base: d91ef7f
 Created: 2026-12-15 · Approved: 2026-12-15
 
@@ -164,6 +164,12 @@ Follow-ups: None.
 Blocked: None.
 
 **Summary** — The inactive Session pane now puts the pending queue first, with a draggable scope cut, live scope summary and one Games table beneath. The Captured menu drives the Session list and the table's rolling period. The Games table counts active membership within its available clips for the selected period. Verification used a generated catalogue fixture and offscreen Qt captures.
+
+### Response to R1 — 2026-12-15
+
+- R1-A [must] fixed in `cabb9ab`. Regular runs, merged runs and Mixed groups use the earliest and latest dated clips, regardless of sort order. Regression checks reproduced the missing dates before the fix. `uv run pytest tests/test_session_queue.py tests/test_ui.py::test_session_queue_matches_pending_library_order` passed all 5 cases.
+- The refreshed Dark capture shows **Oct 2024 – Feb 2025** on the first run. Evidence is in `.scratch/2026-12-15-018-session-queue/r1-a/session-dark-first-50.png`.
+- R1-B [should] awaits the owner's decision.
 
 ## Review
 ### R1 — 2026-12-15
