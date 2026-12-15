@@ -466,16 +466,22 @@ def test_packaged_tip_defaults_preserve_local_edits(tmp_path, monkeypatch):
     defaults = tmp_path / "defaults/tips"
     defaults.mkdir(parents=True)
     (defaults / "default.yaml").write_text("tips: [First]", encoding="utf-8")
+    (defaults / "zh_CN").mkdir()
+    (defaults / "zh_CN/default.yaml").write_text("tips: [中文提示]", encoding="utf-8")
     app_paths.prepare_tip_configs()
     active = tmp_path / "configs/tips/default.yaml"
+    localized = tmp_path / "configs/tips/zh_CN/default.yaml"
     assert active.read_text(encoding="utf-8") == "tips: [First]"
+    assert localized.read_text(encoding="utf-8") == "tips: [中文提示]"
     active.write_text("tips: [Local]", encoding="utf-8")
     (defaults / "default.yaml").write_text("tips: [Second]", encoding="utf-8")
+    (defaults / "zh_CN/default.yaml").write_text("tips: [新提示]", encoding="utf-8")
     app_paths.prepare_tip_configs()
     assert active.read_text(encoding="utf-8") == "tips: [Local]"
     assert (tmp_path / "configs/default-updates/tips/default.yaml").read_text(
         encoding="utf-8"
     ) == "tips: [Second]"
+    assert localized.read_text(encoding="utf-8") == "tips: [新提示]"
 
 
 def release_archive(tmp_path, version):

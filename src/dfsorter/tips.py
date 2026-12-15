@@ -14,11 +14,14 @@ translate = QCoreApplication.translate
 
 
 class TipLibrary:
-    def __init__(self, directory):
+    def __init__(self, directory, *, language="en"):
         self.tips = []
         self.shown = set()
         self.errors = []
         for path in sorted(directory.glob("*.yaml")):
+            localized = directory / "zh_CN" / path.name
+            if language == "zh_CN" and localized.is_file():
+                path = localized
             try:
                 data = yaml.safe_load(path.read_text(encoding="utf-8"))
                 if not isinstance(data, dict) or not isinstance(data.get("tips"), list):

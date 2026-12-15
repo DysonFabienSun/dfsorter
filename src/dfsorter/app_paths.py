@@ -210,16 +210,19 @@ def prepare_tip_configs() -> None:
     except (OSError, ValueError):
         previous = {}
     current = {}
-    for source in defaults.glob("*.yaml"):
-        target = active / source.name
+    for source in sorted(defaults.rglob("*.yaml")):
+        relative = source.relative_to(defaults)
+        key = relative.as_posix()
+        target = active / relative
         digest = _sha256(source)
-        current[source.name] = digest
-        if not target.exists() or previous.get(source.name) == _sha256(target):
+        current[key] = digest
+        if not target.exists() or previous.get(key) == _sha256(target):
+            target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
-        elif previous.get(source.name) != digest:
-            revisions = ROOT / "configs" / "default-updates" / "tips"
-            revisions.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, revisions / source.name)
+        elif previous.get(key) != digest:
+            revision = ROOT / "configs" / "default-updates" / "tips" / relative
+            revision.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, revision)
     record.parent.mkdir(parents=True, exist_ok=True)
     temporary = record.with_suffix(".tmp")
     temporary.write_text(json.dumps(current, indent=2) + "\n", encoding="utf-8")

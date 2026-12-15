@@ -51,6 +51,10 @@ Copy-Item $ffmpeg.FullName (Join-Path $portable 'bin/ffmpeg.exe')
 Copy-Item $ffprobe.FullName (Join-Path $portable 'bin/ffprobe.exe')
 Copy-Item (Join-Path $root 'configs/shipped/*.yaml') (Join-Path $portable 'defaults/games')
 Copy-Item (Join-Path $root 'configs/tips/*.yaml') (Join-Path $portable 'defaults/tips')
+$chineseTips = Join-Path $root 'configs/tips/zh_CN'
+if (Test-Path -LiteralPath $chineseTips -PathType Container) {
+    Copy-Item -LiteralPath $chineseTips -Destination (Join-Path $portable 'defaults/tips') -Recurse
+}
 Copy-Item (Join-Path $root 'resources/agent-skill') (Join-Path $portable 'defaults/agent-skill') -Recurse
 Copy-Item (Join-Path $root 'LICENSE') $portable
 Copy-Item (Join-Path $root 'packaging/THIRD-PARTY-NOTICES.txt') $portable

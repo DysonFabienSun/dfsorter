@@ -42,6 +42,12 @@ def resolve_language(value):
     return preference
 
 
+def active_language():
+    application = QCoreApplication.instance()
+    # Both installed translators belong to the only non-English UI language.
+    return "zh_CN" if getattr(application, "dfsorter_translators", ()) else "en"
+
+
 def _compile_translation(source, target):
     source_mtime = source.stat().st_mtime_ns
     if target.is_file() and target.stat().st_mtime_ns >= source_mtime:

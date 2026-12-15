@@ -77,7 +77,7 @@ from .editing import FieldReminder as FieldReminder
 from .folder_controller import FolderController
 from .folder_controller import folder_storage as folder_storage
 from .history import EditHistory
-from .i18n import install_translators, read_settings
+from .i18n import active_language, install_translators, read_settings
 from .interface_mode import LITE_PAGES, is_lite, source_override, valid_mode
 from .nvidia import detect_root as detect_nvidia_root
 from .output import share_clip as share_clip
@@ -230,7 +230,7 @@ class Window(QMainWindow):
         self.nvidia_root = detect_nvidia_root()
         self.catalogue.convert_nvidia_root(self.nvidia_root)
         self.load_game_registry()
-        self.tips = TipLibrary(self.root / "configs/tips")
+        self.tips = TipLibrary(self.root / "configs/tips", language=active_language())
         self.registry.errors.extend(self.tips.errors)
         self.settings_path = self.root / "data/settings.yaml"
         self.settings, settings_error = (
