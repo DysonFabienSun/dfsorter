@@ -1,6 +1,6 @@
 # P17 — Bring the D10 design to DFSorter Lite
 
-Status: review
+Status: done
 Base: 8477ffb
 Created: 2026-12-14 · Approved: 2026-12-14
 
