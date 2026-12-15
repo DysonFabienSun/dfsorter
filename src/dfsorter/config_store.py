@@ -9,10 +9,13 @@ from collections import Counter
 from copy import deepcopy
 from pathlib import Path
 
+from PySide6.QtCore import QCoreApplication
 from ruamel.yaml import YAML
 
 from .config import Registry
 from .file_ops import replace_with_retry
+
+translate = QCoreApplication.translate
 
 TOP_KEYS = {
     "name",
@@ -49,13 +52,18 @@ def fingerprint(path):
 
 
 def validate_candidate(directory, filename, candidate):
-    before = Counter(Registry(directory).errors)
+    before = Counter(Registry(directory).source_errors)
     after = Registry(directory, {filename: plain(candidate)})
-    added = list((Counter(after.errors) - before).elements())
+    added = []
+    for source, display in zip(after.source_errors, after.errors, strict=True):
+        if before[source]:
+            before[source] -= 1
+        else:
+            added.append(display)
     if added:
         raise ValueError("\n".join(added))
     if not any(game.name == candidate.get("name") for game in after.games.values()):
-        raise ValueError("Game definition could not be loaded")
+        raise ValueError(translate("config_store", "Game definition could not be loaded"))
 
 
 def merge_mapping(document, draft, known_keys):
@@ -85,7 +93,7 @@ class GameFile:
             self.text = path.read_text(encoding="utf-8") if path.exists() else ""
         except UnicodeDecodeError:
             self.text = path.read_bytes().decode("utf-8", errors="replace")
-            self.parse_error = "File is not UTF-8. Replace invalid characters before saving."
+            self.parse_error = translate("config_store", "File is not UTF-8. Replace invalid characters before saving.")
         try:
             self.document = (
                 yaml_parser().load(self.text) if self.text and not self.parse_error else None
@@ -98,12 +106,12 @@ class GameFile:
         if self.parse_error:
             raise ValueError(self.parse_error)
         if not isinstance(self.document, dict):
-            raise ValueError("Game YAML must contain a mapping")
+            raise ValueError(translate("config_store", "Game YAML must contain a mapping"))
         return {key: plain(value) for key, value in self.document.items() if key in TOP_KEYS}
 
     def save(self, draft, directory, *, raw_text=None):
         if fingerprint(self.path) != self.digest:
-            raise ValueError("The YAML file changed outside DFSorter. Reload it before saving.")
+            raise ValueError(translate("config_store", "The YAML file changed outside DFSorter. Reload it before saving."))
         if raw_text is None:
             document = deepcopy(self.document) if self.document is not None else {}
             merge_mapping(document, draft, TOP_KEYS)
@@ -114,16 +122,16 @@ class GameFile:
             output = raw_text
             document = yaml_parser().load(output)
             if not isinstance(document, dict):
-                raise ValueError("Game YAML must contain a mapping")
+                raise ValueError(translate("config_store", "Game YAML must contain a mapping"))
             if (
                 isinstance(self.document, dict)
                 and isinstance(self.document.get("name"), str)
                 and document.get("name") != self.document["name"]
             ):
-                raise ValueError("Canonical names of existing games cannot be changed")
+                raise ValueError(translate("config_store", "Canonical names of existing games cannot be changed"))
         validate_candidate(directory, self.path.name, document)
         if self.digest is None and self.path.exists():
-            raise ValueError("A game file with this name already exists")
+            raise ValueError(translate("config_store", "A game file with this name already exists"))
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(
@@ -148,7 +156,7 @@ class GameFile:
 
 def new_game_path(directory, name):
     if not name or name != name.strip() or re.search(r'[<>:"/\\|?*\x00-\x1f]', name):
-        raise ValueError("Game name contains characters that cannot be used in a filename")
+        raise ValueError(translate("config_store", "Game name contains characters that cannot be used in a filename"))
     reserved = {
         "con",
         "prn",
@@ -158,10 +166,10 @@ def new_game_path(directory, name):
         *(f"lpt{i}" for i in range(1, 10)),
     }
     if name.endswith((".", " ")) or name.casefold().split(".")[0] in reserved:
-        raise ValueError("Game name cannot be used as a filename")
+        raise ValueError(translate("config_store", "Game name cannot be used as a filename"))
     path = directory / f"{name}.yaml"
     if any(
         candidate.name.casefold() == path.name.casefold() for candidate in directory.glob("*.yaml")
     ):
-        raise ValueError("A game file with this name already exists")
+        raise ValueError(translate("config_store", "A game file with this name already exists"))
     return path

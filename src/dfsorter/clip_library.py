@@ -871,7 +871,11 @@ class ClipLibrary:
         if not window.lite:
             window.captured_filter = ChoiceFilterButton(
                 translate("clip_library", "Captured"),
-                {period: translate("overview", period) for period in PERIOD_DAYS},
+                {
+                    period: translate("clip_library", "All time") if period == "All time"
+                    else translate("overview", period)
+                    for period in PERIOD_DAYS
+                },
                 "All time",
             )
             window.captured_filter.hide()

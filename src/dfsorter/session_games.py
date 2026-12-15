@@ -1,10 +1,12 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 from .session_queue import GameSwatch, game_name
 from .theme import COLORS, font, role
 from .widgets import button, storage_gb
+
+translate = QCoreApplication.translate
 
 
 class ProcessedBar(QWidget):
@@ -15,7 +17,7 @@ class ProcessedBar(QWidget):
 
     def set_counts(self, keep, discard, pending):
         self.counts = (keep, discard, pending)
-        tooltip = f"{keep} Keep · {discard} Discard · {pending} Pending"
+        tooltip = translate("session_games", '{keep} Keep · {discard} Discard · {pending} Pending').format(keep=keep, discard=discard, pending=pending)
         self.setAccessibleName(tooltip)
         self.setToolTip(tooltip)
         self.update()
@@ -74,7 +76,7 @@ class GamesRow(QWidget):
         self.percentage = self._number(40)
         self.size = self._number(60)
         self.processed = ProcessedBar()
-        self.bar_header = QLabel("Processed")
+        self.bar_header = QLabel(translate("session_games", "Processed"))
         self.bar_header.setFixedWidth(self.processed.width())
         role(self.bar_header, "muted")
         for widget in (
@@ -85,10 +87,10 @@ class GamesRow(QWidget):
 
         if kind == "header":
             role(self.name, "muted")
-            self.name.set_name("Game")
+            self.name.set_name(translate("session_games", "Game"))
             for label, title in zip(
                 (self.in_session, self.pending, self.percentage, self.size),
-                ("In session", "Pending", "%", "GB"),
+                (translate("session_games", "In session"), translate("session_games", "Pending"), "%", "GB"),
             ):
                 role(label, "muted")
                 label.setText(title)
@@ -108,7 +110,7 @@ class GamesRow(QWidget):
         self.swatch.update()
         role(self.name, "muted" if not in_session and not emphasized else "")
         self.name.setFont(font("md", "semibold" if emphasized else "regular"))
-        self.name.set_name("All games" if emphasized else game_name(game))
+        self.name.set_name(translate("session_games", "All games") if emphasized else game_name(game))
         role(self.in_session, "sessionScopeCount" if in_session or emphasized else "muted")
         self.in_session.setText(str(in_session) if in_session or emphasized else "–")
         for label in (self.pending, self.percentage, self.size):
@@ -134,7 +136,7 @@ class SessionGamesTable(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(4)
-        self.heading = QLabel("Games")
+        self.heading = QLabel(translate("session_games", "Games"))
         self.heading.setFont(font("base", "semibold"))
         layout.addWidget(self.heading)
         self.header = GamesRow("header")
@@ -157,7 +159,7 @@ class SessionGamesTable(QWidget):
         layout.addWidget(self.toggle, 0, Qt.AlignmentFlag.AlignLeft)
         self.total = GamesRow("total")
         layout.addWidget(self.total)
-        self.empty = QLabel("No available clips captured in this period.")
+        self.empty = QLabel(translate("session_games", "No available clips captured in this period."))
         role(self.empty, "muted")
         layout.addWidget(self.empty)
         self.disclosure = QLabel()
@@ -215,4 +217,4 @@ class SessionGamesTable(QWidget):
         self.total.set_values("", total, sum(counts.values()), sum(sizes.values()), palette)
         remaining = len(rows) - self.COLLAPSED_ROWS
         self.toggle.setVisible(remaining > 0)
-        self.toggle.setText("Show fewer" if self.expanded else f"+{remaining} more games")
+        self.toggle.setText(translate("session_games", "Show fewer") if self.expanded else translate("session_games", '+{remaining} more games').format(remaining=remaining))

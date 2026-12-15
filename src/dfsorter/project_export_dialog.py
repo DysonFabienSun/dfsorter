@@ -5,7 +5,7 @@ from copy import deepcopy
 from pathlib import Path
 from uuid import uuid4
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -23,9 +23,16 @@ from PySide6.QtWidgets import (
 )
 
 from .output import check_destination, export_title, prepare_export_manifest, safe_stem
-from .project_summary import SIZE_EXPLANATION, project_readiness, ready_source_bytes
+from .project_summary import (
+    project_readiness,
+    readiness_count,
+    ready_source_bytes,
+    size_explanation,
+)
 from .theme import font, role
 from .widgets import FilenamePreview, FlowLayout, MiddleElideComboBox, storage_gb
+
+translate = QCoreApplication.translate
 
 
 def normalized_preferences(saved, games, registry, fallback_destination):
@@ -64,7 +71,7 @@ class ProjectExportDialog(QDialog):
             if project["project_id"] == project_id
         )
         self.job_id = None
-        self.setWindowTitle(f"Export · {self.project['name']}")
+        self.setWindowTitle(translate("project_export_dialog", 'Export · {project}').format(project=self.project['name']))
         self.resize(640, 480)
         self.options = normalized_preferences(
             self.project["output_preferences"],
@@ -85,29 +92,29 @@ class ProjectExportDialog(QDialog):
             body.addLayout(layout)
             return layout
 
-        destination = section("Destination")
+        destination = section(translate("project_export_dialog", "Destination"))
         row = QHBoxLayout()
         row.setSpacing(8)
         self.destination = QLineEdit(self.options["destination"])
-        self.destination.setAccessibleName("Export output folder")
+        self.destination.setAccessibleName(translate("project_export_dialog", "Export output folder"))
         row.addWidget(self.destination, 1)
-        choose = QPushButton("Choose…")
+        choose = QPushButton(translate("project_export_dialog", "Choose…"))
         choose.clicked.connect(self.choose_folder)
         row.addWidget(choose)
         destination.addLayout(row)
 
-        formatting = section("Filename format")
+        formatting = section(translate("project_export_dialog", "Filename format"))
         self.game_row = QWidget()
         game_row = QHBoxLayout(self.game_row)
         game_row.setContentsMargins(0, 0, 0, 0)
         game_row.setSpacing(8)
-        game_row.addWidget(QLabel("Game"))
+        game_row.addWidget(QLabel(translate("project_export_dialog", "Game")))
         self.game = MiddleElideComboBox()
         self.game.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
         )
         self.game.setMinimumContentsLength(12)
-        self.game.setAccessibleName("Filename options for game")
+        self.game.setAccessibleName(translate("project_export_dialog", "Filename options for game"))
         self.examples = {}
         for clip in self.clips():
             if clip["triage"] == "keep" and window.registry.game(clip["game"]):
@@ -123,7 +130,7 @@ class ProjectExportDialog(QDialog):
         inclusion = QVBoxLayout()
         inclusion.setSpacing(8)
         inclusion.addSpacing(4)
-        self.inclusion_heading = QLabel("Include in filename")
+        self.inclusion_heading = QLabel(translate("project_export_dialog", "Include in filename"))
         role(self.inclusion_heading, "formHeading")
         inclusion.addWidget(self.inclusion_heading)
         self.fields = QWidget()
@@ -135,32 +142,32 @@ class ProjectExportDialog(QDialog):
         self.field_layout.setSpacing(8)
         inclusion.addWidget(self.fields)
         formatting.addLayout(inclusion)
-        self.include_rating = QCheckBox("Rating")
-        self.include_rating.setAccessibleName("Include rating in filename")
-        self.include_rating.setToolTip("Include rating in filenames for all games in this project")
+        self.include_rating = QCheckBox(translate("project_export_dialog", "Rating"))
+        self.include_rating.setAccessibleName(translate("project_export_dialog", "Include rating in filename"))
+        self.include_rating.setToolTip(translate("project_export_dialog", "Include rating in filenames for all games in this project"))
         self.include_rating.setChecked(self.options["include_rating"])
         self.include_rating.toggled.connect(self.toggle_rating)
-        self.include_tag = QCheckBox("Tag")
-        self.include_tag.setAccessibleName("Include tag in filename")
-        self.include_tag.setToolTip("Include a leading [tag] in filenames for tagged clips in all games in this project")
+        self.include_tag = QCheckBox(translate("project_export_dialog", "Tag"))
+        self.include_tag.setAccessibleName(translate("project_export_dialog", "Include tag in filename"))
+        self.include_tag.setToolTip(translate("project_export_dialog", "Include a leading [tag] in filenames for tagged clips in all games in this project"))
         self.include_tag.setChecked(self.options["include_tag"])
         self.include_tag.toggled.connect(self.toggle_tag)
         preview = QVBoxLayout()
         preview.setSpacing(8)
         preview.addSpacing(4)
-        self.preview_heading = QLabel("Live filename preview")
+        self.preview_heading = QLabel(translate("project_export_dialog", "Live filename preview"))
         role(self.preview_heading, "formHeading")
         preview.addWidget(self.preview_heading)
         self.preview = FilenamePreview()
         preview.addWidget(self.preview)
         formatting.addLayout(preview)
 
-        organization = section("Folder organization")
+        organization = section(translate("project_export_dialog", "Folder organization"))
         row = QHBoxLayout()
         row.setSpacing(0)
         self.folder_structure = QButtonGroup(self)
-        self.flat = QPushButton("Flat")
-        self.group_rating = QPushButton("By rating")
+        self.flat = QPushButton(translate("project_export_dialog", "Flat"))
+        self.group_rating = QPushButton(translate("project_export_dialog", "By rating"))
         for index, control in enumerate((self.group_rating, self.flat)):
             control.setCheckable(True)
             control.setProperty("periodSegment", True)
@@ -186,7 +193,7 @@ class ProjectExportDialog(QDialog):
         notice = QVBoxLayout(self.blocker_notice)
         notice.setContentsMargins(12, 8, 12, 8)
         notice.setSpacing(4)
-        notice_title = QLabel("Export unavailable")
+        notice_title = QLabel(translate("project_export_dialog", "Export unavailable"))
         notice_title.setFont(font("md", "semibold"))
         role(notice_title, "warning")
         notice.addWidget(notice_title)
@@ -206,16 +213,16 @@ class ProjectExportDialog(QDialog):
         self.exclusions = QLabel()
         role(self.exclusions, "secondary")
         footer.addWidget(self.exclusions)
-        explanation = QLabel("Export copies complete original files; In/Out ranges do not trim them.")
+        explanation = QLabel(translate("project_export_dialog", "Export copies complete original files; In/Out ranges do not trim them."))
         explanation.setWordWrap(True)
         role(explanation, "helper")
         footer.addWidget(explanation)
         buttons = QHBoxLayout()
         buttons.addStretch()
-        cancel = QPushButton("Cancel")
+        cancel = QPushButton(translate("project_export_dialog", "Cancel"))
         cancel.clicked.connect(self.reject)
         buttons.addWidget(cancel)
-        self.submit_button = QPushButton("Export")
+        self.submit_button = QPushButton(translate("project_export_dialog", "Export"))
         self.submit_button.setDefault(True)
         role(self.submit_button, "primary")
         self.submit_button.clicked.connect(self.submit)
@@ -229,8 +236,8 @@ class ProjectExportDialog(QDialog):
 
     def refresh_organization(self):
         self.organization_hint.setText(
-            "Subfolders R1–R5 and unrated inside the destination folder."
-            if self.group_rating.isChecked() else "All clips in the destination folder."
+            translate("project_export_dialog", "Subfolders R1–R5 and unrated inside the destination folder.")
+            if self.group_rating.isChecked() else translate("project_export_dialog", "All clips in the destination folder.")
         )
 
     def clips(self):
@@ -255,7 +262,7 @@ class ProjectExportDialog(QDialog):
         prefix_layout.setSpacing(8)
         self.field_layout.addWidget(prefix_row)
         if game:
-            self.prefix = QCheckBox(f"Game code [{game.code}]")
+            self.prefix = QCheckBox(translate("project_export_dialog", 'Game code [{code}]').format(code=game.code))
             prefix_layout.addWidget(self.prefix)
         prefix_layout.addWidget(self.include_rating)
         prefix_layout.addWidget(self.include_tag)
@@ -302,7 +309,7 @@ class ProjectExportDialog(QDialog):
     def refresh_game_labels(self):
         name = self.game.currentData()
         if name not in self.examples:
-            self.preview.set_filename("No configured Keep clips available for a filename preview.")
+            self.preview.set_filename(translate("project_export_dialog", "No configured Keep clips available for a filename preview."))
             return
         clip = {**self.examples[name], "tag": "TAG"}
         options = self.options["formats"][name]
@@ -323,7 +330,7 @@ class ProjectExportDialog(QDialog):
         )
 
     def choose_folder(self):
-        folder = QFileDialog.getExistingDirectory(self, "Export folder", self.destination.text())
+        folder = QFileDialog.getExistingDirectory(self, translate("project_export_dialog", "Export folder"), self.destination.text())
         if folder:
             self.destination.setText(folder)
 
@@ -333,21 +340,27 @@ class ProjectExportDialog(QDialog):
         ready = len(categories["Ready"])
         size = ready_source_bytes(clips, categories["Ready"])
         self.summary.setText(
-            f"{ready} {'clip' if ready == 1 else 'clips'} ready · Estimated size: "
-            + (storage_gb(size) if size is not None else "— GB")
+            (translate("project_export_dialog", "{count} clip ready · Estimated size: {size}")
+             if ready == 1 else
+             translate("project_export_dialog", "{count} clips ready · Estimated size: {size}"))
+            .format(count=ready, size=storage_gb(size) if size is not None else "— GB")
         )
-        self.summary.setToolTip(SIZE_EXPLANATION + (
-            " Ready source sizes could not be read." if size is None else ""
+        self.summary.setToolTip(size_explanation() + (
+            translate("project_export_dialog", " Ready source sizes could not be read.") if size is None else ""
         ))
         skipped = len(categories["Skipped"])
-        self.exclusions.setText(f"{skipped} Discard {'clip' if skipped == 1 else 'clips'} excluded")
+        self.exclusions.setText(
+            (translate("project_export_dialog", "{count} Discard clip excluded") if skipped == 1
+             else translate("project_export_dialog", "{count} Discard clips excluded")).format(count=skipped)
+        )
         self.exclusions.setVisible(bool(skipped))
         blocking = " · ".join(
-            f"{name} {len(categories[name])}" for name in ("Pending", "Blocked") if categories[name]
+            readiness_count(name, len(categories[name])) for name in ("Pending", "Blocked") if categories[name]
         )
         self.blockers.setText(
-            f"{blocking} — Resolve Pending and Blocked clips before export."
-            if blocking else "No Ready clips to export." if not ready else ""
+            translate("project_export_dialog", "{blocking} — Resolve Pending and Blocked clips before export.")
+            .format(blocking=blocking)
+            if blocking else translate("project_export_dialog", "No Ready clips to export.") if not ready else ""
         )
         self.blocker_notice.setVisible(bool(self.blockers.text()))
         self.submit_button.setToolTip(self.blockers.text())
@@ -365,17 +378,17 @@ class ProjectExportDialog(QDialog):
         if not self.submit_button.isEnabled():
             return
         if window.worker is not None or window.close_requested:
-            self.error.setText("Wait for the current operation to finish")
+            self.error.setText(translate("project_export_dialog", "Wait for the current operation to finish"))
             self.error.show()
             return
         try:
             destination = self.destination.text().strip()
             root = check_destination(destination, window.catalogue.folders())
             if root.exists() and not root.is_dir():
-                raise ValueError("Output destination must be a folder")
+                raise ValueError(translate("project_export_dialog", "Output destination must be a folder"))
             # Reject an existing file in any parent position without creating output folders.
             if any(parent.exists() and not parent.is_dir() for parent in root.parents):
-                raise ValueError("Output destination has a file in its folder path")
+                raise ValueError(translate("project_export_dialog", "Output destination has a file in its folder path"))
             clips = self.clips()
             options = normalized_preferences(
                 self.options,
@@ -423,7 +436,7 @@ class ProjectExportDialog(QDialog):
             window.save_settings()
         except OSError as error:
             window.statusBar().showMessage(
-                f"Job queued; application preferences could not be saved: {error}", 12000
+                translate("project_export_dialog", 'Job queued; application preferences could not be saved: {error}').format(error=error), 12000
             )
         self.accept()
-        window.add_export_job(job_id, f"Export · {self.project['name']}")
+        window.add_export_job(job_id, translate("project_export_dialog", 'Export · {project}').format(project=self.project['name']))

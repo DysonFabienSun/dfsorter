@@ -3,14 +3,30 @@
 import stat
 from pathlib import Path
 
+from PySide6.QtCore import QCoreApplication
+
 from .output import validate
 
-SIZE_EXPLANATION = (
-    "Total original-file size of Ready project members. "
-    "Pending, Blocked and Discard clips are excluded. "
-    "Selection, filters, temporary skips and In/Out ranges do not affect this estimate. "
-    "1 GB = 2³⁰ bytes (1,073,741,824 bytes)."
-)
+translate = QCoreApplication.translate
+
+
+def size_explanation():
+    return translate(
+        "project_summary",
+        "Total original-file size of Ready project members. "
+        "Pending, Blocked and Discard clips are excluded. "
+        "Selection, filters, temporary skips and In/Out ranges do not affect this estimate. "
+        "1 GB = 2³⁰ bytes (1,073,741,824 bytes).",
+    )
+
+
+def readiness_count(category, count):
+    return {
+        "Ready": translate("project_summary", "Ready {count}"),
+        "Pending": translate("project_summary", "Pending {count}"),
+        "Blocked": translate("project_summary", "Blocked {count}"),
+        "Skipped": translate("project_summary", "Skipped {count}"),
+    }[category].format(count=count)
 
 
 def project_readiness(clips, registry):

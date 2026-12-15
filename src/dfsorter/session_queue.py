@@ -3,11 +3,13 @@ from dataclasses import dataclass
 from datetime import datetime
 from itertools import groupby
 
-from PySide6.QtCore import QEvent, QRect, Qt, Signal
+from PySide6.QtCore import QCoreApplication, QEvent, QRect, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath
 from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
 from .theme import COLORS, font, paint_game_color
+
+translate = QCoreApplication.translate
 
 
 @dataclass(frozen=True)
@@ -69,7 +71,7 @@ def queue_segments(clips):
 
 
 def game_name(game):
-    return game or "Uncategorized"
+    return game or translate("session_queue", "Uncategorized")
 
 
 def date_span(first, last, format_date, separator):
@@ -143,7 +145,7 @@ class SessionQueueStack(QWidget):
         self.mode = mode
         self.scope_count = count
         self.selected_indices = tuple(selected_indices)
-        self.setAccessibleName(f"{self.pending_count} pending clips in queue, {count} in scope")
+        self.setAccessibleName(translate("session_queue", '{pending} pending clips in queue, {count} in scope').format(pending=self.pending_count, count=count))
         self.update()
 
     def position_at(self, index):
@@ -163,8 +165,12 @@ class SessionQueueStack(QWidget):
         return QRect(self.width() - width, y - 10, width, 20)
 
     def _scope_label(self):
-        mode = {"all": "All", "first": "First N", "selected": "Selected"}[self.mode]
-        return f"{mode} ({self.scope_count})"
+        label = {
+            "all": translate("session_queue", "All ({count})"),
+            "first": translate("session_queue", "First N ({count})"),
+            "selected": translate("session_queue", "Selected ({count})"),
+        }[self.mode]
+        return label.format(count=self.scope_count)
 
     def _scope_position(self):
         if self.mode == "selected":
@@ -242,11 +248,18 @@ class SessionQueueStack(QWidget):
             counts = Counter()
             for run in segment.runs:
                 counts[game_name(run.game)] += run.count
-            name = "Mixed (" + ", ".join(f"{game}: {count}" for game, count in counts.items()) + ")"
+            games = ", ".join(
+                translate("session_queue", "{game}: {count}").format(game=game, count=count)
+                for game, count in counts.items()
+            )
+            name = translate("session_queue", "Mixed ({games})").format(games=games)
         else:
             name = game_name(segment.game)
         dates = date_span(segment.first, segment.last, lambda date: date.strftime("%d %b %Y"), " – ")
-        return f"{name} · {segment.count} clips\n{dates or 'Capture dates unavailable'}"
+        return translate("session_queue", "{name} · {count} clips\n{dates}").format(
+            name=name, count=segment.count,
+            dates=dates or translate("session_queue", "Capture dates unavailable"),
+        )
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -256,7 +269,7 @@ class SessionQueueStack(QWidget):
             painter.setPen(QColor(COLORS["text_muted"]))
             painter.drawText(
                 self.rect().adjusted(self.BAR_WIDTH + 12, 0, 0, 0),
-                Qt.AlignmentFlag.AlignVCenter, "No pending clips in the library results.",
+                Qt.AlignmentFlag.AlignVCenter, translate("session_queue", "No pending clips in the library results."),
             )
             return
 
@@ -297,12 +310,14 @@ class SessionQueueStack(QWidget):
         left = self.BAR_WIDTH + 12
         extra = f" · {segment.count}"
         if segment.runs:
-            extra = f" · {len({run.game for run in segment.runs})} games{extra}"
+            extra = translate("session_queue", " · {games} games · {count}").format(
+                games=len({run.game for run in segment.runs}), count=segment.count,
+            )
         painter.setFont(font("md", base=self.font()))
         extra_width = painter.fontMetrics().horizontalAdvance(extra)
         painter.setFont(font("md", "semibold", base=self.font()))
         metrics = painter.fontMetrics()
-        name = "Mixed" if segment.runs else game_name(segment.game)
+        name = translate("session_queue", "Mixed") if segment.runs else game_name(segment.game)
         name = metrics.elidedText(name, Qt.TextElideMode.ElideRight, max(0, right - left - extra_width))
         name_width = metrics.horizontalAdvance(name)
         painter.setPen(QColor(COLORS["text_primary"]))

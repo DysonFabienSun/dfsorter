@@ -13,14 +13,14 @@ def write_validation_report(registry, directory: Path, path: Path) -> None:
         filenames = set(names)
         invalid = {}
         general = []
-        for error in registry.errors:
+        for error in registry.source_errors:
             filename, _, detail = error.partition(": ")
             if filename in filenames:
                 invalid[filename] = " ".join(line.strip() for line in detail.splitlines())
             else:
                 general.append(" ".join(line.strip() for line in error.splitlines()))
 
-        count = len(registry.errors)
+        count = len(registry.source_errors)
         result = f"{count} problem{'s' if count != 1 else ''}" if count else "no problems"
         lines = [
             "DFSorter game configuration check",

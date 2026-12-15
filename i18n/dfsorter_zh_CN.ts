@@ -882,7 +882,7 @@ Bypasses the Recycle Bin and cannot be undone. Catalog records and project/sessi
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="179"/>
-        <location filename="../src/dfsorter/clip_library.py" line="948"/>
+        <location filename="../src/dfsorter/clip_library.py" line="952"/>
         <source>Open file location</source>
         <translation>打开文件位置</translation>
     </message>
@@ -922,7 +922,7 @@ Thumbnail unavailable: {failure}</source>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="484"/>
-        <location filename="../src/dfsorter/clip_library.py" line="891"/>
+        <location filename="../src/dfsorter/clip_library.py" line="895"/>
         <source>Oldest first · Switch to newest first</source>
         <translation>最早优先 · 切换为最新优先</translation>
     </message>
@@ -933,7 +933,7 @@ Thumbnail unavailable: {failure}</source>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="513"/>
-        <location filename="../src/dfsorter/clip_library.py" line="883"/>
+        <location filename="../src/dfsorter/clip_library.py" line="887"/>
         <source>Unavailable clips hidden · Show unavailable clips</source>
         <translation>已隐藏不可用片段 · 显示不可用片段</translation>
     </message>
@@ -944,7 +944,7 @@ Thumbnail unavailable: {failure}</source>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="851"/>
-        <location filename="../src/dfsorter/clip_library.py" line="905"/>
+        <location filename="../src/dfsorter/clip_library.py" line="909"/>
         <source>Search clips</source>
         <translation>搜索片段</translation>
     </message>
@@ -959,12 +959,17 @@ Thumbnail unavailable: {failure}</source>
         <translation>录制时间</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/clip_library.py" line="944"/>
+        <location filename="../src/dfsorter/clip_library.py" line="875"/>
+        <source>All time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/clip_library.py" line="948"/>
         <source>Edit clip…</source>
         <translation>编辑片段…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/clip_library.py" line="960"/>
+        <location filename="../src/dfsorter/clip_library.py" line="964"/>
         <source>Delete marked…</source>
         <translation>删除已标记片段…</translation>
     </message>
@@ -1017,6 +1022,179 @@ Thumbnail unavailable: {failure}</source>
         <location filename="../src/dfsorter/color.py" line="169"/>
         <source>HDR processing canceled</source>
         <translation>HDR 处理已取消</translation>
+    </message>
+</context>
+<context>
+    <name>config</name>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="55"/>
+        <source>No game YAML files found in {directory}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="116"/>
+        <source>Expected a game name and a display code of 2–6 uppercase letters or digits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="120"/>
+        <source>Fields must be a mapping without global clip field names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="124"/>
+        <source>Invalid field key: {key}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="126"/>
+        <source>{key}: field definition must be a mapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="129"/>
+        <source>{key}: reserved fields are scalar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="132"/>
+        <source>{key}: expected enum or freeform type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="134"/>
+        <source>{key}: multiple must be boolean</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="141"/>
+        <source>Invalid or reserved prefix: {prefix}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="143"/>
+        <source>Duplicate prefix: {prefix}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="147"/>
+        <source>{key}: enum needs values</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="153"/>
+        <source>{alias}: unknown canonical value {value}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="157"/>
+        <source>Duplicate value or alias: {alias}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="159"/>
+        <source>Alias conflicts with reserved token: {alias}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="163"/>
+        <source>{key}: links must be a mapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="168"/>
+        <source>{field}: value or alias &apos;{token}&apos; conflicts with a field name or prefix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="172"/>
+        <source>display_order and suggested_fields must be lists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="174"/>
+        <source>Invalid display_order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="176"/>
+        <source>Unknown suggested_fields field</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="184"/>
+        <source>Invalid {label}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="186"/>
+        <source>field_order must include every field and mainline, rating, tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="188"/>
+        <source>Suggested fields must be visible in review_fields</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="198"/>
+        <source>{source_key}: link entries need a source value and targets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="200"/>
+        <source>{source_key}: unknown link source value {source_value}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="204"/>
+        <source>{source_key}: unknown link target field {target_key}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="210"/>
+        <source>{source_key}: {target_key} link target must be a list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="212"/>
+        <source>{source_key}: {target_key} link target must be a scalar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="218"/>
+        <source>{source_key}: unknown {target_key} link value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="222"/>
+        <source>{source_key}: invalid {target_key} link value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="233"/>
+        <source>Field links must not contain cycles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="246"/>
+        <source>Duplicate game name or display code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="249"/>
+        <source>Game alias already used by another game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="251"/>
+        <source>Duplicate game ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config.py" line="254"/>
+        <source>command_example must be text</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1559,6 +1737,51 @@ Save the configuration?</source>
     </message>
 </context>
 <context>
+    <name>config_store</name>
+    <message>
+        <location filename="../src/dfsorter/config_store.py" line="66"/>
+        <source>Game definition could not be loaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_store.py" line="96"/>
+        <source>File is not UTF-8. Replace invalid characters before saving.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_store.py" line="109"/>
+        <location filename="../src/dfsorter/config_store.py" line="125"/>
+        <source>Game YAML must contain a mapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_store.py" line="114"/>
+        <source>The YAML file changed outside DFSorter. Reload it before saving.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_store.py" line="131"/>
+        <source>Canonical names of existing games cannot be changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_store.py" line="134"/>
+        <location filename="../src/dfsorter/config_store.py" line="174"/>
+        <source>A game file with this name already exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_store.py" line="159"/>
+        <source>Game name contains characters that cannot be used in a filename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_store.py" line="169"/>
+        <source>Game name cannot be used as a filename</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>date_input</name>
     <message>
         <location filename="../src/dfsorter/date_input.py" line="28"/>
@@ -1803,6 +2026,641 @@ Permanent deletion bypasses the Recycle Bin and cannot be undone.</source>
         <location filename="../src/dfsorter/deletion_dialog.py" line="137"/>
         <source>Permanently delete originals</source>
         <translation>永久删除原始文件</translation>
+    </message>
+</context>
+<context>
+    <name>editing</name>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="172"/>
+        <source>Submit the command with Enter before saving.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="213"/>
+        <source>Discard single-clip changes?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="214"/>
+        <source>Discard all staged changes and leave single-clip Editing?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="215"/>
+        <source>Discard changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="307"/>
+        <source>MAINLINE ONLY · No configured game · Description: -- mainline -- description</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="309"/>
+        <source>MAINLINE ONLY · No game fields · Description: -- mainline -- description</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="312"/>
+        <source>Enter mainline, or -- mainline -- description</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="313"/>
+        <location filename="../src/dfsorter/editing.py" line="1240"/>
+        <location filename="../src/dfsorter/editing.py" line="1624"/>
+        <source>Enter clip metadata…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="368"/>
+        <location filename="../src/dfsorter/editing.py" line="370"/>
+        <location filename="../src/dfsorter/editing.py" line="1173"/>
+        <source>Clear rating</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="368"/>
+        <source>Rating pending · press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="370"/>
+        <source>Rating pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="375"/>
+        <source>Known tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="375"/>
+        <source>New tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="384"/>
+        <source>Saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="386"/>
+        <source>Saved · Space to resume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="388"/>
+        <source>Type to enter commands</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="396"/>
+        <source>New {field}: &lt;u&gt;{value}&lt;/u&gt; · Tab to finalize · Enter to cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="403"/>
+        <source>Tab to add &lt;u&gt;{value}&lt;/u&gt; to {game} config</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="463"/>
+        <source>The field is no longer freeform. Reload configurations.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="507"/>
+        <source>Game configuration could not be found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="523"/>
+        <source>Save or discard this game&apos;s Config draft before adding a named value.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="549"/>
+        <source>Play/pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="550"/>
+        <source>Range</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="551"/>
+        <source>Metadata</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="554"/>
+        <source>Save and return</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="556"/>
+        <source>Verdict + next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="558"/>
+        <source>Maximize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="558"/>
+        <source>All shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="570"/>
+        <source>{key}: {action}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="580"/>
+        <source>Active session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="580"/>
+        <source>No active session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="608"/>
+        <source>{processed}/{total} ({rejected} rejected)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="613"/>
+        <source>{count} still pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="620"/>
+        <source>{keep} Keep · {discard} Discard · {pending} Pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="625"/>
+        <source>{count} Unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="709"/>
+        <source>Valid options ({count}):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="712"/>
+        <source>Multiple values can be entered in order.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="715"/>
+        <source> or </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="716"/>
+        <source>Free text. Use {choices}.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="718"/>
+        <source> Repeat the prefix for multiple values.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="720"/>
+        <source>Enter 0K, 1K, 2K, and so on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="722"/>
+        <source>Enter 1v1, 1v2, 1v3, and so on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="724"/>
+        <source>Valid options: R1, R2, R3, R4, R5.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="726"/>
+        <source>Enter [TAG], tag:TAG, or tag:&quot;text with spaces&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="728"/>
+        <source>Enter text after the first -- separator.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="730"/>
+        <source>Enter a value in the metadata command.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="744"/>
+        <source>Saved metadata.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="761"/>
+        <source>Command preview; press Enter to save.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="763"/>
+        <source>Partial command preview; finish or correct the command before saving.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="767"/>
+        <source> ✓ populated · ◇ inferred · ! suggested · o optional · x invalid for current configuration.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="905"/>
+        <source>Added to review destination — end of session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="923"/>
+        <source>Enter input mode if needed, then press Enter to submit existing commands first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="945"/>
+        <source>Assign a configured game before Keep + Next, or explicitly Discard.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="948"/>
+        <source>Cannot Keep + Next: add at least one metadata field or mainline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="979"/>
+        <source>No pending clips ahead — earlier Session clips remain pending.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="990"/>
+        <source>Session complete — press Shift+Enter again to end the Session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1033"/>
+        <source>No pending clips ahead in this session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1086"/>
+        <location filename="../src/dfsorter/editing.py" line="1329"/>
+        <source>Session clips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1091"/>
+        <source>Next pending clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1103"/>
+        <source>Session clip counts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1124"/>
+        <source>Save and return to clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1126"/>
+        <source>Revert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1141"/>
+        <source>Projects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1142"/>
+        <source>Current clip memberships · Select one or more projects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1150"/>
+        <source>Keep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1150"/>
+        <source>Discard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1150"/>
+        <location filename="../src/dfsorter/editing.py" line="1640"/>
+        <source>Pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1155"/>
+        <source>Mark clip as Keep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1157"/>
+        <source>Mark clip as Discard · Backspace in review mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1159"/>
+        <source>Clear verdict and mark as pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1162"/>
+        <source>Change game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1164"/>
+        <source>Remove from Session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1165"/>
+        <source>Remove the current clip from the Session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1176"/>
+        <location filename="../src/dfsorter/editing.py" line="1719"/>
+        <source>Review shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1186"/>
+        <source>Description</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1191"/>
+        <source>Set In</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1192"/>
+        <source>Set Out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1193"/>
+        <source>Clear range</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1194"/>
+        <source>Share</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1206"/>
+        <source>Add to project + Next · Ctrl+Enter (review mode)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1264"/>
+        <source>Metadata field checklist with command preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1283"/>
+        <source>Single-clip edit: Save or Shift+Enter keeps the selected verdict. Use Keep, Discard, or Pending to change it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1295"/>
+        <source>I/O not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1329"/>
+        <source>Single clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1606"/>
+        <source>— Working title not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1636"/>
+        <source>{verdict} | {game} | Projects: {projects}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1638"/>
+        <source>keep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1639"/>
+        <source>discard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1641"/>
+        <source>No game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1642"/>
+        <location filename="../src/dfsorter/editing.py" line="1760"/>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1656"/>
+        <source>No structured metadata</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1682"/>
+        <source>(Inferred: {details})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1694"/>
+        <source>MAINLINE ONLY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1695"/>
+        <source>The violet command bar accepts literal mainline text.
+Enter applies the text. A leading -- is optional.
+Descriptions require -- mainline -- description, with nothing before the first --.
+Rating and tag commands are literal text in this mode; use the rating stars or Edit tag.
+Shift+Enter saves and returns in single-clip Editing, or applies the verdict and advances in session Editing. The command bar must be empty.
+Keep + Next and Project Export require a configured game and metadata or mainline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1707"/>
+        <source>Single-clip Editing shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1708"/>
+        <source>SINGLE-CLIP EDITING
+Shift+Enter: Save and return to the originating clip (command bar must be empty)
+Save and return to clip: Save the staged changes
+Both actions retain the selected Keep, Discard, or Pending verdict. Use the verdict buttons to change it.
+
+F in review mode maximizes the window.
+Enter in the command bar submits metadata. Escape returns to review mode.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1720"/>
+        <source>REVIEW MODE
+Space: Play / Pause · Hold Space: 3×
+← / →: Seek ±5 s · Shift+←/→: ±1 s
+↑ / ↓: Previous / next session clip
+I / O: Set range · Backspace: Reject
+F: Maximize window · / or Enter: Metadata · ?: Help
+Shift+Enter: Verdict + Next Pending (command bar must be empty)
+Shift+Enter again after Session complete: End Session and open Session
+Ctrl+Enter: Add to review destination + Next (requires a destination; preserves triage)
+
+INPUT MODE
+Enter: Submit command and stay in input
+=: Insert “-- ” at start, “ -- ” elsewhere
+Shift+Enter: Verdict + Next Pending (command bar must be empty)
+Ctrl+Enter: Unavailable
+Escape: Return to review, preserving the draft
+
+Type while paused to enter input (Settings → General).
+Blue: valid command. Amber underline: incomplete. Red underline: invalid.
+Brief green underline: saved. The hint shows when Space resumes playback.
+Existing review shortcuts take priority over paused typing.
+Use [LOW_FPS], tag:LOW_FPS or tag:&quot;audio issue&quot;; tag:&quot;&quot; clears.
+Submit metadata with Enter, then Shift+Enter for verdict.
+Keep requires a configured game and at least one metadata field or mainline.
+Explicit Discard advances without metadata.
+Ratings never change verdicts. Drafts last for this run only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1745"/>
+        <source>{project} · {auto}
+Left-click: current clip membership
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1747"/>
+        <source>Auto on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1748"/>
+        <source>Auto off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1750"/>
+        <source>Collection changes unavailable in single-clip Editing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1751"/>
+        <source>Right-click or Menu key: toggle automatic collection of new Keep decisions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1755"/>
+        <source>Projects · Left-click checkboxes: current clip memberships
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1756"/>
+        <source>Collection changes unavailable in single-clip Editing
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1757"/>
+        <source>Right-click a project: toggle automatic collection of new Keep decisions
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1758"/>
+        <source>Collection destination: {project} · Auto on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1759"/>
+        <source>Collection destination: {project} · Auto off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/editing.py" line="1797"/>
+        <source>No projects · Create a project in Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>field_presentation</name>
+    <message>
+        <location filename="../src/dfsorter/field_presentation.py" line="29"/>
+        <source>Field order, title inclusion and review visibility</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/field_presentation.py" line="30"/>
+        <source>Drag the grip to reorder. Alt+Up / Alt+Down moves the selected field.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/field_presentation.py" line="61"/>
+        <source>In title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/field_presentation.py" line="64"/>
+        <source>{key}: include in title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/field_presentation.py" line="67"/>
+        <source>Suggested</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/field_presentation.py" line="70"/>
+        <source>Hidden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/field_presentation.py" line="71"/>
+        <source>Shown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/field_presentation.py" line="75"/>
+        <source>{key}: review visibility</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2561,7 +3419,7 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
 <context>
     <name>i18n</name>
     <message>
-        <location filename="../src/dfsorter/i18n.py" line="23"/>
+        <location filename="../src/dfsorter/i18n.py" line="30"/>
         <source>Settings must be a mapping</source>
         <translation>设置文件必须是映射结构</translation>
     </message>
@@ -2843,6 +3701,115 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     </message>
 </context>
 <context>
+    <name>parsing</name>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="54"/>
+        <location filename="../src/dfsorter/parsing.py" line="85"/>
+        <source>Unclosed quotation mark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="57"/>
+        <source>At most two unquoted -- separators are allowed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="104"/>
+        <source>Descriptions require -- mainline -- description, with nothing before the first --</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="132"/>
+        <source>Conflicting values for {key}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="174"/>
+        <source>tag needs a value; use tag:&quot;&quot; to clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="178"/>
+        <source>Bracketed tags need one non-empty word without spaces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="183"/>
+        <source>Rating must be R1 through R5</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="186"/>
+        <source>Assign a configured game before entering structured metadata</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="189"/>
+        <source>This game has no kill field</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="193"/>
+        <source>This game has no clutch field</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="199"/>
+        <source>Unknown field prefix: {prefix}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="222"/>
+        <source>Unknown {key}: {value}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="227"/>
+        <source>{key} needs a value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="240"/>
+        <source>Unknown metadata: {token}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="262"/>
+        <source>Conflicting inferred values for {target_key}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="291"/>
+        <source>Enter to apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="317"/>
+        <source>Enter a value after the field prefix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="351"/>
+        <source>Rating comparison needs a value from R1 through R5</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="388"/>
+        <source>Unknown query field: {key}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="390"/>
+        <source>{key} needs a query value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/parsing.py" line="394"/>
+        <source>Invalid numeric comparison: {term}</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>playback</name>
     <message>
         <location filename="../src/dfsorter/playback.py" line="137"/>
@@ -2893,6 +3860,738 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
         <location filename="../src/dfsorter/playback.py" line="895"/>
         <source>Video preview timed out. Press Play to retry.</source>
         <translation>视频预览超时。请按“播放”重试。</translation>
+    </message>
+</context>
+<context>
+    <name>project_export_dialog</name>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="74"/>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="442"/>
+        <source>Export · {project}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="95"/>
+        <source>Destination</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="99"/>
+        <source>Export output folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="101"/>
+        <source>Choose…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="106"/>
+        <source>Filename format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="111"/>
+        <source>Game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="117"/>
+        <source>Filename options for game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="133"/>
+        <source>Include in filename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="145"/>
+        <source>Rating</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="146"/>
+        <source>Include rating in filename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="147"/>
+        <source>Include rating in filenames for all games in this project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="150"/>
+        <source>Tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="151"/>
+        <source>Include tag in filename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="152"/>
+        <source>Include a leading [tag] in filenames for tagged clips in all games in this project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="158"/>
+        <source>Live filename preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="165"/>
+        <source>Folder organization</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="169"/>
+        <source>Flat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="170"/>
+        <source>By rating</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="196"/>
+        <source>Export unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="216"/>
+        <source>Export copies complete original files; In/Out ranges do not trim them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="222"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="225"/>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="239"/>
+        <source>Subfolders R1–R5 and unrated inside the destination folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="240"/>
+        <source>All clips in the destination folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="265"/>
+        <source>Game code [{code}]</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="312"/>
+        <source>No configured Keep clips available for a filename preview.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="333"/>
+        <source>Export folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="343"/>
+        <source>{count} clip ready · Estimated size: {size}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="345"/>
+        <source>{count} clips ready · Estimated size: {size}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="349"/>
+        <source> Ready source sizes could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="353"/>
+        <source>{count} Discard clip excluded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="354"/>
+        <source>{count} Discard clips excluded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="361"/>
+        <source>{blocking} — Resolve Pending and Blocked clips before export.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="363"/>
+        <source>No Ready clips to export.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="381"/>
+        <source>Wait for the current operation to finish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="388"/>
+        <source>Output destination must be a folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="391"/>
+        <source>Output destination has a file in its folder path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_export_dialog.py" line="439"/>
+        <source>Job queued; application preferences could not be saved: {error}</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>project_summary</name>
+    <message>
+        <location filename="../src/dfsorter/project_summary.py" line="14"/>
+        <source>Total original-file size of Ready project members. Pending, Blocked and Discard clips are excluded. Selection, filters, temporary skips and In/Out ranges do not affect this estimate. 1 GB = 2³⁰ bytes (1,073,741,824 bytes).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_summary.py" line="25"/>
+        <source>Ready {count}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_summary.py" line="26"/>
+        <source>Pending {count}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_summary.py" line="27"/>
+        <source>Blocked {count}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_summary.py" line="28"/>
+        <source>Skipped {count}</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>project_workspace</name>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="68"/>
+        <source>From must be on or before Through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="134"/>
+        <source>Project no longer exists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="158"/>
+        <source>Temporary skip history is stale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="199"/>
+        <source>Assigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="200"/>
+        <source>Available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="205"/>
+        <source>Project workspace view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="209"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="872"/>
+        <source>Unavailable clips hidden · Show unavailable clips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="218"/>
+        <source>Search · game:VAL rating:&gt;=4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="219"/>
+        <source>Project workspace search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="225"/>
+        <source>Clear filters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="231"/>
+        <source>Workspace game filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="233"/>
+        <source>Workspace verdict filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="235"/>
+        <source>All verdicts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="236"/>
+        <source>Keep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="237"/>
+        <source>Pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="238"/>
+        <source>Discard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="242"/>
+        <source>Oldest first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="242"/>
+        <source>Newest first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="243"/>
+        <source>Workspace capture date order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="252"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="808"/>
+        <source>Dates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="256"/>
+        <source>Show capture date filters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="271"/>
+        <source>From</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="272"/>
+        <source>Through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="275"/>
+        <source>Capture date from (inclusive, local time)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="277"/>
+        <source>Capture date through (inclusive, local time)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="281"/>
+        <source>YYYY-M-D or M-D · Omitted year defaults to the current local year</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="310"/>
+        <source>Bulk actions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="324"/>
+        <source>Workspace project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="325"/>
+        <source>Choose project…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="331"/>
+        <source>More</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="333"/>
+        <source>Rename…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="334"/>
+        <source>Delete…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="337"/>
+        <source>Project assembly and export guide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="361"/>
+        <source>I/O not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="374"/>
+        <source>Set In</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="375"/>
+        <source>Set Out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="376"/>
+        <source>Clear range</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="377"/>
+        <source>Share</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="387"/>
+        <source>Edit clip…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="400"/>
+        <source>Export…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="424"/>
+        <source>Project assembly and export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="425"/>
+        <source>1. Choose a project and collect clips
+Select an existing project or use New project… at the end of the project list to create one. Collect through Editing’s Projects auto-add or bulk actions in Available. More contains Rename and Delete.
+
+2. Refine candidates in Available
+Search, game and verdict filters narrow the results; Dates reveals capture-date filters. Available hides saved members. Add selected collects nonmembers; Assigned offers Remove selected below the list. Bulk actions → All matching acts on every filtered result, including offscreen rows. Plain-click starts a new selection; Ctrl-click adds separate rows; Shift-click selects a range; Ctrl+A selects all visible rows. Up/Down selects the previous/next previewed clip; the preview buttons preserve bulk selection. The eye toggle shows or hides unavailable sources. Without a project, the view selector is disabled and the catalog is shown.
+
+3. Remove exceptions in Assigned
+To include a broad set except a few recordings, add all matching first. Switch to Assigned, click the first exception, Ctrl-click the others, then use Remove selected, or filter and use Bulk actions → Remove all matching. Removal changes membership only; removing more than 20 matching members asks for confirmation. Return to Available and use Skip selected on nonmember exceptions to hide those candidates for this project until restart. Saved members remain visible. Add, remove and skip batches share Undo/Redo; successful add/remove actions and Undo/Redo clear selection. Skip selects the surviving preview: the next clip if skipped, or the previous clip at the end of the list.
+
+4. Optionally edit or share a clip
+Set In and Set Out save a completed valid range immediately. Complete a pending range or use Clear range before leaving the clip. Share uses the saved range or whole clip. Edit clip… opens single-clip Editing; Save or Revert returns to the originating project and view. Range saves are outside Export Undo/Redo.
+
+5. Inspect Assigned and readiness
+Ready clips can export; Pending clips need a verdict; Blocked clips have an unavailable source or invalid export metadata; Skipped counts Discard members. These counts cover the whole project. Click a category to inspect it; Clear filters returns to the complete project. Resolve or remove Pending and Blocked clips before export. Temporary candidate skips do not affect readiness.
+
+6. Export the project
+Export… opens destination, filename format, folder organization and a size summary. Resolve Pending and Blocked members before submission. Submission exports the project’s eligible saved members, regardless of row selection, list filters or temporary candidate skips. Settings are remembered separately for each project after submission.
+
+Project assembly preserves verdicts, metadata and original files and does not create a Session. Export copies whole files; In/Out points do not trim them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="512"/>
+        <source>New project…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="515"/>
+        <source>All games</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="516"/>
+        <source>Uncategorized</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="561"/>
+        <source>New project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="561"/>
+        <source>Project name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="577"/>
+        <source>Rename project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="577"/>
+        <source>New name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="594"/>
+        <source>Delete this project and its memberships? Clips and source files remain.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="629"/>
+        <source>{count} clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="630"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1038"/>
+        <source>{count} clips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="642"/>
+        <source>Export · {project}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="772"/>
+        <source>Clear search, game, verdict, date and readiness filters to show all project members</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="776"/>
+        <source>Ready only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="777"/>
+        <source>Pending only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="778"/>
+        <source>Blocked only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="779"/>
+        <source>Skipped only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="808"/>
+        <source>Dates · Active</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="812"/>
+        <source>Collapse capture date filters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="812"/>
+        <source>Expand capture date filters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="815"/>
+        <source>From: {start} · Through: {end}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="816"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="817"/>
+        <source>Any</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="853"/>
+        <source>Assigned - {project} ({count})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="857"/>
+        <source>Assigned ({count})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="858"/>
+        <source>Available ({count})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="862"/>
+        <source>{label} · Count uses default filters, excludes temporary skips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="871"/>
+        <source>Unavailable clips shown · Hide unavailable clips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="908"/>
+        <source>Show ready project members</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="909"/>
+        <source>Show pending project members</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="910"/>
+        <source>Show blocked project members</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="911"/>
+        <source>Show skipped project members</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="914"/>
+        <source>Pending clips prevent export. Click to inspect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="916"/>
+        <source>Blocked clips prevent export. Click to inspect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="939"/>
+        <source>{count} ready · Estimated export: {size}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="945"/>
+        <source> Choose a project to estimate export size.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="946"/>
+        <source> Ready source sizes could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1019"/>
+        <source>In project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1019"/>
+        <source>Outside project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1039"/>
+        <source> · {count} unknown capture dates excluded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1177"/>
+        <source>[A]dd selected{suffix}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1178"/>
+        <source>Add selected{suffix}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1179"/>
+        <source>Add selected clips to this project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1181"/>
+        <source>[R]emove selected{suffix}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1182"/>
+        <source>Remove selected{suffix}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1183"/>
+        <source>Remove selected clips from this project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1184"/>
+        <source>[S]kip selected{suffix}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1185"/>
+        <source>Skip selected{suffix}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1190"/>
+        <source>Temporarily hide selected candidates in this project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1195"/>
+        <source>Add all matching ({count})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1196"/>
+        <source>Remove all matching ({count})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1228"/>
+        <source>Remove all {count} matching clips from this project? Clip metadata and original files remain unchanged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1238"/>
+        <source>Added {count} clips; {unchanged} already included.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1239"/>
+        <source>Removed {count} clips; {unchanged} already absent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1279"/>
+        <source>Skipped {count} clip · {total} clip temporarily skipped in this project until restart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1284"/>
+        <source>Skipped {count} clip · {total} clips temporarily skipped in this project until restart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/project_workspace.py" line="1289"/>
+        <source>Skipped {count} clips · {total} clips temporarily skipped in this project until restart.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3104,6 +4803,248 @@ Cached: {hits} · Inspected: {probes} · Warnings: {warnings} · Catalog updates
         <location filename="../src/dfsorter/scanning.py" line="245"/>
         <source>Scan finished</source>
         <translation>扫描完成</translation>
+    </message>
+</context>
+<context>
+    <name>session_games</name>
+    <message>
+        <location filename="../src/dfsorter/session_games.py" line="20"/>
+        <source>{keep} Keep · {discard} Discard · {pending} Pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_games.py" line="79"/>
+        <source>Processed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_games.py" line="90"/>
+        <source>Game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_games.py" line="93"/>
+        <source>In session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_games.py" line="93"/>
+        <source>Pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_games.py" line="113"/>
+        <source>All games</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_games.py" line="139"/>
+        <source>Games</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_games.py" line="162"/>
+        <source>No available clips captured in this period.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_games.py" line="220"/>
+        <source>Show fewer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_games.py" line="220"/>
+        <source>+{remaining} more games</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>session_page</name>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="36"/>
+        <source>All ({count})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="42"/>
+        <source>{count} pending · newest first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="43"/>
+        <source>{count} pending · oldest first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="83"/>
+        <source>{count} clip file is missing or unreachable (excluded)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="85"/>
+        <source>{count} clip files are missing or unreachable (excluded)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="89"/>
+        <source>{count} available clip file lacks a usable capture date (excluded from this period)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="91"/>
+        <source>{count} available clip files lack a usable capture date (excluded from this period)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="93"/>
+        <source>{count} available clip file lacks a usable capture date (included in All time)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="95"/>
+        <source>{count} available clip files lack a usable capture date (included in All time)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="98"/>
+        <source>; </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="98"/>
+        <source>.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="152"/>
+        <location filename="../src/dfsorter/session_page.py" line="288"/>
+        <source>This session · {count} clips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="157"/>
+        <location filename="../src/dfsorter/session_page.py" line="326"/>
+        <source>Create session ({count})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="164"/>
+        <source>{game}: {count}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="176"/>
+        <source>+{count} more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="182"/>
+        <source>{name} {count}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="225"/>
+        <source>End the existing session and replace its queue? Clip metadata stays unchanged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="247"/>
+        <source>End this session? Clip metadata stays unchanged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="276"/>
+        <source>End session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="301"/>
+        <source>No pending clips in this scope.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="304"/>
+        <source>Scope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="314"/>
+        <source>Selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="314"/>
+        <source>First N</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_page.py" line="314"/>
+        <source>All</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>session_queue</name>
+    <message>
+        <location filename="../src/dfsorter/session_queue.py" line="74"/>
+        <source>Uncategorized</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_queue.py" line="148"/>
+        <source>{pending} pending clips in queue, {count} in scope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_queue.py" line="169"/>
+        <source>All ({count})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_queue.py" line="170"/>
+        <source>First N ({count})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_queue.py" line="171"/>
+        <source>Selected ({count})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_queue.py" line="252"/>
+        <source>{game}: {count}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_queue.py" line="255"/>
+        <source>Mixed ({games})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_queue.py" line="259"/>
+        <source>{name} · {count} clips
+{dates}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_queue.py" line="261"/>
+        <source>Capture dates unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_queue.py" line="272"/>
+        <source>No pending clips in the library results.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_queue.py" line="313"/>
+        <source> · {games} games · {count}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/session_queue.py" line="320"/>
+        <source>Mixed</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3580,6 +5521,34 @@ BT.2390 将 HDR 映射为 SDR，用于缩略图、分享以及在 SDR 显示器�
         <location filename="../src/dfsorter/sharing.py" line="302"/>
         <source>Saving shared clip</source>
         <translation>正在保存分享片段</translation>
+    </message>
+</context>
+<context>
+    <name>tips</name>
+    <message>
+        <location filename="../src/dfsorter/tips.py" line="25"/>
+        <source>expected a mapping with a tips list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/tips.py" line="29"/>
+        <source>default tips cannot specify a game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/tips.py" line="31"/>
+        <source>game tips require a game name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/tips.py" line="35"/>
+        <source>tip {number} must be nonempty text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/tips.py" line="40"/>
+        <source>Tips {filename}: {error}</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

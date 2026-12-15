@@ -1,7 +1,7 @@
 from collections import Counter
 from datetime import datetime, timezone
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -15,6 +15,8 @@ from .session_games import SessionGamesTable
 from .session_queue import GameSwatch, QueueCompositionBar, SessionQueueStack, date_span, game_name
 from .theme import font, game_palette, role
 from .widgets import FlowLayout, SessionProgressBar, button
+
+translate = QCoreApplication.translate
 
 
 class SessionPage:
@@ -31,14 +33,15 @@ class SessionPage:
         if clips is None:
             clips = window.filtered_clips(window.catalogue.clips(), "Session")
         self.pending_clips = [clip for clip in clips if clip["triage"] is None]
-        window.session_choices["all"].setText(f"All ({len(self.pending_clips)})")
+        window.session_choices["all"].setText(translate("session_page", 'All ({count})').format(count=len(self.pending_clips)))
         self.pending_captures = [window.capture_datetime(clip) for clip in self.pending_clips]
         window.session_queue_stack.set_queue([
             (clip["game"], captured)
             for clip, captured in zip(self.pending_clips, self.pending_captures)
         ])
-        order = "newest first" if window.library_newest else "oldest first"
-        window.page_strips["Session"].summary.setText(f"{len(self.pending_clips)} pending · {order}")
+        summary = (translate("session_page", "{count} pending · newest first") if window.library_newest
+                   else translate("session_page", "{count} pending · oldest first"))
+        window.page_strips["Session"].summary.setText(summary.format(count=len(self.pending_clips)))
         window.update_session_scope_outline()
 
     def change_capture_period(self):
@@ -77,16 +80,22 @@ class SessionPage:
         finite = PERIOD_DAYS[period] is not None
         exclusions = []
         if unavailable:
-            noun = "file is" if unavailable == 1 else "files are"
-            exclusions.append(f"{unavailable} clip {noun} missing or unreachable (excluded)")
+            message = (translate("session_page", "{count} clip file is missing or unreachable (excluded)")
+                       if unavailable == 1 else
+                       translate("session_page", "{count} clip files are missing or unreachable (excluded)"))
+            exclusions.append(message.format(count=unavailable))
         if undated:
-            noun = "file lacks" if undated == 1 else "files lack"
-            treatment = "excluded from this period" if finite else "included in All time"
-            exclusions.append(
-                f"{undated} available clip {noun} a usable capture date ({treatment})"
-            )
+            if finite:
+                message = (translate("session_page", "{count} available clip file lacks a usable capture date (excluded from this period)")
+                           if undated == 1 else
+                           translate("session_page", "{count} available clip files lack a usable capture date (excluded from this period)"))
+            else:
+                message = (translate("session_page", "{count} available clip file lacks a usable capture date (included in All time)")
+                           if undated == 1 else
+                           translate("session_page", "{count} available clip files lack a usable capture date (included in All time)"))
+            exclusions.append(message.format(count=undated))
         table.disclosure.setVisible(bool(exclusions))
-        table.disclosure.setText("; ".join(exclusions) + "." if exclusions else "")
+        table.disclosure.setText(translate("session_page", "; ").join(exclusions) + translate("session_page", ".") if exclusions else "")
 
     def update_games_scope(self, scope):
         window = self.window
@@ -140,19 +149,19 @@ class SessionPage:
             self.pending_captures[index] for index in self.scoped_indices
             if self.pending_captures[index] is not None
         ]
-        window.session_scope_heading.setText(f"This session · {count} clips")
+        window.session_scope_heading.setText(translate("session_page", "This session · {count} clips").format(count=count))
         window.session_scope_dates.setText(
             date_span(min(dates), max(dates), lambda date: f"{date.day} {date:%b %Y}", " → ")
             if dates else ""
         )
-        window.session_create_button.setText(f"Create session ({count})")
+        window.session_create_button.setText(translate("session_page", 'Create session ({count})').format(count=count))
         window.session_scope_empty.setVisible(not count)
         window.session_scope_composition.setVisible(bool(count))
         window.session_scope_chips.setVisible(bool(count))
         palette = window.session_queue_stack.palette_tokens
         ranked = counts.most_common()
         window.session_scope_composition.set_counts(ranked, palette)
-        tooltip = "\n".join(f"{game_name(game)}: {total}" for game, total in ranked)
+        tooltip = "\n".join(translate("session_page", "{game}: {count}").format(game=game_name(game), count=total) for game, total in ranked)
         window.session_scope_composition.setToolTip(tooltip)
         layout = window.session_scope_chips.layout()
         while layout.count():
@@ -164,13 +173,13 @@ class SessionPage:
         others = ranked[4:]
         if others:
             total = sum(total for _, total in others)
-            self.add_scope_chip(f"+{len(others)} more", total, tooltip=tooltip)
+            self.add_scope_chip(translate("session_page", '+{count} more').format(count=len(others)), total, tooltip=tooltip)
 
     def add_scope_chip(self, text, count, *, game=None, tooltip=""):
         window = self.window
         chip = QWidget()
         chip.setProperty("role", "sessionChip")
-        chip.setToolTip(tooltip or f"{text} {count}")
+        chip.setToolTip(tooltip or translate("session_page", "{name} {count}").format(name=text, count=count))
         layout = QHBoxLayout(chip)
         layout.setContentsMargins(6, 2, 6, 2)
         layout.setSpacing(4)
@@ -213,7 +222,7 @@ class SessionPage:
             ids = ids[: window.session_count.value()]
         replace = bool(window.catalogue.state("session"))
         if replace and not window.confirm(
-            "End the existing session and replace its queue? Clip metadata stays unchanged."
+            translate("session_page", "End the existing session and replace its queue? Clip metadata stays unchanged.")
         ):
             return
         try:
@@ -235,7 +244,7 @@ class SessionPage:
             return
         clips = {clip["clip_id"]: clip for clip in window.catalogue.clips()}
         complete = all(clips[clip_id]["triage"] is not None for clip_id in session["ids"])
-        if complete or window.confirm("End this session? Clip metadata stays unchanged."):
+        if complete or window.confirm(translate("session_page", "End this session? Clip metadata stays unchanged.")):
             window.catalogue.set_state("session", None)
             window.return_to_session_setup()
 
@@ -264,7 +273,7 @@ class SessionPage:
         active_session.addWidget(window.session_verdicts)
         existing_actions = QHBoxLayout()
         existing_actions.setSpacing(8)
-        existing_actions.addWidget(button("End session", window.end_session))
+        existing_actions.addWidget(button(translate("session_page", "End session"), window.end_session))
         existing_actions.addStretch()
         active_session.addLayout(existing_actions)
         session.addWidget(self.active_page)
@@ -276,7 +285,7 @@ class SessionPage:
         window.session_queue_stack.firstCountRequested.connect(self.set_first_count)
         create_session.addWidget(window.session_queue_stack, 1)
         scope_heading = QHBoxLayout()
-        window.session_scope_heading = QLabel("This session · 0 clips")
+        window.session_scope_heading = QLabel(translate("session_page", "This session · {count} clips").format(count=0))
         window.session_scope_heading.setFont(font("base", "semibold"))
         scope_heading.addWidget(window.session_scope_heading)
         scope_heading.addStretch()
@@ -289,10 +298,10 @@ class SessionPage:
         window.session_scope_chips = QWidget()
         FlowLayout(window.session_scope_chips).setSpacing(4)
         create_session.addWidget(window.session_scope_chips)
-        window.session_scope_empty = QLabel("No pending clips in this scope.")
+        window.session_scope_empty = QLabel(translate("session_page", "No pending clips in this scope."))
         role(window.session_scope_empty, "muted")
         create_session.addWidget(window.session_scope_empty)
-        scope_label = QLabel("Scope")
+        scope_label = QLabel(translate("session_page", "Scope"))
         role(scope_label, "muted")
         window.session_count = QSpinBox()
         window.session_count.setRange(1, 1000000)
@@ -302,7 +311,7 @@ class SessionPage:
         window.session_mode = "first"
         window.session_count.valueChanged.connect(window.update_session_scope_outline)
         window.session_choices = {}
-        for mode, label in (("selected", "Selected"), ("first", "First N"), ("all", "All")):
+        for mode, label in (("selected", translate("session_page", "Selected")), ("first", translate("session_page", "First N")), ("all", translate("session_page", "All"))):
             control = button(
                 label,
                 lambda checked=False, mode=mode: window.choose_session_mode(mode),
@@ -314,7 +323,7 @@ class SessionPage:
         session_choices.addWidget(window.session_count)
         session_choices.addStretch()
         window.session_create_button = button(
-            "Create session (0)", lambda: window.create_session(window.session_mode),
+            translate("session_page", "Create session ({count})").format(count=0), lambda: window.create_session(window.session_mode),
         )
         role(window.session_create_button, "primary")
         session_choices.addWidget(window.session_create_button)

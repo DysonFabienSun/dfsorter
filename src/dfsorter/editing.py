@@ -7,7 +7,7 @@ from dataclasses import field as dataclass_field
 from functools import wraps
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QCoreApplication, Qt, QTimer
 from PySide6.QtGui import QTextDocument
 from PySide6.QtMultimedia import QMediaPlayer
 from PySide6.QtWidgets import (
@@ -34,6 +34,8 @@ from .theme import COLORS, SIZES, role, symbol_text, title_styles
 from .tips import TipWidget
 from .ui_menus import ProjectMembershipMenu
 from .widgets import PanelHeader, Rating, button, icon, page, tag_prefix, tool
+
+translate = QCoreApplication.translate
 
 
 def editable_clip_id(window):
@@ -167,7 +169,7 @@ class EditingPage:
         if not window.atomic_edit:
             return False
         if window.command.text():
-            window.error("Submit the command with Enter before saving.")
+            window.error(translate("editing", "Submit the command with Enter before saving."))
             return False
         if not window.ensure_range_complete():
             return False
@@ -208,9 +210,9 @@ class EditingPage:
         if not window.atomic_edit:
             return True
         dialog = QMessageBox(window)
-        dialog.setWindowTitle("Discard single-clip changes?")
-        dialog.setText("Discard all staged changes and leave single-clip Editing?")
-        discard = dialog.addButton("Discard changes", QMessageBox.ButtonRole.DestructiveRole)
+        dialog.setWindowTitle(translate("editing", "Discard single-clip changes?"))
+        dialog.setText(translate("editing", "Discard all staged changes and leave single-clip Editing?"))
+        discard = dialog.addButton(translate("editing", "Discard changes"), QMessageBox.ButtonRole.DestructiveRole)
         cancel = dialog.addButton(QMessageBox.StandardButton.Cancel)
         dialog.setDefaultButton(cancel)
         dialog.exec()
@@ -302,12 +304,13 @@ class EditingPage:
         mainline_only = bool(clip and (game is None or not game.fields))
         window.command_mode.setVisible(mainline_only and window.current_panel == "Editing")
         window.command_mode.setText(
-            "MAINLINE ONLY · " + ("No configured game" if game is None else "No game fields")
-            + " · Description: -- mainline -- description"
+            translate("editing", "MAINLINE ONLY · No configured game · Description: -- mainline -- description")
+            if game is None else
+            translate("editing", "MAINLINE ONLY · No game fields · Description: -- mainline -- description")
         )
         window.command.setPlaceholderText(
-            "Enter mainline, or -- mainline -- description" if mainline_only else
-            game.command_example if game and game.command_example else "Enter clip metadata…"
+            translate("editing", "Enter mainline, or -- mainline -- description") if mainline_only else
+            game.command_example if game and game.command_example else translate("editing", "Enter clip metadata…")
         )
         if window.command.property("mainlineOnly") != mainline_only:
             window.command.setProperty("mainlineOnly", mainline_only)
@@ -362,14 +365,14 @@ class EditingPage:
         window.rating_clear.setEnabled(rating is None)
         window.rating_clear.setIcon(icon("x" if rating is None else "clock"))
         window.rating_clear.setToolTip(
-            "Clear rating" if rating is None else "Rating pending · press Enter"
+            translate("editing", "Clear rating") if rating is None else translate("editing", "Rating pending · press Enter")
         )
-        window.rating_clear.setAccessibleName("Clear rating" if rating is None else "Rating pending")
+        window.rating_clear.setAccessibleName(translate("editing", "Clear rating") if rating is None else translate("editing", "Rating pending"))
         feedback = html.escape(message)
         if validation == "valid" and patch.get("tag"):
             candidate = patch["tag"]
             known = window.catalogue.tag_exists(candidate)
-            label = "Known tag" if known else "New tag"
+            label = translate("editing", "Known tag") if known else translate("editing", "New tag")
             label_color = COLORS["text_secondary" if known else "accent_default"]
             feedback = (
                 f'<span style="color:{COLORS["text_primary"]}; font-weight:600">'
@@ -378,11 +381,11 @@ class EditingPage:
             )
         if validation == "empty":
             if window.command_saved_timer.isActive():
-                validation, message = "saved", "Saved"
+                validation, message = "saved", translate("editing", "Saved")
             if state == "resume":
-                message = "Saved · Space to resume"
+                message = translate("editing", "Saved · Space to resume")
             elif state == "paused" and not message:
-                message = "Type to enter commands"
+                message = translate("editing", "Type to enter commands")
             feedback = html.escape(message)
         if window.range_block_message:
             validation = "invalid"
@@ -390,16 +393,16 @@ class EditingPage:
         if window.named_value_registration:
             candidate = window.named_value_registration["candidate"]
             feedback = (
-                f'New {html.escape(candidate.field.replace("_", " "))}: '
-                f'<u>{html.escape(candidate.value)}</u> · Tab to finalize · Enter to cancel'
+                translate("editing", "New {field}: <u>{value}</u> · Tab to finalize · Enter to cancel")
+                .format(field=html.escape(candidate.field.replace("_", " ")), value=html.escape(candidate.value))
             )
         elif validation == "valid" and window.current_panel == "Editing":
             candidate = window.named_value_candidate(result, clip)
             if candidate:
                 feedback += (
-                    ' · <b>Tab to add '
-                    f'<u>{html.escape(candidate.value)}</u> to '
-                    f'{html.escape(clip["game"])} config</b>'
+                    ' · <b>' + translate("editing", "Tab to add <u>{value}</u> to {game} config").format(
+                        value=html.escape(candidate.value), game=html.escape(clip["game"]),
+                    ) + "</b>"
                 )
         if window.named_value_error:
             feedback += f' · {html.escape(window.named_value_error)}'
@@ -457,7 +460,7 @@ class EditingPage:
                 draft = source.draft()
                 definition = draft["fields"][candidate.field]
                 if definition.get("type") != "freeform":
-                    raise ValueError("The field is no longer freeform. Reload configurations.")
+                    raise ValueError(translate("editing", "The field is no longer freeform. Reload configurations."))
                 definition.setdefault("values", []).append(candidate.value)
                 source.save(draft, window.root / "configs/games")
             except (OSError, ValueError, KeyError, TypeError) as error:
@@ -501,7 +504,7 @@ class EditingPage:
                         source = game_file
                         break
                 if source is None:
-                    raise ValueError("Game configuration could not be found.")
+                    raise ValueError(translate("editing", "Game configuration could not be found."))
                 window.check_named_value_draft(source)
                 window.named_value_error = ""
                 window.named_value_registration = {
@@ -517,7 +520,7 @@ class EditingPage:
         window = self.window
         editor = window.config_editor
         if editor.dirty and editor.source and editor.source.path == source.path:
-            raise ValueError("Save or discard this game's Config draft before adding a named value.")
+            raise ValueError(translate("editing", "Save or discard this game's Config draft before adding a named value."))
 
     def insert_command_separator(self):
         window = self.window
@@ -542,13 +545,17 @@ class EditingPage:
     def refresh_shortcut_hint(self):
         window = self.window
         pairs = (
-            [("Space", "Play/pause"), ("I/O", "Range"), ("Enter", "Metadata")]
+            [
+                ("Space", translate("editing", "Play/pause")),
+                ("I/O", translate("editing", "Range")),
+                ("Enter", translate("editing", "Metadata")),
+            ]
             + (
-                [("Shift+Enter", "Save and return")]
+                [("Shift+Enter", translate("editing", "Save and return"))]
                 if window.atomic_edit
-                else [("Shift+Enter", "Verdict + next")]
+                else [("Shift+Enter", translate("editing", "Verdict + next"))]
             )
-            + [("F", "Maximize"), ("?", "All shortcuts")]
+            + [("F", translate("editing", "Maximize")), ("?", translate("editing", "All shortcuts"))]
         )
         key_style = f'color:{COLORS["text_primary"]}; font-weight:600'
         action_style = f'color:{COLORS["text_muted"]}'
@@ -560,7 +567,7 @@ class EditingPage:
             )
         )
         window.shortcut_hint.setAccessibleName(
-            ", ".join(f"{key}: {action}" for key, action in pairs)
+            ", ".join(translate("editing", "{key}: {action}").format(key=key, action=action) for key, action in pairs)
         )
 
     def refresh_session_status(self, clips=None):
@@ -570,7 +577,7 @@ class EditingPage:
         session = window.catalogue.state("session")
         window.nav["Editing"].setEnabled(bool(session))
         window.remove_session_button.setEnabled(bool(session) and not window.atomic_edit)
-        window.session_setup_heading.setText("Active session" if session else "No active session")
+        window.session_setup_heading.setText(translate("editing", "Active session") if session else translate("editing", "No active session"))
         window.session_page.set_active(bool(session))
         window.session_counts.setVisible(
             bool(session) and window.current_panel == "Editing" and not window.atomic_edit
@@ -598,21 +605,24 @@ class EditingPage:
             remind_pending = bool(decided and decided[-1] and pending)
             window.next_undefined_button.set_pulsing(remind_pending)
             window.session_counts.setText(
-                f"{processed}/{total} ({rejected} rejected)"
+                translate("editing", "{processed}/{total} ({rejected} rejected)").format(
+                    processed=processed, total=total, rejected=rejected,
+                )
                 + (
                     f' · <span style="color: {COLORS["status_danger"]}">'
-                    f'{pending} still pending</span>'
+                    + translate("editing", "{count} still pending").format(count=pending) + "</span>"
                     if remind_pending else ""
                 )
             )
             last_processed = max((index + 1 for index, value in enumerate(decided) if value), default=0)
             window.session_progress.set_states(states, processed, last_processed)
             window.session_verdicts.setText(
-                f"{counts['keep']} Keep · {counts['discard']} Discard · "
-                f"{counts['pending']} Pending"
+                translate("editing", "{keep} Keep · {discard} Discard · {pending} Pending").format(
+                    keep=counts["keep"], discard=counts["discard"], pending=counts["pending"],
+                )
                 + (
                     f' · <span style="color: {COLORS["status_warning"]}">'
-                    f'{counts["unavailable"]} Unavailable</span>'
+                    + translate("editing", "{count} Unavailable").format(count=counts["unavailable"]) + "</span>"
                     if counts["unavailable"] else ""
                 )
             )
@@ -696,28 +706,28 @@ class EditingPage:
                 ) + "</tr>"
                 for row in range(rows)
             ]
-            details = f"Valid options ({len(values)}):<br><table>{''.join(cells)}</table>"
+            details = (translate("editing", "Valid options ({count}):").format(count=len(values))
+                       + "<br><table>" + "".join(cells) + "</table>")
             if definition.get("multiple"):
-                details += "<br>Multiple values can be entered in order."
+                details += "<br>" + translate("editing", "Multiple values can be entered in order.")
         elif definition.get("type") == "freeform":
             prefixes = [key, *definition.get("prefixes", [])]
-            details = "Free text. Use " + " or ".join(
-                f"{html.escape(prefix)}:text" for prefix in prefixes
-            ) + "."
+            choices = translate("editing", " or ").join(f"{html.escape(prefix)}:text" for prefix in prefixes)
+            details = translate("editing", "Free text. Use {choices}.").format(choices=choices)
             if definition.get("multiple"):
-                details += " Repeat the prefix for multiple values."
+                details += translate("editing", " Repeat the prefix for multiple values.")
         elif key == "kill":
-            details = "Enter 0K, 1K, 2K, and so on."
+            details = translate("editing", "Enter 0K, 1K, 2K, and so on.")
         elif key == "clutch":
-            details = "Enter 1v1, 1v2, 1v3, and so on."
+            details = translate("editing", "Enter 1v1, 1v2, 1v3, and so on.")
         elif key == "rating":
-            details = "Valid options: R1, R2, R3, R4, R5."
+            details = translate("editing", "Valid options: R1, R2, R3, R4, R5.")
         elif key == "tag":
-            details = 'Enter [TAG], tag:TAG, or tag:"text with spaces".'
+            details = translate("editing", 'Enter [TAG], tag:TAG, or tag:"text with spaces".')
         elif key == "mainline":
-            details = "Enter text after the first -- separator."
+            details = translate("editing", "Enter text after the first -- separator.")
         else:
-            details = "Enter a value in the metadata command."
+            details = translate("editing", "Enter a value in the metadata command.")
         return f"{html.escape(state)}<br><br><b>{label}</b><br>{details}"
 
     def render_field_reminder(self, clip, game):
@@ -731,7 +741,7 @@ class EditingPage:
             window.field_reminder_default_tooltip = ""
             window.field_reminder.setToolTip("")
             return
-        state = "Saved metadata."
+        state = translate("editing", "Saved metadata.")
         inferred_fields = set()
         if window.command.text().strip():
             result, validation, _ = preview_command_details(
@@ -748,13 +758,13 @@ class EditingPage:
                 "metadata": {**clip["metadata"], **patch.get("metadata", {})},
             }
             state = (
-                "Command preview; press Enter to save."
+                translate("editing", "Command preview; press Enter to save.")
                 if validation == "valid"
-                else "Partial command preview; finish or correct the command before saving."
+                else translate("editing", "Partial command preview; finish or correct the command before saving.")
             )
         window.field_reminder_default_tooltip = (
             state
-            + " ✓ populated · ◇ inferred · ! suggested · o optional · x invalid for current configuration."
+            + translate("editing", " ✓ populated · ◇ inferred · ! suggested · o optional · x invalid for current configuration.")
         )
         fields = game.review_fields
         entries = []
@@ -892,7 +902,7 @@ class EditingPage:
                 window.switch_editing_clip(session["ids"][session["index"] + 1])
             else:
                 window.render_clip()
-                window.statusBar().showMessage("Added to review destination — end of session.", 12000)
+                window.statusBar().showMessage(translate("editing", "Added to review destination — end of session."), 12000)
             window.review_mode()
         except (ValueError, OSError) as error:
             window.error(error)
@@ -910,7 +920,7 @@ class EditingPage:
             return
         if window.command.text():
             window.error(
-                "Enter input mode if needed, then press Enter to submit existing commands first."
+                translate("editing", "Enter input mode if needed, then press Enter to submit existing commands first.")
             )
             return
         session = window.catalogue.state("session")
@@ -932,10 +942,10 @@ class EditingPage:
         if clip["triage"] != "discard":
             game = window.registry.game(clip["game"])
             if not game:
-                window.error("Assign a configured game before Keep + Next, or explicitly Discard.")
+                window.error(translate("editing", "Assign a configured game before Keep + Next, or explicitly Discard."))
                 return
             if not has_review_metadata(clip, game):
-                window.error("Cannot Keep + Next: add at least one metadata field or mainline")
+                window.error(translate("editing", "Cannot Keep + Next: add at least one metadata field or mainline"))
                 return
         try:
             if clip["triage"] != "discard":
@@ -966,7 +976,7 @@ class EditingPage:
                 window.completed_session_armed = finish_completed and not unfinished
                 if unfinished:
                     window.statusBar().showMessage(
-                        "No pending clips ahead — earlier Session clips remain pending.", 12000
+                        translate("editing", "No pending clips ahead — earlier Session clips remain pending."), 12000
                     )
                 else:
                     window.show_session_complete()
@@ -977,7 +987,7 @@ class EditingPage:
     def show_session_complete(self):
         window = self.window
         window.statusBar().showMessage(
-            "Session complete — press Shift+Enter again to end the Session.", 12000
+            translate("editing", "Session complete — press Shift+Enter again to end the Session."), 12000
         )
 
     def remove_from_session(self):
@@ -1020,7 +1030,7 @@ class EditingPage:
         if next_id is not None:
             window.switch_editing_clip(next_id)
         else:
-            window.statusBar().showMessage("No pending clips ahead in this session.", 12000)
+            window.statusBar().showMessage(translate("editing", "No pending clips ahead in this session."), 12000)
 
     def review_mode(self):
         window = self.window
@@ -1073,12 +1083,12 @@ class EditingPage:
 
     def build_header(self):
         window = self.window
-        window.session_header = PanelHeader("Session clips", window.library_panel)
+        window.session_header = PanelHeader(translate("editing", "Session clips"), window.library_panel)
         window.session_heading = window.session_header.label
         window.session_position = window.session_header.summary
         window.next_undefined_button = tool(
             "list-todo",
-            "Next pending clip",
+            translate("editing", "Next pending clip"),
             window.navigate_next_undefined,
             pulsing=True,
         )
@@ -1090,7 +1100,7 @@ class EditingPage:
         window = self.window
         window.session_counts = QLabel()
         window.session_counts.setWordWrap(True)
-        window.session_counts.setAccessibleName("Session clip counts")
+        window.session_counts.setAccessibleName(translate("editing", "Session clip counts"))
         window.session_counts.setContentsMargins(8, 0, 5, 0)
         role(window.session_counts, "secondary")
         window.session_counts.hide()
@@ -1111,9 +1121,9 @@ class EditingPage:
         window.working_title.setObjectName("workingTitle")
         title_row.addWidget(window.working_title, 1)
         window.atomic_save_button = button(
-            "Save and return to clip", lambda: window.save_atomic_edit()
+            translate("editing", "Save and return to clip"), lambda: window.save_atomic_edit()
         )
-        window.atomic_revert_button = button("Revert", window.revert_atomic_edit)
+        window.atomic_revert_button = button(translate("editing", "Revert"), window.revert_atomic_edit)
         role(window.atomic_revert_button, "danger")
         window.atomic_save_button.hide()
         window.atomic_revert_button.hide()
@@ -1128,8 +1138,8 @@ class EditingPage:
         role(window.clip_status, "secondary")
         window.clip_status.setWordWrap(True)
         editing.addWidget(window.clip_status)
-        window.membership_button = QPushButton("Projects")
-        window.membership_button.setToolTip("Current clip memberships · Select one or more projects")
+        window.membership_button = QPushButton(translate("editing", "Projects"))
+        window.membership_button.setToolTip(translate("editing", "Current clip memberships · Select one or more projects"))
         window.membership_menu = ProjectMembershipMenu(window.membership_button)
         window.membership_menu.collectionRequested.connect(window.toggle_project_collection)
         window.membership_menu.aboutToShow.connect(window.show_memberships)
@@ -1137,22 +1147,22 @@ class EditingPage:
         window.auto_collect_enabled = False
         triage = QHBoxLayout()
         window.triage_buttons = {}
-        for text, state in [("Keep", "keep"), ("Discard", "discard"), ("Pending", None)]:
+        for text, state in [(translate("editing", "Keep"), "keep"), (translate("editing", "Discard"), "discard"), (translate("editing", "Pending"), None)]:
             control = button(text, lambda checked=False, state=state: window.edit({"triage": state}))
             control.setCheckable(True)
             role(control, state or "undefined")
             if state == "keep":
-                control.setToolTip("Mark clip as Keep")
+                control.setToolTip(translate("editing", "Mark clip as Keep"))
             elif state == "discard":
-                control.setToolTip("Mark clip as Discard · Backspace in review mode")
+                control.setToolTip(translate("editing", "Mark clip as Discard · Backspace in review mode"))
             elif state is None:
-                control.setToolTip("Clear verdict and mark as pending")
+                control.setToolTip(translate("editing", "Clear verdict and mark as pending"))
             window.triage_buttons[state] = control
             triage.addWidget(control)
-        triage.addWidget(button("Change game", window.change_game))
+        triage.addWidget(button(translate("editing", "Change game"), window.change_game))
         triage.addWidget(window.membership_button)
-        window.remove_session_button = button("Remove from Session", window.remove_from_session)
-        window.remove_session_button.setToolTip("Remove the current clip from the Session")
+        window.remove_session_button = button(translate("editing", "Remove from Session"), window.remove_from_session)
+        window.remove_session_button.setToolTip(translate("editing", "Remove the current clip from the Session"))
         triage.addWidget(window.remove_session_button)
         triage.addStretch()
         editing.addLayout(triage)
@@ -1160,10 +1170,10 @@ class EditingPage:
         window.rating = Rating()
         window.rating.changed.connect(lambda value: window.edit({"rating": value}))
         stars.addWidget(window.rating)
-        window.rating_clear = tool("x", "Clear rating", lambda: window.edit({"rating": None}))
+        window.rating_clear = tool("x", translate("editing", "Clear rating"), lambda: window.edit({"rating": None}))
         stars.addWidget(window.rating_clear)
         stars.addStretch()
-        stars.addWidget(tool("circle-help", "Review shortcuts · ?", window.show_shortcuts))
+        stars.addWidget(tool("circle-help", translate("editing", "Review shortcuts") + " · ?", window.show_shortcuts))
         editing.addLayout(stars)
         window.structured = QLabel()
         window.structured.setObjectName("muted")
@@ -1173,25 +1183,18 @@ class EditingPage:
         window.description.setTextFormat(Qt.TextFormat.PlainText)
         window.description.setWordWrap(True)
         window.description.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        window.description.setAccessibleName("Description")
+        window.description.setAccessibleName(translate("editing", "Description"))
         window.description.hide()
         editing.addWidget(window.description)
         controls = window.player.controls
-        for text, callback in [
-            ("Set In", window.mark_in),
-            ("Set Out", window.mark_out),
-            ("Clear range", window.clear_range),
-            ("Share", window.share),
-        ]:
-            names = {
-                "Set In": "list-start",
-                "Set Out": "list-end",
-                "Clear range": "brackets",
-                "Share": "share-2",
-            }
-            label = {"Set In": "Set In · I", "Set Out": "Set Out · O"}.get(text, text)
-            control = tool(names[text], label, callback)
-            if text == "Share":
+        for name, label, callback in (
+            ("list-start", translate("editing", "Set In") + " · I", window.mark_in),
+            ("list-end", translate("editing", "Set Out") + " · O", window.mark_out),
+            ("brackets", translate("editing", "Clear range"), window.clear_range),
+            ("share-2", translate("editing", "Share"), window.share),
+        ):
+            control = tool(name, label, callback)
+            if name == "share-2":
                 window.edit_share_button = control
             controls.addWidget(control)
         project_separator = QWidget()
@@ -1200,7 +1203,7 @@ class EditingPage:
         controls.addWidget(project_separator, 0, Qt.AlignmentFlag.AlignVCenter)
         window.add_project_next = tool(
             "folder-plus",
-            "Add to project + Next · Ctrl+Enter (review mode)",
+            translate("editing", "Add to project + Next · Ctrl+Enter (review mode)"),
             window.add_to_project_next,
         )
         window.add_project_next.setEnabled(False)
@@ -1234,7 +1237,7 @@ class EditingPage:
         window.command.textChanged.connect(window.remember_draft)
         window.command.cursorPositionChanged.connect(window.command_registration_changed)
         window.command.selectionChanged.connect(window.command_registration_changed)
-        window.command.setPlaceholderText("Enter clip metadata…")
+        window.command.setPlaceholderText(translate("editing", "Enter clip metadata…"))
         window.command_separator_range = None
         window.command_separator_space_pending = False
         window.command_submitted_error = False
@@ -1258,7 +1261,7 @@ class EditingPage:
         )
         # Keep the command baseline stable when checklist glyphs change font metrics.
         window.field_reminder.setMinimumHeight(window.field_reminder.fontMetrics().height())
-        window.field_reminder.setAccessibleName("Metadata field checklist with command preview")
+        window.field_reminder.setAccessibleName(translate("editing", "Metadata field checklist with command preview"))
         window.field_reminder.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
         window.field_reminder.setMouseTracking(True)
         window.field_reminder.linkHovered.connect(window.field_reminder_hovered)
@@ -1277,8 +1280,8 @@ class EditingPage:
             color_role="status_warning",
         )
         window.atomic_edit_notice.set_message(
-            "Single-clip edit: Save or Shift+Enter keeps the selected verdict. "
-            "Use Keep, Discard, or Pending to change it."
+            translate("editing", "Single-clip edit: Save or Shift+Enter keeps the selected verdict. "
+            "Use Keep, Discard, or Pending to change it.")
         )
         window.atomic_edit_notice.hide()
         fields_row.addWidget(window.atomic_edit_notice, 1)
@@ -1289,7 +1292,7 @@ class EditingPage:
         window.range_warning_icon.setPixmap(
             icon("triangle-alert", COLORS["status_danger"], size=12).pixmap(12, 12)
         )
-        window.range_warning = QLabel("I/O not set")
+        window.range_warning = QLabel(translate("editing", "I/O not set"))
         role(window.range_warning, "error")
         for widget in (window.range_warning_icon, window.range_warning):
             policy = widget.sizePolicy()
@@ -1323,7 +1326,7 @@ class EditingPage:
             and not window.atomic_edit
         )
         window.atomic_edit_notice.setVisible(visible and bool(window.atomic_edit))
-        window.session_heading.setText("Single clip" if window.atomic_edit else "Session clips")
+        window.session_heading.setText(translate("editing", "Single clip") if window.atomic_edit else translate("editing", "Session clips"))
         window.next_undefined_button.setVisible(not window.atomic_edit)
         window.atomic_save_button.setVisible(bool(window.atomic_edit))
         window.atomic_revert_button.setVisible(bool(window.atomic_edit))
@@ -1600,7 +1603,7 @@ class EditingPage:
             rendered = fallback
             rendered += (
                 f' <span style="color:{COLORS["text_secondary"]}; font-size:12px; font-weight:400">'
-                "— Working title not set</span>"
+                + translate("editing", "— Working title not set") + "</span>"
             )
         rendered = f'<span style="color:{COLORS["text_secondary"]}">{rendered}</span>'
         (label if label is not None else window.working_title).setText(tag_prefix(clip, rich=True) + rendered)
@@ -1618,7 +1621,7 @@ class EditingPage:
                 window.render_card(item, clip)
                 break
         window.command.setPlaceholderText(
-            game.command_example if game and game.command_example else "Enter clip metadata…"
+            game.command_example if game and game.command_example else translate("editing", "Enter clip metadata…")
         )
         window.render_working_title(clip)
         window.render_field_reminder(clip, game)
@@ -1630,7 +1633,14 @@ class EditingPage:
             if project["project_id"] in member_ids
         ]
         window.clip_status.setText(
-            f"{clip['triage'] or 'Pending'} | {clip['game'] or 'No game'} | Projects: {', '.join(names) or 'None'}"
+            translate("editing", "{verdict} | {game} | Projects: {projects}").format(
+                verdict={
+                    "keep": translate("editing", "keep"),
+                    "discard": translate("editing", "discard"),
+                }.get(clip["triage"], translate("editing", "Pending")),
+                game=clip["game"] or translate("editing", "No game"),
+                projects=", ".join(names) or translate("editing", "None"),
+            )
         )
         window.rating.value = clip["rating"]
         window.rating.preview = None
@@ -1643,7 +1653,7 @@ class EditingPage:
                 for key, value in clip["metadata"].items()
                 if game and key in game.fields
             )
-            or "No structured metadata"
+            or translate("editing", "No structured metadata")
         )
         window.description.setText(clip["description"] or "")
         window.description.setVisible(bool((clip["description"] or "").strip()))
@@ -1669,7 +1679,8 @@ class EditingPage:
                 history_lines.append(
                     f"{html.escape(command_text)} "
                     f'<span style="font-size:11px; color:{COLORS["text_muted"]}">'
-                    f"(Inferred: {html.escape(details)})</span>"
+                    + translate("editing", "(Inferred: {details})").format(details=html.escape(details))
+                    + "</span>"
                 )
             else:
                 history_lines.append(html.escape(entry))
@@ -1680,33 +1691,33 @@ class EditingPage:
         window = self.window
         if window.command.property("mainlineOnly"):
             QMessageBox.information(
-                window, "MAINLINE ONLY",
-                "The violet command bar accepts literal mainline text.\n"
+                window, translate("editing", "MAINLINE ONLY"),
+                translate("editing", "The violet command bar accepts literal mainline text.\n"
                 "Enter applies the text. A leading -- is optional.\n"
                 "Descriptions require -- mainline -- description, with nothing before the first --.\n"
                 "Rating and tag commands are literal text in this mode; use the rating stars or Edit tag.\n"
                 "Shift+Enter saves and returns in single-clip Editing, or applies the verdict and advances "
                 "in session Editing. The command bar must be empty.\n"
-                "Keep + Next and Project Export require a configured game and metadata or mainline.",
+                "Keep + Next and Project Export require a configured game and metadata or mainline."),
             )
             return
         if window.atomic_edit:
             QMessageBox.information(
                 window,
-                "Single-clip Editing shortcuts",
-                "SINGLE-CLIP EDITING\n"
+                translate("editing", "Single-clip Editing shortcuts"),
+                translate("editing", "SINGLE-CLIP EDITING\n"
                 "Shift+Enter: Save and return to the originating clip (command bar must be empty)\n"
                 "Save and return to clip: Save the staged changes\n"
                 "Both actions retain the selected Keep, Discard, or Pending verdict. "
                 "Use the verdict buttons to change it.\n\n"
                 "F in review mode maximizes the window.\n"
-                "Enter in the command bar submits metadata. Escape returns to review mode.",
+                "Enter in the command bar submits metadata. Escape returns to review mode."),
             )
             return
         QMessageBox.information(
             window,
-            "Review shortcuts",
-            'REVIEW MODE\nSpace: Play / Pause · Hold Space: 3×\n← / →: Seek ±5 s · Shift+←/→: ±1 s\n↑ / ↓: Previous / next session clip\nI / O: Set range · Backspace: Reject\nF: Maximize window · / or Enter: Metadata · ?: Help\nShift+Enter: Verdict + Next Pending (command bar must be empty)\nShift+Enter again after Session complete: End Session and open Session\nCtrl+Enter: Add to review destination + Next (requires a destination; preserves triage)\n\nINPUT MODE\nEnter: Submit command and stay in input\n=: Insert “-- ” at start, “ -- ” elsewhere\nShift+Enter: Verdict + Next Pending (command bar must be empty)\nCtrl+Enter: Unavailable\nEscape: Return to review, preserving the draft\n\nType while paused to enter input (Settings → General).\nBlue: valid command. Amber underline: incomplete. Red underline: invalid.\nBrief green underline: saved. The hint shows when Space resumes playback.\nExisting review shortcuts take priority over paused typing.\nUse [LOW_FPS], tag:LOW_FPS or tag:"audio issue"; tag:"" clears.\nSubmit metadata with Enter, then Shift+Enter for verdict.\nKeep requires a configured game and at least one metadata field or mainline.\nExplicit Discard advances without metadata.\nRatings never change verdicts. Drafts last for this run only.',
+            translate("editing", "Review shortcuts"),
+            translate("editing", 'REVIEW MODE\nSpace: Play / Pause · Hold Space: 3×\n← / →: Seek ±5 s · Shift+←/→: ±1 s\n↑ / ↓: Previous / next session clip\nI / O: Set range · Backspace: Reject\nF: Maximize window · / or Enter: Metadata · ?: Help\nShift+Enter: Verdict + Next Pending (command bar must be empty)\nShift+Enter again after Session complete: End Session and open Session\nCtrl+Enter: Add to review destination + Next (requires a destination; preserves triage)\n\nINPUT MODE\nEnter: Submit command and stay in input\n=: Insert “-- ” at start, “ -- ” elsewhere\nShift+Enter: Verdict + Next Pending (command bar must be empty)\nCtrl+Enter: Unavailable\nEscape: Return to review, preserving the draft\n\nType while paused to enter input (Settings → General).\nBlue: valid command. Amber underline: incomplete. Red underline: invalid.\nBrief green underline: saved. The hint shows when Space resumes playback.\nExisting review shortcuts take priority over paused typing.\nUse [LOW_FPS], tag:LOW_FPS or tag:"audio issue"; tag:"" clears.\nSubmit metadata with Enter, then Shift+Enter for verdict.\nKeep requires a configured game and at least one metadata field or mainline.\nExplicit Discard advances without metadata.\nRatings never change verdicts. Drafts last for this run only.'),
         )
 
     def update_collection_controls(self, projects=None):
@@ -1731,17 +1742,22 @@ class EditingPage:
             action.setProperty("autoCollection", active and project_id == destination)
             if project_id:
                 action.setToolTip(
-                    f"{action.text()} · {'Auto on' if active and project_id == destination else 'Auto off'}\n"
-                    "Left-click: current clip membership\n"
-                    + ("Collection changes unavailable in single-clip Editing" if window.atomic_edit
-                       else "Right-click or Menu key: toggle automatic collection of new Keep decisions")
+                    translate("editing", "{project} · {auto}\nLeft-click: current clip membership\n").format(
+                        project=action.text(),
+                        auto=translate("editing", "Auto on") if active and project_id == destination
+                        else translate("editing", "Auto off"),
+                    )
+                    + (translate("editing", "Collection changes unavailable in single-clip Editing") if window.atomic_edit
+                       else translate("editing", "Right-click or Menu key: toggle automatic collection of new Keep decisions"))
                 )
         window.membership_menu.update()
         window.membership_button.setToolTip(
-            "Projects · Left-click checkboxes: current clip memberships\n"
-            + ("Collection changes unavailable in single-clip Editing\n" if window.atomic_edit
-               else "Right-click a project: toggle automatic collection of new Keep decisions\n")
-            + f"Collection destination: {names.get(destination, 'None')} · Auto {'on' if active else 'off'}"
+            translate("editing", "Projects · Left-click checkboxes: current clip memberships\n")
+            + (translate("editing", "Collection changes unavailable in single-clip Editing\n") if window.atomic_edit
+               else translate("editing", "Right-click a project: toggle automatic collection of new Keep decisions\n"))
+            + (translate("editing", "Collection destination: {project} · Auto on") if active
+               else translate("editing", "Collection destination: {project} · Auto off"))
+            .format(project=names.get(destination, translate("editing", "None")))
         )
         window.membership_button.setAccessibleDescription(window.membership_button.toolTip())
         window.add_project_next.setEnabled(bool(destination) and not window.atomic_edit)
@@ -1778,7 +1794,7 @@ class EditingPage:
                 lambda checked, project_id=project["project_id"]: window.membership(checked, project_id)
             )
         if not window.membership_menu.actions():
-            action = window.membership_menu.addAction("No projects · Create a project in Export")
+            action = window.membership_menu.addAction(translate("editing", "No projects · Create a project in Export"))
             action.setEnabled(False)
         window.update_collection_controls()
 

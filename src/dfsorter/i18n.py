@@ -9,7 +9,14 @@ import PySide6
 import yaml
 from PySide6.QtCore import QCoreApplication, QLocale, QTranslator
 
-from .app_paths import resource_path
+
+class LocalizedValueError(ValueError):
+    """Keep the source available for validation logic and English reports."""
+
+    def __init__(self, context, source, **values):
+        super().__init__(QCoreApplication.translate(context, source).format(**values))
+        self.source = source
+        self.source_message = source.format(**values)
 
 
 def language_preference(value):
@@ -57,6 +64,8 @@ def _compile_translation(source, target):
 
 
 def install_translators(application, root, preference, *, bundle_root=None):
+    from .app_paths import resource_path
+
     language = resolve_language(preference)
     if bundle_root is not None or getattr(sys, "frozen", False):
         catalogs = (

@@ -1,6 +1,6 @@
 # P20 — Full localization: Editing, Export, Session, tips, zh-CN README
 
-Status: ready
+Status: in progress
 Base: 04019bf
 Created: 2026-12-15 · Updated: 2026-12-15 · Approved: 2026-12-15
 
@@ -58,7 +58,7 @@ Verified at Base `04019bf`.
 - Settings, catalog and config file formats are unchanged.
 
 ## Steps
-- [ ] S1 Wrap every Full-visible string per Q53/Q54 in the modules listed in Context (Full-only modules, `parsing`, `config`, `config_store`, `tips` errors, the `clip_library` Captured label); regenerate `i18n/dfsorter_zh_CN.ts` with `pyside6-lupdate` over all `src/dfsorter/*.py`, leaving new messages empty. — check: `extract.py .` finds no unwrapped UI candidates outside the P14 exclusion classes (list new exclusions with reasons); the touched Full UI tests pass in English (narrow selection, Dark).
+- [x] S1 Wrap every Full-visible string per Q53/Q54 in the modules listed in Context (Full-only modules, `parsing`, `config`, `config_store`, `tips` errors, the `clip_library` Captured label); regenerate `i18n/dfsorter_zh_CN.ts` with `pyside6-lupdate` over all `src/dfsorter/*.py`, leaving new messages empty. — check: `extract.py .` finds no unwrapped UI candidates outside the P14 exclusion classes (list new exclusions with reasons); the touched Full UI tests pass in English (narrow selection, Dark).
 - [ ] S2 Tips per Q48: `tips.py` picks `configs/tips/zh_CN/<name>.yaml` when the language is zh_CN and the file exists, else the English file; packaging ships `configs/tips/zh_CN/`. — check: a test with a temp tips folder loads the zh_CN file under zh_CN, falls back per file when one is missing, and loads English under en.
 - [ ] S3 CJK typography per Q55–Q57 and T1–T7. — check: English Dark captures of Browse (Share open), Session, Editing and Export match the base apart from baseline alignment; zh-CN captures of the same surfaces match the board's intent (shared baselines, icon/button centred on the title, chips with same-size digits, Full headings without spacing); a unit test that `cjk_ui()` follows the resolved language and the zh font stack starts with Microsoft YaHei UI when installed. **Then report with `worker_done` and stop.**
 - [ ] S4 *(coordinator)* Translate every new message from the drafts in `.scratch/2026-12-15-020-l10n/zh-full.tsv`, switch P14 clip-metadata strings to 标注 and P14 compact-control punctuation to half-width (Q51, Q56); add the Q51 terms to `AGENTS.md → ## Localization`; mark all finished; commit. — check: `pyside6-lrelease` reports 0 unfinished. Then the coordinator sends S6.
@@ -79,3 +79,7 @@ Verified at Base `04019bf`.
 - F29/F30 fit follow-ups from P14.
 
 ## Execution notes
+
+Baseline: `354887d`, 2026-12-15. Only the plan and index changed since `04019bf`. Clean worktree. Inventory: 847 candidates, 630 unique. Six focused English cases passed (command feedback, Session scope, Export selection and date filters, YAML validation and tips).
+
+- S1: `pyside6-lupdate` across all app modules, with both merge heuristics disabled, found 371 new empty sources. `pyside6-lrelease` compiled the 801 existing translations and ignored the 371 empty sources. The fresh inventory has 479 candidates, 296 unique. The remaining in-scope candidates are stable view/pane and readiness identifiers, field keys and game values, key names and command syntax, HTML and CSS, date and number formatting, and diagnostic filename prefixes. Eleven focused English cases passed (Editing feedback/checklist, Session scope, Export hotkeys/dates/submission, config validation/report and tips). Scoped Ruff and `git diff --check` passed.

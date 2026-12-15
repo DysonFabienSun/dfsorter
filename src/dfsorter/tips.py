@@ -3,12 +3,14 @@
 import random
 
 import yaml
-from PySide6.QtCore import QPointF, QSize, Qt
+from PySide6.QtCore import QCoreApplication, QPointF, QSize, Qt
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from .theme import COLORS, font
 from .widgets import icon
+
+translate = QCoreApplication.translate
 
 
 class TipLibrary:
@@ -20,21 +22,23 @@ class TipLibrary:
             try:
                 data = yaml.safe_load(path.read_text(encoding="utf-8"))
                 if not isinstance(data, dict) or not isinstance(data.get("tips"), list):
-                    raise ValueError("expected a mapping with a tips list")
+                    raise ValueError(translate("tips", 'expected a mapping with a tips list'))
                 game = data.get("game")
                 if path.name == "default.yaml":
                     if game is not None:
-                        raise ValueError("default tips cannot specify a game")
+                        raise ValueError(translate("tips", 'default tips cannot specify a game'))
                 elif not isinstance(game, str) or not game.strip():
-                    raise ValueError("game tips require a game name")
+                    raise ValueError(translate("tips", 'game tips require a game name'))
                 entries = []
                 for index, message in enumerate(data["tips"]):
                     if not isinstance(message, str) or not message.strip():
-                        raise ValueError(f"tip {index + 1} must be nonempty text")
+                        raise ValueError(translate("tips", 'tip {number} must be nonempty text').format(number=index + 1))
                     entries.append((path.name, index, game, message.strip()))
                 self.tips.extend(entries)
             except (OSError, ValueError, yaml.YAMLError) as error:
-                self.errors.append(f"Tips {path.name}: {error}")
+                self.errors.append(
+                    translate("tips", "Tips {filename}: {error}").format(filename=path.name, error=error)
+                )
 
     def next(self, game):
         available = [tip for tip in self.tips if tip[2] is None or tip[2] == game]

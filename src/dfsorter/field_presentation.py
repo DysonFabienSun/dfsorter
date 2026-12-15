@@ -1,6 +1,6 @@
 """Shared field sequence controls for game configuration."""
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -15,6 +15,8 @@ from PySide6.QtWidgets import (
 from .theme import role
 from .widgets import icon
 
+translate = QCoreApplication.translate
+
 
 class FieldPresentation(QListWidget):
     changed = Signal()
@@ -24,8 +26,8 @@ class FieldPresentation(QListWidget):
         self.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
         self.setDefaultDropAction(Qt.DropAction.MoveAction)
         self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.setAccessibleName("Field order, title inclusion and review visibility")
-        self.setToolTip("Drag the grip to reorder. Alt+Up / Alt+Down moves the selected field.")
+        self.setAccessibleName(translate("field_presentation", "Field order, title inclusion and review visibility"))
+        self.setToolTip(translate("field_presentation", "Drag the grip to reorder. Alt+Up / Alt+Down moves the selected field."))
         self.model().rowsMoved.connect(self.renumber)
 
     def entries(self):
@@ -56,20 +58,26 @@ class FieldPresentation(QListWidget):
             label = QLabel(key)
             label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             layout.addWidget(label, 1)
-            title = QCheckBox("In title")
+            title = QCheckBox(translate("field_presentation", "In title"))
             title.setChecked(included)
             title.setEnabled(key not in {"rating", "tag"})
-            title.setAccessibleName(f"{key}: include in title")
+            title.setAccessibleName(translate("field_presentation", '{key}: include in title').format(key=key))
             layout.addWidget(title)
             control = QComboBox()
-            control.setMinimumContentsLength(len("Suggested"))
+            suggested = translate("field_presentation", "Suggested")
+            control.setMinimumContentsLength(len(suggested))
             control.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-            control.addItems(["Hidden", "Shown"] + ([] if key in {"mainline", "rating", "tag"} else ["Suggested"]))
-            control.setCurrentText(review)
-            control.setAccessibleName(f"{key}: review visibility")
+            control.addItem(translate("field_presentation", "Hidden"), "Hidden")
+            control.addItem(translate("field_presentation", "Shown"), "Shown")
+            if key not in {"mainline", "rating", "tag"}:
+                control.addItem(suggested, "Suggested")
+            control.setCurrentIndex(control.findData(review))
+            control.setAccessibleName(translate("field_presentation", '{key}: review visibility').format(key=key))
             layout.addWidget(control)
             title.toggled.connect(lambda checked, entry=item: self.change_entry(entry, included=checked))
-            control.currentTextChanged.connect(lambda value, entry=item: self.change_entry(entry, review=value))
+            control.currentIndexChanged.connect(
+                lambda _, entry=item, combo=control: self.change_entry(entry, review=combo.currentData())
+            )
             item.setSizeHint(widget.sizeHint())
             self.setItemWidget(item, widget)
         self.renumber(emit=False)

@@ -4,8 +4,11 @@ from dataclasses import field as dataclass_field
 from pathlib import Path
 
 import yaml
+from PySide6.QtCore import QT_TRANSLATE_NOOP
 
-from .game_identity import GAME_CODE_MAX_LENGTH, GAME_CODE_PATTERN, normalize_label, slug
+from .game_identity import GAME_CODE_MAX_LENGTH as GAME_CODE_MAX_LENGTH
+from .game_identity import GAME_CODE_PATTERN, normalize_label, slug
+from .i18n import LocalizedValueError
 
 GLOBAL_FIELDS = {
     "rating", "game", "triage", "mainline", "description", "tag", "clip_id",
@@ -41,13 +44,19 @@ class Registry:
         self.games: dict[str, Game] = {}
         self.aliases: dict[str, str] = {}
         self.errors: list[str] = []
+        self.source_errors: list[str] = []
         self.has_file_errors = False
         self.folds: list[tuple[str, str]] = []
         paths = {path.name: path for path in directory.glob("*.yaml")}
         if replacements:
             paths.update({name: directory / name for name in replacements})
         if not paths:
-            self.errors.append(f"No game YAML files found in {directory}")
+            error = LocalizedValueError(
+                "config", QT_TRANSLATE_NOOP("config", "No game YAML files found in {directory}"),
+                directory=directory,
+            )
+            self.errors.append(str(error))
+            self.source_errors.append(error.source_message)
         for name, path in sorted(paths.items()):
             try:
                 raw = replacements[name] if replacements and name in replacements else yaml.safe_load(
@@ -64,6 +73,8 @@ class Registry:
             ) as error:
                 self.has_file_errors = True
                 self.errors.append(f"{path.name}: {error}")
+                source = error.source_message if isinstance(error, LocalizedValueError) else str(error)
+                self.source_errors.append(f"{path.name}: {source}")
         self._add_learned(learned, overlays)
 
     def _add_learned(self, learned, overlays):
@@ -102,69 +113,67 @@ class Registry:
     def _load(self, raw):
         name, code = raw["name"], raw["code"]
         if not isinstance(name, str) or not name.strip() or not re.fullmatch(GAME_CODE_PATTERN, code):
-            raise ValueError("Expected a game name and a display code of 2–6 uppercase letters or digits")
+            raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Expected a game name and a display code of 2–6 uppercase letters or digits'))
         fields = raw["fields"]
         reserved = GLOBAL_FIELDS
         if not isinstance(fields, dict) or reserved.intersection(fields):
-            raise ValueError("Fields must be a mapping without global clip field names")
+            raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Fields must be a mapping without global clip field names'))
         values, prefixes, links = {}, {}, {}
         for key, definition in fields.items():
             if not re.fullmatch(r"[a-z][a-z0-9_]*", key):
-                raise ValueError(f"Invalid field key: {key}")
+                raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Invalid field key: {key}'), key=key)
             if not isinstance(definition, dict):
-                raise ValueError(f"{key}: field definition must be a mapping")
+                raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", '{key}: field definition must be a mapping'), key=key)
             if key in {"kill", "clutch"}:
                 if definition.get("multiple"):
-                    raise ValueError(f"{key}: reserved fields are scalar")
+                    raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", '{key}: reserved fields are scalar'), key=key)
                 continue
             if definition.get("type") not in {"enum", "freeform"}:
-                raise ValueError(f"{key}: expected enum or freeform type")
+                raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", '{key}: expected enum or freeform type'), key=key)
             if not isinstance(definition.get("multiple", False), bool):
-                raise ValueError(f"{key}: multiple must be boolean")
+                raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", '{key}: multiple must be boolean'), key=key)
             for prefix in [key, *definition.get("prefixes", [])]:
                 folded = prefix.casefold()
                 if not re.fullmatch(r"[a-z][a-z0-9_]*", folded) or folded in reserved | {
                     "kill",
                     "clutch",
                 }:
-                    raise ValueError(f"Invalid or reserved prefix: {prefix}")
+                    raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Invalid or reserved prefix: {prefix}'), prefix=prefix)
                 if folded in prefixes:
-                    raise ValueError(f"Duplicate prefix: {prefix}")
+                    raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Duplicate prefix: {prefix}'), prefix=prefix)
                 prefixes[folded] = key
             canonical = definition.get("values", [])
             if definition["type"] == "enum" and not canonical:
-                raise ValueError(f"{key}: enum needs values")
+                raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", '{key}: enum needs values'), key=key)
             for alias, value in [
                 *((value, value) for value in canonical),
                 *definition.get("aliases", {}).items(),
             ]:
                 if value not in canonical:
-                    raise ValueError(f"{alias}: unknown canonical value {value}")
+                    raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", '{alias}: unknown canonical value {value}'), alias=alias, value=value)
                 folded = alias.casefold()
                 target = (key, value)
                 if folded in values:
-                    raise ValueError(f"Duplicate value or alias: {alias}")
+                    raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Duplicate value or alias: {alias}'), alias=alias)
                 if re.fullmatch(r"(\d+k|1v\d+|r[1-6])", folded):
-                    raise ValueError(f"Alias conflicts with reserved token: {alias}")
+                    raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Alias conflicts with reserved token: {alias}'), alias=alias)
                 values[folded] = target
             field_links = definition.get("links", {})
             if not isinstance(field_links, dict):
-                raise ValueError(f"{key}: links must be a mapping")
+                raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", '{key}: links must be a mapping'), key=key)
             links[key] = field_links
         reserved_names = {*fields, *prefixes, *GLOBAL_FIELDS, "kill", "clutch"}
         for token, (field, _value) in values.items():
             if token in reserved_names:
-                raise ValueError(
-                    f"{field}: value or alias '{token}' conflicts with a field name or prefix"
-                )
+                raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", "{field}: value or alias '{token}' conflicts with a field name or prefix"), field=field, token=token)
         order = raw["display_order"]
         suggested = raw.get("suggested_fields", raw.get("required_for_export", []))
         if not isinstance(order, list) or not isinstance(suggested, list):
-            raise ValueError("display_order and suggested_fields must be lists")
+            raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'display_order and suggested_fields must be lists'))
         if len(order) != len(set(order)) or any(key not in {*fields, "mainline"} for key in order):
-            raise ValueError("Invalid display_order")
+            raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Invalid display_order'))
         if any(key not in fields for key in suggested):
-            raise ValueError("Unknown suggested_fields field")
+            raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Unknown suggested_fields field'))
         presentation_keys = [*fields, "mainline", "rating", "tag"]
         field_order = raw.get("field_order", list(dict.fromkeys([*order, *presentation_keys])))
         review_fields = raw.get("review_fields", field_order)
@@ -172,11 +181,11 @@ class Registry:
             if (not isinstance(entries, list) or any(not isinstance(key, str) for key in entries)
                     or len(entries) != len(set(entries))
                     or any(key not in presentation_keys for key in entries)):
-                raise ValueError(f"Invalid {label}")
+                raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Invalid {label}'), label=label)
         if set(field_order) != set(presentation_keys):
-            raise ValueError("field_order must include every field and mainline, rating, tag")
+            raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'field_order must include every field and mainline, rating, tag'))
         if not set(suggested).issubset(review_fields):
-            raise ValueError("Suggested fields must be visible in review_fields")
+            raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Suggested fields must be visible in review_fields'))
         if "field_order" in raw:
             order = [key for key in field_order if key in order]
         review_fields = [key for key in field_order if key in review_fields]
@@ -186,27 +195,31 @@ class Registry:
             normalized_links[source_key] = {}
             for source_value, targets in field_links.items():
                 if not isinstance(source_value, (str, int)) or not isinstance(targets, dict) or not targets:
-                    raise ValueError(f"{source_key}: link entries need a source value and targets")
+                    raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", '{source_key}: link entries need a source value and targets'), source_key=source_key)
                 if source_definition.get("type") == "enum" and source_value not in source_definition["values"]:
-                    raise ValueError(f"{source_key}: unknown link source value {source_value}")
+                    raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", '{source_key}: unknown link source value {source_value}'), source_key=source_key, source_value=source_value)
                 normalized_targets = {}
                 for target_key, target_value in targets.items():
                     if target_key not in fields:
-                        raise ValueError(f"{source_key}: unknown link target field {target_key}")
+                        raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", '{source_key}: unknown link target field {target_key}'), source_key=source_key, target_key=target_key)
                     target_definition = fields[target_key]
                     multiple = target_definition.get("multiple", False)
                     target_values = target_value if isinstance(target_value, list) else [target_value]
                     if multiple != isinstance(target_value, list):
-                        expected = "a list" if multiple else "a scalar"
-                        raise ValueError(f"{source_key}: {target_key} link target must be {expected}")
+                        expected = (
+                            QT_TRANSLATE_NOOP("config", "{source_key}: {target_key} link target must be a list")
+                            if multiple else
+                            QT_TRANSLATE_NOOP("config", "{source_key}: {target_key} link target must be a scalar")
+                        )
+                        raise LocalizedValueError("config", expected, source_key=source_key, target_key=target_key)
                     if target_definition.get("type") == "enum" and any(
                         value not in target_definition["values"] for value in target_values
                     ):
-                        raise ValueError(f"{source_key}: unknown {target_key} link value")
+                        raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", '{source_key}: unknown {target_key} link value'), source_key=source_key, target_key=target_key)
                     if target_key in {"kill", "clutch"} and (
                         type(target_value) is not int or target_value < (0 if target_key == "kill" else 1)
                     ):
-                        raise ValueError(f"{source_key}: invalid {target_key} link value")
+                        raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", '{source_key}: invalid {target_key} link value'), source_key=source_key, target_key=target_key)
                     normalized_targets[target_key] = target_value
                 normalized_links[source_key][str(source_value).casefold()] = normalized_targets
         graph = {
@@ -217,7 +230,7 @@ class Registry:
 
         def check_cycle(field):
             if field in visiting:
-                raise ValueError("Field links must not contain cycles")
+                raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Field links must not contain cycles'))
             if field in visited:
                 return
             visiting.add(field)
@@ -230,15 +243,15 @@ class Registry:
             check_cycle(field)
         aliases = [_game_key(alias) for alias in [name, *raw.get("aliases", [])]]
         if name in self.games or any(game.code == code for game in self.games.values()):
-            raise ValueError("Duplicate game name or display code")
+            raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Duplicate game name or display code'))
         game_id = slug(name)
         if any(alias in self.aliases for alias in aliases):
-            raise ValueError("Game alias already used by another game")
+            raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Game alias already used by another game'))
         if any(game.game_id == game_id for game in self.games.values()):
-            raise ValueError("Duplicate game ID")
+            raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'Duplicate game ID'))
         command_example = raw.get("command_example", "")
         if not isinstance(command_example, str):
-            raise ValueError("command_example must be text")
+            raise LocalizedValueError("config", QT_TRANSLATE_NOOP("config", 'command_example must be text'))
         self.games[name] = Game(
             name, code, fields, order, suggested, values, prefixes, normalized_links, command_example,
             field_order, review_fields, game_id,

@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from PySide6.QtCore import QItemSelectionModel, QSize, Qt
+from PySide6.QtCore import QCoreApplication, QItemSelectionModel, QSize, Qt
 from PySide6.QtWidgets import (
     QComboBox,
     QGridLayout,
@@ -27,9 +27,16 @@ from .output import run_export_manifest
 from .parsing import query_clips
 from .playback import Player, playback_start_settings
 from .project_export_dialog import ProjectExportDialog
-from .project_summary import SIZE_EXPLANATION, project_readiness, ready_source_bytes
+from .project_summary import (
+    project_readiness,
+    readiness_count,
+    ready_source_bytes,
+    size_explanation,
+)
 from .theme import SIZES, role
 from .widgets import CLIP_ROLE, MiddleElideComboBox, TrailingIconButton, set_icon, storage_gb, tool
+
+translate = QCoreApplication.translate
 
 NEW_PROJECT = "__new_project__"
 
@@ -58,7 +65,7 @@ def filter_candidates(
     lower = parse_capture_date(state.from_date, today=today)
     upper = parse_capture_date(state.through_date, today=today)
     if lower and upper and lower > upper:
-        raise ValueError("From must be on or before Through")
+        raise ValueError(translate("project_workspace", "From must be on or before Through"))
     clips = query_clips(clips, state.query, registry)
     clips = [
         clip
@@ -124,7 +131,7 @@ class MembershipHistory:
     def skip(self, ids):
         self.sync()
         if self.project_id not in {project["project_id"] for project in self.catalogue.projects()}:
-            raise ValueError("Project no longer exists")
+            raise ValueError(translate("project_workspace", "Project no longer exists"))
         members = self.catalogue.member_ids(self.project_id)
         existing = {clip["clip_id"] for clip in self.catalogue.clips()}
         changed = tuple(dict.fromkeys(clip_id for clip_id in ids
@@ -148,7 +155,7 @@ class MembershipHistory:
                 projects = {project["project_id"] for project in self.catalogue.projects()}
                 if (self.project_id not in projects or not set(target[1]) <= existing
                         or any((clip_id in self.skipped) != expected[2] for clip_id in target[1])):
-                    raise ValueError("Temporary skip history is stale")
+                    raise ValueError(translate("project_workspace", "Temporary skip history is stale"))
                 changed = target[1]
                 if target[2]:
                     self.skipped.update(changed)
@@ -189,17 +196,17 @@ class ProjectWorkspace:
         body.setContentsMargins(padding, padding, padding, 8)
         body.setSpacing(8)
         self.views = MiddleElideComboBox()
-        self.views.addItem("Assigned", "Assigned")
-        self.views.addItem("Available", "Available")
+        self.views.addItem(translate("project_workspace", "Assigned"), "Assigned")
+        self.views.addItem(translate("project_workspace", "Available"), "Available")
         self.views.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
         )
         self.views.setMinimumContentsLength(12)
-        self.views.setAccessibleName("Project workspace view")
+        self.views.setAccessibleName(translate("project_workspace", "Project workspace view"))
         row = QHBoxLayout()
         row.addWidget(self.views, 1)
         self.unavailable = tool(
-            "eye-off", "Unavailable clips hidden · Show unavailable clips", self.filters_changed
+            "eye-off", translate("project_workspace", "Unavailable clips hidden · Show unavailable clips"), self.filters_changed
         )
         self.unavailable.setCheckable(True)
         self.unavailable.setProperty("unavailableSources", True)
@@ -208,32 +215,32 @@ class ProjectWorkspace:
         body.addLayout(row)
         self.search = QLineEdit()
         self.search.setProperty("librarySearch", True)
-        self.search.setPlaceholderText("Search · game:VAL rating:>=4")
-        self.search.setAccessibleName("Project workspace search")
+        self.search.setPlaceholderText(translate("project_workspace", "Search · game:VAL rating:>=4"))
+        self.search.setAccessibleName(translate("project_workspace", "Project workspace search"))
         search_row = QHBoxLayout()
         search_row.addWidget(self.search, 1)
         self.scope = QLabel()
         role(self.scope, "secondary")
         search_row.addWidget(self.scope)
-        self.category = QPushButton("Clear filters")
+        self.category = QPushButton(translate("project_workspace", "Clear filters"))
         self.category.clicked.connect(lambda: self.open_category(None))
         search_row.addWidget(self.category)
         body.addLayout(search_row)
         row = QHBoxLayout()
         self.game = QComboBox()
-        self.game.setAccessibleName("Workspace game filter")
+        self.game.setAccessibleName(translate("project_workspace", "Workspace game filter"))
         self.verdict = QComboBox()
-        self.verdict.setAccessibleName("Workspace verdict filter")
+        self.verdict.setAccessibleName(translate("project_workspace", "Workspace verdict filter"))
         for label, value in [
-            ("All verdicts", "all"),
-            ("Keep", "keep"),
-            ("Pending", "pending"),
-            ("Discard", "discard"),
+            (translate("project_workspace", "All verdicts"), "all"),
+            (translate("project_workspace", "Keep"), "keep"),
+            (translate("project_workspace", "Pending"), "pending"),
+            (translate("project_workspace", "Discard"), "discard"),
         ]:
             self.verdict.addItem(label, value)
         self.sort = QComboBox()
-        self.sort.addItems(["Oldest first", "Newest first"])
-        self.sort.setAccessibleName("Workspace capture date order")
+        self.sort.addItems([translate("project_workspace", "Oldest first"), translate("project_workspace", "Newest first")])
+        self.sort.setAccessibleName(translate("project_workspace", "Workspace capture date order"))
         for control in (self.game, self.verdict, self.sort):
             control.setSizeAdjustPolicy(
                 QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
@@ -242,11 +249,11 @@ class ProjectWorkspace:
             row.addWidget(control, 1)
         body.addLayout(row)
         utilities = QHBoxLayout()
-        self.dates_toggle = TrailingIconButton("Dates")
+        self.dates_toggle = TrailingIconButton(translate("project_workspace", "Dates"))
         role(self.dates_toggle, "compactDisclosure")
         self.dates_toggle.setIconSize(QSize(14, 14))
         self.dates_toggle.setCheckable(True)
-        self.dates_toggle.setAccessibleName("Show capture date filters")
+        self.dates_toggle.setAccessibleName(translate("project_workspace", "Show capture date filters"))
         utilities.addWidget(self.dates_toggle)
         body.addLayout(utilities)
         self.date_filters = QWidget()
@@ -261,16 +268,18 @@ class ProjectWorkspace:
         filters.setColumnStretch(3, 1)
         self.from_date = DateInput()
         self.through_date = DateInput()
-        self.from_label = QLabel("From")
-        self.through_label = QLabel("Through")
-        for column, label, control in (
-            (0, self.from_label, self.from_date),
-            (2, self.through_label, self.through_date),
+        self.from_label = QLabel(translate("project_workspace", "From"))
+        self.through_label = QLabel(translate("project_workspace", "Through"))
+        for column, label, control, accessible in (
+            (0, self.from_label, self.from_date,
+             translate("project_workspace", "Capture date from (inclusive, local time)")),
+            (2, self.through_label, self.through_date,
+             translate("project_workspace", "Capture date through (inclusive, local time)")),
         ):
             filters.addWidget(label, 0, column)
             control.setPlaceholderText("YYYY-MM-DD")
-            control.setToolTip("YYYY-M-D or M-D · Omitted year defaults to the current local year")
-            control.setAccessibleName(f"Capture date {label.text().lower()} (inclusive, local time)")
+            control.setToolTip(translate("project_workspace", "YYYY-M-D or M-D · Omitted year defaults to the current local year"))
+            control.setAccessibleName(accessible)
             control.setClearButtonEnabled(True)
             filters.addWidget(control, 0, column + 1)
         self.dates_toggle.toggled.connect(self.update_date_disclosure)
@@ -298,7 +307,7 @@ class ProjectWorkspace:
         self.summary.setWordWrap(True)
         role(self.summary, "secondary")
         row.addWidget(self.summary, 1)
-        self.bulk_actions = QPushButton("Bulk actions")
+        self.bulk_actions = QPushButton(translate("project_workspace", "Bulk actions"))
         bulk_menu = QMenu(self.bulk_actions)
         self.matching_action = bulk_menu.addAction("")
         self.matching_action.triggered.connect(lambda: self.change_membership(True))
@@ -312,20 +321,20 @@ class ProjectWorkspace:
         row = QHBoxLayout()
         self.selector = MiddleElideComboBox()
         role(self.selector, "projectIdentity")
-        self.selector.setAccessibleName("Workspace project")
-        self.selector.setPlaceholderText("Choose project…")
+        self.selector.setAccessibleName(translate("project_workspace", "Workspace project"))
+        self.selector.setPlaceholderText(translate("project_workspace", "Choose project…"))
         self.selector.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
         )
         self.selector.setMinimumContentsLength(12)
         row.addWidget(self.selector, 1)
-        self.more = QPushButton("More")
+        self.more = QPushButton(translate("project_workspace", "More"))
         menu = QMenu(self.more)
-        self.rename_action = menu.addAction("Rename…", window.rename_project)
-        self.delete_action = menu.addAction("Delete…", window.delete_project)
+        self.rename_action = menu.addAction(translate("project_workspace", "Rename…"), window.rename_project)
+        self.delete_action = menu.addAction(translate("project_workspace", "Delete…"), window.delete_project)
         self.more.setMenu(menu)
         row.addWidget(self.more)
-        self.help_button = tool("circle-help", "Project assembly and export guide", self.show_guide)
+        self.help_button = tool("circle-help", translate("project_workspace", "Project assembly and export guide"), self.show_guide)
         row.addWidget(self.help_button, 0, Qt.AlignmentFlag.AlignVCenter)
         layout.addLayout(row)
         row = QHBoxLayout()
@@ -349,7 +358,7 @@ class ProjectWorkspace:
         self.player.next.connect(lambda: self.navigate(1))
         window.library.preview_guard = self.allow_preview
         self.range_warning_icon = QLabel()
-        self.range_warning = QLabel("I/O not set")
+        self.range_warning = QLabel(translate("project_workspace", "I/O not set"))
         role(self.range_warning, "error")
         warning = QHBoxLayout()
         warning.setSpacing(3)
@@ -362,10 +371,10 @@ class ProjectWorkspace:
         self.player.controls.insertLayout(1, warning)
         self.range_controls = []
         for name, label, callback in (
-            ("list-start", "Set In · I", window.mark_in),
-            ("list-end", "Set Out · O", window.mark_out),
-            ("brackets", "Clear range", window.clear_range),
-            ("share-2", "Share", window.share),
+            ("list-start", translate("project_workspace", "Set In") + " · I", window.mark_in),
+            ("list-end", translate("project_workspace", "Set Out") + " · O", window.mark_out),
+            ("brackets", translate("project_workspace", "Clear range"), window.clear_range),
+            ("share-2", translate("project_workspace", "Share"), window.share),
         ):
             control = tool(name, label, callback)
             self.player.controls.addWidget(control)
@@ -375,7 +384,7 @@ class ProjectWorkspace:
         divider.setFixedSize(1, 20)
         role(divider, "divider")
         self.player.controls.addWidget(divider, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.edit_button = tool("pencil", "Edit clip…", self.edit_preview)
+        self.edit_button = tool("pencil", translate("project_workspace", "Edit clip…"), self.edit_preview)
         self.player.controls.addWidget(self.edit_button)
         layout.addWidget(self.player, 1)
         self.working_title = QLabel()
@@ -388,7 +397,7 @@ class ProjectWorkspace:
         self.filename.setWordWrap(True)
         role(self.filename, "secondary")
         layout.addWidget(self.filename)
-        self.export_button = QPushButton("Export…")
+        self.export_button = QPushButton(translate("project_workspace", "Export…"))
         role(self.export_button, "primary")
         self.export_button.clicked.connect(window.run_export)
         export_row = QHBoxLayout()
@@ -412,8 +421,8 @@ class ProjectWorkspace:
     def show_guide(self):
         QMessageBox.information(
             self.window,
-            "Project assembly and export",
-            "1. Choose a project and collect clips\n"
+            translate("project_workspace", "Project assembly and export"),
+            translate("project_workspace", "1. Choose a project and collect clips\n"
             "Select an existing project or use New project… at the end of the project list to create one. "
             "Collect through Editing’s Projects auto-add or bulk actions in Available. "
             "More contains Rename and Delete.\n\n"
@@ -455,7 +464,7 @@ class ProjectWorkspace:
             "or temporary candidate skips. "
             "Settings are remembered separately for each project after submission.\n\n"
             "Project assembly preserves verdicts, metadata and original files and does "
-            "not create a Session. Export copies whole files; In/Out points do not trim them.",
+            "not create a Session. Export copies whole files; In/Out points do not trim them."),
         )
 
     @property
@@ -500,11 +509,11 @@ class ProjectWorkspace:
         for project in projects:
             self.selector.addItem(project["name"], project["project_id"])
             self.selector.setItemData(self.selector.count() - 1, project["name"], Qt.ItemDataRole.ToolTipRole)
-        self.selector.addItem("New project…", NEW_PROJECT)
+        self.selector.addItem(translate("project_workspace", "New project…"), NEW_PROJECT)
         self.selector.setCurrentIndex(self.selector.findData(self.project_id))
         self.game.clear()
-        self.game.addItem("All games", None)
-        self.game.addItem("Uncategorized", "")
+        self.game.addItem(translate("project_workspace", "All games"), None)
+        self.game.addItem(translate("project_workspace", "Uncategorized"), "")
         for name in self.window.registry.games:
             self.game.addItem(name, name)
         self.loading = False
@@ -549,7 +558,7 @@ class ProjectWorkspace:
             return
         if not window.ensure_range_complete():
             return
-        name, accepted = QInputDialog.getText(window, "New project", "Project name")
+        name, accepted = QInputDialog.getText(window, translate("project_workspace", "New project"), translate("project_workspace", "Project name"))
         if accepted:
             try:
                 project_id = window.catalogue.save_project(name)
@@ -565,7 +574,7 @@ class ProjectWorkspace:
         project_id = self.project_id
         if project_id:
             name, accepted = QInputDialog.getText(
-                window, "Rename project", "New name", text=window.export_project.currentText()
+                window, translate("project_workspace", "Rename project"), translate("project_workspace", "New name"), text=window.export_project.currentText()
             )
             if accepted:
                 try:
@@ -582,7 +591,7 @@ class ProjectWorkspace:
             return
         project_id = self.project_id
         if project_id and window.confirm(
-            "Delete this project and its memberships? Clips and source files remain."
+            translate("project_workspace", "Delete this project and its memberships? Clips and source files remain.")
         ):
             window.catalogue.delete_project(project_id)
             window.refresh_references()
@@ -617,7 +626,8 @@ class ProjectWorkspace:
                 window.catalogue, job_id, cancelled, progress,
             ),
             record_id=job_id, forget=window.catalogue.delete_export_job, paused=paused,
-            subtitle=f"{count} {'clip' if count == 1 else 'clips'}",
+            subtitle=(translate("project_workspace", "{count} clip") if count == 1
+                      else translate("project_workspace", "{count} clips")).format(count=count),
             destination=record["manifest"]["destination"],
         )
 
@@ -629,7 +639,7 @@ class ProjectWorkspace:
                 continue
             window.add_export_job(
                 record["job_id"],
-                f"Export · {record['manifest'].get('project_name', Path(record['manifest']['destination']).name)}",
+                translate("project_workspace", 'Export · {project}').format(project=record['manifest'].get('project_name', Path(record['manifest']['destination']).name)),
                 paused=True,
             )
 
@@ -759,10 +769,15 @@ class ProjectWorkspace:
         self.update_unavailable_toggle()
         self.category.setVisible(self.view == "Assigned")
         self.category.setToolTip(
-            "Clear search, game, verdict, date and readiness filters to show all project members"
+            translate("project_workspace", "Clear search, game, verdict, date and readiness filters to show all project members")
         )
         self.category.setAccessibleName(self.category.toolTip())
-        self.scope.setText(f"{state.readiness} only" if self.view == "Assigned" and state.readiness else "")
+        self.scope.setText({
+            "Ready": translate("project_workspace", "Ready only"),
+            "Pending": translate("project_workspace", "Pending only"),
+            "Blocked": translate("project_workspace", "Blocked only"),
+            "Skipped": translate("project_workspace", "Skipped only"),
+        }.get(state.readiness, "") if self.view == "Assigned" else "")
         self.scope.setVisible(bool(self.scope.text()))
         # Reloading or clearing filters must not retract an opened drawer.
         if state.from_date or state.through_date:
@@ -790,14 +805,17 @@ class ProjectWorkspace:
 
     def update_date_disclosure(self):
         active = bool(self.from_date.text() or self.through_date.text())
-        self.dates_toggle.setText("Dates · Active" if active else "Dates")
+        self.dates_toggle.setText(translate("project_workspace", "Dates · Active") if active else translate("project_workspace", "Dates"))
         expanded = self.dates_toggle.isChecked()
         set_icon(self.dates_toggle, "chevron-left" if expanded else "chevron-right", "text_secondary", size=14)
         self.dates_toggle.setAccessibleName(
-            "Collapse capture date filters" if expanded else "Expand capture date filters"
+            translate("project_workspace", "Collapse capture date filters") if expanded else translate("project_workspace", "Expand capture date filters")
         )
         self.dates_toggle.setToolTip(
-            f"From: {self.from_date.text() or 'Any'} · Through: {self.through_date.text() or 'Any'}"
+            translate("project_workspace", "From: {start} · Through: {end}").format(
+                start=self.from_date.text() or translate("project_workspace", "Any"),
+                end=self.through_date.text() or translate("project_workspace", "Any"),
+            )
         )
 
     def update_readiness_selection(self):
@@ -831,12 +849,18 @@ class ProjectWorkspace:
             ),
         }
         for view, count in counts.items():
-            name = f"Assigned - {self.selector.currentText()}" if view == "Assigned" and self.project_id else view
-            label = f"{name} ({count})"
+            if view == "Assigned" and self.project_id:
+                label = translate("project_workspace", "Assigned - {project} ({count})").format(
+                    project=self.selector.currentText(), count=count,
+                )
+            else:
+                label = (translate("project_workspace", "Assigned ({count})") if view == "Assigned"
+                         else translate("project_workspace", "Available ({count})")).format(count=count)
             index = self.views.findData(view)
             self.views.setItemText(index, label)
             self.views.setItemData(
-                index, label + " · Count uses default filters, excludes temporary skips",
+                index, translate("project_workspace", "{label} · Count uses default filters, excludes temporary skips")
+                .format(label=label),
                 Qt.ItemDataRole.ToolTipRole,
             )
 
@@ -844,8 +868,8 @@ class ProjectWorkspace:
         shown = self.unavailable.isChecked()
         set_icon(self.unavailable, "eye" if shown else "eye-off")
         label = (
-            "Unavailable clips shown · Hide unavailable clips" if shown
-            else "Unavailable clips hidden · Show unavailable clips"
+            translate("project_workspace", "Unavailable clips shown · Hide unavailable clips") if shown
+            else translate("project_workspace", "Unavailable clips hidden · Show unavailable clips")
         )
         self.unavailable.setToolTip(label)
         self.unavailable.setAccessibleName(label)
@@ -878,13 +902,19 @@ class ProjectWorkspace:
             [clip for clip in clips if clip["clip_id"] in self.members], self.window.registry
         )
         for name, control in self.readiness_buttons.items():
-            control.setText(f"{name} {len(self.categories[name])}")
             count = len(self.categories[name])
-            control.setToolTip(
-                f"{name} clips prevent export. Click to inspect."
-                if count and name in {"Pending", "Blocked"}
-                else f"Show {name.lower()} project members"
-            )
+            control.setText(readiness_count(name, count))
+            tooltip = {
+                "Ready": translate("project_workspace", "Show ready project members"),
+                "Pending": translate("project_workspace", "Show pending project members"),
+                "Blocked": translate("project_workspace", "Show blocked project members"),
+                "Skipped": translate("project_workspace", "Show skipped project members"),
+            }[name]
+            if count and name == "Pending":
+                tooltip = translate("project_workspace", "Pending clips prevent export. Click to inspect.")
+            elif count and name == "Blocked":
+                tooltip = translate("project_workspace", "Blocked clips prevent export. Click to inspect.")
+            control.setToolTip(tooltip)
             emphasis = (
                 "muted" if not count else "ready" if name == "Ready"
                 else "warning" if name == "Pending" else "error" if name == "Blocked"
@@ -906,12 +936,14 @@ class ProjectWorkspace:
         total = ready_source_bytes(clips, self.categories["Ready"]) if self.project_id else None
         count = len(self.categories["Ready"])
         self.export_size.setText(
-            f"{count} ready · Estimated export: {storage_gb(total) if total is not None else '— GB'}"
+            translate("project_workspace", "{count} ready · Estimated export: {size}").format(
+                count=count, size=storage_gb(total) if total is not None else "— GB",
+            )
         )
         self.export_size.setToolTip(
-            SIZE_EXPLANATION
-            + (" Choose a project to estimate export size." if not self.project_id
-               else " Ready source sizes could not be read." if total is None else "")
+            size_explanation()
+            + (translate("project_workspace", " Choose a project to estimate export size.") if not self.project_id
+               else translate("project_workspace", " Ready source sizes could not be read.") if total is None else "")
         )
 
     def refresh(self, *, reset=False, restore=False, deselect=False, select_current=False):
@@ -984,7 +1016,7 @@ class ProjectWorkspace:
             window.render_card(item, clip)
             data = item.data(CLIP_ROLE)
             is_member = clip["clip_id"] in self.members
-            membership = "In project" if is_member else "Outside project"
+            membership = translate("project_workspace", "In project") if is_member else translate("project_workspace", "Outside project")
             reason = self.errors.get(clip["clip_id"], "").partition(": ")[2]
             data.update(project_member=is_member, project_reason=reason, project_workspace=True,
                         danger_selection=self.view == "Available" and is_member)
@@ -1003,8 +1035,8 @@ class ProjectWorkspace:
         if deselect:
             listing.selectionModel().member_type = None
         self.summary.setText(
-            f"{len(clips)} clips"
-            + (f" · {unknown} unknown capture dates excluded" if unknown else "")
+            translate("project_workspace", "{count} clips").format(count=len(clips))
+            + (translate("project_workspace", " · {count} unknown capture dates excluded").format(count=unknown) if unknown else "")
         )
         self.preview()
         self.update_actions()
@@ -1141,18 +1173,27 @@ class ProjectWorkspace:
                        else set(self.state.visible) & self.members)
         suffix = f" ({count})" if count != 1 else ""
         bracketed = self.window.settings.get("nier_automata_hotkey_labels", False)
-        verb = ("[A]dd" if include else "[R]emove") if bracketed else ("Add" if include else "Remove")
-        self.selected_action.setText(f"{verb} selected{suffix}")
-        self.skip_action.setText(f"{'[S]kip' if bracketed else 'Skip'} selected{suffix}")
-        self.selected_action.setToolTip(
-            f"{'Add selected clips to' if include else 'Remove selected clips from'} this project · "
-            f"{'A' if include else 'R'}"
+        if include:
+            selected_label = (translate("project_workspace", "[A]dd selected{suffix}") if bracketed
+                              else translate("project_workspace", "Add selected{suffix}"))
+            selected_hint = translate("project_workspace", "Add selected clips to this project") + " · A"
+        else:
+            selected_label = (translate("project_workspace", "[R]emove selected{suffix}") if bracketed
+                              else translate("project_workspace", "Remove selected{suffix}"))
+            selected_hint = translate("project_workspace", "Remove selected clips from this project") + " · R"
+        skip_label = (translate("project_workspace", "[S]kip selected{suffix}") if bracketed
+                      else translate("project_workspace", "Skip selected{suffix}"))
+        self.selected_action.setText(selected_label.format(suffix=suffix))
+        self.skip_action.setText(skip_label.format(suffix=suffix))
+        self.selected_action.setToolTip(selected_hint)
+        self.skip_action.setToolTip(
+            translate("project_workspace", "Temporarily hide selected candidates in this project") + " · S"
         )
-        self.skip_action.setToolTip("Temporarily hide selected candidates in this project · S")
         self.selection_actions.setVisible(bool(count))
         self.selected_action.setVisible(bool(count))
         self.skip_action.setVisible(include and bool(count))
-        self.matching_action.setText(f"{'Add' if include else 'Remove'} all matching ({matching})")
+        self.matching_action.setText((translate("project_workspace", "Add all matching ({count})") if include
+             else translate("project_workspace", "Remove all matching ({count})")).format(count=matching))
         self.matching_action.setVisible(True)
         enabled = bool(self.project_id and self.valid)
         self.selected_action.setEnabled(enabled and bool(count))
@@ -1184,8 +1225,7 @@ class ProjectWorkspace:
                 return
         if all_matching and not include and len(ids) > 20:
             if not self.window.confirm(
-                f"Remove all {len(ids)} matching clips from this project? "
-                "Clip metadata and original files remain unchanged."
+                translate("project_workspace", 'Remove all {count} matching clips from this project? Clip metadata and original files remain unchanged.').format(count=len(ids))
             ):
                 return
         changed = ()
@@ -1195,8 +1235,9 @@ class ProjectWorkspace:
             if changed:
                 self.clear_selection()
             self.window.statusBar().showMessage(
-                f"{'Added' if include else 'Removed'} {len(changed)} clips; "
-                f"{len(ids) - len(changed)} {'already included' if include else 'already absent'}.",
+                (translate("project_workspace", "Added {count} clips; {unchanged} already included.") if include
+                 else translate("project_workspace", "Removed {count} clips; {unchanged} already absent."))
+                .format(count=len(changed), unchanged=len(ids) - len(changed)),
                 12000,
             )
         except (ValueError, sqlite3.Error) as error:
@@ -1234,12 +1275,22 @@ class ProjectWorkspace:
             self.clear_selection()
             count = len(changed)
             total = len(self.skipped_ids[self.project_id])
-            self.window.statusBar().showMessage(
-                f"Skipped {count} {'clip' if count == 1 else 'clips'} · "
-                f"{total} {'clip' if total == 1 else 'clips'} temporarily skipped "
-                "in this project until restart.",
-                12000,
-            )
+            if total == 1:
+                message = translate(
+                    "project_workspace",
+                    "Skipped {count} clip · {total} clip temporarily skipped in this project until restart.",
+                )
+            elif count == 1:
+                message = translate(
+                    "project_workspace",
+                    "Skipped {count} clip · {total} clips temporarily skipped in this project until restart.",
+                )
+            else:
+                message = translate(
+                    "project_workspace",
+                    "Skipped {count} clips · {total} clips temporarily skipped in this project until restart.",
+                )
+            self.window.statusBar().showMessage(message.format(count=count, total=total), 12000)
             self.refresh(restore=True, select_current=True)
 
     def undo(self, redo=False):

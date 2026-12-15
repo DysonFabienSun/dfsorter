@@ -2,7 +2,12 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
+
 from .config import Registry, title
+from .i18n import LocalizedValueError
+
+translate = QCoreApplication.translate
 
 
 @dataclass
@@ -46,10 +51,10 @@ def segments(text: str, *, literal_quotes=False) -> list[str]:
             index += 1
         index += 1
     if quote and not literal_quotes:
-        raise ValueError("Unclosed quotation mark")
+        raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Unclosed quotation mark'))
     result.append(text[start:])
     if len(result) > 3:
-        raise ValueError("At most two unquoted -- separators are allowed")
+        raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'At most two unquoted -- separators are allowed'))
     return result
 
 
@@ -77,7 +82,7 @@ def tokenize(text: str) -> list[Token]:
                 value += character
             index += 1
         if quote:
-            raise ValueError("Unclosed quotation mark")
+            raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Unclosed quotation mark'))
         result.append(Token(value, quoted, start, index))
     return result
 
@@ -96,7 +101,7 @@ def parse_command_details(
         parts = segments(stripped, literal_quotes=not stripped.startswith("--"))
         if not stripped.startswith("--"):
             if len(parts) > 1:
-                raise ValueError("Descriptions require -- mainline -- description, with nothing before the first --")
+                raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Descriptions require -- mainline -- description, with nothing before the first --'))
             return ParsedCommand({"mainline": stripped}, [])
         patch = {"mainline": parts[1].strip()}
         if len(parts) > 2:
@@ -124,7 +129,7 @@ def parse_command_details(
             if str(value).casefold() not in [str(item).casefold() for item in current]:
                 current.append(value)
         elif key in target and target[key] != value:
-            raise ValueError(f"Conflicting values for {key}")
+            raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Conflicting values for {key}'), key=key)
         else:
             target[key] = value
 
@@ -166,32 +171,32 @@ def parse_command_details(
         if folded.startswith("tag:"):
             value = token.split(":", 1)[1].strip()
             if not value and not tokens[index].quoted:
-                raise ValueError('tag needs a value; use tag:"" to clear')
+                raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'tag needs a value; use tag:"" to clear'))
             assign("tag", value or None)
         elif token.startswith("[") or token.endswith("]"):
             if not re.fullmatch(r"\[[^\[\]\s]+\]", token):
-                raise ValueError("Bracketed tags need one non-empty word without spaces")
+                raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Bracketed tags need one non-empty word without spaces'))
             assign("tag", token[1:-1])
         elif re.fullmatch(r"r[1-6]", folded):
             rating = int(folded[1:])
             if rating not in range(1, 6):
-                raise ValueError("Rating must be R1 through R5")
+                raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Rating must be R1 through R5'))
             assign("rating", rating)
         elif not game:
-            raise ValueError("Assign a configured game before entering structured metadata")
+            raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Assign a configured game before entering structured metadata'))
         elif re.fullmatch(r"\d+k", folded):
             if "kill" not in game.fields:
-                raise ValueError("This game has no kill field")
+                raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'This game has no kill field'))
             assign("kill", int(folded[:-1]))
         elif re.fullmatch(r"1v\d+", folded):
             if "clutch" not in game.fields:
-                raise ValueError("This game has no clutch field")
+                raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'This game has no clutch field'))
             assign("clutch", int(folded[2:]))
         elif ":" in token:
             prefix, value = token.split(":", 1)
             key = game.prefixes.get(prefix.casefold())
             if key is None:
-                raise ValueError(f"Unknown field prefix: {prefix}")
+                raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Unknown field prefix: {prefix}'), prefix=prefix)
             definition = game.fields[key]
             start = tokens[index].start
             if definition["type"] == "freeform":
@@ -214,12 +219,12 @@ def parse_command_details(
                         resolved = possible
                         consumed = end
                 if not resolved or resolved[0] != key:
-                    raise ValueError(f"Unknown {key}: {value}")
+                    raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Unknown {key}: {value}'), key=key, value=value)
                 value = resolved[1]
                 index = consumed
             value = value.strip()
             if not value:
-                raise ValueError(f"{key} needs a value")
+                raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", '{key} needs a value'), key=key)
             assign(key, value)
             if definition["type"] == "freeform":
                 freeform_values.append(FreeformValue(key, value, start, tokens[index].end))
@@ -232,7 +237,7 @@ def parse_command_details(
                     resolved = possible
                     consumed = end
             if resolved is None:
-                raise ValueError(f"Unknown metadata: {token}")
+                raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Unknown metadata: {token}'), token=token)
             assign(*resolved)
             index = consumed
         index += 1
@@ -254,7 +259,7 @@ def parse_command_details(
                         continue
                     previous = inferred_values.get(target_key)
                     if previous is not None and previous != target_value:
-                        raise ValueError(f"Conflicting inferred values for {target_key}")
+                        raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Conflicting inferred values for {target_key}'), target_key=target_key)
                     if previous is not None:
                         continue
                     inferred_values[target_key] = target_value
@@ -283,10 +288,11 @@ def preview_command_details(
         return (
             parse_command_details(text, game_name, registry, existing_metadata),
             "valid",
-            "Enter to apply",
+            translate("parsing", "Enter to apply"),
         )
     except ValueError as error:
         message = str(error)
+        source = error.source if isinstance(error, LocalizedValueError) else message
     result = ParsedCommand({}, [])
     game = registry.game(game_name)
     missing_enum_value = bool(
@@ -303,13 +309,13 @@ def preview_command_details(
             continue
     if submitted:
         state = "invalid"
-    elif message.startswith("Descriptions require"):
+    elif source.startswith("Descriptions require"):
         state = "incomplete"
-    elif message == "Unclosed quotation mark" or "needs a value" in message or missing_enum_value:
+    elif source == "Unclosed quotation mark" or "needs a value" in source or missing_enum_value:
         state = "incomplete"
         if missing_enum_value:
-            message = "Enter a value after the field prefix"
-    elif message.startswith("Unknown "):
+            message = translate("parsing", "Enter a value after the field prefix")
+    elif source.startswith("Unknown "):
         state = "invalid"
         if not text[-1].isspace():
             prefix = text.rsplit(None, 1)[0] if len(text.split()) > 1 else ""
@@ -342,7 +348,7 @@ def query_clips(clips: list[dict], expression: str, registry: Registry) -> list[
             value = short_rating[1] if short_rating else term.split(":", 1)[1]
             match = re.fullmatch(r"(>=|<=|>|<|=)?([1-5])", value)
             if not match or (short_rating and match[1]):
-                raise ValueError("Rating comparison needs a value from R1 through R5")
+                raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Rating comparison needs a value from R1 through R5'))
             operator, rating = match[1] or "=", int(match[2])
 
             def rating_matches(clip, operator=operator, rating=rating):
@@ -379,13 +385,13 @@ def query_clips(clips: list[dict], expression: str, registry: Registry) -> list[
         key, value = term.split(":", 1)
         key = key.casefold()
         if key not in known_fields | {"game", "triage", "tag"}:
-            raise ValueError(f"Unknown query field: {key}")
+            raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Unknown query field: {key}'), key=key)
         if not value:
-            raise ValueError(f"{key} needs a query value")
+            raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", '{key} needs a query value'), key=key)
         if key in {"kill", "clutch"}:
             match = re.fullmatch(r"(>=|<=|>|<|=)?(\d+)", value)
             if not match:
-                raise ValueError(f"Invalid numeric comparison: {term}")
+                raise LocalizedValueError("parsing", QT_TRANSLATE_NOOP("parsing", 'Invalid numeric comparison: {term}'), term=term)
             operator, number = match[1] or "=", int(match[2])
 
             def numeric(clip, key=key, operator=operator, number=number):
