@@ -38,6 +38,12 @@ def isolated_nvidia_detection(monkeypatch):
     monkeypatch.setattr("dfsorter.nvidia_profiles.driver_profile_index", lambda: {})
 
 
+@pytest.fixture(autouse=True)
+def english_application(monkeypatch):
+    # Tests use English assertions regardless of the host's Windows language.
+    monkeypatch.setattr("dfsorter.ui.install_translators", lambda *args: None)
+
+
 def pytest_collection_modifyitems(items):
     if _offscreen():
         desktop_required = pytest.mark.skip(reason="Requires native Qt windows. Run with --desktop.")

@@ -77,6 +77,7 @@ from .editing import FieldReminder as FieldReminder
 from .folder_controller import FolderController
 from .folder_controller import folder_storage as folder_storage
 from .history import EditHistory
+from .i18n import install_translators
 from .interface_mode import LITE_PAGES, is_lite, source_override, valid_mode
 from .nvidia import detect_root as detect_nvidia_root
 from .output import share_clip as share_clip
@@ -208,7 +209,7 @@ class BlockedCloseBell:
 
 
 class Window(QMainWindow):
-    def __init__(self, root=ROOT, *, choose_first_run=False):
+    def __init__(self, root=ROOT, *, choose_first_run=False, settings_state=None):
         super().__init__()
         self.editing_page = EditingPage(self)
         self.clip_actions = ClipActions(self)
@@ -230,15 +231,11 @@ class Window(QMainWindow):
         self.tips = TipLibrary(self.root / "configs/tips")
         self.registry.errors.extend(self.tips.errors)
         self.settings_path = self.root / "data/settings.yaml"
-        self.settings = {}
-        if self.settings_path.exists():
-            try:
-                self.settings = yaml.safe_load(self.settings_path.read_text(encoding="utf-8")) or {}
-                if not isinstance(self.settings, dict):
-                    raise ValueError("Settings must be a mapping")
-            except (OSError, ValueError, yaml.YAMLError) as error:
-                self.registry.errors.append(f"Settings: {error}")
-                self.settings = {}
+        self.settings, settings_error = (
+            read_settings(self.settings_path) if settings_state is None else settings_state
+        )
+        if settings_error is not None:
+            self.registry.errors.append(f"Settings: {settings_error}")
         if "playback_volume" in self.settings:
             stored_volume = self.settings["playback_volume"]
             normalized_volume = playback_volume(self.settings)
@@ -2128,6 +2125,18 @@ def restart_command():
     return [sys.executable, *sys.orig_argv[1:]]
 
 
+def read_settings(path):
+    try:
+        settings = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        if not isinstance(settings, dict):
+            raise ValueError("Settings must be a mapping")
+        return settings, None
+    except FileNotFoundError:
+        return {}, None
+    except (OSError, ValueError, yaml.YAMLError) as error:
+        return {}, error
+
+
 def main():
     from logging.handlers import RotatingFileHandler
 
@@ -2156,8 +2165,10 @@ def main():
 
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(app_id)
     application = QApplication(sys.argv)
+    settings_state = read_settings(ROOT / "data/settings.yaml")
+    install_translators(application, ROOT, settings_state[0].get("language"))
     application.setWindowIcon(QIcon(str(icon_path)))
-    window = Window(choose_first_run=True)
+    window = Window(choose_first_run=True, settings_state=settings_state)
     window.show()
     if config_notices:
         QTimer.singleShot(

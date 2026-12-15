@@ -72,8 +72,8 @@ Verified at Base `c5abc6e`.
 - Settings, catalog and config file formats are unchanged except the new `language` key.
 
 ## Steps
-- [ ] S1 American English and Q42 fixes across all user-visible strings (all modules, not only Lite), the README and spec sentences quoting UI text; update the affected tests. — check: `rg -n "Cancell|[Cc]atalogue" src/dfsorter --glob '*.py'` lists only identifiers, file names and non-UI text; the touched tests pass.
-- [ ] S2 Plumbing: `i18n.py` (Q45), the `.ts` path `i18n/dfsorter_zh_CN.ts`, the startup compile for source runs, the build-script `lrelease` and copy steps, the test fixture (Q46), and a spike proving which call form `pyside6-lupdate` extracts. — check: `uv run pyside6-lupdate src/dfsorter/browse.py -ts .scratch/…/probe.ts` shows the spike string; the app starts with and without a `.qm`.
+- [x] S1 American English and Q42 fixes across all user-visible strings (all modules, not only Lite), the README and spec sentences quoting UI text; update the affected tests. — check: `rg -n "Cancell|[Cc]atalogue" src/dfsorter --glob '*.py'` lists only identifiers, file names and non-UI text; the touched tests pass.
+- [x] S2 Plumbing: `i18n.py` (Q45), the `.ts` path `i18n/dfsorter_zh_CN.ts`, the startup compile for source runs, the build-script `lrelease` and copy steps, the test fixture (Q46), and a spike proving which call form `pyside6-lupdate` extracts. — check: `uv run pyside6-lupdate src/dfsorter/browse.py -ts .scratch/…/probe.ts` shows the spike string; the app starts with and without a `.qm`.
 - [ ] S3 Wrap every Lite-visible string per Q43; generate `i18n/dfsorter_zh_CN.ts` with `pyside6-lupdate` over the wrapped modules; commit the `.ts` with empty translations. — check: the extract script, re-run, finds no unwrapped UI candidates in the Lite modules (list the remaining exclusions with reasons in Execution notes); the Lite UI tests in English pass (narrow selection, Dark).
 - [ ] S4 Language setting (Q44) with the shared restart prompt. — check: tests that System/English/简体中文 save `system`/`en`/`zh_CN` and prompt, and that `system` resolves from a mocked Chinese locale. **Then report with `worker_done` and stop.**
 - [ ] S5 *(coordinator)* Translate every message in `i18n/dfsorter_zh_CN.ts` following `AGENTS.md → ## Localization` and the DFS zh-CN rules; mark them finished; commit. — check: `pyside6-lrelease` reports 0 unfinished/untranslated for the Lite contexts.
@@ -94,5 +94,9 @@ Verified at Base `c5abc6e`.
 ## Execution notes
 
 Baseline: `e63fe19`, 2026-12-15. The only changes since the plan base were the plan and glossary. Seven affected pytest cases passed before edits. The string inventory contained untranslated UI strings and British spelling, and the repository had no Qt translator or language selector.
+
+- S1: `4554b40`. Fourteen targeted pytest cases passed. The spelling scan found identifiers, paths, comments, log text and persisted/internal Output Jobs states after the UI fixes. The existing Export checkbox carried the old hotkey label, so the wording changed on that control.
+- S2: translator and packaging commit. The lupdate probe extracted both direct and aliased calls. Isolated offscreen startup loaded a compiled probe and fell back to English with the catalog absent. The packaging copy step produced both .qm files in a scratch bundle.
+Evidence: `.scratch/2026-12-15-l10n/s1-spelling-scan.txt`, `.scratch/2026-12-15-l10n/probe.ts`, `.scratch/2026-12-15-l10n/startup.py`.
 
 ## Review

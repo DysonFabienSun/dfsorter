@@ -35,6 +35,8 @@ if ($LASTEXITCODE -ne 0) { throw 'App packaging failed.' }
 & uv run --no-sync pyinstaller --noconfirm --clean --onefile --windowed --name DFSorterUpdater --paths src --distpath $dist --workpath $work --specpath $spec packaging/updater_entry.py
 if ($LASTEXITCODE -ne 0) { throw 'Updater packaging failed.' }
 $portable = Join-Path $dist 'DFSorter'
+. (Join-Path $PSScriptRoot 'translations.ps1')
+Copy-DFSorterTranslations -Source $root -EnvironmentRoot $root -Bundle $portable
 Copy-Item (Join-Path $dist 'DFSorterUpdater.exe') $portable
 Copy-Item (Join-Path $root '.venv/Lib/site-packages/PySide6/plugins') (Join-Path $portable '_internal/PySide6/plugins') -Recurse
 New-Item -ItemType Directory -Force (Join-Path $portable 'resources/mascot'), (Join-Path $portable 'runtime/mpv') | Out-Null

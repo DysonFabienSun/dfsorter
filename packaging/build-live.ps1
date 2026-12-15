@@ -160,6 +160,10 @@ try {
             Pop-Location
         }
         $bundle = Join-Path $dist 'DFSorter'
+        if (Test-Path -LiteralPath (Join-Path $source 'i18n/dfsorter_zh_CN.ts')) {
+            . (Join-Path $PSScriptRoot 'translations.ps1')
+            Copy-DFSorterTranslations -Source $source -EnvironmentRoot $root -Bundle $bundle
+        }
         $plugins = Join-Path $bundle '_internal/PySide6/plugins'
         $mascot = Join-Path $bundle 'resources/mascot'
         $playback = Join-Path $bundle 'runtime/mpv'
