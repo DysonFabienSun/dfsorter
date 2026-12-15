@@ -1,6 +1,6 @@
 # P14 — Lite localization: American English, wrapped strings, language setting, zh-CN
 
-Status: review
+Status: done
 Base: c5abc6e
 Created: 2026-12-12 · Updated: 2026-12-15 · Approved: 2026-12-15
 

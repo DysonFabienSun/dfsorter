@@ -17,7 +17,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P11 | [Restore orphaned games, "No game" Home counts, aligned game identity panels](011-games-cleanup.md) | done | 2026-12-12 | R1 pass, owner accepted; orphaned names restored as learned games, No game last on Home, identity panes aligned; R1-A → F22 |
 | P12 | [Lite interface mode: Home, Browse and a reduced Games page](012-lite-interface-mode.md) | done | 2026-12-12 | R1 pass, owner accepted; Lite mode with restart switch, first-run chooser, reduced Games; R1-A placeholder → P13, R1-B → F6 |
 | P13 | [Lite: titles, Keep and Delete later in Browse](013-lite-browse-editing.md) | done | 2026-12-12 | R2 pass, owner accepted: success HRESULTs fixed and live-probed (a743a93), hints inside buttons (303b0af) |
-| P14 | [Lite localization: American English, wrapped strings, language setting, zh-CN](014-lite-localization.md) | review | 2026-12-15 | R2 pass; 801 zh-CN strings; awaits owner |
+| P14 | [Lite localization: American English, wrapped strings, language setting, zh-CN](014-lite-localization.md) | done | 2026-12-15 | R2 pass, owner accepted; American English, Qt translation plumbing, Language setting, 801 zh-CN strings; R1-C → F29, R2-A → F30 |
 | P15 | [Docked panels on the night ground, with a matching light palette](015-docked-panels-theme.md) | done | 2026-12-12 | R4 pass, owner accepted; docked panels, header strips, ticks, caption, spacing round (S8–S10); R1-C waived, R1-D in patterns.md |
 | P16 | [Lite Browse: Clip panel, folded Share bar, one title, three-way verdict](016-lite-browse-clip-share.md) | done | 2026-12-13 | R4 pass, owner accepted; Clip panel, Share bar, one title, verdict switch, title pencil (Q14–Q17); R1-B test added, R1-C in P14 |
 | P17 | [Bring the D10 design to DFSorter Lite](017-lite-workspace.md) | done | 2026-12-15 | R3 pass, owner accepted; D10 Lite workspace (Slate, Geist headings, 37% splitter, soft controls, folder reflow, aligned identities); R2-B → F25 |
@@ -54,4 +54,6 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F26 Session Games table expanded: the scrollbar narrows the game rows but not the header and All games rows, so right-hand columns drift a few px; expansion also hides stack labels (P18 R3-A).
 - F27 When reviewing a plan that removes widgets, grep `tests/` for the removed object names; P18 missed a regression in `test_interface_mode.py` (P19 R1-B).
 - F28 Full-only localization on the P14 plumbing: Editing, Export, Session, projects, editing tips in `configs/tips/` and a zh-CN README (P14 Q28). Becomes P20.
+- F29 Delete-marked review table scrolls horizontally at the minimum width to reach Date and Size / status (P14 R1-C).
+- F30 The 52 px start-offset spin box may clip a three-digit value in zh-CN ("999 秒") (P14 R2-A).
 - F24 Sector the inside of Full pages (Editing, Export, Session, Games) into docked panels like Browse (P15 Q1a).
