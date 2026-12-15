@@ -1,6 +1,6 @@
 # P19 — Full / Lite switch on the main toolbar
 
-Status: ready
+Status: review
 Base: 2e8c683
 Created: 2026-12-15 · Approved: 2026-12-15
 
@@ -46,20 +46,20 @@ Verified at Base `2e8c683`.
 - Impersonal wording (AGENTS.md → Application Language).
 
 ## Steps
-- [ ] S1 Extract `set_interface_mode` from `SettingsDialog.save_interface_mode`; the Settings combo calls it. — check: `uv run pytest tests/test_interface_mode.py` → passes unchanged.
-- [ ] S2 Add the toolbar switch (Q1, Q3, Q5) wired to `set_interface_mode`, with the pending dot and tooltips (Q2); refresh it after Settings closes. — check: new tests in `tests/test_interface_mode.py`, Dark only:
+- [x] S1 Extract `set_interface_mode` from `SettingsDialog.save_interface_mode`; the Settings combo calls it. — check: `uv run pytest tests/test_interface_mode.py` → passes unchanged.
+- [x] S2 Add the toolbar switch (Q1, Q3, Q5) wired to `set_interface_mode`, with the pending dot and tooltips (Q2); refresh it after Settings closes. — check: new tests in `tests/test_interface_mode.py`, Dark only:
   - clicking Lite in Full saves `lite` and shows the prompt (stub it); Later → dot shown and tooltip `Lite after restart…`;
   - clicking Full again → saved `full`, no prompt, no dot;
   - with `DFSORTER_INTERFACE` set, the switch is disabled;
   - the switch sits immediately left of `undo_button` in the toolbar layout.
-- [ ] S3 Spec and guide: add the toolbar switch to §9.6 and to the layout guide's toolbar diagram and utility notes. — check: diff review.
+- [x] S3 Spec and guide: add the toolbar switch to §9.6 and to the layout guide's toolbar diagram and utility notes. — check: diff review.
 
 ## Acceptance checks
-- [ ] `uv run pytest tests/test_interface_mode.py` → all pass.
-- [ ] Full, Dark, 1400×950: `Full | Lite` sits left of Undo with Full highlighted; styling matches the neighbouring ghost utilities. Capture under `.scratch/2026-12-15-019-mode-switch/`.
-- [ ] Same, after clicking Lite → Later: Lite highlighted with the amber dot; tooltip reads `Lite after restart · …`.
-- [ ] Lite, Dark (Slate) and Lite, Light: the switch is legible with Lite highlighted; one capture each.
-- [ ] Full at minimum window width: no overlap with the navigation tabs.
+- [x] `uv run pytest tests/test_interface_mode.py` → all pass.
+- [x] Full, Dark, 1400×950: `Full | Lite` sits left of Undo with Full highlighted; styling matches the neighbouring ghost utilities. Capture under `.scratch/2026-12-15-019-mode-switch/`.
+- [x] Same, after clicking Lite → Later: Lite highlighted with the amber dot; tooltip reads `Lite after restart · …`.
+- [x] Lite, Dark (Slate) and Lite, Light: the switch is legible with Lite highlighted; one capture each.
+- [x] Full at minimum window width: no overlap with the navigation tabs.
 
 ## Out of scope
 - Live switching without a restart.
@@ -67,5 +67,26 @@ Verified at Base `2e8c683`.
 - Localization of the new strings (P14 picks them up).
 
 ## Execution notes
+
+Baseline: `0a31a06`, 2026-12-15. Clean working tree. `uv run pytest tests/test_interface_mode.py` → 18 passed, 1 failed. `test_home_opens_selected_clip_in_browse[full]` looks up `sessionOverview` and `sessionSetup`, which are absent from the application at the plan base; calling `isVisible()` on the result raises `AttributeError`.
+
+Baseline correction: `d2ba612` updates the Home-to-Browse test to check the Session queue and Create session controls after P18, with coordinator approval. `uv run pytest tests/test_interface_mode.py` → 19 passed.
+
+- S1: `9fee52d`. `uv run pytest tests/test_interface_mode.py` → 19 passed in 12.61 s.
+- S2: `4b0a9da`. `uv run pytest tests/test_interface_mode.py -k 'toolbar_interface_mode or mode_setting_applies_on_restart'` → 4 passed, 18 deselected in 2.28 s.
+- S3: `eda6f72`. Reviewed the two spec diffs against the implemented switch, prompt, and states. `git diff --check 2e8c683..HEAD` → no whitespace errors at `eda6f72`.
+
+Acceptance at `eda6f72`:
+
+- `uv run pytest tests/test_interface_mode.py` → 22 passed in 20.90 s.
+- `uv run python .scratch/2026-12-15-019-mode-switch/capture.py` → Full Dark, pending Lite after Later, Lite Slate Dark and Lite Light passed visual and geometry checks in Qt offscreen. The probe confirmed 24 px segments, 12 px text and a 12 px gap before Undo. Full at its minimum of 845×357 kept 128 px between Games and the switch. The captured tooltip reads `Lite after restart · Lite shows Home, Browse and Games only.`
+
+Evidence in `.scratch/2026-12-15-019-mode-switch/`: `full-dark-1400x950.png`, `full-dark-pending-lite.png`, `full-dark-pending-tooltip.png`, `lite-dark-1400x950.png`, `lite-light-1400x950.png`, and `full-dark-minimum.png`. Matching toolbar crops are in the same directory.
+
+Follow-ups: P14 covers localization of the new strings as planned.
+
+Blocked: None.
+
+Summary: Full and Lite now share a toolbar mode switch and the same save-and-restart path as Settings. Settings already filters main-window input while open, so the toolbar refreshes when the dialog closes. The only scope change was the approved, standalone baseline test correction for P18.
 
 ## Review
