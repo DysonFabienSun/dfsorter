@@ -47,9 +47,29 @@ def test_queue_segments_merge_adjacent_single_game_runs():
     first = datetime(2026, 12, 10, tzinfo=timezone.utc)
     last = first + timedelta(days=1)
     segments = tuple(_merge_runs([
-        QueueRun(0, 1, "Alpha", first, first),
-        QueueRun(1, 4, "Alpha", first, last),
+        QueueRun(0, 4, "Alpha", last, last),
+        QueueRun(4, 1, "Alpha", first, first),
+        QueueRun(5, 1, "Alpha", None, None),
     ], minimum=4))
     assert len(segments) == 1
-    assert (segments[0].start, segments[0].count, segments[0].game) == (0, 5, "Alpha")
+    assert (segments[0].start, segments[0].count, segments[0].game) == (0, 6, "Alpha")
     assert (segments[0].first, segments[0].last) == (first, last)
+
+
+def test_queue_segments_use_dated_extrema_for_runs_and_mixed_groups():
+    first = datetime(2026, 10, 6, tzinfo=timezone.utc)
+    middle = datetime(2026, 11, 30, tzinfo=timezone.utc)
+    last = datetime(2026, 12, 15, tzinfo=timezone.utc)
+    clips = [
+        ("Alpha", None), ("Alpha", last), ("Alpha", first), ("Alpha", None),
+        ("Beta", None), ("Gamma", last), ("Gamma", middle), ("Delta", first),
+        ("Echo", None),
+    ] + [("Foxtrot", None)] * 4
+
+    run, mixed, undated = queue_segments(clips)
+    assert (run.first, run.last) == (first, last)
+    assert (mixed.first, mixed.last) == (first, last)
+    assert [(part.first, part.last) for part in mixed.runs] == [
+        (None, None), (middle, last), (first, first), (None, None),
+    ]
+    assert (undated.first, undated.last) == (None, None)

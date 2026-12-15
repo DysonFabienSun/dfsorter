@@ -29,19 +29,26 @@ class QueueSegment:
     runs: tuple[QueueRun, ...] = ()
 
 
+def _dated_bounds(dates):
+    dated = [value for value in dates if value is not None]
+    return min(dated, default=None), max(dated, default=None)
+
+
 def _merge_runs(runs, minimum):
     contiguous = []
     for run in runs:
         if contiguous and contiguous[-1].game == run.game:
             before = contiguous.pop()
-            run = QueueRun(before.start, before.count + run.count, run.game, before.first, run.last)
+            first, last = _dated_bounds((before.first, before.last, run.first, run.last))
+            run = QueueRun(before.start, before.count + run.count, run.game, first, last)
         contiguous.append(run)
 
     for short, group in groupby(contiguous, key=lambda run: run.count < minimum):
         if short:
             parts = tuple(group)
+            first, last = _dated_bounds(date for run in parts for date in (run.first, run.last))
             yield QueueSegment(
-                parts[0].start, sum(run.count for run in parts), parts[0].first, parts[-1].last,
+                parts[0].start, sum(run.count for run in parts), first, last,
                 runs=parts,
             )
         else:
@@ -55,7 +62,8 @@ def queue_segments(clips):
     start = 0
     for game, clips_of_game in groupby(clips, key=lambda clip: clip[0] or ""):
         dates = [captured for _game, captured in clips_of_game]
-        runs.append(QueueRun(start, len(dates), game, dates[0], dates[-1]))
+        first, last = _dated_bounds(dates)
+        runs.append(QueueRun(start, len(dates), game, first, last))
         start += len(dates)
     return tuple(_merge_runs(runs, minimum=4))
 
