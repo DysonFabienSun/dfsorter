@@ -135,3 +135,5 @@ Findings:
 - **R1-A** [must] `src/dfsorter/unavailable_dialog.py:151`: the row summary uses Full verdict words ("Keep · Discard · Pending") in Lite as well, so Lite shows 舍弃 / 待定 instead of 稍后删除 / 未整理 (worker follow-up 3). The English Lite text has the same problem. Expected: a Lite-specific source string "{video_count} · {keep} Keep · {discard} Delete later · {pending} Unsorted\n…", picked by `window.lite`, and the same for any other verdict counts this dialog shows. Leave the new message's translation empty; the coordinator fills it.
 - **R1-B** [should] `src/dfsorter/settings_dialog.py:105,157` hardcode the spin-box suffix `" s"`, which shows as "40 s" in Chinese. `ui_menus.py:228` joins Clips choices with `", "`, which shows as "未整理, 保留". Expected: wrap the suffix as a translatable source (" s"), and the separator as its own source (", "), so zh-CN can use " 秒" and "、".
 - **R1-C** [note] At the minimum width the delete-marked table scrolls horizontally to reach Date and Size / status (worker follow-up 1). Acceptable; the action buttons stay visible.
+
+Owner, 2026-12-15: fix R1-B too.
