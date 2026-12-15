@@ -123,6 +123,7 @@ class SessionQueueStack(QWidget):
         self.selected_indices = ()
         self.mode = "first"
         self._dragging = False
+        self._drag_offset = 0
         self.set_scope("first", 0)
 
     def set_queue(self, clips):
@@ -157,6 +158,11 @@ class SessionQueueStack(QWidget):
         mode = {"all": "All", "first": "First N", "selected": "Selected"}[self.mode]
         return f"{mode} ({self.scope_count})"
 
+    def _scope_position(self):
+        if self.mode == "selected":
+            return self.position_at(self.selected_indices[-1] + 1)
+        return self.cut_position()
+
     def _can_drag(self, point):
         return bool(self.pending_count) and (
             self._bar_rect().contains(point)
@@ -178,8 +184,13 @@ class SessionQueueStack(QWidget):
         point = event.position().toPoint()
         if event.button() == Qt.MouseButton.LeftButton and self._can_drag(point):
             self._dragging = True
+            bar = self._bar_rect()
+            self._drag_offset = 0
+            if not bar.contains(point):
+                cut = bar.top() + self.scope_count * bar.height() / self.pending_count
+                self._drag_offset = point.y() - cut
             self.setCursor(Qt.CursorShape.SizeVerCursor)
-            self._request_count_at(point.y())
+            self._request_count_at(point.y() - self._drag_offset)
             event.accept()
             return
         super().mousePressEvent(event)
@@ -191,7 +202,7 @@ class SessionQueueStack(QWidget):
         else:
             self.unsetCursor()
         if self._dragging:
-            self._request_count_at(point.y())
+            self._request_count_at(point.y() - self._drag_offset)
             event.accept()
             return
         super().mouseMoveEvent(event)
@@ -241,6 +252,9 @@ class SessionQueueStack(QWidget):
             )
             return
 
+        chip = None
+        if self.scope_count:
+            chip = self._chip_rect(self._scope_position(), self._scope_label())
         for segment in self.segments:
             top = self.position_at(segment.start)
             bottom = self.position_at(segment.start + segment.count)
@@ -255,16 +269,19 @@ class SessionQueueStack(QWidget):
             if segment.start and bottom - top > 1:
                 painter.fillRect(0, top, self.BAR_WIDTH, 1, QColor(COLORS["surface_panel"]))
             if bottom - top >= 13:
-                self._paint_label(painter, segment, top, bottom)
-        if self.scope_count:
-            self._paint_scope(painter)
+                self._paint_label(painter, segment, top, bottom, chip)
+        if chip is not None:
+            self._paint_scope(painter, chip)
 
-    def _paint_label(self, painter, segment, top, bottom):
+    def _paint_label(self, painter, segment, top, bottom, chip):
         vertical = Qt.AlignmentFlag.AlignVCenter
         dates = date_span(segment.first, segment.last, lambda date: date.strftime("%b %Y"), " – ")
         painter.setFont(font("sm", base=self.font()))
         painter.setPen(QColor(COLORS["text_muted"]))
         right = self.width() - 2
+        center = (top + bottom) // 2
+        if chip is not None and abs(center - chip.center().y()) < 17:
+            right = chip.left() - 10
         if dates:
             date_width = painter.fontMetrics().horizontalAdvance(dates)
             painter.drawText(QRect(right - date_width, top, date_width, bottom - top), vertical, dates)
@@ -286,23 +303,21 @@ class SessionQueueStack(QWidget):
         painter.setPen(QColor(COLORS["text_secondary"]))
         painter.drawText(QRect(left + name_width, top, extra_width, bottom - top), vertical, extra)
 
-    def _paint_scope(self, painter):
+    def _paint_scope(self, painter, chip):
         cyan = QColor(COLORS["session_scope_outline"])
+        y = self._scope_position()
         if self.mode == "selected":
             for index in self.selected_indices:
                 top = self.position_at(index)
                 height = max(2, self.position_at(index + 1) - top)
                 painter.fillRect(self.BAR_WIDTH + 3, top, 4, height, cyan)
-            y = self.position_at(self.selected_indices[-1] + 1)
         else:
-            y = self.cut_position()
             tint = QColor(cyan)
             tint.setAlphaF(0.06)
             painter.fillRect(0, self.BAR_INSET, self.width(), y - self.BAR_INSET, tint)
             painter.fillRect(0, self.BAR_INSET, 2, y - self.BAR_INSET, cyan)
             painter.fillRect(0, y - 1, self.width(), 2, cyan)
         label = self._scope_label()
-        chip = self._chip_rect(y, label)
         pointer = QPainterPath()
         pointer.moveTo(chip.left(), y - 5)
         pointer.lineTo(chip.left() - 6, y)

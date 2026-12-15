@@ -1495,6 +1495,12 @@ def test_session_queue_stack_scope_interaction(window, application, tmp_path):
     QTest.mouseMove(stack, QPoint(55, stack.position_at(7)))
     QTest.mouseRelease(stack, Qt.MouseButton.LeftButton, pos=QPoint(55, stack.position_at(7)))
     assert window.session_count.value() == 7
+    chip_x = stack.width() - 5
+    QTest.mousePress(stack, Qt.MouseButton.LeftButton, pos=QPoint(chip_x, stack.cut_position() - 8))
+    assert window.session_count.value() == 7
+    QTest.mouseMove(stack, QPoint(chip_x, stack.position_at(5) - 8))
+    QTest.mouseRelease(stack, Qt.MouseButton.LeftButton, pos=QPoint(chip_x, stack.position_at(5) - 8))
+    assert window.session_count.value() == 5
 
     window.choose_session_mode("all")
     assert stack.cut_position() == stack.position_at(10)
