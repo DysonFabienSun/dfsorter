@@ -111,3 +111,15 @@ Findings:
 - **R1-B** [note] P18's review ran only Session-scoped UI tests and missed a regression in `tests/test_interface_mode.py`. For future reviews of plans that remove widgets, grep `tests/` for the removed object names.
 
 Owner, 2026-12-15: R1-A upgraded to [must]. The switch is far too small, and the missing border reads wrong. The fix spec (28 px, outlined, 13 px text) went to the worker; it revises Q1.
+
+### R2 — 2026-12-15
+Verdict: pass
+Reviewed: 1087def..4783817
+Checks run:
+- `uv run pytest tests/test_interface_mode.py` → 22 passed, accepted from the Response to R1 at 618be8c; 4783817 changes only plan files.
+- Read the diff of `theme.py`, `ui.py`, `test_interface_mode.py` and `ui-layout-guide.md` at 618be8c (run by the reviewer). The switch now has dedicated `#interfaceModeSwitch` theme rules. The `periodSegment` ghost overrides are removed. The geometry test asserts 28 px height, segments ≥ 52 px and the 12 px gap to Undo, and checks that the width holds at the minimum window width.
+- Read the r1-a toolbar crops (run by the reviewer): Full Dark with Lite pending (dot on the outline corner), Lite Slate Dark, Lite Light, and Lite Dark under the override (muted). The switch reads as one outlined two-way control.
+Earlier findings:
+- R1-A [must, owner] fixed (618be8c).
+- R1-B [note] → Ideas.
+Findings: none.

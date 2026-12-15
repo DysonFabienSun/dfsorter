@@ -22,7 +22,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P16 | [Lite Browse: Clip panel, folded Share bar, one title, three-way verdict](016-lite-browse-clip-share.md) | done | 2026-12-13 | R4 pass, owner accepted; Clip panel, Share bar, one title, verdict switch, title pencil (Q14–Q17); R1-B test added, R1-C in P14 |
 | P17 | [Bring the D10 design to DFSorter Lite](017-lite-workspace.md) | done | 2026-12-15 | R3 pass, owner accepted; D10 Lite workspace (Slate, Geist headings, 37% splitter, soft controls, folder reflow, aligned identities); R2-B → F25 |
 | P18 | [Queue-first Session pane](018-session-queue-pane.md) | done | 2026-12-15 | R3 pass, owner accepted; vertical queue stack, Games table, ranked palette, Captured filter; R3-A → F26 |
-| P19 | [Full / Lite switch on the main toolbar](019-toolbar-mode-switch.md) | review | 2026-12-15 | R1-A addressed with a 28 px outlined switch; ready for re-review |
+| P19 | [Full / Lite switch on the main toolbar](019-toolbar-mode-switch.md) | review | 2026-12-15 | R2 pass; 28 px outlined switch (R1-A, 618be8c); awaits owner |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
