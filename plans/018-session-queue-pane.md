@@ -112,7 +112,7 @@ Verified at Base `d91ef7f`.
 - [x] S5 "This session" summary and the one-line scope row (Q12, Q13, Q16). — check: test of summary counts, chips with `+K more`, date span, `Create session (N)` text for each mode.
 - [x] S6 Games table (Q8, Q14, Q15) replaces the overview rows; disclosure line; active-Session layout. — check: tests of row order, truncation and toggle, the total row, the In session column for the scope and for an active Session, the period effect.
 - [x] S7 Remove dead code (`SessionGameBar`, `add_overview_row`, the overview widgets, and `VerdictBar` plus its `ui.py:729` loop if unused); update the affected `test_ui.py` cases to the new widgets. — check: the selected Session/overview cases in `tests/test_ui.py` and `tests/test_overview.py` pass (Dark only).
-- [ ] S8 Spec sync: rewrite the §12 overview, game bar and scope-indicator paragraphs and add the Captured filter (fix the "informational" sentence); rewrite the layout guide's Session section. — check: diff review.
+- [x] S8 Spec sync: rewrite the §12 overview, game bar and scope-indicator paragraphs and add the Captured filter (fix the "informational" sentence); rewrite the layout guide's Session section. — check: diff review.
 
 ## Acceptance checks
 - [ ] `uv run pytest tests/test_session_queue.py` → all pass.
@@ -145,5 +145,7 @@ Baseline: `4d980441202c99aac22936c7bd2b2b682d745de7`, 2026-12-15. Clean worktree
 - S5: be22404. Summary counts, composition chips, date span and button labels: 1 passed
 
 - S6: fa37f81. Games table sort, truncation, total, active membership and period: 1 passed
+
+- S7: a158c3e. 17 focused checks passed. Reproduced the stale 8 px toolbar expectation at Base and updated the Session/Browse test to assert the existing 12 px inset and Captured visibility
 
 ## Review

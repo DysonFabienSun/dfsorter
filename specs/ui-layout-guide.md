@@ -381,7 +381,7 @@ Lite controls use soft fills, a subtly inset search field with a search icon, 5 
 
 ### Left pane
 
-The Library strip shows the count of clips in the current list at the right. Below it, order search and filters, the compact heading/action row when required, the expanding clip list, then the page-specific footer. Home and Browse place Clips, Games and Projects menu buttons in one row beneath search, followed by availability and capture-time sort icon actions at the right. Browse uses independent dropdown selections and an independent saved availability preference while retaining the same filter button styling, spacing and states as Home/Session. Session Editing uses a Session clips heading with Next pending action. Atomic single-clip Editing replaces that heading with **Single clip**, hides Next pending and the progress footer, and shows exactly one card. Position the Editing header title and count at a 14 px inset. Align its action to the card edge and footer text to the card title. Library search and filters sit on the panel surface above a 1 px `border.panel` divider. Use equal 8 px top and horizontal padding, 8 px between search and filters, and aligned search/filter edges. Metadata clip rows shift their title text right to make room for the standalone verdict dot. The list body retains an 8 px right and 4 px bottom margin. Home, Browse and Session have no top gap between the divider and the clip list. Other clip-list panes retain a 4 px top margin. Keep these offsets local to the library components.
+The Library strip shows the count of clips in the current list at the right. Below it, order search and filters, the compact heading/action row when required, the expanding clip list, then the page-specific footer. Home, Browse and Session place Clips, Games and Projects menu buttons in one row beneath search, followed by availability and capture-time sort icon actions at the right. Session adds the single-choice Captured menu after Projects. Browse uses independent dropdown selections and an independent saved availability preference while retaining the same filter button styling, spacing and states as Home/Session. Session Editing uses a Session clips heading with Next pending action. Atomic single-clip Editing replaces that heading with **Single clip**, hides Next pending and the progress footer, and shows exactly one card. Position the Editing header title and count at a 14 px inset. Align its action to the card edge and footer text to the card title. Library search and filters sit on the panel surface above a 1 px `border.panel` divider. Use the shared 12 px panel inset and an 8 px gap between search and filters. Align their left edges. Metadata clip rows shift their title text right to make room for the standalone verdict dot. The list body retains an 8 px right and 4 px bottom margin. Home, Browse and Session have no top gap between the divider and the clip list. Other clip-list panes retain a 4 px top margin. Keep these offsets local to the library components.
 
 Keep lists tall and keep the command area in the center panel. Hide empty error rows. The Editing header uses the same toolbar surface across the pane width, with equal visible top and left insets for its title. Center the title, numeric position and right icon vertically. Lower the position text optically by about 1 px to align its writing line with the title. Session progress text sits at the bottom left with an 8 px inset. Filters and footer visibility follow page requirements.
 
@@ -389,9 +389,7 @@ When the final-clip pending reminder is active, outline Next pending clip in `st
 
 The Games sidebar replaces the Library strip with a Games strip. Put the New game and Reload icon actions at its right edge in Full and keep Reload in Lite. Give the actions accessible labels and tooltips. Place Search games in its own toolbar directly below the strip with the shared 8 px inset and a bottom divider. Leave the bottom of the pane empty. The game list meets the search toolbar and both side edges of the pane. Adjacent row surfaces have no vertical gap. Each row shows the canonical game name in primary text above a muted display code and total configured field count, including reserved fields. Invalid YAML uses its filename and an **Invalid configuration** secondary line. Center the two-line text block vertically with roughly 8 px of space above and below it. Follow the shared library-list treatment for a subtle selected surface spanning the list width, a 3 px cyan left accent flush with the list background's left edge, a quiet hover surface, and keyboard focus. Size rows to contain all painted content without overlap.
 
-Search is the primary filter entry. The three filter menu buttons beneath it share height,
-radius, padding, border treatment and arrow placement. Menus use persistent checkboxes for
-multi-selection. Allow button widths to follow their current labels. Keep the toolbar plane flat without an enclosing rounded card. Search keeps
+Search is the primary filter entry. Filter menu buttons beneath it share height, radius, padding, border treatment and arrow placement. Clips, Games and Projects use persistent checkboxes for multi-selection. Captured uses the same checkmark styling and checks exactly one option. Allow button widths to follow their current labels. Keep the toolbar plane flat without an enclosing rounded card. Search keeps
 rounded input styling with a quiet resting border, stronger hover border and accent focus ring.
 
 ### Clip cards
@@ -461,51 +459,17 @@ Place the NVIDIA suggestion above the folder list with its left text aligned to 
 
 ### Session
 
-Keep Session setup as a compact, fixed-height panel below the overview with two states. An
-active Session shows its position and verdict progress with End session. With no active Session,
-show a clear inactive state followed by Scope, Selected / First N / All, the count field and
-Create Session. The setup panel fills the center workspace without changing the clip-library
-pane. Editing navigation opens the active Session at its saved position.
-In the inactive state, place a 20 px square-cornered game bar above the scope controls,
-with flush equal segments for pending library clips in library order. Use stable
-game colors from the shared theme, muted gray for Uncategorized,
-and a wrapping muted game-name/count legend with matching color swatches below.
-Empty results retain a neutral bar and a no-pending-clips message.
-Reserve the same 26 px label area and 48 px widget height as the active bar.
-For First N, use the active bar's semibold cyan chat-bubble cursor at the trailing
-edge of the included clips, labeled **First N (count)** with the available count
-capping N. All uses the same outline and cursor across the full bar, labeled
-**All (count)**. Selected fills selected pending segments with `session.scopeOutline`
-cyan and shows **Selected (count)** at the last selected segment, without an outline.
-Hide indicators for empty results or no eligible selection while retaining the label
-area. Align both setup-state layouts to the top.
-For First N, overlay a square-cornered 3 px `session.scopeOutline` bright cyan
-(`#00DFFF` in both themes) outline inside
-the bar bounds, spanning the first N segments (or all available segments if fewer).
-In the active state, show a distinct,
-square-cornered, thicker bar divided into equal segments in frozen Session order, one per
-clip. Keep is green, Discard red, Pending muted gray, and an unavailable source overrides
-the visible verdict with striped warning yellow. A cursor and attached processed count and
-percentage mark the trailing edge of the rightmost decided clip, even if pending clips
-precede it; with none decided, place the cursor at the left edge. Keep exact labeled counts
-below the bar, adding a yellow Unavailable count when needed. Unavailable decided clips
-still count as processed, though their verdict is hidden in the bar and verdict counts.
-Keep the numeric current position in Editing only, not in this Session summary.
-Render the processed label as a semibold cyan chat-bubble tag with a bottom pointer
-touching the cursor and high-contrast text. Keep the body sides vertical, including at
-the bar's left and right limits; shift the body within the bar at those limits while
-the pointer continues to target the cursor. Paint segments flush together without
-outlines or gaps.
+Use the available center column with the shared 12 px panel inset, preserving the library width. Show **Active session** or **No active session** in the docked strip. Show the pending count and sort direction on its right only when no Session is active.
 
-Show **Active session** or **No active session** in the Session strip. Place the icon-free
-**Library overview** label in the shared 13 px semibold form-heading role above its description
-and verdict breakdown. An internal 1 px horizontal divider separates the pinned setup area.
-Use 12 px horizontal padding and 4 px top and bottom insets inside the panel. Session preserves
-the current library width and uses the available main column.
-Scroll the overview vertically when its rows exceed the available height while keeping Session
-setup visible at the bottom. Use visible compact segmented period controls, a 16 px full-width aggregate verdict bar and 12 px variable-length game verdict bars, exact text counts, and represented source size beneath each bar. Keep uses success green, Discard danger red and Pending
-muted gray; color is never the only state indicator. The aggregate row is visually stronger
-than game rows without turning individual statistics into cards.
+The inactive queue stack fills the available vertical space with a 160 px minimum. Draw its 44 px column with linear clip heights, a 1 px panel-colored gap between segments and at least 1 px for each Mixed sub-run. Use the shared seven-color game palette in rank order, Other gray and the Uncategorized 45° hatch with approximately 3 px stripes. Reuse these colors for the composition bar, chips and table swatches. Label segments at least 13 px tall. Center labels vertically with a 13 px semibold primary game name, secondary count and right-aligned 12 px muted capture span. Use one month when both endpoints share it. Keep the empty queue neutral and show its empty message beside it.
+
+For First N, tint the included portion with approximately 6% `session.scopeOutline` cyan, add a 2 px left edge and draw a 2 px cyan cut across the queue and labels. Use a semibold accent chip with a pointer at the cut's right end and a vertical resize cursor on its drag targets. All extends the tint to the bottom. Selected uses 4 px cyan ticks at least 2 px tall beside the bar and a label at the last selected position.
+
+Place the 14 px semibold **This session** heading beneath the stack, with its muted capture-date span right-aligned. Use a 10 px composition bar and compact game chips below it. Keep the Scope label, the three scope buttons, count field and right-aligned primary Create session action on one row.
+
+In the active state, replace the stack, summary and scope controls with the existing progress block and **End session**. Draw its square-cornered bar in frozen Session order with equal segments and no gaps. Keep is green, Discard red, Pending muted gray and unavailable sources use striped warning yellow. Put the semibold cyan processed chip at the trailing edge of the rightmost decided clip, including when pending clips precede it, or at the left edge when no clip is decided. Keep the pointer attached to that position while shifting the chip body inside the bar's bounds. Show exact labeled verdict counts beneath the bar and a yellow Unavailable count when needed. Unavailable decided clips still count as processed. Keep the numeric current position in Editing.
+
+Separate the **Games** heading and table from either setup state with a 1 px divider. Use a 14 px semibold heading, consistently aligned numeric columns, an elided game label with a tooltip, and 90 × 6 px Processed bars. Mute rows with zero in session. Emphasize **All games** and use a semibold cyan or theme-appropriate teal In session count. Keep the initial five rows compact. Expanded rows scroll inside the table area as needed, leaving the scope controls and total visible. Use muted text for period exclusions and the empty-period message.
 
 Empty space is valid on both pages. Content should be anchored to shared page edges and grouped
 with intentional widths so it does not appear accidentally stranded in the upper-left corner.
