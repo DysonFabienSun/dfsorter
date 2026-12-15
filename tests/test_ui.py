@@ -1480,6 +1480,39 @@ def test_session_capture_filter_only_changes_session(window, application, tmp_pa
         close_window(restarted, application)
 
 
+def test_session_queue_stack_scope_interaction(window, application, tmp_path):
+    window.set_theme("dark", persist=False)
+    folder = window.catalogue.add_folder(tmp_path)
+    for index in range(10):
+        path = tmp_path / f"queue-{index:02}.mp4"
+        path.touch()
+        window.catalogue.ingest(folder, [{"path": str(path), "game": "VALORANT"}])
+    window.panel("Session")
+    window.session_count.setValue(3)
+    application.processEvents()
+    stack = window.session_queue_stack
+    assert stack.cut_position() == stack.position_at(3)
+    assert stack.accessibleName() == "10 pending clips in queue, 3 in scope"
+    QTest.mousePress(stack, Qt.MouseButton.LeftButton, pos=QPoint(55, stack.cut_position()))
+    QTest.mouseMove(stack, QPoint(55, stack.position_at(7)))
+    QTest.mouseRelease(stack, Qt.MouseButton.LeftButton, pos=QPoint(55, stack.position_at(7)))
+    assert window.session_count.value() == 7
+
+    window.choose_session_mode("all")
+    assert stack.cut_position() == stack.position_at(10)
+    QTest.mouseClick(stack, Qt.MouseButton.LeftButton, pos=QPoint(15, stack.position_at(2)))
+    assert (window.session_mode, window.session_count.value()) == ("first", 2)
+
+    window.library.clearSelection()
+    for index in (1, 7):
+        window.library.item(index).setSelected(True)
+    window.choose_session_mode("selected")
+    assert stack.selected_indices == (1, 7)
+    image = stack.grab().toImage()
+    assert image.pixelColor(47, stack.position_at(1)) == QColor(COLORS["session_scope_outline"])
+    assert image.pixelColor(20, stack.position_at(1)) == QColor(COLORS["game_palette_1"])
+
+
 def test_session_overview_reports_unavailable_files_in_all_time(window, application, tmp_path):
     root = tmp_path / "overview-missing"
     root.mkdir()

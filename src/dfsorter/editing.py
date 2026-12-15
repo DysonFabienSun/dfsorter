@@ -622,7 +622,7 @@ class EditingPage:
             window.session_counts.clear()
             window.session_progress.set_states((), 0, 0)
             window.session_verdicts.clear()
-            window.update_session_game_bar()
+            window.update_session_queue()
 
     def switch_editing_clip(self, clip_id):
         window = self.window

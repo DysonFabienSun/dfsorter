@@ -586,7 +586,7 @@ class ClipLibrary:
                                 window.browse.retained_id = None
             if window.current_panel == "Session":
                 window.update_session_scope_label(clips)
-                window.update_session_game_bar(clips)
+                window.update_session_queue(clips)
             signature = tuple(
                 (
                     clip["clip_id"], clip["catalogue_modified_at"],

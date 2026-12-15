@@ -1138,8 +1138,8 @@ class Window(QMainWindow):
             return
         return self.editing_page.refresh_session_status(clips)
 
-    def update_session_game_bar(self, clips=None):
-        return self.session_page.update_session_game_bar(clips)
+    def update_session_queue(self, clips=None):
+        return self.session_page.update_session_queue(clips)
 
     def refresh_library_overview(self, clips=None):
         if self.lite:

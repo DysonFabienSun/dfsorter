@@ -1,6 +1,3 @@
-import html
-from collections import Counter
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -15,37 +12,29 @@ from PySide6.QtWidgets import (
 )
 
 from .overview import PERIOD_DAYS, library_overview
-from .theme import font, game_color, game_palette, role
-from .widgets import SessionGameBar, SessionProgressBar, VerdictBar, button, storage_gb
+from .session_queue import SessionQueueStack
+from .theme import font, game_palette, role
+from .widgets import SessionProgressBar, VerdictBar, button, storage_gb
 
 
 class SessionPage:
     def __init__(self, window):
         self.window = window
+        self.pending_clips = []
 
-    def update_session_game_bar(self, clips=None):
+    def update_session_queue(self, clips=None):
         window = self.window
         if window.catalogue.state("session"):
             return
         if clips is None:
             clips = window.filtered_clips(window.catalogue.clips(), "Session")
-        pending = [clip for clip in clips if clip["triage"] is None]
-        window.session_game_clip_ids = [clip["clip_id"] for clip in pending]
-        games = [clip["game"] or "" for clip in pending]
-        window.session_game_bar.set_games(games)
+        self.pending_clips = [clip for clip in clips if clip["triage"] is None]
+        self.pending_captures = [window.capture_datetime(clip) for clip in self.pending_clips]
+        window.session_queue_stack.set_queue([
+            (clip["game"], captured)
+            for clip, captured in zip(self.pending_clips, self.pending_captures)
+        ])
         window.update_session_scope_outline()
-        counts = Counter(games)
-        palette = window.session_game_bar.palette_tokens
-        legend = " · ".join(
-            f'<span style="color:{game_color(game, palette).name()}">■</span> '
-            f'{html.escape(game or "Uncategorized")} ({count})'
-            for game, count in counts.items()
-        )
-        window.session_game_legend.setText(legend or "No pending clips in the library results.")
-        window.session_game_bar.setToolTip(
-            " · ".join(f"{game or 'Uncategorized'} ({count})" for game, count in counts.items())
-            or "No pending clips in the library results."
-        )
 
     def change_capture_period(self):
         window = self.window
@@ -55,7 +44,7 @@ class SessionPage:
     def refresh_library_overview(self, clips=None):
         window = self.window
         clips = clips if clips is not None else window.catalogue.clips()
-        window.session_game_bar.palette_tokens = game_palette(clips)
+        window.session_queue_stack.palette_tokens = game_palette(clips)
         total, rows, undated, unavailable, sizes = library_overview(
             clips, window.media_info, window.captured_filter.selected, stat_for=window.source_stat
         )
@@ -136,21 +125,28 @@ class SessionPage:
 
     def update_session_scope_outline(self, *_args):
         window = self.window
-        if not hasattr(window, "session_game_bar"):
+        if not hasattr(window, "session_queue_stack"):
             return
-        selected = {item.data(Qt.ItemDataRole.UserRole) for item in window.library.selectedItems()}
-        indices = (
-            [index for index, clip_id in enumerate(getattr(window, "session_game_clip_ids", ()))
-             if clip_id in selected]
-            if window.session_mode == "selected" and window.current_panel == "Session" else ()
+        mode = window.session_mode
+        pending_count = len(self.pending_clips)
+        if mode == "selected":
+            selected = {item.data(Qt.ItemDataRole.UserRole) for item in window.library.selectedItems()}
+            self.scoped_indices = [
+                index for index, clip in enumerate(self.pending_clips)
+                if window.current_panel == "Session" and clip["clip_id"] in selected
+            ]
+        else:
+            count = min(window.session_count.value(), pending_count) if mode == "first" else pending_count
+            self.scoped_indices = range(count)
+        window.session_queue_stack.set_scope(
+            mode, len(self.scoped_indices), self.scoped_indices if mode == "selected" else (),
         )
-        count = (
-            window.session_count.value() if window.session_mode == "first"
-            else len(window.session_game_bar.games) if window.session_mode == "all"
-            else max(indices, default=-1) + 1
-        )
-        label = {"all": "All", "first": "First N", "selected": "Selected"}[window.session_mode]
-        window.session_game_bar.set_scope(count, label, indices)
+
+    def set_first_count(self, count):
+        window = self.window
+        window.session_count.setValue(count)
+        if window.session_mode != "first":
+            self.choose_session_mode("first")
 
     def update_session_scope_label(self, clips=None):
         window = self.window
@@ -287,14 +283,9 @@ class SessionPage:
         create_session = QVBoxLayout(create_session_page)
         create_session.setContentsMargins(0, 0, 0, 0)
         create_session.setSpacing(8)
-        create_session.setAlignment(Qt.AlignmentFlag.AlignTop)
-        window.session_game_bar = SessionGameBar()
-        create_session.addWidget(window.session_game_bar)
-        window.session_game_legend = QLabel()
-        role(window.session_game_legend, "muted")
-        window.session_game_legend.setTextFormat(Qt.TextFormat.RichText)
-        window.session_game_legend.setWordWrap(True)
-        create_session.addWidget(window.session_game_legend)
+        window.session_queue_stack = SessionQueueStack()
+        window.session_queue_stack.firstCountRequested.connect(self.set_first_count)
+        create_session.addWidget(window.session_queue_stack, 1)
         inactive_status = QLabel("Choose pending clips from the library to create a session.")
         role(inactive_status, "secondary")
         create_session.addWidget(inactive_status)
