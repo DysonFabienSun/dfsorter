@@ -169,7 +169,9 @@ Blocked: None.
 
 - R1-A [must] fixed in `cabb9ab`. Regular runs, merged runs and Mixed groups use the earliest and latest dated clips, regardless of sort order. Regression checks reproduced the missing dates before the fix. `uv run pytest tests/test_session_queue.py tests/test_ui.py::test_session_queue_matches_pending_library_order` passed all 5 cases.
 - The refreshed Dark capture shows **Oct 2024 – Feb 2025** on the first run. Evidence is in `.scratch/2026-12-15-018-session-queue/r1-a/session-dark-first-50.png`.
-- R1-B [should] awaits the owner's decision.
+- R1-B [should] fixed in `d578313` at the owner's request after R2. Scope chips use secondary names and semibold primary counts, including the overflow chip. `uv run pytest tests/test_ui.py::test_session_scope_summary_reflects_each_mode` passed.
+- R1-C [note] fixed in `d578313` at the owner's request after R2. Both toggle labels start at the Games swatch column. `uv run pytest tests/test_ui.py::test_session_games_table_tracks_scope_period_and_active_session` passed.
+- Reviewed the refreshed 1400×950 Dark captures `.scratch/2026-12-15-018-session-queue/r1-bc/session-dark-selected.png` and `.scratch/2026-12-15-018-session-queue/r1-bc/session-dark-all-expanded.png` for both chip styles and toggle states.
 
 ## Review
 ### R1 — 2026-12-15
