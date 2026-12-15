@@ -46,8 +46,8 @@ def _compile_translation(source, target):
 def install_translators(application, root, preference):
     language = resolve_language(preference)
     if getattr(sys, "frozen", False):
-        app_path = resource_path("i18n/dfsorter_zh_CN.qm")
-        qt_path = resource_path("i18n/qtbase_zh_CN.qm")
+        app_path = resource_path("resources/i18n/dfsorter_zh_CN.qm")
+        qt_path = resource_path("resources/i18n/qtbase_zh_CN.qm")
     else:
         app_path = root / "cache/i18n/dfsorter_zh_CN.qm"
         qt_path = Path(PySide6.__file__).parent / "translations/qtbase_zh_CN.qm"

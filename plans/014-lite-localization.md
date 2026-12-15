@@ -96,7 +96,10 @@ Verified at Base `c5abc6e`.
 Baseline: `e63fe19`, 2026-12-15. The only changes since the plan base were the plan and glossary. Seven affected pytest cases passed before edits. The string inventory contained untranslated UI strings and British spelling, and the repository had no Qt translator or language selector.
 
 - S1: `4554b40`. Fourteen targeted pytest cases passed. The spelling scan found identifiers, paths, comments, log text and persisted/internal Output Jobs states after the UI fixes. The existing Export checkbox carried the old hotkey label, so the wording changed on that control.
-- S2: translator and packaging commit. The lupdate probe extracted both direct and aliased calls. Isolated offscreen startup loaded a compiled probe and fell back to English with the catalog absent. The packaging copy step produced both .qm files in a scratch bundle.
+- S2: `6a99a59` and frozen layout correction. The lupdate probe extracted both direct and aliased calls. Isolated offscreen startup loaded a compiled probe and fell back to English with the catalog absent. The packaging copy step produced both .qm files in a scratch bundle.
 Evidence: `.scratch/2026-12-15-l10n/s1-spelling-scan.txt`, `.scratch/2026-12-15-l10n/probe.ts`, `.scratch/2026-12-15-l10n/startup.py`.
+
+Deviation from Q45, approved by the coordinator: both frozen catalogs ship under `resources/i18n/`, inside the existing managed resources directory. Source and cache paths retain the planned layout. The base updater verified a scratch archive containing both hashed catalogs with the existing managed set.
+- S3 work in progress: wrapping changes remain uncommitted. A provisional English check passed 57 cases across the interface mode and Lite Browse test files, with two deselected. The extraction audit and generated TS are pending.
 
 ## Review
