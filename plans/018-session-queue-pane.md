@@ -1,6 +1,6 @@
 # P18 — Queue-first Session pane
 
-Status: in progress
+Status: review
 Base: d91ef7f
 Created: 2026-12-15 · Approved: 2026-12-15
 
@@ -115,14 +115,14 @@ Verified at Base `d91ef7f`.
 - [x] S8 Spec sync: rewrite the §12 overview, game bar and scope-indicator paragraphs and add the Captured filter (fix the "informational" sentence); rewrite the layout guide's Session section. — check: diff review.
 
 ## Acceptance checks
-- [ ] `uv run pytest tests/test_session_queue.py` → all pass.
-- [ ] `uv run pytest tests/test_overview.py` → all pass.
-- [ ] `uv run pytest tests/test_ui.py -k "session and not light"` → all pass.
-- [ ] Session, no active Session, Dark, 1400×950, the owner's library or a fixture with ≥ 15 games and ≥ 250 pending clips: layout matches mockup option A (stack, summary, scope row, games table). No two of the 7 palette colours are confusable. The table shows 5 rows + `+K more games`. Nothing overlaps or is clipped. Capture under `.scratch/2026-12-15-018-session-queue/`.
-- [ ] Same screen: dragging the cut line updates N, the summary, In session and `Create session (N)` together; Selected shows ticks with game colours intact; All tints the whole stack.
-- [ ] Captured: 7 days narrows the left list, queue, summary and table together. The undated/missing disclosure appears when relevant. Restarting shows All time.
-- [ ] Active Session, Dark: progress block plus games table; the In session column reflects the Session.
-- [ ] Light theme, same screen: legible, with the palette from the Light column; one capture.
+- [x] `uv run pytest tests/test_session_queue.py` → all pass.
+- [x] `uv run pytest tests/test_overview.py` → all pass.
+- [x] `uv run pytest tests/test_ui.py -k "session and not light"` → all pass.
+- [x] Session, no active Session, Dark, 1400×950, the owner's library or a fixture with ≥ 15 games and ≥ 250 pending clips: layout matches mockup option A (stack, summary, scope row, games table). No two of the 7 palette colours are confusable. The table shows 5 rows + `+K more games`. Nothing overlaps or is clipped. Capture under `.scratch/2026-12-15-018-session-queue/`.
+- [x] Same screen: dragging the cut line updates N, the summary, In session and `Create session (N)` together; Selected shows ticks with game colours intact; All tints the whole stack.
+- [x] Captured: 7 days narrows the left list, queue, summary and table together. The undated/missing disclosure appears when relevant. Restarting shows All time.
+- [x] Active Session, Dark: progress block plus games table; the In session column reflects the Session.
+- [x] Light theme, same screen: legible, with the palette from the Light column; one capture.
 
 ## Out of scope
 - A per-game colour override on the Games page (Q3b); record it as a follow-up if wanted.
@@ -134,18 +134,35 @@ Verified at Base `d91ef7f`.
 
 Baseline: `4d980441202c99aac22936c7bd2b2b682d745de7`, 2026-12-15. Clean worktree. Only the plan and its index differ from Base. `uv run pytest tests/test_overview.py tests/test_ui.py -k 'overview or inactive_session_game_bar or session_all_scope_count'` → 13 passed, 1 failed. The old pinned-setup layout places active progress at y=9 instead of the asserted y>10. S6 replaces that layout and S7 replaces the check.
 
-- S1: 36c9865. Palette rank check: 1 passed
+- S1: `36c9865`. Palette rank check passed.
+- S2: `8063d34`. Captured filter and rolling boundary checks passed (2 tests).
+- S3: `1b0b033`. Queue segment checks passed (2 tests).
+- S4: `cc25dfd`. Dark stack test passed, including drag, click, Selected pixels and offscreen grab.
+- S5: `be22404`. The summary test passed for counts, composition chips, date span and Create session labels.
+- S6: `fa37f81`. The Games table test passed for sort, truncation, totals, active membership and period.
+- S7: `a158c3e`. 17 focused checks passed. The old 8 px toolbar expectation also failed at the baseline commit (x=22 vs x=18). The updated check asserts the existing shared 12 px inset and Captured visibility on Session and Browse.
+- S8: `22dacf4`. Reviewed the specification and layout guide diff. `git diff --check` passed.
+- QA: `57e37ee`. Dragging by the chip preserves the cut position on grab. Capture dates remain clear of the chip.
 
-- S2: 8063d34. Captured filter and rolling boundary checks: 2 passed
+**Final checks** at `57e37ee`
 
-- S3: 1b0b033. Queue segment checks: 2 passed
+- `uv run pytest tests/test_session_queue.py` → 3 passed in 0.22 s.
+- `uv run pytest tests/test_overview.py` → 9 passed in 0.29 s.
+- `uv run pytest tests/test_ui.py -k "session and not light"` → 51 passed, 351 deselected in 78.25 s.
+- `uv run python .scratch/2026-12-15-018-session-queue/capture.py` → 7 screenshots and all fixture assertions passed. The visual comparison against option A confirmed the stack, scope controls, readable labels and table order in Dark and Light.
+- The Dark Browse filter smoke check ran at `22dacf4`. `uv run pytest tests/test_lite_browse.py::test_filter_labels_and_defaults` → 2 passed in 1.61 s.
 
-- S4: cc25dfd. Dark stack drag, click, Selected pixels and offscreen grab: 1 passed
+**Evidence** — `.scratch/2026-12-15-018-session-queue/`
 
-- S5: be22404. Summary counts, composition chips, date span and button labels: 1 passed
+- `session-dark-first-50.png` and `session-light-first-50.png` show the option A layout at 1400×950. The fixture has 282 pending clips, 19 named games plus Uncategorized and seven distinct ranked colours. The table shows five rows and **+15 more games**. The two themes use their specified palettes.
+- `session-dark-first-85.png` shows the cut dragged from 50 to 85, with the same count in the summary, All games row and Create session button. `session-dark-selected.png` shows four ticks and unchanged game fills. `session-dark-all.png` shows the full-stack tint.
+- `session-dark-captured-7-days.png` shows the library and queue reduced from 282 to 26, with matching scope and table counts and both exclusions disclosed. Reopening the fixture reset Captured to All time.
+- `session-dark-active.png` shows the progress block and nine frozen clips counted in the Games table.
 
-- S6: fa37f81. Games table sort, truncation, total, active membership and period: 1 passed
+Follow-ups: None.
 
-- S7: a158c3e. 17 focused checks passed. Reproduced the stale 8 px toolbar expectation at Base and updated the Session/Browse test to assert the existing 12 px inset and Captured visibility
+Blocked: None.
+
+**Summary** — The inactive Session pane now puts the pending queue first, with a draggable scope cut, live scope summary and one Games table beneath. The Captured menu drives the Session list and the table's rolling period. The Games table counts active membership within its available clips for the selected period. Verification used a generated catalogue fixture and offscreen Qt captures.
 
 ## Review
