@@ -225,7 +225,9 @@ class FilterMenuButton(QPushButton):
         if self.summarize_verdicts:
             choices = (
                 translate("ui_menus", "all") if self._all_selected
-                else ", ".join(label.lower() for label, value in self._options if value in selected)
+                else translate("ui_menus", ", ").join(
+                    label.lower() for label, value in self._options if value in selected
+                )
             )
             self.setText(translate("ui_menus", "Clips: {choices}").format(choices=choices))
         else:

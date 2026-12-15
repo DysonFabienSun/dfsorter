@@ -3264,6 +3264,12 @@ File metadata, Limited and Full selections bypass this override. SDR recordings 
         <translation>语言(&amp;L)</translation>
     </message>
     <message>
+        <location filename="../src/dfsorter/settings_dialog.py" line="105"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="157"/>
+        <source> s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="298"/>
         <source>Light</source>
         <translation>浅色</translation>
@@ -3918,12 +3924,17 @@ Details: {path}</source>
         <translation>全部</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui_menus.py" line="230"/>
+        <location filename="../src/dfsorter/ui_menus.py" line="228"/>
+        <source>, </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/ui_menus.py" line="232"/>
         <source>Clips: {choices}</source>
         <translation>片段：{choices}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui_menus.py" line="232"/>
+        <location filename="../src/dfsorter/ui_menus.py" line="234"/>
         <source>{label} ({count})</source>
         <translation>{label}（{count}）</translation>
     </message>
