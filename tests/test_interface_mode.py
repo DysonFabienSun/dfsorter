@@ -85,7 +85,76 @@ def test_mode_setting_applies_on_restart(open_window, app_root, monkeypatch):
     assert yaml.safe_load(settings_path.read_text(encoding="utf-8"))["interface_mode"] == "lite"
     assert not window.lite
     dialog.reject()
+    assert window.interface_mode_buttons["lite"].isChecked()
+    assert window.interface_mode_pending_dot.isVisible()
     assert open_window(choose_first_run=True).lite
+
+
+def test_toolbar_interface_mode_saves_pending_choice(open_window, application, app_root, monkeypatch):
+    window = open_window()
+    full = window.interface_mode_buttons["full"]
+    lite = window.interface_mode_buttons["lite"]
+    dot = window.interface_mode_pending_dot
+    settings_path = app_root / "data/settings.yaml"
+    prompts = []
+
+    def choose_later(prompt):
+        prompts.append(prompt.windowTitle())
+        assert prompt.parent() is window
+        assert prompt.defaultButton().text() == "Later"
+        prompt.defaultButton().click()
+
+    monkeypatch.setattr(QMessageBox, "exec", choose_later)
+    assert full.isChecked() and not lite.isChecked()
+    full.click()
+    assert full.isChecked()
+    assert "interface_mode" not in yaml.safe_load(settings_path.read_text(encoding="utf-8"))
+
+    QTest.mouseClick(lite, Qt.MouseButton.LeftButton)
+    assert yaml.safe_load(settings_path.read_text(encoding="utf-8"))["interface_mode"] == "lite"
+    assert prompts == ["Restart DFSorter"]
+    assert lite.isChecked() and not full.isChecked() and not window.lite
+    assert dot.isVisible()
+    assert lite.toolTip() == "Lite after restart · Lite shows Home, Browse and Games only."
+
+    window.open_settings()
+    assert window.settings_dialog.interface_mode.currentData() == "lite"
+    window.settings_dialog.reject()
+    window.activateWindow()
+    application.processEvents()
+    full.setFocus()
+    assert full.hasFocus()
+    QTest.keyClick(full, Qt.Key.Key_Tab)
+    assert lite.hasFocus()
+    QTest.keyClick(lite, Qt.Key.Key_Tab, Qt.KeyboardModifier.ShiftModifier)
+    assert full.hasFocus()
+    QTest.keyClick(full, Qt.Key.Key_Space)
+    assert yaml.safe_load(settings_path.read_text(encoding="utf-8"))["interface_mode"] == "full"
+    assert prompts == ["Restart DFSorter"]
+    assert full.isChecked() and not lite.isChecked()
+    assert not dot.isVisible()
+
+
+def test_toolbar_interface_mode_is_disabled_under_source_override(open_window, monkeypatch):
+    monkeypatch.setenv("DFSORTER_INTERFACE", "lite")
+    window = open_window()
+    switch = window.interface_mode_switch
+    assert switch.isVisible() and not switch.isEnabled()
+    assert window.interface_mode_buttons["lite"].isChecked()
+    assert not window.interface_mode_pending_dot.isVisible()
+    assert switch.toolTip() == "Set by DFSORTER_INTERFACE for this source run."
+
+
+def test_toolbar_interface_mode_sits_immediately_left_of_undo(open_window):
+    window = open_window()
+    switch = window.interface_mode_switch
+    toolbar = window.navigation_strip.layout()
+    switch_index = toolbar.indexOf(switch)
+    assert switch.objectName() == "interfaceModeSwitch"
+    assert all(segment.height() == 24 for segment in window.interface_mode_buttons.values())
+    assert toolbar.itemAt(switch_index + 1).spacerItem() is not None
+    assert toolbar.itemAt(switch_index + 2).widget() is window.undo_button
+    assert window.undo_button.x() - (switch.x() + switch.width()) == 12
 
 
 @pytest.mark.parametrize("populated", [False, True], ids=["empty", "populated"])

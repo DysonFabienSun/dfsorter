@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
     QDialog,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -92,6 +93,7 @@ from .theme import (
     SIZES,
     apply_lite_theme,
     apply_theme,
+    font,
     resolved_scheme,
     role,
     widget_colors,
@@ -346,6 +348,10 @@ class Window(QMainWindow):
             else:
                 navigation.addWidget(self.nav[name])
         navigation.addStretch()
+        navigation.addSpacing(4)
+        self.build_interface_mode_switch()
+        navigation.addWidget(self.interface_mode_switch, 0, Qt.AlignmentFlag.AlignVCenter)
+        navigation.addSpacing(12)
         self.undo_button = tool("undo-2", "Undo · Ctrl+Z", lambda: self.undo(False))
         self.redo_button = tool("redo-2", "Redo · Ctrl+Shift+Z", lambda: self.undo(True))
         set_icon(self.undo_button, "undo-2", y_offset=-2)
@@ -536,9 +542,73 @@ class Window(QMainWindow):
         prompt.exec()
         return "lite" if prompt.clickedButton() is lite else "full"
 
+    def build_interface_mode_switch(self):
+        self.interface_mode_switch = QWidget()
+        self.interface_mode_switch.setObjectName("interfaceModeSwitch")
+        self.interface_mode_switch.setAccessibleName(
+            "Interface mode · Lite shows Home, Browse and Games only."
+        )
+        overlay = QGridLayout(self.interface_mode_switch)
+        overlay.setContentsMargins(0, 0, 0, 0)
+        row = QHBoxLayout()
+        row.setSpacing(0)
+        overlay.addLayout(row, 0, 0)
+        self.interface_mode_buttons = {}
+        for mode, position in (("full", "first"), ("lite", "last")):
+            segment = button(
+                mode.title(), lambda checked=False, mode=mode: self.select_interface_mode(mode)
+            )
+            segment.setFont(font("sm"))
+            segment.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            segment.setProperty("navUtility", True)
+            segment.setProperty("navUtilityStyle", "ghost")
+            segment.setProperty("periodSegment", True)
+            segment.setProperty("periodPosition", position)
+            segment.setCheckable(True)
+            row.addWidget(segment)
+            self.interface_mode_buttons[mode] = segment
+        self.interface_mode_pending_dot = QWidget()
+        self.interface_mode_pending_dot.setFixedSize(6, 6)
+        self.interface_mode_pending_dot.setProperty("scanStatusDot", "warning")
+        self.interface_mode_pending_dot.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        overlay.addWidget(
+            self.interface_mode_pending_dot, 0, 0,
+            Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight,
+        )
+        self.interface_mode_pending_dot.raise_()
+        self.interface_mode_switch.setEnabled(not source_override())
+        self.refresh_interface_mode_switch()
+
+    def select_interface_mode(self, mode):
+        if mode == self.saved_interface_mode():
+            self.interface_mode_buttons[mode].setChecked(True)
+        else:
+            self.set_interface_mode(mode, self)
+
+    def saved_interface_mode(self):
+        return valid_mode(self.settings.get("interface_mode")) or "full"
+
+    def refresh_interface_mode_switch(self):
+        running_mode = "lite" if self.lite else "full"
+        overridden = not self.interface_mode_switch.isEnabled()
+        mode = running_mode if overridden else self.saved_interface_mode()
+        pending = mode != running_mode
+        self.interface_mode_pending_dot.setVisible(pending)
+        prefix = f"{mode.title()} after restart" if pending else "Interface mode"
+        tooltip = (
+            "Set by DFSORTER_INTERFACE for this source run."
+            if overridden else f"{prefix} · Lite shows Home, Browse and Games only."
+        )
+        self.interface_mode_switch.setToolTip(tooltip)
+        for value, segment in self.interface_mode_buttons.items():
+            segment.setChecked(value == mode)
+            segment.setToolTip(tooltip)
+
     def set_interface_mode(self, mode, parent):
         self.settings["interface_mode"] = mode
         self.save_settings()
+        if parent is self:
+            self.refresh_interface_mode_switch()
         if (mode == "lite") == self.lite:
             return
         prompt = QMessageBox(parent)
@@ -684,6 +754,7 @@ class Window(QMainWindow):
     def close_settings_dialog(self, dialog):
         if self.settings_dialog is dialog:
             self.settings_dialog = None
+            self.refresh_interface_mode_switch()
         dialog.deleteLater()
 
     def check_for_updates(self, *, quiet=False):

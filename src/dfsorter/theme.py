@@ -591,6 +591,7 @@ def stylesheet(colors=None, *, lite=False):
         QToolButton#captureFolderMenuButton:focus { border-color: %(focus)s; }
         QToolButton#captureFolderMenuButton:pressed { background: %(surface_pressed)s; }
         QWidget#navigationStrip { background: %(surface_ground)s; }
+        QWidget#interfaceModeSwitch { background: transparent; }
         QPushButton[navUtility="true"] { min-height: 24px; max-height: 24px; padding: 1px 6px; }
         QToolButton[navUtility="true"] { min-height: 22px; max-height: 22px; padding: 3px 2px 1px 2px; }
         QPushButton[navUtilityStyle="framed"], QToolButton[navUtilityStyle="framed"] { background: %(surface_subtle)s; border: 1px solid %(border_subtle)s; }
@@ -600,6 +601,14 @@ def stylesheet(colors=None, *, lite=False):
         QPushButton[navUtilityStyle="ghost"]:hover, QToolButton[navUtilityStyle="ghost"]:hover { background: %(surface_hover)s; border-color: transparent; }
         QPushButton[navUtilityStyle="ghost"]:pressed, QToolButton[navUtilityStyle="ghost"]:pressed { background: %(surface_pressed)s; border-color: transparent; }
         QPushButton[navUtilityStyle="ghost"]:disabled, QToolButton[navUtilityStyle="ghost"]:disabled { background: transparent; border-color: transparent; }
+        QPushButton[periodSegment="true"][navUtilityStyle="ghost"] {
+            min-height: 20px; max-height: 20px; background: transparent; border: 1px solid transparent;
+        }
+        QPushButton[periodSegment="true"][navUtilityStyle="ghost"]:hover:enabled:!checked { background: %(surface_hover)s; }
+        QPushButton[periodSegment="true"][navUtilityStyle="ghost"]:pressed:enabled:!checked { background: %(surface_pressed)s; }
+        QPushButton[periodSegment="true"][navUtilityStyle="ghost"]:checked { background: %(accent_soft)s; border-color: %(accent_default)s; }
+        QPushButton[periodSegment="true"][navUtilityStyle="ghost"]:checked:disabled { border-color: %(border_subtle)s; }
+        QPushButton[periodSegment="true"][navUtilityStyle="ghost"]:focus { border-color: %(focus)s; }
         QPushButton#sessionGamesToggle { text-align: left; padding-left: 0; border-left-width: 0; }
         QToolButton#activitiesButton { background: transparent; border: 1px solid %(border_default)s; min-height: 20px; max-height: 20px; }
         QToolButton#activitiesButton:hover { background: %(surface_hover)s; border-color: %(border_strong)s; }
