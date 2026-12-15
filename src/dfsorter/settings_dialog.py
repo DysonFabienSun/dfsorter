@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from .color import HDR_MAPPINGS, HDR_RANGES, ColorPolicy
+from .i18n import language_preference
 from .interface_mode import valid_mode
 from .playback import playback_start_settings, start_offset_seconds
 from .release_update import DEFAULT_DOWNLOAD_SOURCE, DOWNLOAD_SOURCES, download_source
@@ -50,7 +51,8 @@ class SettingsDialog(QDialog):
         general = QWidget()
         preferences = QVBoxLayout(general)
         preferences.setSpacing(12)
-        interface_row = QHBoxLayout()
+        general_choices = QGridLayout()
+        general_choices.setColumnStretch(2, 1)
         interface_label = QLabel(translate("settings_dialog", "&Interface"))
         self.interface_mode = QComboBox()
         self.interface_mode.addItem("Full", "full")
@@ -63,10 +65,22 @@ class SettingsDialog(QDialog):
             self.interface_mode.findData(valid_mode(window.settings.get("interface_mode")) or "full")
         )
         self.interface_mode.currentIndexChanged.connect(self.save_interface_mode)
-        interface_row.addWidget(interface_label)
-        interface_row.addWidget(self.interface_mode)
-        interface_row.addStretch()
-        preferences.addLayout(interface_row)
+        general_choices.addWidget(interface_label, 0, 0)
+        general_choices.addWidget(self.interface_mode, 0, 1, Qt.AlignmentFlag.AlignLeft)
+
+        language_label = QLabel(translate("settings_dialog", "&Language"))
+        self.language = QComboBox()
+        self.language.addItem(translate("settings_dialog", "System"), "system")
+        self.language.addItem("English", "en")
+        self.language.addItem("简体中文", "zh_CN")
+        self.language.setCurrentIndex(
+            self.language.findData(language_preference(window.settings.get("language")))
+        )
+        self.language.currentIndexChanged.connect(self.save_language)
+        language_label.setBuddy(self.language)
+        general_choices.addWidget(language_label, 1, 0)
+        general_choices.addWidget(self.language, 1, 1, Qt.AlignmentFlag.AlignLeft)
+        preferences.addLayout(general_choices)
         playback_title = (
             translate("settings_dialog", "Browse")
             if window.lite
@@ -458,6 +472,13 @@ class SettingsDialog(QDialog):
 
     def save_interface_mode(self):
         self.window.set_interface_mode(self.interface_mode.currentData(), self)
+
+    def save_language(self):
+        self.window.settings["language"] = self.language.currentData()
+        self.window.save_settings()
+        self.window.prompt_restart(
+            translate("settings_dialog", "The language will change after DFSorter restarts."), self
+        )
 
     def save_update_source(self):
         self.window.settings["update_download_source"] = self.update_download_source.currentData()

@@ -75,17 +75,17 @@ Verified at Base `c5abc6e`.
 - [x] S1 American English and Q42 fixes across all user-visible strings (all modules, not only Lite), the README and spec sentences quoting UI text; update the affected tests. — check: `rg -n "Cancell|[Cc]atalogue" src/dfsorter --glob '*.py'` lists only identifiers, file names and non-UI text; the touched tests pass.
 - [x] S2 Plumbing: `i18n.py` (Q45), the `.ts` path `i18n/dfsorter_zh_CN.ts`, the startup compile for source runs, the build-script `lrelease` and copy steps, the test fixture (Q46), and a spike proving which call form `pyside6-lupdate` extracts. — check: `uv run pyside6-lupdate src/dfsorter/browse.py -ts .scratch/…/probe.ts` shows the spike string; the app starts with and without a `.qm`.
 - [x] S3 Wrap every Lite-visible string per Q43; generate `i18n/dfsorter_zh_CN.ts` with `pyside6-lupdate` over the wrapped modules; commit the `.ts` with empty translations. — check: the extract script, re-run, finds no unwrapped UI candidates in the Lite modules (list the remaining exclusions with reasons in Execution notes); the Lite UI tests in English pass (narrow selection, Dark).
-- [ ] S4 Language setting (Q44) with the shared restart prompt. — check: tests that System/English/简体中文 save `system`/`en`/`zh_CN` and prompt, and that `system` resolves from a mocked Chinese locale. **Then report with `worker_done` and stop.**
+- [x] S4 Language setting (Q44) with the shared restart prompt. — check: tests that System/English/简体中文 save `system`/`en`/`zh_CN` and prompt, and that `system` resolves from a mocked Chinese locale. **Then report with `worker_done` and stop.**
 - [ ] S5 *(coordinator)* Translate every message in `i18n/dfsorter_zh_CN.ts` following `AGENTS.md → ## Localization` and the DFS zh-CN rules; mark them finished; commit. — check: `pyside6-lrelease` reports 0 unfinished/untranslated for the Lite contexts.
 - [ ] S6 Fit and smoke check in zh-CN: Lite Home, Browse (Clip panel, Share bar open), Games, Settings, Output Jobs, delete-marked dialog, unavailable dialog, update dialog, the first-run chooser, in Dark and Light at 1400×950 and the minimum window width. Fix clipped primary button text; list the rest as follow-ups. Add the one zh_CN loader test (Q46). — check: the screenshots under `.scratch/2026-12-15-014-l10n/`; the new test passes.
 
 ## Acceptance checks
-- [ ] `uv run pytest tests/test_interface_mode.py tests/test_i18n.py` → pass. The S1/S3 touched test cases pass (Dark, narrow selection).
+- [x] `uv run pytest tests/test_interface_mode.py tests/test_i18n.py` → pass. The S1/S3 touched test cases pass (Dark, narrow selection).
 - [ ] `uv run pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/…/check.qm` → no untranslated messages.
 - [ ] English run, Dark: Lite Home/Browse look and read as before apart from the American spelling and Q42 wording.
 - [ ] Language 简体中文 + restart: Lite Home, Browse, Games, Settings, Output Jobs and the listed dialogs show Chinese with the glossary terms; standard dialog buttons (OK/Cancel) are Chinese; no primary button text clipped at the minimum width; Dark and Light captures.
-- [ ] Language System with a Chinese Windows locale → Chinese; English locale → English.
-- [ ] A missing `.qm` falls back to English with no dialog.
+- [x] Language System with a Chinese Windows locale → Chinese; English locale → English.
+- [x] A missing `.qm` falls back to English with no dialog.
 
 ## Out of scope
 - Full-only pages, editing tips, the zh-CN README (P20).
@@ -96,12 +96,19 @@ Verified at Base `c5abc6e`.
 Baseline: `e63fe19`, 2026-12-15. The only changes since the plan base were the plan and glossary. Seven affected pytest cases passed before edits. The string inventory contained untranslated UI strings and British spelling, and the repository had no Qt translator or language selector.
 
 - S1: `4554b40`. Fourteen targeted pytest cases passed. The spelling scan found identifiers, paths, comments, log text and persisted/internal Output Jobs states after the UI fixes. The existing Export checkbox carried the old hotkey label, so the wording changed on that control.
-- S2: `6a99a59` and frozen layout correction. The lupdate probe extracted both direct and aliased calls. Isolated offscreen startup loaded a compiled probe and fell back to English with the catalog absent. The packaging copy step produced both .qm files in a scratch bundle.
+- S2: `6a99a59` and `f38993e`. The lupdate probe extracted both direct and aliased calls. Isolated offscreen startup loaded a compiled probe and fell back to English with the catalog absent. The packaging copy step produced both .qm files in a scratch bundle.
 Evidence: `.scratch/2026-12-15-l10n/s1-spelling-scan.txt`, `.scratch/2026-12-15-l10n/probe.ts`, `.scratch/2026-12-15-l10n/startup.py`.
 
 Deviation from Q45, approved by the coordinator: both frozen catalogs ship under `resources/i18n/`, inside the existing managed resources directory. Source and cache paths retain the planned layout. The base updater verified a scratch archive containing both hashed catalogs with the existing managed set.
 
-- S3: wrapping and catalog commit. lupdate extracted 796 entries with empty translations. Fifteen focused English cases passed, then four affected deletion and update cases passed after the final cleanup. The scratch pseudolocalized catalog loaded in both modes and exercised navigation, Games and Settings, including playback and capture-period keys. Scoped Ruff and diff checks passed.
+- S3: `3a98718`. lupdate extracted 796 entries with empty translations. Fifteen focused English cases passed, then four affected deletion and update cases passed after the final cleanup. The scratch pseudolocalized catalog loaded in both modes and exercised navigation, Games and Settings, including playback and capture-period keys. Scoped Ruff and diff checks passed.
 - S3 inventory exclusions: the remaining rows in `.scratch/2026-12-15-l10n/remaining.tsv` cover SQL, FFmpeg filters and arguments, Windows registry and COM names, paths and filename patterns, settings and persisted values, panel and job identifiers, game configuration values, shortcut names, pure numeric/time formats, HTML/style markup, external clipboard instructions, and diagnostic details generated by the OS or media tools. Already-localized values can also appear in compositions as names, paths, time/date values, or symbols. The catalog includes the shared cases and leaves the Full-only modules listed in Constraints for P20.
+
+- S4: language preference and shared restart prompt commit. `uv run --no-sync pytest -q tests/test_interface_mode.py tests/test_i18n.py` passed 31 cases. Tests checked all three values in Lite and Full and mocked Simplified Chinese, Traditional Chinese, and English system locales. The missing-catalog probe logged once and kept English. The updated TS contains 798 empty, unfinished entries. Changed application code and the new locale test passed scoped Ruff. The existing test_interface_mode.py has a pre-existing unused QWidget import.
+Evidence: `.scratch/2026-12-15-l10n/package-probe.py`, `.scratch/2026-12-15-l10n/pseudo.py`, `.scratch/2026-12-15-l10n/fallback.py`.
+
+Summary: S1–S4 complete. Portable catalogs are built in the approved managed directory. The Chinese translation and visual checks remain in S5 and S6.
+Follow-ups: S5 translates the 798 messages, then S6 checks fit and adds the real zh-CN loader test. The repository has a clean handoff at the S4 commit.
+Blocked: None.
 
 ## Review

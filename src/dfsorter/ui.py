@@ -656,9 +656,12 @@ class Window(QMainWindow):
             self.refresh_interface_mode_switch()
         if (mode == "lite") == self.lite:
             return
+        self.prompt_restart(translate("ui", "The interface will change after DFSorter restarts."), parent)
+
+    def prompt_restart(self, message, parent):
         prompt = QMessageBox(parent)
         prompt.setWindowTitle(translate("ui", "Restart DFSorter"))
-        prompt.setText(translate("ui", "The interface will change after DFSorter restarts."))
+        prompt.setText(message)
         restart = prompt.addButton(translate("ui", "Restart now"), QMessageBox.ButtonRole.AcceptRole)
         later = prompt.addButton(translate("ui", "Later"), QMessageBox.ButtonRole.RejectRole)
         prompt.setDefaultButton(later)

@@ -90,6 +90,35 @@ def test_mode_setting_applies_on_restart(open_window, app_root, monkeypatch):
     assert open_window(choose_first_run=True).lite
 
 
+@pytest.mark.parametrize("mode", ["lite", "full"])
+def test_language_setting_saves_and_offers_restart(open_window, app_root, monkeypatch, mode):
+    settings_path = app_root / "data/settings.yaml"
+    settings_path.write_text(f"theme: dark\ninterface_mode: {mode}\nlanguage: invalid\n", encoding="utf-8")
+    window = open_window()
+    window.open_settings()
+    language = window.settings_dialog.language
+    assert language.currentData() == "system"
+    assert [language.itemText(index) for index in range(language.count())] == [
+        "System", "English", "简体中文",
+    ]
+
+    def dismiss_prompt(prompt):
+        assert yaml.safe_load(settings_path.read_text(encoding="utf-8"))["language"] == language.currentData()
+        assert prompt.windowTitle() == "Restart DFSorter"
+        assert prompt.text() == "The language will change after DFSorter restarts."
+        assert {button.text() for button in prompt.buttons()} == {"Restart now", "Later"}
+        assert prompt.defaultButton().text() == "Later"
+        prompts.append(language.currentData())
+
+    prompts = []
+    monkeypatch.setattr(QMessageBox, "exec", dismiss_prompt)
+    for value in ("en", "zh_CN", "system"):
+        language.setCurrentIndex(language.findData(value))
+    assert prompts == ["en", "zh_CN", "system"]
+    assert not window.restart_requested
+    window.settings_dialog.reject()
+
+
 def test_toolbar_interface_mode_saves_pending_choice(open_window, application, app_root, monkeypatch):
     window = open_window()
     full = window.interface_mode_buttons["full"]

@@ -3074,223 +3074,234 @@ Cached: {hits} · Inspected: {probes} · Warnings: {warnings} · Catalog updates
 <context>
     <name>settings_dialog</name>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="29"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="30"/>
         <source>Some NVIDIA HDR recordings contain Limited-range video marked as Full, which can cause raised blacks and washed-out contrast. With HDR input range set to Automatic, this override interprets HDR recordings with supported NVIDIA filenames as Limited in playback, thumbnails and Share. Turning it off makes Automatic follow file metadata.
 
 File metadata, Limited and Full selections bypass this override. SDR recordings and original files remain unchanged. Filename conventions cannot reliably identify renamed recordings or establish recording provenance.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="45"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="46"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="54"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="56"/>
         <source>&amp;Interface</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="59"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="61"/>
         <source>Lite shows Home, Browse and Games only.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="71"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="85"/>
         <source>Browse</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="73"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="87"/>
         <source>Browse · Editing · Export</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="77"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="91"/>
         <source>Start this many seconds from the end:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="80"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="94"/>
         <source>Applies to videos without a valid I/O range. Saved ranges start at the In point.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="103"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="117"/>
         <source>Use separate start positions for Browse, Editing, and Export</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="123"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="137"/>
         <source>Browse: start this many seconds from the end:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="127"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="141"/>
         <source>Editing: start this many seconds from the end:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="131"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="145"/>
         <source>Export: start this many seconds from the end:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="162"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="176"/>
         <source>Editing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="306"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="320"/>
         <source>Export</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="164"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="178"/>
         <source>Type to enter commands while video is paused</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="170"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="184"/>
         <source>Show ghost expansions for command aliases</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="175"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="189"/>
         <source>Show rotating Editing tips</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="180"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="194"/>
         <source>Field markers and tips size:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="203"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="217"/>
         <source>Lowercase working titles and generated filenames</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="207"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="221"/>
         <source>Keeps game codes uppercase. Custom filenames and original filename fallbacks keep their casing. Uncheck to use stored capitalization.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="216"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="230"/>
         <source>Share</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="218"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="232"/>
         <source>Output quality:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="231"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="245"/>
         <source>Native resolution retains existing Share quality and frame timing. Web creates H.264 MP4 up to 1080p and 60 fps, without upscaling, at 8 Mbps through 30 fps or 12 Mbps above 30 fps. Applies to subsequent Shares in Browse, Editing and Export.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="245"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="259"/>
         <source>Updates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="248"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="262"/>
         <source>Download source:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="261"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="275"/>
         <source>gh-proxy.org mirrors release ZIP downloads. Version checks use GitHub. Downloaded ZIPs are verified against GitHub&apos;s SHA-256 digest.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="276"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="290"/>
         <source>General</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="280"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="294"/>
         <source>Theme:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="283"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="73"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="297"/>
         <source>System</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="284"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="71"/>
+        <source>&amp;Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/settings_dialog.py" line="298"/>
         <source>Light</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="285"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="299"/>
         <source>Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="297"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="311"/>
         <source>System follows the operating-system appearance. The toolbar control selects an explicit Light or Dark theme.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="307"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="321"/>
         <source>Export hotkey labels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="310"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="324"/>
         <source>Show [A]dd selected, [S]kip selected and [R]emove selected in Export only</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="318"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="332"/>
         <source>Show bracketed hotkey letters on Export selection actions. A, S and R shortcuts remain available in either label style.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="330"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="344"/>
         <source>Appearance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="334"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="348"/>
         <source>HDR video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="342"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="356"/>
         <source>HDR input range:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="348"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="362"/>
         <source>HDR-to-SDR mapping:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="367"/>
-        <location filename="../src/dfsorter/settings_dialog.py" line="376"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="381"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="390"/>
         <source>NVIDIA HDR override</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="381"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="395"/>
         <source>About NVIDIA HDR override</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="388"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="402"/>
         <source>Input range applies to all HDR recordings in playback, thumbnails and Share. With NVIDIA HDR override enabled, Automatic uses Limited for supported NVIDIA filenames and file metadata otherwise. Filenames indicate a convention, not recording provenance. File metadata, Limited and Full bypass automatic correction.
 
 BT.2390 maps HDR to SDR for thumbnails and Share, and for playback on SDR displays. Native HDR playback remains HDR. Unavailable BT.2390 processing stops Share; Legacy can be selected explicitly. Original files and Project Export remain unchanged.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/settings_dialog.py" line="405"/>
+        <location filename="../src/dfsorter/settings_dialog.py" line="419"/>
         <source>Video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/settings_dialog.py" line="480"/>
+        <source>The language will change after DFSorter restarts.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3530,13 +3541,13 @@ BT.2390 maps HDR to SDR for thumbnails and Share, and for playback on SDR displa
     <name>ui</name>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="277"/>
-        <location filename="../src/dfsorter/ui.py" line="742"/>
+        <location filename="../src/dfsorter/ui.py" line="745"/>
         <source>Reset clip metadata…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="277"/>
-        <location filename="../src/dfsorter/ui.py" line="743"/>
+        <location filename="../src/dfsorter/ui.py" line="746"/>
         <source>Edit tag…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3572,19 +3583,19 @@ BT.2390 maps HDR to SDR for thumbnails and Share, and for playback on SDR displa
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="348"/>
-        <location filename="../src/dfsorter/ui.py" line="676"/>
+        <location filename="../src/dfsorter/ui.py" line="679"/>
         <source>Games</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="368"/>
-        <location filename="../src/dfsorter/ui.py" line="766"/>
+        <location filename="../src/dfsorter/ui.py" line="769"/>
         <source>Undo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="369"/>
-        <location filename="../src/dfsorter/ui.py" line="767"/>
+        <location filename="../src/dfsorter/ui.py" line="770"/>
         <source>Redo</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3595,7 +3606,7 @@ BT.2390 maps HDR to SDR for thumbnails and Share, and for playback on SDR displa
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="391"/>
-        <location filename="../src/dfsorter/ui.py" line="811"/>
+        <location filename="../src/dfsorter/ui.py" line="814"/>
         <source>Switch to dark mode</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3611,8 +3622,8 @@ BT.2390 maps HDR to SDR for thumbnails and Share, and for playback on SDR displa
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="474"/>
-        <location filename="../src/dfsorter/ui.py" line="1027"/>
-        <location filename="../src/dfsorter/ui.py" line="1035"/>
+        <location filename="../src/dfsorter/ui.py" line="1030"/>
+        <location filename="../src/dfsorter/ui.py" line="1038"/>
         <source>Loading…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3667,97 +3678,97 @@ BT.2390 maps HDR to SDR for thumbnails and Share, and for playback on SDR displa
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="660"/>
+        <location filename="../src/dfsorter/ui.py" line="663"/>
         <source>Restart DFSorter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="661"/>
+        <location filename="../src/dfsorter/ui.py" line="659"/>
         <source>The interface will change after DFSorter restarts.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="662"/>
+        <location filename="../src/dfsorter/ui.py" line="665"/>
         <source>Restart now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="663"/>
+        <location filename="../src/dfsorter/ui.py" line="666"/>
         <source>Later</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="676"/>
+        <location filename="../src/dfsorter/ui.py" line="679"/>
         <source>Capture folders</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="676"/>
+        <location filename="../src/dfsorter/ui.py" line="679"/>
         <source>No active session</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="686"/>
+        <location filename="../src/dfsorter/ui.py" line="689"/>
         <source>Game identity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="724"/>
+        <location filename="../src/dfsorter/ui.py" line="727"/>
         <source>{count} clip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="724"/>
+        <location filename="../src/dfsorter/ui.py" line="727"/>
         <source>{count} clips</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="737"/>
+        <location filename="../src/dfsorter/ui.py" line="740"/>
         <source>Settings…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="738"/>
+        <location filename="../src/dfsorter/ui.py" line="741"/>
         <source>Check for updates…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="739"/>
+        <location filename="../src/dfsorter/ui.py" line="742"/>
         <source>Capture folders…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="746"/>
+        <location filename="../src/dfsorter/ui.py" line="749"/>
         <source>Delete marked clips…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="746"/>
+        <location filename="../src/dfsorter/ui.py" line="749"/>
         <source>Delete discarded originals…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="747"/>
+        <location filename="../src/dfsorter/ui.py" line="750"/>
         <source>Manage unavailable clips…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="748"/>
+        <location filename="../src/dfsorter/ui.py" line="751"/>
         <source>Reset window and panes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="750"/>
+        <location filename="../src/dfsorter/ui.py" line="753"/>
         <source>Exit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="811"/>
+        <location filename="../src/dfsorter/ui.py" line="814"/>
         <source>Switch to light mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="2177"/>
+        <location filename="../src/dfsorter/ui.py" line="2180"/>
         <source>Some incoming game settings could not be merged. Local settings were kept.
 
 {notices}
@@ -3766,77 +3777,77 @@ Details: {path}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="874"/>
+        <location filename="../src/dfsorter/ui.py" line="877"/>
         <source>Confirm catalog operation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="1125"/>
+        <location filename="../src/dfsorter/ui.py" line="1128"/>
         <source>Create a session before entering Editing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="1734"/>
+        <location filename="../src/dfsorter/ui.py" line="1737"/>
         <source>Working…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="1738"/>
+        <location filename="../src/dfsorter/ui.py" line="1741"/>
         <source>Wait for the current operation to finish</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="1747"/>
+        <location filename="../src/dfsorter/ui.py" line="1750"/>
         <source>Automatic scan: {message}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="1763"/>
+        <location filename="../src/dfsorter/ui.py" line="1766"/>
         <source>Automatic scan: {error}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="1768"/>
+        <location filename="../src/dfsorter/ui.py" line="1771"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="1776"/>
+        <location filename="../src/dfsorter/ui.py" line="1779"/>
         <source>Canceling… Please wait.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="2070"/>
+        <location filename="../src/dfsorter/ui.py" line="2073"/>
         <source>Exit while output jobs are active?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="2071"/>
+        <location filename="../src/dfsorter/ui.py" line="2074"/>
         <source>Output jobs are queued or running. Exit and cancel them?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="2083"/>
+        <location filename="../src/dfsorter/ui.py" line="2086"/>
         <source>Closing after output jobs stop…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="2091"/>
+        <location filename="../src/dfsorter/ui.py" line="2094"/>
         <source>Closing after the current operation stops…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="2176"/>
+        <location filename="../src/dfsorter/ui.py" line="2179"/>
         <source>Game configuration conflicts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="2192"/>
+        <location filename="../src/dfsorter/ui.py" line="2195"/>
         <source>Restart failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="2192"/>
+        <location filename="../src/dfsorter/ui.py" line="2195"/>
         <source>Could not restart DFSorter.
 
 {error}</source>
