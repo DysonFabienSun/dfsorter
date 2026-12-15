@@ -1,6 +1,6 @@
 # P14 — Lite localization: American English, wrapped strings, language setting, zh-CN
 
-Status: in progress
+Status: review
 Base: c5abc6e
 Created: 2026-12-12 · Updated: 2026-12-15 · Approved: 2026-12-15
 
@@ -81,9 +81,9 @@ Verified at Base `c5abc6e`.
 
 ## Acceptance checks
 - [x] `uv run pytest tests/test_interface_mode.py tests/test_i18n.py` → pass. The S1/S3 touched test cases pass (Dark, narrow selection).
-- [x] `uv run pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/…/check.qm` → no untranslated messages.
+- [ ] `uv run pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/…/check.qm` → no untranslated messages.
 - [x] English run, Dark: Lite Home/Browse look and read as before apart from the American spelling and Q42 wording.
-- [x] Language 简体中文 + restart: Lite Home, Browse, Games, Settings, Output Jobs and the listed dialogs show Chinese with the glossary terms; standard dialog buttons (OK/Cancel) are Chinese; no primary button text clipped at the minimum width; Dark and Light captures.
+- [ ] Language 简体中文 + restart: Lite Home, Browse, Games, Settings, Output Jobs and the listed dialogs show Chinese with the glossary terms; standard dialog buttons (OK/Cancel) are Chinese; no primary button text clipped at the minimum width; Dark and Light captures.
 - [x] Language System with a Chinese Windows locale → Chinese; English locale → English.
 - [x] A missing `.qm` falls back to English with no dialog.
 
@@ -121,6 +121,13 @@ Follow-ups:
 
 Summary: S1–S6 are complete. The Chinese catalog and Qt standard button translations load after restart. Fit checks found no primary button clipping and required no production layout or translation edits.
 Blocked: None.
+
+### Response to R1 — 2026-12-15
+
+- R1-A [must] fixed in `74c541b`. The unavailable-clips folder row now uses the Keep, Delete later, and Unsorted template in Lite. Full retains its existing template. The dialog has no other verdict counts. The new Lite regression failed before the fix. `uv run --no-sync pytest -q tests/test_interface_mode.py::test_unavailable_summary_uses_lite_verdicts tests/test_ui.py::test_manage_unavailable_dialog_groups_paths_and_dismisses_one_row` passed both cases. The real zh-CN loader test and scoped Ruff check passed.
+- `pyside6-lupdate` extracted 799 sources, including the new Lite template. `pyside6-lrelease` compiled 798 finished translations and ignored the one intentionally empty source the coordinator will translate. Dark captures in `.scratch/2026-12-15-014-l10n/review-r1-a/` show the current English source fallback in the Lite row and the translated Full row.
+- R1-B [should] remains pending the owner’s decision.
+- R1-C [note] remains recorded under Follow-ups.
 
 ## Review
 ### R1 — 2026-12-15
