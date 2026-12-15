@@ -1,6 +1,6 @@
 # P17 — Bring the D10 design to DFSorter Lite
 
-Status: in progress
+Status: review
 Base: 8477ffb
 Created: 2026-12-14 · Approved: 2026-12-14
 
@@ -88,6 +88,11 @@ Summary: Lite now uses Slate in Dark, integrated Geist headings, a settled 37% s
 ### Response to R1 — 2026-12-15
 
 - R1-A [must] fixed in `491b0ce`. Rich library titles use the supplied window palette for mainline text after a Dark refresh. The regression test reproduced the global `#334455` leak before the fix. Checks passed with `uv run pytest -q tests/test_lite_browse.py -k 'lite_slate_rich_title or title_keys_and_focus_save'` (2 passed, 34 deselected) and `uv run pytest -q tests/test_interface_mode.py::test_lite_slate_dark_isolates_windows` (1 passed). A direct style check confirmed Full Dark and on-video colors. The rerun of the reviewer's probe retained Slate `#DCE5ED` before and after the global palette mutation. Output and refreshed offscreen captures are in `.scratch/2026-12-15-017-r1-a/`. Scoped Ruff and `git diff --check` passed.
+
+### Response to R2 — 2026-12-15
+
+- R2-A [must] fixed in `a67bc43`. The Browse rich working title uses the window palette and is rebuilt by the existing theme refresh. In Lite, the rich label is hidden and the inline editor and game-code label are visible. The regression checks the rich label's Slate prefix and mainline after changing the global primary to `#334455` and reapplying Dark. At baseline `c7e7529` with the test added, the rendered colors were `#8A96A3` and `#334455` (1 failed, 2 passed, 34 deselected). After the fix, `uv run pytest -q tests/test_lite_browse.py -k "lite_slate_rich_title or working_title or title_keys_and_focus_save"` reported 3 passed, 34 deselected. `uv run ruff check src/dfsorter/browse.py tests/test_lite_browse.py` and `git diff --check` passed.
+- R2-B [note] is tracked as F25.
 
 ## Review
 
