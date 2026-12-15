@@ -21,7 +21,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P15 | [Docked panels on the night ground, with a matching light palette](015-docked-panels-theme.md) | done | 2026-12-12 | R4 pass, owner accepted; docked panels, header strips, ticks, caption, spacing round (S8–S10); R1-C waived, R1-D in patterns.md |
 | P16 | [Lite Browse: Clip panel, folded Share bar, one title, three-way verdict](016-lite-browse-clip-share.md) | done | 2026-12-13 | R4 pass, owner accepted; Clip panel, Share bar, one title, verdict switch, title pencil (Q14–Q17); R1-B test added, R1-C in P14 |
 | P17 | [Bring the D10 design to DFSorter Lite](017-lite-workspace.md) | done | 2026-12-15 | R3 pass, owner accepted; D10 Lite workspace (Slate, Geist headings, 37% splitter, soft controls, folder reflow, aligned identities); R2-B → F25 |
-| P18 | [Queue-first Session pane](018-session-queue-pane.md) | review | 2026-12-15 | R3 pass; R1-A..C fixed; R3-A note (expanded table column drift) |
+| P18 | [Queue-first Session pane](018-session-queue-pane.md) | done | 2026-12-15 | R3 pass, owner accepted; vertical queue stack, Games table, ranked palette, Captured filter; R3-A → F26 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -50,4 +50,5 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F23 Split Full's Discard into not-for-export and delete-later (P13 Q19).
 - F24 Sector the inside of Full pages (Editing, Export, Session, Games) into docked panels like Browse (P15 Q1a).
 - F25 Pass the window palette to `tag_prefix` if Lite Slate ever overrides the tag colour (P17 R2-B).
+- F26 Session Games table expanded: the scrollbar narrows the game rows but not the header and All games rows, so right-hand columns drift a few px; expansion also hides stack labels (P18 R3-A).
 - F24 Sector the inside of Full pages (Editing, Export, Session, Games) into docked panels like Browse (P15 Q1a).

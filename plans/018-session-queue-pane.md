@@ -1,6 +1,6 @@
 # P18 — Queue-first Session pane
 
-Status: review
+Status: done
 Base: d91ef7f
 Created: 2026-12-15 · Approved: 2026-12-15
 
