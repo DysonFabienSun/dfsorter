@@ -1,6 +1,6 @@
 # P19 — Full / Lite switch on the main toolbar
 
-Status: review
+Status: in progress
 Base: 2e8c683
 Created: 2026-12-15 · Approved: 2026-12-15
 
@@ -101,3 +101,5 @@ Checks run:
 Findings:
 - **R1-A** [should] The unselected segment has no border, so at rest `Full | Lite` reads as a plain word followed by a button rather than one two-way control (`lite-dark-toolbar.png`, `full-dark-pending-toolbar.png`). This follows Q1 as written (ghost, transparent unselected segment). A 1 px `border_subtle` outline around the whole switch would make it read as a toggle. Owner's call.
 - **R1-B** [note] P18's review ran only Session-scoped UI tests and missed a regression in `tests/test_interface_mode.py`. For future reviews of plans that remove widgets, grep `tests/` for the removed object names.
+
+Owner, 2026-12-15: R1-A upgraded to [must]. The switch is far too small, and the missing border reads wrong. The fix spec (28 px, outlined, 13 px text) went to the worker; it revises Q1.
