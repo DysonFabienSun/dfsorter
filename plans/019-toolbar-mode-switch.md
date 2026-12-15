@@ -1,6 +1,6 @@
 # P19 — Full / Lite switch on the main toolbar
 
-Status: review
+Status: done
 Base: 2e8c683
 Created: 2026-12-15 · Approved: 2026-12-15
 
