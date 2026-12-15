@@ -354,12 +354,14 @@ design checks rather than a claim of formal application-wide WCAG conformance.
 ### Navigation and workspace
 
 ```text
-Home  Browse  Session  Editing  Export  Games   [stretch]   Undo Redo   Output Jobs Theme Settings
-------------------------------------------------------------------------------------------------------
+Home  Browse  Session  Editing  Export  Games   [stretch]   [Full | Lite]   Undo Redo   Output Jobs Theme Settings
+-----------------------------------------------------------------------------------------------------------------
 Left pane: shared list and filters | Main content: page/player and information
 ```
 
 Use two resizable columns on every page. There is no right Projects pane or hanging tab. Preserve the library width as navigation changes; recovered space and window growth go to main content. Normal and maximized windows use the same composition. Utilities use shared icon styling, tooltips and accessible names. Follow main specs §9.4 for reset and persistence behavior.
+
+Place the **Full | Lite** switch immediately left of Undo in both modes. Use the same leading gap as Undo to Redo and a 12 px gap before Undo. Keep the joined ghost segments 24 px tall with 12 px regular text. The selected segment has an `accent.soft` fill and a 1 px inset `accent.default` border. The other segment rests transparent and hovers with `surface.hover`. Retain a visible keyboard focus border and shared disabled text styling. A pending restart adds a 6 px `status.warning` dot in the upper-right corner of the switch. Keep the navigation tabs on one row at the minimum window width. See main specs §9.6 for the switch behavior and tooltips.
 
 The library occupies one panel. Home, Session, Editing, Export and Games each use a single
 center panel. Browse stacks Preview and Clip panels in the center with a 6 px gutter.
