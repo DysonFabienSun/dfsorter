@@ -107,7 +107,7 @@ Verified at Base `d91ef7f`.
 ## Steps
 - [x] S1 Palette: add the Q3 tokens; replace `game_color` with a rank-based mapping built from `catalogue.clips()` and refreshed on catalogue change; paint Uncategorized hatched in the current game bar. — check: new `tests/test_session_queue.py::test_palette_rank_stable` (7 colours by all-time count, Other beyond, unchanged when filtered) passes.
 - [x] S2 Captured filter (Q6, Q7, Q9): single-choice menu button in the shared row, visible on Session only; applied in `filtered_clips` for Session; drives `library_overview`'s period; remove the segmented period buttons. — check: test that 7 days narrows the Session list and the `All (N)` count, excludes undated clips, leaves Home unchanged, and resets to All time in a new window.
-- [ ] S3 Queue model (Q10) in `session_queue.py`. — check: `uv run pytest tests/test_session_queue.py -k segments` (runs, Mixed grouping, single-game merge, undated spans).
+- [x] S3 Queue model (Q10) in `session_queue.py`. — check: `uv run pytest tests/test_session_queue.py -k segments` (runs, Mixed grouping, single-game merge, undated spans).
 - [ ] S4 `SessionQueueStack` (Q5, Q11) replaces `SessionGameBar` and the legend; scope wiring is kept in `update_session_scope_outline`. — check: tests for the cut position at N, drag/click setting First N and the spin box, All covering the stack, Selected ticks; a Dark offscreen grab.
 - [ ] S5 "This session" summary and the one-line scope row (Q12, Q13, Q16). — check: test of summary counts, chips with `+K more`, date span, `Create session (N)` text for each mode.
 - [ ] S6 Games table (Q8, Q14, Q15) replaces the overview rows; disclosure line; active-Session layout. — check: tests of row order, truncation and toggle, the total row, the In session column for the scope and for an active Session, the period effect.
@@ -135,5 +135,7 @@ Verified at Base `d91ef7f`.
 Baseline: `4d980441202c99aac22936c7bd2b2b682d745de7`, 2026-12-15. Clean worktree. Only the plan and its index differ from Base. `uv run pytest tests/test_overview.py tests/test_ui.py -k 'overview or inactive_session_game_bar or session_all_scope_count'` → 13 passed, 1 failed. The old pinned-setup layout places active progress at y=9 instead of the asserted y>10. S6 replaces that layout and S7 replaces the check.
 
 - S1: 36c9865. Palette rank check: 1 passed
+
+- S2: 8063d34. Captured filter and rolling boundary checks: 2 passed
 
 ## Review
