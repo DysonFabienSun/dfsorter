@@ -1,0 +1,71 @@
+# P19 — Full / Lite switch on the main toolbar
+
+Status: ready
+Base: 2e8c683
+Created: 2026-12-15 · Approved: 2026-12-15
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+A compact `Full | Lite` switch on the main toolbar, just left of Undo, changes the interface mode in one click without opening Settings. Like the existing Settings selector, the change is saved at once and applies after a restart.
+
+## Context
+Verified at Base `2e8c683`.
+- **Toolbar:** built in `src/dfsorter/ui.py`, around 333–391.
+  - Order: navigation buttons, `navigation.addStretch()`, then `undo_button` / `redo_button`, Output Jobs (`activities_button`), `theme_button`, `settings_button`.
+  - Utilities set `navUtility=True` and `navUtilityStyle="ghost"`, styled in `theme.py:594–602`.
+  - Lite builds the same row, with Slate colours in Dark.
+- **Settings selector:** `src/dfsorter/settings_dialog.py:52–62` (`interface_mode` QComboBox, tooltip **Lite shows Home, Browse and Games only.**).
+  - `save_interface_mode` (376–390) stores `settings["interface_mode"]` and calls `window.save_settings()`. When the saved mode differs from the running one (`window.lite`), it shows a **Restart DFSorter** box ("The interface will change after DFSorter restarts.") with **Restart now** / **Later**. Restart now calls `window.request_restart` (`ui.py:539`).
+- **Mode resolution:** `src/dfsorter/interface_mode.py`, with `valid_mode`, `source_override()` (`DFSORTER_INTERFACE`, source runs only) and `is_lite`.
+- **Segment styling:** `QPushButton[periodSegment="true"]` with `periodPosition` first/last (`theme.py:482–484`). It was used by the old overview period buttons; check whether P18 left any user.
+- **Spec:** `specs/dfsorter-specs-clean.md` §9.6 (Settings selector paragraph). **Layout guide:** `specs/ui-layout-guide.md` toolbar diagram, around line 357.
+- **Tests:** `tests/test_interface_mode.py` covers the Settings selector, at lines 75–85.
+
+## Decisions
+- Q1 Look: a two-segment text toggle, `Full | Lite`, placed immediately left of Undo with the same gap as Undo → Redo before it and 12 px after it (owner: Q1a).
+  - **Sizing:** 24 px tall like the `navUtility` push buttons; 12 px regular text (`font("sm")`); ghost resting state.
+  - **States:** the current mode's segment uses the `accent_soft` fill with a 1 px `accent_default` inset border, like checked segments elsewhere. The other segment is transparent and hovers `surface_hover`.
+  - **Styling:** reuse the `periodSegment` / `periodPosition` properties for the joined corners, or move them to a shared `segment` property if P18 removed their only user. No local stylesheet.
+  - **Naming:** object name `interfaceModeSwitch`. Accessible name and tooltip `Interface mode · Lite shows Home, Browse and Games only.`
+  - **Both modes:** shown in Full and in Lite.
+- Q2 Pending state: the switch shows the **saved** mode, matching the Settings dropdown (owner: Q2a).
+  - **When saved ≠ running:** a 6 px `status_warning` dot sits at the top-right corner of the switch. The tooltip becomes `Lite after restart · Lite shows Home, Browse and Games only.` (or `Full after restart · …`).
+  - **When back in sync:** clicking back to the running mode saves it, closes no dialog and removes the dot (the existing method already skips the prompt when saved == running).
+- Q3 Dev override: when `source_override()` is set, the switch is disabled (shared disabled styling). It shows the running mode, with tooltip `Set by DFSORTER_INTERFACE for this source run.` (owner: Q3a).
+- Q4 One code path (owner: Q4a).
+  - **Shared method:** move the save-and-prompt logic out of `SettingsDialog.save_interface_mode` into a window-level method `set_interface_mode(mode, parent)`. It saves, then prompts **Restart now** / **Later** only when the saved mode differs from the running one, then calls `request_restart` on Restart now.
+  - **Callers:** the Settings combo and the toolbar switch both call it, and each refreshes the other's displayed value. An open Settings dialog that the switch changes underneath is out of reach (Settings is modal), so only the toolbar needs refreshing after a Settings change.
+  - **Prompt text:** unchanged.
+- Q5 Clicking the already-selected segment does nothing. Keyboard: both segments take Tab focus and toggle with Space, like other push buttons.
+
+## Constraints
+- `interface_mode` storage, startup resolution, the first-run chooser and the restart flow stay as they are.
+- No new settings keys.
+- Toolbar utilities to the right (Undo, Redo, Output Jobs, Theme, Settings) keep their positions relative to each other. Navigation tabs are not pushed or wrapped at the minimum window width; check Full at its minimum width.
+- Impersonal wording (AGENTS.md → Application Language).
+
+## Steps
+- [ ] S1 Extract `set_interface_mode` from `SettingsDialog.save_interface_mode`; the Settings combo calls it. — check: `uv run pytest tests/test_interface_mode.py` → passes unchanged.
+- [ ] S2 Add the toolbar switch (Q1, Q3, Q5) wired to `set_interface_mode`, with the pending dot and tooltips (Q2); refresh it after Settings closes. — check: new tests in `tests/test_interface_mode.py`, Dark only:
+  - clicking Lite in Full saves `lite` and shows the prompt (stub it); Later → dot shown and tooltip `Lite after restart…`;
+  - clicking Full again → saved `full`, no prompt, no dot;
+  - with `DFSORTER_INTERFACE` set, the switch is disabled;
+  - the switch sits immediately left of `undo_button` in the toolbar layout.
+- [ ] S3 Spec and guide: add the toolbar switch to §9.6 and to the layout guide's toolbar diagram and utility notes. — check: diff review.
+
+## Acceptance checks
+- [ ] `uv run pytest tests/test_interface_mode.py` → all pass.
+- [ ] Full, Dark, 1400×950: `Full | Lite` sits left of Undo with Full highlighted; styling matches the neighbouring ghost utilities. Capture under `.scratch/2026-12-15-019-mode-switch/`.
+- [ ] Same, after clicking Lite → Later: Lite highlighted with the amber dot; tooltip reads `Lite after restart · …`.
+- [ ] Lite, Dark (Slate) and Lite, Light: the switch is legible with Lite highlighted; one capture each.
+- [ ] Full at minimum window width: no overlap with the navigation tabs.
+
+## Out of scope
+- Live switching without a restart.
+- Disabling the Settings dropdown under `DFSORTER_INTERFACE` (unchanged behaviour).
+- Localization of the new strings (P14 picks them up).
+
+## Execution notes
+
+## Review
