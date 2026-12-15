@@ -144,3 +144,18 @@ Findings:
 - **R1-C** [note] At the minimum width the delete-marked table scrolls horizontally to reach Date and Size / status (worker follow-up 1). Acceptable; the action buttons stay visible.
 
 Owner, 2026-12-15: fix R1-B too.
+
+### R2 — 2026-12-15
+Verdict: pass
+Reviewed: a885367..71705bf
+Checks run:
+- Read the diffs of 74c541b (R1-A) and 95c6acb (R1-B) (run by the reviewer). Lite picks a "Keep · Delete later · Unsorted" summary source. The " s" suffix and ", " separator are translatable sources.
+- Focused cases and UI probes → passed, accepted from the Response to R1 at 95c6acb.
+- Coordinator translated the three new sources in 71705bf: " 秒", "、", and the Lite summary "{keep} 个保留 · {discard} 个稍后删除 · {pending} 个未整理". `pyside6-lrelease` → 801 finished, 0 unfinished (run by the reviewer).
+- Re-ran `.scratch/2026-12-15-014-l10n/capture.py dark zh_CN` (run by the reviewer). The Settings surface shows "40 秒" fitting the 52 px spin box.
+Earlier findings:
+- R1-A [must] fixed (74c541b, translated in 71705bf).
+- R1-B [should, owner: fix] fixed (95c6acb, translated in 71705bf).
+- R1-C [note] → Ideas.
+Findings:
+- **R2-A** [note] A three-digit start offset ("999 秒") may be tight in the fixed 52 px spin box. Values above 99 are rare; widen the box if it ever clips.
