@@ -23,6 +23,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P17 | [Bring the D10 design to DFSorter Lite](017-lite-workspace.md) | done | 2026-12-15 | R3 pass, owner accepted; D10 Lite workspace (Slate, Geist headings, 37% splitter, soft controls, folder reflow, aligned identities); R2-B → F25 |
 | P18 | [Queue-first Session pane](018-session-queue-pane.md) | done | 2026-12-15 | R3 pass, owner accepted; vertical queue stack, Games table, ranked palette, Captured filter; R3-A → F26 |
 | P19 | [Full / Lite switch on the main toolbar](019-toolbar-mode-switch.md) | done | 2026-12-15 | R2 pass, owner accepted; 28 px outlined FULL / LITE switch, caps and alignment fixes (013f9c7, 8949347); R1-B → F27 |
+| P20 | [Full localization: Editing, Export, Session, tips, zh-CN README](020-full-localization.md) | ready | 2026-12-15 | from F28; Codex S1–S3, S6; coordinator S4–S5 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
