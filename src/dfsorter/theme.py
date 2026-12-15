@@ -30,6 +30,7 @@ THEMES = {
         "game_uncategorized": "#C9D0D6",
         "game_uncategorized_hatch": "#DDE2E6",
         "session_scope_outline": "#00DFFF",
+        "session_scope_text": "#087F8C",
         "surface_workspace": "#FFFFFF",
         "surface_sidebar": "#FFFFFF",
         "bg_library_toolbar": "#FFFFFF",
@@ -117,6 +118,7 @@ THEMES = {
         "game_uncategorized": "#3A434E",
         "game_uncategorized_hatch": "#2C343D",
         "session_scope_outline": "#00DFFF",
+        "session_scope_text": "#00DFFF",
         "surface_workspace": "#11151B",
         "surface_sidebar": "#11151B",
         "bg_library_toolbar": "#11151B",
@@ -455,6 +457,7 @@ def stylesheet(colors=None, *, lite=False):
         QLabel[role="paneHeading"] { font-size: %(font_pane_heading)spx; font-weight: 600; color: %(text_primary)s; }
         QLabel[role="formHeading"] { font-size: %(font_md)spx; font-weight: 600; color: %(text_primary)s; }
         QWidget[role="sessionChip"] { background: %(surface_control)s; border-radius: 3px; }
+        QLabel[role="sessionScopeCount"] { color: %(session_scope_text)s; font-weight: 600; }
         QWidget[role="filenamePreview"] { background: %(surface_control)s; border: 1px solid %(border_subtle)s; border-radius: 4px; }
         QFrame[role="warningNotice"] { background: %(status_warning_soft)s; border-left: 3px solid %(status_warning)s; border-radius: 4px; }
         QComboBox[role="projectIdentity"], QComboBox[role="projectIdentity"] QAbstractItemView { font-size: %(font_md)spx; font-weight: 600; }

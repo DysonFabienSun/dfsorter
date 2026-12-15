@@ -571,9 +571,7 @@ class EditingPage:
         window.nav["Editing"].setEnabled(bool(session))
         window.remove_session_button.setEnabled(bool(session) and not window.atomic_edit)
         window.session_setup_heading.setText("Active session" if session else "No active session")
-        if session:
-            window.page_strips["Session"].summary.clear()
-        window.session_setup_states.setCurrentIndex(0 if session else 1)
+        window.session_page.set_active(bool(session))
         window.session_counts.setVisible(
             bool(session) and window.current_panel == "Editing" and not window.atomic_edit
         )

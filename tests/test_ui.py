@@ -1549,6 +1549,56 @@ def test_session_scope_summary_reflects_each_mode(window, application, tmp_path)
     assert window.session_scope_dates.text() == "4 Jan 2026"
 
 
+def test_session_games_table_tracks_scope_period_and_active_session(window, application, tmp_path):
+    window.set_theme("dark", persist=False)
+    featured, *others = list(window.registry.games)[:7]
+    folder = window.catalogue.add_folder(tmp_path)
+    now = datetime.now(timezone.utc)
+    for index, game in enumerate([featured, *others, None, featured, others[0]]):
+        path = tmp_path / f"table-{index:02}.mp4"
+        path.write_bytes(b"clip")
+        window.catalogue.ingest(folder, [{"path": str(path), "game": game}])
+    clips = sorted(window.catalogue.clips(), key=lambda clip: clip["source_path"])
+    for index, clip in enumerate(clips):
+        days = 30 if index in (1, 9) else 2 if index == 0 else 1
+        window.media_info[clip["source_path"]] = {"created": (now - timedelta(days=days)).isoformat()}
+    window.catalogue.patch(clips[8]["clip_id"], {"triage": "keep"})
+    window.catalogue.patch(clips[9]["clip_id"], {"triage": "discard"})
+    window.panel("Session")
+    application.processEvents()
+    table = window.session_games
+    window.session_count.setValue(1)
+    assert table.total.name.name == "All games"
+    assert table.total.in_session.text() == "1"
+    assert table.total.pending.text() == "8"
+    assert table.total.processed.counts == (1, 1, 8)
+    assert table.display_rows[0].name.name == others[0]
+    assert table.toggle.text() == "+3 more games"
+    table.toggle.click()
+    assert table.toggle.text() == "Show fewer"
+    assert len([row for row in table.display_rows if row.isVisible()]) == 8
+    assert table.display_rows[1].name.name == featured
+    assert table.display_rows[7].name.name == "Uncategorized"
+    table.toggle.click()
+    assert len([row for row in table.display_rows if row.isVisible()]) == 5
+
+    window.captured_filter.menu().actions()[0].trigger()
+    assert table.total.pending.text() == "7"
+    assert table.total.processed.counts == (1, 0, 7)
+    assert table.display_rows[0].name.name == featured
+    assert table.display_rows[0].in_session.text() == "1"
+
+    window.catalogue.create_session([clips[0]["clip_id"], clips[2]["clip_id"], clips[1]["clip_id"]])
+    window.refresh_references()
+    application.processEvents()
+    assert window.session_progress.isVisible()
+    assert not window.session_queue_stack.isVisible()
+    assert window.page_strips["Session"].summary.text() == ""
+    assert table.total.in_session.text() == "2"
+    assert table.display_rows[1].name.name == others[1]
+    assert table.display_rows[1].in_session.text() == "1"
+
+
 def test_session_overview_reports_unavailable_files_in_all_time(window, application, tmp_path):
     root = tmp_path / "overview-missing"
     root.mkdir()

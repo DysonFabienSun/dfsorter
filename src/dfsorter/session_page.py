@@ -1,19 +1,17 @@
 from collections import Counter
+from datetime import datetime, timezone
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
-    QLayout,
-    QScrollArea,
-    QSizePolicy,
     QSpinBox,
-    QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
-from .overview import PERIOD_DAYS, library_overview
+from .overview import PERIOD_DAYS, capture_period_bounds, library_overview
+from .session_games import SessionGamesTable
 from .session_queue import GameSwatch, QueueCompositionBar, SessionQueueStack, date_span, game_name
 from .theme import font, game_palette, role
 from .widgets import FlowLayout, SessionProgressBar, VerdictBar, button, storage_gb
@@ -24,6 +22,7 @@ class SessionPage:
         self.window = window
         self.pending_clips = []
         self.pending_captures = []
+        self.scoped_indices = ()
 
     def update_session_queue(self, clips=None):
         window = self.window
@@ -49,22 +48,32 @@ class SessionPage:
     def refresh_library_overview(self, clips=None):
         window = self.window
         clips = clips if clips is not None else window.catalogue.clips()
-        window.session_queue_stack.palette_tokens = game_palette(clips)
+        palette = game_palette(clips)
+        window.session_queue_stack.palette_tokens = palette
+        period = window.captured_filter.selected
+        now = datetime.now(timezone.utc)
         total, rows, undated, unavailable, sizes = library_overview(
-            clips, window.media_info, window.captured_filter.selected, stat_for=window.source_stat
+            clips, window.media_info, period, now, stat_for=window.source_stat,
         )
-        while window.overview_rows.count():
-            item = window.overview_rows.takeAt(0)
-            widget = item.widget()
-            if widget:
-                widget.setParent(None)
-                widget.deleteLater()
-        window.add_overview_row("All games", total, sum(sizes.values()), emphasized=True)
-        aggregate_total = sum(total.values())
-        for game, counts in rows:
-            window.add_overview_row(game, counts, sizes[game], reference_total=aggregate_total)
-        window.overview_empty.setVisible(not sum(total.values()))
-        finite = PERIOD_DAYS[window.captured_filter.selected] is not None
+        table = window.session_games
+        table.set_catalogue(total, rows, sizes, palette)
+        active = window.catalogue.state("session")
+        if active:
+            active_ids = set(active["ids"])
+            bounds = capture_period_bounds(period, now)
+            scope = [
+                clip for clip in clips
+                if clip["clip_id"] in active_ids
+                and (
+                    bounds is None
+                    or ((captured := window.capture_datetime(clip)) is not None
+                        and bounds[0] <= captured <= bounds[1])
+                )
+            ]
+        else:
+            scope = [self.pending_clips[index] for index in self.scoped_indices]
+        self.update_games_scope(scope)
+        finite = PERIOD_DAYS[period] is not None
         exclusions = []
         if unavailable:
             noun = "file is" if unavailable == 1 else "files are"
@@ -75,8 +84,15 @@ class SessionPage:
             exclusions.append(
                 f"{undated} available clip {noun} a usable capture date ({treatment})"
             )
-        window.overview_undated.setVisible(bool(exclusions))
-        window.overview_undated.setText("; ".join(exclusions) + ".")
+        table.disclosure.setVisible(bool(exclusions))
+        table.disclosure.setText("; ".join(exclusions) + "." if exclusions else "")
+
+    def update_games_scope(self, scope):
+        window = self.window
+        counts = Counter(
+            game_name(clip["game"]) for clip in scope if window.source_available(clip["source_path"])
+        )
+        window.session_games.set_scope(counts)
 
     def add_overview_row(self, name, counts, size, *, emphasized=False, reference_total=None):
         window = self.window
@@ -130,7 +146,7 @@ class SessionPage:
 
     def update_session_scope_outline(self, *_args):
         window = self.window
-        if not hasattr(window, "session_queue_stack"):
+        if not hasattr(window, "session_queue_stack") or self.active:
             return
         mode = window.session_mode
         pending_count = len(self.pending_clips)
@@ -147,6 +163,15 @@ class SessionPage:
             mode, len(self.scoped_indices), self.scoped_indices if mode == "selected" else (),
         )
         self.update_scope_summary()
+        self.update_games_scope(self.pending_clips[index] for index in self.scoped_indices)
+
+    def set_active(self, active):
+        self.active = active
+        self.active_page.setVisible(active)
+        self.setup_page.setVisible(not active)
+        self.active_spacer.setVisible(active)
+        if active:
+            self.window.page_strips["Session"].summary.clear()
 
     def update_scope_summary(self):
         window = self.window
@@ -267,56 +292,9 @@ class SessionPage:
     def build(self):
         window = self.window
         session = window.pages["Session"][1]
-        session_scroll = QScrollArea()
-        session_scroll.setObjectName("sessionOverviewScroll")
-        session_scroll.setWidgetResizable(True)
-        session_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        overview_group = QWidget()
-        overview_group.setObjectName("sessionOverview")
-        role(overview_group, "transparent")
-        overview_layout = QVBoxLayout(overview_group)
-        overview_layout.setContentsMargins(0, 0, 0, 0)
-        overview_layout.setSpacing(8)
-        overview_layout.setSizeConstraint(QLayout.SizeConstraint.SetMinAndMaxSize)
-        overview_label = QLabel("Library overview")
-        overview_label.setObjectName("overviewHeading")
-        role(overview_label, "formHeading")
-        overview_layout.addWidget(overview_label)
-        overview_description = QLabel(
-            "Current verdicts for clips captured in the selected period."
-        )
-        role(overview_description, "secondary")
-        overview_layout.addWidget(overview_description)
-        window.overview_rows = QVBoxLayout()
-        window.overview_rows.setSpacing(12)
-        overview_layout.addLayout(window.overview_rows)
-        window.overview_empty = QLabel("No available clips captured in this period.")
-        role(window.overview_empty, "muted")
-        window.overview_empty.hide()
-        overview_layout.addWidget(window.overview_empty)
-        window.overview_undated = QLabel()
-        role(window.overview_undated, "muted")
-        window.overview_undated.setWordWrap(True)
-        window.overview_undated.hide()
-        overview_layout.addWidget(window.overview_undated)
-        overview_layout.addStretch()
-        session_scroll.setWidget(overview_group)
-        session.addWidget(session_scroll, 1)
-        session_group = QWidget()
-        session_group.setObjectName("sessionSetup")
-        session_group.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        role(session_group, "transparent")
-        session_setup = QVBoxLayout(session_group)
-        session_setup.setContentsMargins(0, 0, 0, 0)
-        session_setup.setSpacing(8)
-        session_divider = QWidget()
-        role(session_divider, "divider")
-        session_divider.setFixedHeight(1)
-        session_setup.addWidget(session_divider)
         window.session_setup_heading = window.page_strips["Session"].label
-        window.session_setup_states = QStackedWidget()
-        active_session_page = QWidget()
-        active_session = QVBoxLayout(active_session_page)
+        self.active_page = QWidget()
+        active_session = QVBoxLayout(self.active_page)
         active_session.setContentsMargins(0, 0, 0, 0)
         active_session.setSpacing(8)
         active_session.setAlignment(Qt.AlignmentFlag.AlignTop)
@@ -331,9 +309,9 @@ class SessionPage:
         existing_actions.addWidget(button("End session", window.end_session))
         existing_actions.addStretch()
         active_session.addLayout(existing_actions)
-        window.session_setup_states.addWidget(active_session_page)
-        create_session_page = QWidget()
-        create_session = QVBoxLayout(create_session_page)
+        session.addWidget(self.active_page)
+        self.setup_page = QWidget()
+        create_session = QVBoxLayout(self.setup_page)
         create_session.setContentsMargins(0, 0, 0, 0)
         create_session.setSpacing(8)
         window.session_queue_stack = SessionQueueStack()
@@ -386,6 +364,13 @@ class SessionPage:
         )
         session_choices.addWidget(window.session_create_button)
         create_session.addLayout(session_choices)
-        window.session_setup_states.addWidget(create_session_page)
-        session_setup.addWidget(window.session_setup_states)
-        session.addWidget(session_group)
+        session.addWidget(self.setup_page, 1)
+        divider = QWidget()
+        role(divider, "divider")
+        divider.setFixedHeight(1)
+        session.addWidget(divider)
+        window.session_games = SessionGamesTable()
+        session.addWidget(window.session_games)
+        self.active_spacer = QWidget()
+        session.addWidget(self.active_spacer, 1)
+        self.set_active(False)
