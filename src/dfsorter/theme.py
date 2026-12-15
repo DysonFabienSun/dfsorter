@@ -457,6 +457,7 @@ def stylesheet(colors=None, *, lite=False):
         QLabel[role="paneHeading"] { font-size: %(font_pane_heading)spx; font-weight: 600; color: %(text_primary)s; }
         QLabel[role="formHeading"] { font-size: %(font_md)spx; font-weight: 600; color: %(text_primary)s; }
         QWidget[role="sessionChip"] { background: %(surface_control)s; border-radius: 3px; }
+        QWidget[role="sessionChip"] QLabel { background: transparent; }
         QLabel[role="sessionScopeCount"] { color: %(session_scope_text)s; font-weight: 600; }
         QWidget[role="filenamePreview"] { background: %(surface_control)s; border: 1px solid %(border_subtle)s; border-radius: 4px; }
         QFrame[role="warningNotice"] { background: %(status_warning_soft)s; border-left: 3px solid %(status_warning)s; border-radius: 4px; }
@@ -599,6 +600,7 @@ def stylesheet(colors=None, *, lite=False):
         QPushButton[navUtilityStyle="ghost"]:hover, QToolButton[navUtilityStyle="ghost"]:hover { background: %(surface_hover)s; border-color: transparent; }
         QPushButton[navUtilityStyle="ghost"]:pressed, QToolButton[navUtilityStyle="ghost"]:pressed { background: %(surface_pressed)s; border-color: transparent; }
         QPushButton[navUtilityStyle="ghost"]:disabled, QToolButton[navUtilityStyle="ghost"]:disabled { background: transparent; border-color: transparent; }
+        QPushButton#sessionGamesToggle { text-align: left; padding-left: 0; border-left-width: 0; }
         QToolButton#activitiesButton { background: transparent; border: 1px solid %(border_default)s; min-height: 20px; max-height: 20px; }
         QToolButton#activitiesButton:hover { background: %(surface_hover)s; border-color: %(border_strong)s; }
         QToolButton#activitiesButton:pressed { background: %(surface_pressed)s; border-color: %(border_strong)s; }

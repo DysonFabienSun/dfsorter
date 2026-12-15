@@ -160,17 +160,17 @@ class SessionPage:
             chip.hide()
             chip.deleteLater()
         for game, total in ranked[:4]:
-            self.add_scope_chip(f"{game_name(game)} {total}", game=game)
+            self.add_scope_chip(game_name(game), total, game=game)
         others = ranked[4:]
         if others:
             total = sum(total for _, total in others)
-            self.add_scope_chip(f"+{len(others)} more {total}", tooltip=tooltip)
+            self.add_scope_chip(f"+{len(others)} more", total, tooltip=tooltip)
 
-    def add_scope_chip(self, text, *, game=None, tooltip=""):
+    def add_scope_chip(self, text, count, *, game=None, tooltip=""):
         window = self.window
         chip = QWidget()
         chip.setProperty("role", "sessionChip")
-        chip.setToolTip(tooltip or text)
+        chip.setToolTip(tooltip or f"{text} {count}")
         layout = QHBoxLayout(chip)
         layout.setContentsMargins(6, 2, 6, 2)
         layout.setSpacing(4)
@@ -178,8 +178,14 @@ class SessionPage:
             layout.addWidget(GameSwatch(game, window.session_queue_stack.palette_tokens))
         label = QLabel()
         label.setTextFormat(Qt.TextFormat.PlainText)
-        label.setText(label.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, 220))
         layout.addWidget(label)
+        role(label, "secondary")
+        count_label = QLabel(str(count))
+        count_label.setFont(font("sm", "semibold"))
+        layout.addWidget(count_label)
+        count_width = count_label.fontMetrics().horizontalAdvance(count_label.text())
+        name_width = 220 - layout.spacing() - count_width
+        label.setText(label.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, name_width))
         window.session_scope_chips.layout().addWidget(chip)
 
     def set_first_count(self, count):

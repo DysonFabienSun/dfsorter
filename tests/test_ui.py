@@ -20,6 +20,7 @@ from PySide6.QtGui import (
     QImage,
     QKeyEvent,
     QMouseEvent,
+    QPalette,
     QPainter,
     QTextDocument,
 )
@@ -44,6 +45,7 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QSpinBox,
     QStyle,
+    QStyleOptionButton,
     QStyleOptionComboBox,
     QStyleOptionViewItem,
     QTableWidget,
@@ -1538,7 +1540,12 @@ def test_session_scope_summary_reflects_each_mode(window, application, tmp_path)
     chips = window.session_scope_chips.layout()
     more = chips.itemAt(4).widget()
     assert chips.count() == 5
-    assert more.findChild(QLabel).text() == "+2 more 2"
+    for chip, expected in ((chips.itemAt(0).widget(), [games[0], "1"]), (more, ["+2 more", "2"])):
+        name, count = chip.findChildren(QLabel)
+        assert [name.text(), count.text()] == expected
+        assert name.palette().color(QPalette.ColorRole.WindowText) == QColor(COLORS["text_secondary"])
+        assert count.palette().color(QPalette.ColorRole.WindowText) == QColor(COLORS["text_primary"])
+        assert count.font().weight() == font("sm", "semibold").weight()
     assert "Uncategorized: 1" in more.toolTip()
     assert window.session_create_button.text() == "Create session (6)"
     assert window.session_scope_dates.text() == "1 Jan 2026 → 6 Jan 2026"
@@ -1578,8 +1585,21 @@ def test_session_games_table_tracks_scope_period_and_active_session(window, appl
     assert table.total.processed.counts == (1, 1, 8)
     assert table.display_rows[0].name.name == others[0]
     assert table.toggle.text() == "+3 more games"
+
+    def assert_toggle_alignment():
+        application.processEvents()
+        option = QStyleOptionButton()
+        table.toggle.initStyleOption(option)
+        content = table.toggle.style().subElementRect(
+            QStyle.SubElement.SE_PushButtonContents, option, table.toggle,
+        )
+        swatch_x = table.display_rows[0].swatch.mapTo(table, QPoint()).x()
+        assert table.toggle.mapTo(table, content.topLeft()).x() == swatch_x
+
+    assert_toggle_alignment()
     table.toggle.click()
     assert table.toggle.text() == "Show fewer"
+    assert_toggle_alignment()
     assert len([row for row in table.display_rows if row.isVisible()]) == 8
     assert table.display_rows[1].name.name == featured
     assert table.display_rows[7].name.name == "Uncategorized"
