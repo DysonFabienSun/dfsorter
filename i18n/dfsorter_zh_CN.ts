@@ -1132,7 +1132,7 @@ Aliases are other spellings of a value; they cannot repeat a value, another alia
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="236"/>
         <source>Display code</source>
-        <translation>显示代号</translation>
+        <translation>游戏代号</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="240"/>
@@ -1161,7 +1161,7 @@ Aliases are other spellings of a value; they cannot repeat a value, another alia
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="285"/>
         <source>Display code requires 2–6 uppercase letters or digits.</source>
-        <translation>显示代号需为 2–6 个大写字母或数字。</translation>
+        <translation>游戏代号需为 2–6 个大写字母或数字。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="544"/>
@@ -2450,7 +2450,7 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     <message>
         <location filename="../src/dfsorter/game_identity.py" line="59"/>
         <source>No available display code for {name}</source>
-        <translation>{name} 没有可用的显示代号</translation>
+        <translation>{name} 没有可用的游戏代号</translation>
     </message>
 </context>
 <context>
@@ -2463,7 +2463,7 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="34"/>
         <source>Display code</source>
-        <translation>显示代号</translation>
+        <translation>游戏代号</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="35"/>
