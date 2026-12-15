@@ -90,3 +90,14 @@ Blocked: None.
 Summary: Full and Lite now share a toolbar mode switch and the same save-and-restart path as Settings. Settings already filters main-window input while open, so the toolbar refreshes when the dialog closes. The only scope change was the approved, standalone baseline test correction for P18.
 
 ## Review
+### R1 — 2026-12-15
+Verdict: pass
+Reviewed: 0a31a06..b4203ee
+Checks run:
+- `uv run pytest tests/test_interface_mode.py` → 22 passed, accepted from Execution notes at eda6f72; b4203ee changes only plan files.
+- Read the diff of `ui.py`, `settings_dialog.py`, `theme.py`, `test_interface_mode.py` and the two spec files (run by the reviewer). The prompt logic moved verbatim into `Window.set_interface_mode`. Settings and the switch share it, the switch refreshes on Settings close, and the override disables the switch.
+- Checked the baseline correction d2ba612 (run by the reviewer). It swaps the removed `sessionOverview` / `sessionSetup` lookups for P18's `session_queue_stack` / `session_create_button` and keeps the intent: absent in Lite, hidden on Home in Full. It is a P18 regression that P18's review missed, because the review never ran this file.
+- Read the toolbar crops in `.scratch/2026-12-15-019-mode-switch/` (run by the reviewer): Full Dark with Lite pending and the amber dot, Lite Slate Dark and Lite Light. Placement is left of Undo with the planned gaps.
+Findings:
+- **R1-A** [should] The unselected segment has no border, so at rest `Full | Lite` reads as a plain word followed by a button rather than one two-way control (`lite-dark-toolbar.png`, `full-dark-pending-toolbar.png`). This follows Q1 as written (ghost, transparent unselected segment). A 1 px `border_subtle` outline around the whole switch would make it read as a toggle. Owner's call.
+- **R1-B** [note] P18's review ran only Session-scoped UI tests and missed a regression in `tests/test_interface_mode.py`. For future reviews of plans that remove widgets, grep `tests/` for the removed object names.
