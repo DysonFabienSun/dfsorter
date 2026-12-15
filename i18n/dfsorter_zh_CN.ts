@@ -6,177 +6,177 @@
     <message>
         <location filename="../src/dfsorter/activities.py" line="70"/>
         <source>Waiting to start</source>
-        <translation type="unfinished"></translation>
+        <translation>等待开始</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="113"/>
         <location filename="../src/dfsorter/activities.py" line="424"/>
         <source>Output Jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>输出任务</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="118"/>
         <location filename="../src/dfsorter/activities.py" line="119"/>
         <source>Close Output Jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭输出任务</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="149"/>
         <source>No active jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>没有进行中的任务</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="152"/>
         <source>Exports and shared clips will appear here.</source>
-        <translation type="unfinished"></translation>
+        <translation>导出和分享的片段会显示在这里。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="183"/>
         <source>Resume to continue unfinished copies</source>
-        <translation type="unfinished"></translation>
+        <translation>继续以完成未完成的复制</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="271"/>
         <location filename="../src/dfsorter/activities.py" line="380"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="277"/>
         <location filename="../src/dfsorter/activities.py" line="391"/>
         <source>Forget</source>
-        <translation type="unfinished"></translation>
+        <translation>移除记录</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="342"/>
         <source>Queued</source>
-        <translation type="unfinished"></translation>
+        <translation>排队中</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="343"/>
         <source>Running</source>
-        <translation type="unfinished"></translation>
+        <translation>进行中</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="344"/>
         <source>Paused</source>
-        <translation type="unfinished"></translation>
+        <translation>已暂停</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="345"/>
         <source>Canceling</source>
-        <translation type="unfinished"></translation>
+        <translation>正在取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="346"/>
         <source>Canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>已取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="347"/>
         <source>Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>失败</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="348"/>
         <source>Completed</source>
-        <translation type="unfinished"></translation>
+        <translation>已完成</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="353"/>
         <source>{state} · {percentage}</source>
-        <translation type="unfinished"></translation>
+        <translation>{state} · {percentage}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="367"/>
         <source>Show shared file in Explorer</source>
-        <translation type="unfinished"></translation>
+        <translation>在资源管理器中显示分享文件</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="369"/>
         <source>Open output folder in Explorer</source>
-        <translation type="unfinished"></translation>
+        <translation>在资源管理器中打开输出文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="382"/>
         <source>Resume export</source>
-        <translation type="unfinished"></translation>
+        <translation>继续导出</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="384"/>
         <location filename="../src/dfsorter/activities.py" line="389"/>
         <source>Dismiss</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="408"/>
         <source>Could not open output folder: {target}</source>
-        <translation type="unfinished"></translation>
+        <translation>无法打开输出文件夹：{target}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="414"/>
         <source>Open output folder</source>
-        <translation type="unfinished"></translation>
+        <translation>打开输出文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="422"/>
         <source>Output Jobs ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>输出任务（{count}）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="453"/>
         <source>Preparing export…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在准备导出…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="455"/>
         <source>Preparing…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在准备…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="494"/>
         <source>{count} copied · {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>已复制 {count} 个 · {error}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="498"/>
         <source>Export complete</source>
-        <translation type="unfinished"></translation>
+        <translation>导出完成</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="501"/>
         <source>Shared clip saved</source>
-        <translation type="unfinished"></translation>
+        <translation>分享片段已保存</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="506"/>
         <source>Stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>已停止</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="525"/>
         <source>Stopped before starting</source>
-        <translation type="unfinished"></translation>
+        <translation>未开始即已停止</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="533"/>
         <source>Waiting for cleanup…</source>
-        <translation type="unfinished"></translation>
+        <translation>等待清理…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="551"/>
         <source>Waiting to resume</source>
-        <translation type="unfinished"></translation>
+        <translation>等待继续</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="564"/>
         <source>Forget export job?</source>
-        <translation type="unfinished"></translation>
+        <translation>移除导出任务记录？</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/activities.py" line="565"/>
         <source>The saved export job will be removed. Completed copies will remain.</source>
-        <translation type="unfinished"></translation>
+        <translation>将移除已保存的导出任务。已完成的副本会保留。</translation>
     </message>
 </context>
 <context>
@@ -184,121 +184,121 @@
     <message>
         <location filename="../src/dfsorter/browse.py" line="53"/>
         <source>Add a title</source>
-        <translation type="unfinished"></translation>
+        <translation>添加标题</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="54"/>
         <source>Clip title</source>
-        <translation type="unfinished"></translation>
+        <translation>片段标题</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="56"/>
         <location filename="../src/dfsorter/browse.py" line="57"/>
         <source>Edit title</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑标题</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="134"/>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>预览</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="143"/>
         <source>Clip</source>
-        <translation type="unfinished"></translation>
+        <translation>片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="170"/>
         <source>More clip actions</source>
-        <translation type="unfinished"></translation>
+        <translation>更多片段操作</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="175"/>
         <location filename="../src/dfsorter/browse.py" line="897"/>
         <source>Move to Recycle Bin…</source>
-        <translation type="unfinished"></translation>
+        <translation>移到回收站…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="183"/>
         <source>Delete source…</source>
-        <translation type="unfinished"></translation>
+        <translation>删除源文件…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="200"/>
         <source>Unsorted</source>
-        <translation type="unfinished"></translation>
+        <translation>未整理</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="201"/>
         <source>Keep</source>
-        <translation type="unfinished"></translation>
+        <translation>保留</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="202"/>
         <source>Delete later</source>
-        <translation type="unfinished"></translation>
+        <translation>稍后删除</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="219"/>
         <source>Set In</source>
-        <translation type="unfinished"></translation>
+        <translation>设置入点</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="220"/>
         <source>Set Out</source>
-        <translation type="unfinished"></translation>
+        <translation>设置出点</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="221"/>
         <source>Clear range</source>
-        <translation type="unfinished"></translation>
+        <translation>清除范围</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="226"/>
         <source>Edit clip…</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑片段…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="227"/>
         <source>Edit clip</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="232"/>
         <source>Share clip…</source>
-        <translation type="unfinished"></translation>
+        <translation>分享片段…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="237"/>
         <location filename="../src/dfsorter/browse.py" line="531"/>
         <source>Fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>全屏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="241"/>
         <source>Share output folder</source>
-        <translation type="unfinished"></translation>
+        <translation>分享输出文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="244"/>
         <source>Choose output folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>选择输出文件夹…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="248"/>
         <location filename="../src/dfsorter/browse.py" line="819"/>
         <source>Whole clip</source>
-        <translation type="unfinished"></translation>
+        <translation>整个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="249"/>
         <source>Selected range</source>
-        <translation type="unfinished"></translation>
+        <translation>所选范围</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="255"/>
         <source>H.264 MP4 · All audio tracks mixed to stereo AAC</source>
-        <translation type="unfinished"></translation>
+        <translation>H.264 MP4 · 所有音轨混合为立体声 AAC</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="256"/>
@@ -306,104 +306,104 @@
         <location filename="../src/dfsorter/browse.py" line="838"/>
         <location filename="../src/dfsorter/browse.py" line="847"/>
         <source>Share</source>
-        <translation type="unfinished"></translation>
+        <translation>分享</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="292"/>
         <source>Required; .mp4 is appended</source>
-        <translation type="unfinished"></translation>
+        <translation>必填；会自动添加 .mp4</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="293"/>
         <location filename="../src/dfsorter/browse.py" line="295"/>
         <source>Custom title</source>
-        <translation type="unfinished"></translation>
+        <translation>自定义标题</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="298"/>
         <source>Output folder</source>
-        <translation type="unfinished"></translation>
+        <translation>输出文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="328"/>
         <source>Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="329"/>
         <source>Range</source>
-        <translation type="unfinished"></translation>
+        <translation>范围</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="330"/>
         <source>Saves as</source>
-        <translation type="unfinished"></translation>
+        <translation>保存为</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="357"/>
         <source>Share name</source>
-        <translation type="unfinished"></translation>
+        <translation>分享名称</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="362"/>
         <source>Rename this share</source>
-        <translation type="unfinished"></translation>
+        <translation>重命名此分享</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="365"/>
         <source>Use clip title</source>
-        <translation type="unfinished"></translation>
+        <translation>使用片段标题</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="529"/>
         <source>Exit fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>退出全屏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="786"/>
         <source>Temporary range · {start:.3f}–{end:.3f}s · {duration:.3f}s</source>
-        <translation type="unfinished"></translation>
+        <translation>临时范围 · {start:.3f}–{end:.3f} 秒 · {duration:.3f} 秒</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="796"/>
         <source>I/O incomplete or invalid · correct markers to share range</source>
-        <translation type="unfinished"></translation>
+        <translation>入点/出点不完整或无效 · 请修正标记以分享范围</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="799"/>
         <source>I/O changes apply to this preview only</source>
-        <translation type="unfinished"></translation>
+        <translation>入点/出点的更改只作用于此预览</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="824"/>
         <source>Selected range · {start}–{end}</source>
-        <translation type="unfinished"></translation>
+        <translation>所选范围 · {start}–{end}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="834"/>
         <source>Share in progress</source>
-        <translation type="unfinished"></translation>
+        <translation>正在分享</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="836"/>
         <location filename="../src/dfsorter/browse.py" line="845"/>
         <source>Shared</source>
-        <translation type="unfinished"></translation>
+        <translation>已分享</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="843"/>
         <source>Share in progress · Open Output Jobs for progress</source>
-        <translation type="unfinished"></translation>
+        <translation>正在分享 · 在“输出任务”中查看进度</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="850"/>
         <source>Add a title or rename</source>
-        <translation type="unfinished"></translation>
+        <translation>添加标题或重命名</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="885"/>
         <source>Wait for the current operation to finish</source>
-        <translation type="unfinished"></translation>
+        <translation>请等待当前操作完成</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="898"/>
@@ -411,12 +411,15 @@
 {path}
 
 The catalog record remains as unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>将此视频移到回收站？
+{path}
+
+片库记录会保留，并标为不可用。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="905"/>
         <source>Delete source permanently?</source>
-        <translation type="unfinished"></translation>
+        <translation>永久删除源文件？</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="906"/>
@@ -424,27 +427,30 @@ The catalog record remains as unavailable.</source>
 {path}
 
 Bypasses the Recycle Bin and cannot be undone. Catalog records and project/session references remain as unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>永久删除此视频？
+{path}
+
+不经过回收站，且无法撤销。片库记录以及项目和批次中的引用会保留，并标为不可用。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="929"/>
         <source>Moved to Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>已移到回收站</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="945"/>
         <source>Share folder</source>
-        <translation type="unfinished"></translation>
+        <translation>分享文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="968"/>
         <source>Share · {game}</source>
-        <translation type="unfinished"></translation>
+        <translation>分享 · {game}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="969"/>
         <source>Unassigned</source>
-        <translation type="unfinished"></translation>
+        <translation>未分类</translation>
     </message>
 </context>
 <context>
@@ -452,25 +458,25 @@ Bypasses the Recycle Bin and cannot be undone. Catalog records and project/sessi
     <message>
         <location filename="../src/dfsorter/browse_share.py" line="31"/>
         <source>Share</source>
-        <translation type="unfinished"></translation>
+        <translation>分享</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse_share.py" line="42"/>
         <location filename="../src/dfsorter/browse_share.py" line="64"/>
         <source>Show share options</source>
-        <translation type="unfinished"></translation>
+        <translation>显示分享选项</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse_share.py" line="62"/>
         <source>Hide share options</source>
-        <translation type="unfinished"></translation>
+        <translation>隐藏分享选项</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse_share.py" line="91"/>
         <location filename="../src/dfsorter/browse_share.py" line="101"/>
         <location filename="../src/dfsorter/browse_share.py" line="119"/>
         <source>No title</source>
-        <translation type="unfinished"></translation>
+        <translation>无标题</translation>
     </message>
 </context>
 <context>
@@ -478,73 +484,73 @@ Bypasses the Recycle Bin and cannot be undone. Catalog records and project/sessi
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="52"/>
         <source>This catalog requires a newer DFSorter version</source>
-        <translation type="unfinished"></translation>
+        <translation>此片库需要更新版本的 DFSorter</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="226"/>
         <location filename="../src/dfsorter/catalogue.py" line="282"/>
         <source>This game name is already used</source>
-        <translation type="unfinished"></translation>
+        <translation>此游戏名称已被使用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="229"/>
         <location filename="../src/dfsorter/catalogue.py" line="264"/>
         <source>The code must contain 2–6 uppercase ASCII letters or digits</source>
-        <translation type="unfinished"></translation>
+        <translation>代号必须为 2–6 个大写 ASCII 字母或数字</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="234"/>
         <location filename="../src/dfsorter/catalogue.py" line="278"/>
         <source>This game code is already used</source>
-        <translation type="unfinished"></translation>
+        <translation>此游戏代号已被使用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="261"/>
         <source>A game name is required</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入游戏名称</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="273"/>
         <source>Game no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏已不存在</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="296"/>
         <source>Choose two different games</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择两个不同的游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="302"/>
         <source>Destination game no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>目标游戏已不存在</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="464"/>
         <location filename="../src/dfsorter/catalogue.py" line="1163"/>
         <source>Clip no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>片段已不存在</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="506"/>
         <source>Game mappings require a manual capture folder</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏映射只适用于手动添加的录制文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="543"/>
         <location filename="../src/dfsorter/catalogue.py" line="881"/>
         <source>NVIDIA folders detect games from NVIDIA&apos;s folder names</source>
-        <translation type="unfinished"></translation>
+        <translation>NVIDIA 文件夹会根据 NVIDIA 的文件夹名称识别游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="547"/>
         <source>Capture folder does not exist</source>
-        <translation type="unfinished"></translation>
+        <translation>录制文件夹不存在</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="553"/>
         <location filename="../src/dfsorter/catalogue.py" line="848"/>
         <source>Capture folders must not overlap</source>
-        <translation type="unfinished"></translation>
+        <translation>录制文件夹不能相互重叠</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="599"/>
@@ -553,160 +559,160 @@ Bypasses the Recycle Bin and cannot be undone. Catalog records and project/sessi
         <location filename="../src/dfsorter/catalogue.py" line="646"/>
         <location filename="../src/dfsorter/catalogue.py" line="659"/>
         <source>Scan canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>扫描已取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="719"/>
         <source>Some clips are linked to a folder now. Review the selection again.</source>
-        <translation type="unfinished"></translation>
+        <translation>部分片段现已关联到文件夹。请重新检查所选内容。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="744"/>
         <source>Clip availability changed. Review the list again.</source>
-        <translation type="unfinished"></translation>
+        <translation>片段可用性已变化。请重新检查列表。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="754"/>
         <source>Replacement folder is unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>替换文件夹不可用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="767"/>
         <source>Replacement folder overlaps a registered capture folder</source>
-        <translation type="unfinished"></translation>
+        <translation>替换文件夹与已登记的录制文件夹重叠</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="778"/>
         <source>Clip list changed. Review the matches again.</source>
-        <translation type="unfinished"></translation>
+        <translation>片段列表已变化。请重新检查匹配结果。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="791"/>
         <source>Source availability changed. Review the matches again.</source>
-        <translation type="unfinished"></translation>
+        <translation>源文件可用性已变化。请重新检查匹配结果。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="800"/>
         <source>Replacement files already belong to other catalog clips</source>
-        <translation type="unfinished"></translation>
+        <translation>替换文件已属于片库中的其他片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="842"/>
         <location filename="../src/dfsorter/catalogue.py" line="878"/>
         <source>Capture folder no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>录制文件夹已不存在</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="846"/>
         <source>Destination capture folder does not exist</source>
-        <translation type="unfinished"></translation>
+        <translation>目标录制文件夹不存在</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="862"/>
         <source>Migration would collide with an existing source identity</source>
-        <translation type="unfinished"></translation>
+        <translation>迁移会与已有的源文件标识冲突</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="913"/>
         <source>Project name cannot be empty</source>
-        <translation type="unfinished"></translation>
+        <translation>项目名称不能为空</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="944"/>
         <source>In must be earlier than Out</source>
-        <translation type="unfinished"></translation>
+        <translation>入点必须早于出点</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="952"/>
         <source>Saved range changed; range update is stale</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存的范围已变化；范围更新已过时</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="975"/>
         <location filename="../src/dfsorter/catalogue.py" line="1031"/>
         <source>Project no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>项目已不存在</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="979"/>
         <source>Clip selection changed; no memberships were changed</source>
-        <translation type="unfinished"></translation>
+        <translation>所选片段已变化；未更改任何项目成员</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="989"/>
         <source>Membership history is stale; no memberships were changed</source>
-        <translation type="unfinished"></translation>
+        <translation>成员历史已过时；未更改任何项目成员</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1020"/>
         <source>Project changed during export preparation; review setup again</source>
-        <translation type="unfinished"></translation>
+        <translation>导出准备期间项目已变化；请重新检查设置</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1025"/>
         <source>No exportable clips</source>
-        <translation type="unfinished"></translation>
+        <translation>没有可导出的片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1074"/>
         <source>Unsupported metadata field</source>
-        <translation type="unfinished"></translation>
+        <translation>不支持的元数据字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1081"/>
         <source>Invalid triage</source>
-        <translation type="unfinished"></translation>
+        <translation>无效的整理状态</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1085"/>
         <source>Rating must be 1 through 5</source>
-        <translation type="unfinished"></translation>
+        <translation>评分必须为 1 到 5</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1090"/>
         <source>In/Out range must have 0 &lt;= In &lt; Out</source>
-        <translation type="unfinished"></translation>
+        <translation>入点/出点范围必须满足 0 &lt;= 入点 &lt; 出点</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1141"/>
         <source>Atomic edit snapshot does not match the clip</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑快照与片段不一致</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1148"/>
         <location filename="../src/dfsorter/catalogue.py" line="1173"/>
         <source>Clip or project membership changed outside Editing. Review the newer catalog state before saving.</source>
-        <translation type="unfinished"></translation>
+        <translation>片段或项目成员在“编辑”之外被更改。请先查看片库的最新状态再保存。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1183"/>
         <source>A staged project no longer exists. Review project membership before saving.</source>
-        <translation type="unfinished"></translation>
+        <translation>暂存的某个项目已不存在。请先检查项目成员再保存。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1230"/>
         <source>End or explicitly replace the existing session</source>
-        <translation type="unfinished"></translation>
+        <translation>请先结束或明确替换现有批次</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1235"/>
         <source>Session needs a nonempty unique list of existing clips</source>
-        <translation type="unfinished"></translation>
+        <translation>批次需要一组不重复且存在的片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1239"/>
         <source>Clips from disabled capture folders cannot be added to a Session</source>
-        <translation type="unfinished"></translation>
+        <translation>已停用录制文件夹中的片段不能加入批次</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1245"/>
         <source>Only pending clips can be added to a Session</source>
-        <translation type="unfinished"></translation>
+        <translation>只有待定的片段可以加入批次</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1251"/>
         <source>Clip is not in the active Session</source>
-        <translation type="unfinished"></translation>
+        <translation>片段不在当前批次中</translation>
     </message>
 </context>
 <context>
@@ -716,82 +722,82 @@ Bypasses the Recycle Bin and cannot be undone. Catalog records and project/sessi
         <location filename="../src/dfsorter/clip_actions.py" line="44"/>
         <location filename="../src/dfsorter/clip_actions.py" line="64"/>
         <source>Wait for the current operation to finish</source>
-        <translation type="unfinished"></translation>
+        <translation>请等待当前操作完成</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="80"/>
         <source>Recycle Bin results</source>
-        <translation type="unfinished"></translation>
+        <translation>回收站结果</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="82"/>
         <source>Deletion results</source>
-        <translation type="unfinished"></translation>
+        <translation>删除结果</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="88"/>
         <source>Moved {count} of {count_2} reviewed originals to the Recycle Bin.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将 {count_2} 个已检查原始文件中的 {count} 个移到回收站。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="93"/>
         <source>Deleted {count} of {count_2} reviewed originals.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除 {count_2} 个已检查原始文件中的 {count} 个。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="99"/>
         <source>{summary} Catalog records remain.</source>
-        <translation type="unfinished"></translation>
+        <translation>{summary}片库记录会保留。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="138"/>
         <source>Tag</source>
-        <translation type="unfinished"></translation>
+        <translation>标签</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="139"/>
         <source>Optional tag</source>
-        <translation type="unfinished"></translation>
+        <translation>可选标签</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="158"/>
         <source>Select a clip first</source>
-        <translation type="unfinished"></translation>
+        <translation>请先选择一个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="167"/>
         <source>Unassigned</source>
-        <translation type="unfinished"></translation>
+        <translation>未分类</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="170"/>
         <source>Change game</source>
-        <translation type="unfinished"></translation>
+        <translation>更改游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="171"/>
         <source>New game</source>
-        <translation type="unfinished"></translation>
+        <translation>新游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="180"/>
         <source>Changing game clears all game-specific metadata. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>更改游戏会清除所有游戏专属的元数据。继续吗？</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="208"/>
         <source>Reset notes, structured metadata, triage, rating and range? Source, game and project memberships stay unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>重置备注、结构化元数据、整理状态、评分和范围？源文件、游戏和项目成员保持不变。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="243"/>
         <source>Unsupported Lite clip field</source>
-        <translation type="unfinished"></translation>
+        <translation>不支持的 Lite 片段字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="311"/>
         <source>Clip state changed outside this history; previous edits can no longer be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>片段状态已在此历史之外被更改；之前的编辑无法再撤销。</translation>
     </message>
 </context>
 <context>
@@ -799,166 +805,168 @@ Bypasses the Recycle Bin and cannot be undone. Catalog records and project/sessi
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="53"/>
         <source>Unsorted</source>
-        <translation type="unfinished"></translation>
+        <translation>未整理</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="54"/>
         <location filename="../src/dfsorter/clip_library.py" line="60"/>
         <source>Keep</source>
-        <translation type="unfinished"></translation>
+        <translation>保留</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="55"/>
         <source>Delete later</source>
-        <translation type="unfinished"></translation>
+        <translation>稍后删除</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="59"/>
         <source>Pending</source>
-        <translation type="unfinished"></translation>
+        <translation>待定</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="61"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>舍弃</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="66"/>
         <source>Clips</source>
-        <translation type="unfinished"></translation>
+        <translation>片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="67"/>
         <location filename="../src/dfsorter/clip_library.py" line="79"/>
         <source>All clips</source>
-        <translation type="unfinished"></translation>
+        <translation>全部片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="73"/>
         <source>Games</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="74"/>
         <source>All games</source>
-        <translation type="unfinished"></translation>
+        <translation>全部游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="75"/>
         <location filename="../src/dfsorter/clip_library.py" line="204"/>
         <source>Uncategorized</source>
-        <translation type="unfinished"></translation>
+        <translation>未分类</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="78"/>
         <source>Projects</source>
-        <translation type="unfinished"></translation>
+        <translation>项目</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="80"/>
         <source>No projects</source>
-        <translation type="unfinished"></translation>
+        <translation>没有项目</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="124"/>
         <source>Filters widened to show this clip</source>
-        <translation type="unfinished"></translation>
+        <translation>已放宽筛选以显示此片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="166"/>
         <source>Source folder is unavailable: {parent}</source>
-        <translation type="unfinished"></translation>
+        <translation>源文件夹不可用：{parent}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="174"/>
         <source>Could not open source folder: {parent}</source>
-        <translation type="unfinished"></translation>
+        <translation>无法打开源文件夹：{parent}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="179"/>
         <location filename="../src/dfsorter/clip_library.py" line="948"/>
         <source>Open file location</source>
-        <translation type="unfinished"></translation>
+        <translation>打开文件位置</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="224"/>
         <source> [unavailable]</source>
-        <translation type="unfinished"></translation>
+        <translation> [不可用]</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="250"/>
         <source>{game}{rating} · {folder}</source>
-        <translation type="unfinished"></translation>
+        <translation>{game}{rating} · {folder}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="251"/>
         <source>Unassigned</source>
-        <translation type="unfinished"></translation>
+        <translation>未分类</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="259"/>
         <source>
 Captured: {timestamp}</source>
-        <translation type="unfinished"></translation>
+        <translation>
+录制时间：{timestamp}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="378"/>
         <source>
 Thumbnail unavailable: {failure}</source>
-        <translation type="unfinished"></translation>
+        <translation>
+缩略图不可用：{failure}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="482"/>
         <source>Newest first · Switch to oldest first</source>
-        <translation type="unfinished"></translation>
+        <translation>最新优先 · 切换为最早优先</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="484"/>
         <location filename="../src/dfsorter/clip_library.py" line="891"/>
         <source>Oldest first · Switch to newest first</source>
-        <translation type="unfinished"></translation>
+        <translation>最早优先 · 切换为最新优先</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="511"/>
         <source>Unavailable clips shown · Hide unavailable clips</source>
-        <translation type="unfinished"></translation>
+        <translation>已显示不可用片段 · 隐藏不可用片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="513"/>
         <location filename="../src/dfsorter/clip_library.py" line="883"/>
         <source>Unavailable clips hidden · Show unavailable clips</source>
-        <translation type="unfinished"></translation>
+        <translation>已隐藏不可用片段 · 显示不可用片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="605"/>
         <source>{count} marked for deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个已标记待删除</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="851"/>
         <location filename="../src/dfsorter/clip_library.py" line="905"/>
         <source>Search clips</source>
-        <translation type="unfinished"></translation>
+        <translation>搜索片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="853"/>
         <source>Search or game:VAL agent:Jett kill:&gt;=4</source>
-        <translation type="unfinished"></translation>
+        <translation>搜索，或输入 game:VAL agent:Jett kill:&gt;=4</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="873"/>
         <source>Captured</source>
-        <translation type="unfinished"></translation>
+        <translation>录制时间</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="944"/>
         <source>Edit clip…</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑片段…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_library.py" line="960"/>
         <source>Delete marked…</source>
-        <translation type="unfinished"></translation>
+        <translation>删除已标记片段…</translation>
     </message>
 </context>
 <context>
@@ -966,49 +974,49 @@ Thumbnail unavailable: {failure}</source>
     <message>
         <location filename="../src/dfsorter/color.py" line="19"/>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>自动</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/color.py" line="20"/>
         <source>File metadata</source>
-        <translation type="unfinished"></translation>
+        <translation>文件元数据</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/color.py" line="21"/>
         <source>Limited</source>
-        <translation type="unfinished"></translation>
+        <translation>有限范围</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/color.py" line="22"/>
         <source>Full</source>
-        <translation type="unfinished"></translation>
+        <translation>完整范围</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/color.py" line="24"/>
         <source>Legacy — Hable</source>
-        <translation type="unfinished"></translation>
+        <translation>旧版 — Hable</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/color.py" line="26"/>
         <source>BT.2390 HDR processing is unavailable. Select Legacy — Hable in Settings → Video or use FFmpeg with working Vulkan and libplacebo support.</source>
-        <translation type="unfinished"></translation>
+        <translation>BT.2390 HDR 处理不可用。请在“设置 → 视频”中选择“旧版 — Hable”，或使用支持 Vulkan 和 libplacebo 的 FFmpeg。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/color.py" line="97"/>
         <source>HDR → SDR: {mapping} · Input range: {range} · NVIDIA filename</source>
-        <translation type="unfinished"></translation>
+        <translation>HDR → SDR：{mapping} · 输入范围：{range} · NVIDIA 文件名</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/color.py" line="101"/>
         <source>HDR → SDR: {mapping} · Input range: {range}</source>
-        <translation type="unfinished"></translation>
+        <translation>HDR → SDR：{mapping} · 输入范围：{range}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/color.py" line="142"/>
         <location filename="../src/dfsorter/color.py" line="145"/>
         <location filename="../src/dfsorter/color.py" line="169"/>
         <source>HDR processing canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>HDR 处理已取消</translation>
     </message>
 </context>
 <context>
@@ -1016,17 +1024,17 @@ Thumbnail unavailable: {failure}</source>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="71"/>
         <source>How matching works</source>
-        <translation type="unfinished"></translation>
+        <translation>匹配规则说明</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="72"/>
         <source>Agent prompt copied.</source>
-        <translation type="unfinished"></translation>
+        <translation>已复制智能体提示词。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="73"/>
         <source>Game configuration files changed on disk. Reload applies them; unsaved edits must be saved or discarded first.</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏配置文件已在磁盘上更改。重新加载即可应用；未保存的编辑需要先保存或放弃。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="78"/>
@@ -1035,386 +1043,394 @@ Values are saved and shown with the spelling in this list.
 Working titles and generated filenames are lowercased only when Settings → Lowercase working titles and generated filenames is on.
 The field name works as a prefix (weapon:vandal); prefix aliases add shorter forms.
 Aliases are other spellings of a value; they cannot repeat a value, another alias, a field name or a prefix.</source>
-        <translation type="unfinished"></translation>
+        <translation>匹配不区分大小写：JETT、jett 和 Jett 都匹配值 Jett。
+值按此列表中的拼写保存和显示。
+只有开启“设置 → 暂定标题和生成的文件名使用小写”时，暂定标题和生成的文件名才会转为小写。
+字段名可用作前缀（weapon:vandal）；前缀别名提供更短的写法。
+别名是某个值的其他拼写；不能与值、其他别名、字段名或前缀重复。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="121"/>
         <source>Duplicate named value: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>预设值重复：{value}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="131"/>
         <source>Value is required for these aliases</source>
-        <translation type="unfinished"></translation>
+        <translation>这些别名需要对应的值</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="144"/>
         <source>{code} · {count} field</source>
-        <translation type="unfinished"></translation>
+        <translation>{code} · {count} 个字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="146"/>
         <source>{code} · {count} fields</source>
-        <translation type="unfinished"></translation>
+        <translation>{code} · {count} 个字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="155"/>
         <location filename="../src/dfsorter/config_editor.py" line="182"/>
         <location filename="../src/dfsorter/config_editor.py" line="1034"/>
         <source>Add field</source>
-        <translation type="unfinished"></translation>
+        <translation>添加字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="162"/>
         <source>Built-in: Kill — 3K</source>
-        <translation type="unfinished"></translation>
+        <translation>内置：击杀 — 3K</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="163"/>
         <source>Built-in: Clutch — 1v4</source>
-        <translation type="unfinished"></translation>
+        <translation>内置：残局 — 1v4</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="164"/>
         <source>Custom field</source>
-        <translation type="unfinished"></translation>
+        <translation>自定义字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="171"/>
         <source>Field</source>
-        <translation type="unfinished"></translation>
+        <translation>字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="172"/>
         <source>Stable field key</source>
-        <translation type="unfinished"></translation>
+        <translation>字段键（不可更改）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="173"/>
         <location filename="../src/dfsorter/config_editor.py" line="1072"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>类型</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="181"/>
         <location filename="../src/dfsorter/config_editor.py" line="259"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="200"/>
         <source>Enter a unique lowercase field key; built-in and global names are reserved.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入唯一的小写字段键；内置名称和全局名称为保留名称。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="224"/>
         <location filename="../src/dfsorter/config_editor.py" line="810"/>
         <source>New game</source>
-        <translation type="unfinished"></translation>
+        <translation>新游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="235"/>
         <source>Canonical game name</source>
-        <translation type="unfinished"></translation>
+        <translation>规范游戏名称</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="236"/>
         <source>Display code</source>
-        <translation type="unfinished"></translation>
+        <translation>显示代号</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="240"/>
         <source>Name: unique official name.
 </source>
-        <translation type="unfinished"></translation>
+        <translation>名称：唯一的官方名称。
+</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="242"/>
         <source>Name: unique official name, suitable for a filename.
 </source>
-        <translation type="unfinished"></translation>
+        <translation>名称：唯一的官方名称，需可用作文件名。
+</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="246"/>
         <source>Code: unique, 2–6 uppercase letters or digits (e.g. VAL, BF6).</source>
-        <translation type="unfinished"></translation>
+        <translation>代号：唯一，2–6 个大写字母或数字（例如 VAL、BF6）。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="260"/>
         <source>Create draft</source>
-        <translation type="unfinished"></translation>
+        <translation>创建草稿</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="285"/>
         <source>Display code requires 2–6 uppercase letters or digits.</source>
-        <translation type="unfinished"></translation>
+        <translation>显示代号需为 2–6 个大写字母或数字。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="544"/>
         <source>Double-click or type to edit · Enter on the last row adds a row · Ctrl+V pastes lines as rows · Delete removes selected rows</source>
-        <translation type="unfinished"></translation>
+        <translation>双击或直接输入以编辑 · 在最后一行按 Enter 添加一行 · Ctrl+V 将多行粘贴为多行 · Delete 删除所选行</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="554"/>
         <source>Remove row</source>
-        <translation type="unfinished"></translation>
+        <translation>删除行</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="560"/>
         <source>Search rows</source>
-        <translation type="unfinished"></translation>
+        <translation>搜索行</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="563"/>
         <source>Previous match</source>
-        <translation type="unfinished"></translation>
+        <translation>上一个匹配项</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="566"/>
         <source>Next match</source>
-        <translation type="unfinished"></translation>
+        <translation>下一个匹配项</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="571"/>
         <source>Add row</source>
-        <translation type="unfinished"></translation>
+        <translation>添加行</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="805"/>
         <source>Games</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="814"/>
         <source>Reload game configurations</source>
-        <translation type="unfinished"></translation>
+        <translation>重新加载游戏配置</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="825"/>
         <source>Search games</source>
-        <translation type="unfinished"></translation>
+        <translation>搜索游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="856"/>
         <source>Edit game fields stored in configs/games.</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑保存在 configs/games 中的游戏字段。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="867"/>
         <source>Repair the YAML, then save to return to the structured editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>请修复 YAML，然后保存以返回结构化编辑器。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="872"/>
         <source>Repair YAML</source>
-        <translation type="unfinished"></translation>
+        <translation>修复 YAML</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="878"/>
         <location filename="../src/dfsorter/config_editor.py" line="1431"/>
         <source>Revert</source>
-        <translation type="unfinished"></translation>
+        <translation>还原</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="886"/>
         <location filename="../src/dfsorter/config_editor.py" line="981"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="910"/>
         <source>Open YAML folder</source>
-        <translation type="unfinished"></translation>
+        <translation>打开 YAML 文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="917"/>
         <source>Show game file in Explorer</source>
-        <translation type="unfinished"></translation>
+        <translation>在资源管理器中显示游戏文件</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="920"/>
         <source>Open agent guide</source>
-        <translation type="unfinished"></translation>
+        <translation>打开智能体指南</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="922"/>
         <source>Copy agent prompt</source>
-        <translation type="unfinished"></translation>
+        <translation>复制智能体提示词</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="939"/>
         <source>Agent guide not found</source>
-        <translation type="unfinished"></translation>
+        <translation>找不到智能体指南</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="949"/>
         <source>Could not show the game file in Explorer: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>无法在资源管理器中显示游戏文件：{error}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1013"/>
         <source>Identity</source>
-        <translation type="unfinished"></translation>
+        <translation>基本信息</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1030"/>
         <source>Remove field</source>
-        <translation type="unfinished"></translation>
+        <translation>删除字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1047"/>
         <source>Allow multiple ordered values</source>
-        <translation type="unfinished"></translation>
+        <translation>允许多个有序值</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1050"/>
         <source>Reserved engine field. Parsing and value format are controlled by DFSorter.</source>
-        <translation type="unfinished"></translation>
+        <translation>保留的引擎字段。解析方式和值格式由 DFSorter 控制。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1085"/>
         <source>Prefix aliases</source>
-        <translation type="unfinished"></translation>
+        <translation>前缀别名</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1086"/>
         <location filename="../src/dfsorter/config_editor.py" line="1988"/>
         <source>Enum values</source>
-        <translation type="unfinished"></translation>
+        <translation>预设值</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1087"/>
         <source>Inference links</source>
-        <translation type="unfinished"></translation>
+        <translation>推断关联</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1095"/>
         <source>Fields</source>
-        <translation type="unfinished"></translation>
+        <translation>字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1101"/>
         <source>Title &amp; review</source>
-        <translation type="unfinished"></translation>
+        <translation>标题与检查</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1105"/>
         <source>Drag rows to set the shared order. Title inclusion and checklist visibility are independent.
 Suggested fields show an amber ! when missing; they never block Keep or Export.</source>
-        <translation type="unfinished"></translation>
+        <translation>拖动行以设置共用顺序。是否加入标题与是否在检查清单中显示互不影响。
+建议字段缺失时显示琥珀色 !；它们不会阻止保留或导出。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1118"/>
         <source>Working title preview · sample values</source>
-        <translation type="unfinished"></translation>
+        <translation>暂定标题预览 · 示例值</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1120"/>
         <source>Editing checklist preview · empty fields</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑检查清单预览 · 空字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1134"/>
         <source>{value} populated · {value_2} inferred · ! suggested · o optional · x invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>{value} 已填写 · {value_2} 已推断 · ! 建议 · o 可选 · x 无效</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1141"/>
         <source>Title &amp;&amp; review</source>
-        <translation type="unfinished"></translation>
+        <translation>标题与检查</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1161"/>
         <source>Example mainline</source>
-        <translation type="unfinished"></translation>
+        <translation>示例主标题</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1270"/>
         <location filename="../src/dfsorter/config_editor.py" line="2343"/>
         <source>Unsaved</source>
-        <translation type="unfinished"></translation>
+        <translation>未保存</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1272"/>
         <source>{value}
 {summary} · Unsaved</source>
-        <translation type="unfinished"></translation>
+        <translation>{value}
+{summary} · 未保存</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1294"/>
         <source>Duplicate prefix alias: {prefix}</source>
-        <translation type="unfinished"></translation>
+        <translation>前缀别名重复：{prefix}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1302"/>
         <source>Link source value is required</source>
-        <translation type="unfinished"></translation>
+        <translation>请填写关联的来源值</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1306"/>
         <source>Unknown source value: {source}</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的来源值：{source}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1310"/>
         <source>Link target field is required</source>
-        <translation type="unfinished"></translation>
+        <translation>请填写关联的目标字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1314"/>
         <source>Unknown target field: {target}</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的目标字段：{target}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1318"/>
         <source>Link target value is required</source>
-        <translation type="unfinished"></translation>
+        <translation>请填写关联的目标值</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1327"/>
         <source>Invalid {target} link value: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>无效的 {target} 关联值：{value}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1335"/>
         <source>Unknown {target} value: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的 {target} 值：{value}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1344"/>
         <source>Game YAML must contain a mapping</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏 YAML 必须是映射结构</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1353"/>
         <location filename="../src/dfsorter/config_editor.py" line="2214"/>
         <source>Canonical names of existing games cannot be changed</source>
-        <translation type="unfinished"></translation>
+        <translation>已有游戏的规范名称不能更改</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1525"/>
         <source>Invalid configuration</source>
-        <translation type="unfinished"></translation>
+        <translation>配置无效</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1643"/>
         <source>This game name is already used.</source>
-        <translation type="unfinished"></translation>
+        <translation>此游戏名称已被使用。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1645"/>
         <source>This game code is already used.</source>
-        <translation type="unfinished"></translation>
+        <translation>此游戏代号已被使用。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1659"/>
         <source>(+{count} named value)</source>
-        <translation type="unfinished"></translation>
+        <translation>（另有 {count} 个预设值）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1661"/>
         <source>(+{count} named values)</source>
-        <translation type="unfinished"></translation>
+        <translation>（另有 {count} 个预设值）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2223"/>
@@ -1423,118 +1439,123 @@ Suggested fields show an amber ! when missing; they never block Keep or Export.<
 {affected}
 
 Save the configuration?</source>
-        <translation type="unfinished"></translation>
+        <translation>已有片段的元数据会保留，但以下值可能不再被接受或显示：
+
+{affected}
+
+保存配置吗？</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1731"/>
         <source>Unsaved configuration</source>
-        <translation type="unfinished"></translation>
+        <translation>配置未保存</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1733"/>
         <source>Save changes to the current game configuration?</source>
-        <translation type="unfinished"></translation>
+        <translation>保存对当前游戏配置的更改吗？</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1736"/>
         <source>The new game draft has not been saved. Discarding it will lose the entire draft; no configuration file will be created.</source>
-        <translation type="unfinished"></translation>
+        <translation>新游戏草稿尚未保存。放弃后整个草稿都会丢失，也不会创建配置文件。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1742"/>
         <source>Unsaved changes will be lost if discarded. The saved configuration will remain unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>放弃后未保存的更改将丢失。已保存的配置保持不变。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1934"/>
         <source>Kill count is a single number entered as XK, such as 3K. DFSorter parses and displays the count automatically. Its format and aliases cannot be edited.</source>
-        <translation type="unfinished"></translation>
+        <translation>击杀数是以 XK 形式输入的单个数字，例如 3K。DFSorter 会自动解析并显示该数值。其格式和别名不可编辑。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1943"/>
         <source>Clutch is a single opponent count entered as 1vX, such as 1v4. It is available when this game includes the clutch field. Its format and aliases cannot be edited.</source>
-        <translation type="unfinished"></translation>
+        <translation>残局是以 1vX 形式输入的对手人数，例如 1v4。游戏包含残局字段时可用。其格式和别名不可编辑。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1986"/>
         <source>Named values</source>
-        <translation type="unfinished"></translation>
+        <translation>预设值</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1991"/>
         <source>Optional shortcuts accepted without a prefix. Any other text still works with the field prefix.</source>
-        <translation type="unfinished"></translation>
+        <translation>无需前缀即可识别的可选简写。其他文本仍可配合字段前缀使用。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="1996"/>
         <source>Accepted values, stored with this spelling. Aliases are extra spellings for the same value.</source>
-        <translation type="unfinished"></translation>
+        <translation>可接受的值，按此拼写保存。别名是同一个值的其他拼写。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2041"/>
         <source>Each inference link needs a source, target field, and target value</source>
-        <translation type="unfinished"></translation>
+        <translation>每条推断关联都需要来源、目标字段和目标值</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2052"/>
         <source>{target} link target must be a number</source>
-        <translation type="unfinished"></translation>
+        <translation>{target} 关联目标必须是数字</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2060"/>
         <source>Duplicate scalar link: {source} → {target}</source>
-        <translation type="unfinished"></translation>
+        <translation>标量关联重复：{source} → {target}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2087"/>
         <source>Enter a unique lowercase field key that is not reserved.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入唯一且非保留的小写字段键。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2169"/>
         <source>Field {key}: {count} clips</source>
-        <translation type="unfinished"></translation>
+        <translation>字段 {key}：{count} 个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2189"/>
         <source>{key} = {value}: {count} clips</source>
-        <translation type="unfinished"></translation>
+        <translation>{key} = {value}：{count} 个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2222"/>
         <source>Schema change</source>
-        <translation type="unfinished"></translation>
+        <translation>字段结构变更</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2255"/>
         <source>Saved</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2269"/>
         <source>Confirm revert</source>
-        <translation type="unfinished"></translation>
+        <translation>确认还原</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2277"/>
         <source>Initial configuration restored as a draft. Save to apply it.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将初始配置恢复为草稿。保存后生效。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2341"/>
         <source>{code} · 0 fields</source>
-        <translation type="unfinished"></translation>
+        <translation>{code} · 0 个字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2345"/>
         <source>{name}
 {code} · 0 fields · Unsaved</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}
+{code} · 0 个字段 · 未保存</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="2371"/>
         <source>New game draft. Save to create the configuration file.</source>
-        <translation type="unfinished"></translation>
+        <translation>新游戏草稿。保存后将创建配置文件。</translation>
     </message>
 </context>
 <context>
@@ -1542,7 +1563,7 @@ Save the configuration?</source>
     <message>
         <location filename="../src/dfsorter/date_input.py" line="28"/>
         <source>Capture dates must be valid dates in YYYY-M-D or M-D format</source>
-        <translation type="unfinished"></translation>
+        <translation>录制日期必须是 YYYY-M-D 或 M-D 格式的有效日期</translation>
     </message>
 </context>
 <context>
@@ -1550,144 +1571,144 @@ Save the configuration?</source>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="53"/>
         <source>Symbolic links and junctions are excluded</source>
-        <translation type="unfinished"></translation>
+        <translation>已排除符号链接和目录联接</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="56"/>
         <source>Not a regular video file</source>
-        <translation type="unfinished"></translation>
+        <translation>不是常规视频文件</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="76"/>
         <source>Deletion preview canceled; no files deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>删除预览已取消；未删除任何文件</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="87"/>
         <source>Checking {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>正在检查 {path}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="92"/>
         <source>{captured} (media)</source>
-        <translation type="unfinished"></translation>
+        <translation>{captured}（媒体）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="97"/>
         <source> (file modified)</source>
-        <translation type="unfinished"></translation>
+        <translation>（文件已修改）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="116"/>
         <source>Unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>不可用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="126"/>
         <source>Safe permanent deletion currently requires Windows</source>
-        <translation type="unfinished"></translation>
+        <translation>安全的永久删除目前仅支持 Windows</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="158"/>
         <location filename="../src/dfsorter/deletion.py" line="276"/>
         <location filename="../src/dfsorter/deletion.py" line="324"/>
         <source>File changed since preview; review again</source>
-        <translation type="unfinished"></translation>
+        <translation>文件在预览后已更改；请重新检查</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="199"/>
         <source>No Recycle Bin on this drive</source>
-        <translation type="unfinished"></translation>
+        <translation>此驱动器没有回收站</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="201"/>
         <source>{action} failed (0x{status:08X})</source>
-        <translation type="unfinished"></translation>
+        <translation>{action}失败（0x{status:08X}）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="230"/>
         <source>Windows Shell initialization</source>
-        <translation type="unfinished"></translation>
+        <translation>Windows Shell 初始化</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="244"/>
         <source>Opening video in the Windows Shell</source>
-        <translation type="unfinished"></translation>
+        <translation>在 Windows Shell 中打开视频</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="248"/>
         <source>Opening source folder</source>
-        <translation type="unfinished"></translation>
+        <translation>打开源文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="252"/>
         <source>Opening Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>打开回收站</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="258"/>
         <source>Opening recycle operation</source>
-        <translation type="unfinished"></translation>
+        <translation>打开回收操作</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="264"/>
         <source>Moving video to Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>将视频移到回收站</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="268"/>
         <source>Windows Shell did not confirm recycling the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Windows Shell 未确认视频已移到回收站</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="274"/>
         <source>Moving videos to the Recycle Bin requires Windows</source>
-        <translation type="unfinished"></translation>
+        <translation>将视频移到回收站需要 Windows</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="295"/>
         <source>Canceled; not deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>已取消；未删除</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="299"/>
         <source>Deleting {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>正在删除 {path}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="303"/>
         <source>No reviewed file information</source>
-        <translation type="unfinished"></translation>
+        <translation>没有已检查的文件信息</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="306"/>
         <source>Duplicate path; not deleted again</source>
-        <translation type="unfinished"></translation>
+        <translation>路径重复；不再重复删除</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="316"/>
         <source>Clip is no longer marked for deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>片段已不再标记为待删除</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="318"/>
         <source>Clip is no longer discarded</source>
-        <translation type="unfinished"></translation>
+        <translation>片段已不再是舍弃状态</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="321"/>
         <source>Source path changed; review again</source>
-        <translation type="unfinished"></translation>
+        <translation>源文件路径已变化；请重新检查</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion.py" line="335"/>
         <source>Skipped / failed: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>已跳过 / 失败：{error}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="931"/>
         <source>Deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除</translation>
     </message>
 </context>
 <context>
@@ -1695,90 +1716,93 @@ Save the configuration?</source>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="30"/>
         <source>Move marked clips to Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>将已标记片段移到回收站</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="32"/>
         <source>Permanently delete discarded originals</source>
-        <translation type="unfinished"></translation>
+        <translation>永久删除已舍弃的原始文件</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="38"/>
         <source>Includes all clips marked for deletion, even from disabled or removed capture folders. Current filters do not apply. Catalog records and sidecars remain.</source>
-        <translation type="unfinished"></translation>
+        <translation>包括所有标记为待删除的片段，包括已停用或已移除的录制文件夹中的片段。当前筛选不适用。片库记录和附属文件会保留。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="44"/>
         <source>All discarded clips known to the library, including disabled or removed capture folders. Current filters do not apply. Only original video files are deleted; catalog records, project/session references and sidecars remain.
 Permanent deletion bypasses the Recycle Bin and cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>片库中所有已舍弃的片段，包括已停用或已移除的录制文件夹中的片段。当前筛选不适用。只删除原始视频文件；片库记录、项目和批次中的引用以及附属文件会保留。
+永久删除不经过回收站，且无法撤销。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="21"/>
         <source>{gigabytes:.2f} GB ({bytes:,} bytes)</source>
-        <translation type="unfinished"></translation>
+        <translation>{gigabytes:.2f} GB（{bytes:,} 字节）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="57"/>
         <source>{count} videos to move · Estimated total: {size}
 {excluded} unavailable / unsafe files excluded. Sizes are logical file sizes; disk space recovered may differ.</source>
-        <translation type="unfinished"></translation>
+        <translation>将移动 {count} 个视频 · 预计总计：{size}
+已排除 {excluded} 个不可用或不安全的文件。大小为文件逻辑大小；实际释放的磁盘空间可能不同。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="63"/>
         <source>{count} videos to delete · Estimated total: {size}
 {excluded} unavailable / unsafe files excluded. Sizes are logical file sizes; disk space recovered may differ.</source>
-        <translation type="unfinished"></translation>
+        <translation>将删除 {count} 个视频 · 预计总计：{size}
+已排除 {excluded} 个不可用或不安全的文件。大小为文件逻辑大小；实际释放的磁盘空间可能不同。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="78"/>
         <source>Folder / full video path</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹 / 完整视频路径</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="79"/>
         <source>Videos</source>
-        <translation type="unfinished"></translation>
+        <translation>视频</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="80"/>
         <source>Date</source>
-        <translation type="unfinished"></translation>
+        <translation>日期</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="81"/>
         <source>Size / status</source>
-        <translation type="unfinished"></translation>
+        <translation>大小 / 状态</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="93"/>
         <source>{count} to move / {count_2} marked</source>
-        <translation type="unfinished"></translation>
+        <translation>将移动 {count} 个 / 已标记 {count_2} 个</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="97"/>
         <source>{count} to delete / {count_2} discarded</source>
-        <translation type="unfinished"></translation>
+        <translation>将删除 {count} 个 / 已舍弃 {count_2} 个</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="112"/>
         <source>Excluded: {problem}</source>
-        <translation type="unfinished"></translation>
+        <translation>已排除：{problem}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="129"/>
         <source>Space is freed when the Recycle Bin is emptied.</source>
-        <translation type="unfinished"></translation>
+        <translation>清空回收站后才会释放空间。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="135"/>
         <source>Move {count} files to Recycle Bin</source>
-        <translation type="unfinished"></translation>
+        <translation>将 {count} 个文件移到回收站</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="137"/>
         <source>Permanently delete originals</source>
-        <translation type="unfinished"></translation>
+        <translation>永久删除原始文件</translation>
     </message>
 </context>
 <context>
@@ -1786,48 +1810,48 @@ Permanent deletion bypasses the Recycle Bin and cannot be undone.</source>
     <message>
         <location filename="../src/dfsorter/folder_assignment.py" line="5"/>
         <source>Detect from folder names</source>
-        <translation type="unfinished"></translation>
+        <translation>根据文件夹名称识别</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_assignment.py" line="6"/>
         <source>Assign one game</source>
-        <translation type="unfinished"></translation>
+        <translation>指定一个游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_assignment.py" line="7"/>
         <source>Leave unclassified</source>
-        <translation type="unfinished"></translation>
+        <translation>不指定游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_assignment.py" line="14"/>
         <source>Unknown game assignment mode</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的游戏指定方式</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_assignment.py" line="18"/>
         <source>Select a game for this capture folder</source>
-        <translation type="unfinished"></translation>
+        <translation>请为此录制文件夹选择一个游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_assignment.py" line="22"/>
         <source>Capture folder game configuration unavailable: {game}</source>
-        <translation type="unfinished"></translation>
+        <translation>录制文件夹的游戏配置不可用：{game}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_assignment.py" line="39"/>
         <location filename="../src/dfsorter/folder_assignment.py" line="45"/>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>自动</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_assignment.py" line="42"/>
         <source>Single game · {game}</source>
-        <translation type="unfinished"></translation>
+        <translation>单一游戏 · {game}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_assignment.py" line="46"/>
         <source>Unclassified</source>
-        <translation type="unfinished"></translation>
+        <translation>未分类</translation>
     </message>
 </context>
 <context>
@@ -1838,32 +1862,32 @@ Permanent deletion bypasses the Recycle Bin and cannot be undone.</source>
         <location filename="../src/dfsorter/folder_controller.py" line="291"/>
         <location filename="../src/dfsorter/folder_controller.py" line="487"/>
         <source>Wait for the current operation to finish</source>
-        <translation type="unfinished"></translation>
+        <translation>请等待当前操作完成</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="86"/>
         <source>Capture folder</source>
-        <translation type="unfinished"></translation>
+        <translation>录制文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="120"/>
         <source>Import canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>导入已取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="142"/>
         <source>Updating catalog…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在更新片库…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="152"/>
         <source>ffprobe unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>ffprobe 不可用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="159"/>
         <source>Inspecting capture folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在检查录制文件夹…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="200"/>
@@ -1872,261 +1896,271 @@ Permanent deletion bypasses the Recycle Bin and cannot be undone.</source>
 
 {found} files found; {count_2} will be unavailable.
 Keep clip metadata, projects and session references. No files will be moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>将 {count} 个片库片段重新关联到：
+{new}
+
+找到 {found} 个文件；{count_2} 个将不可用。
+片段元数据、项目和批次引用会保留。不会移动任何文件。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="260"/>
         <source>Remove capture folder</source>
-        <translation type="unfinished"></translation>
+        <translation>移除录制文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="262"/>
         <source>Remove unlinked entries</source>
-        <translation type="unfinished"></translation>
+        <translation>移除未关联条目</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="265"/>
         <location filename="../src/dfsorter/folder_controller.py" line="673"/>
         <source>Unlinked catalog clips</source>
-        <translation type="unfinished"></translation>
+        <translation>未关联的片库片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="268"/>
         <source>{count} saved clips · {in_session} in the current session · {in_projects} in projects.
 
 Remove entries from the catalog, including their metadata and project/session references? A database backup will be saved first. Original files will stay untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存 {count} 个片段 · {in_session} 个在当前批次中 · {in_projects} 个在项目中。
+
+从片库中移除这些条目，包括其元数据以及项目和批次中的引用？会先保存数据库备份。原始文件不会被改动。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="275"/>
         <source>Remove from catalog</source>
-        <translation type="unfinished"></translation>
+        <translation>从片库中移除</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="328"/>
         <source>Catalog entries removed. Backup: {backup}</source>
-        <translation type="unfinished"></translation>
+        <translation>已移除片库条目。备份：{backup}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="359"/>
         <location filename="../src/dfsorter/folder_controller.py" line="752"/>
         <source>Pause scanning</source>
-        <translation type="unfinished"></translation>
+        <translation>暂停扫描</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="361"/>
         <source>Resume scanning</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复扫描</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="376"/>
         <source>Size unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>大小不可用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="378"/>
         <source>Calculating size…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在计算大小…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="380"/>
         <source>{summary_base} · {size_text}</source>
-        <translation type="unfinished"></translation>
+        <translation>{summary_base} · {size_text}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="386"/>
         <source>{path}
 {status} · {summary}{summary_new}
 {details}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}
+{status} · {summary}{summary_new}
+{details}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="464"/>
         <source>NVIDIA now saves to</source>
-        <translation type="unfinished"></translation>
+        <translation>NVIDIA 现在保存到</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="466"/>
         <source>NVIDIA recordings found</source>
-        <translation type="unfinished"></translation>
+        <translation>发现 NVIDIA 录像</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="473"/>
         <source>{title} {root}</source>
-        <translation type="unfinished"></translation>
+        <translation>{title} {root}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="525"/>
         <source>Automatic scan: {errors}</source>
-        <translation type="unfinished"></translation>
+        <translation>自动扫描：{errors}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="532"/>
         <source>Discovering files…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在查找文件…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="597"/>
         <source> (+{size} new)</source>
-        <translation type="unfinished"></translation>
+        <translation>（新增 {size}）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="604"/>
         <source>{game}: {count}</source>
-        <translation type="unfinished"></translation>
+        <translation>{game}：{count}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="605"/>
         <source>No game</source>
-        <translation type="unfinished"></translation>
+        <translation>未分类</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="619"/>
         <source> ({new} new)</source>
-        <translation type="unfinished"></translation>
+        <translation>（新增 {new} 个）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="624"/>
         <source> ({deleted} deleted)</source>
-        <translation type="unfinished"></translation>
+        <translation>（已删除 {deleted} 个）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="634"/>
         <source>{value} · {count} clips</source>
-        <translation type="unfinished"></translation>
+        <translation>{value} · {count} 个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="640"/>
         <source> · {unclassified} without a game</source>
-        <translation type="unfinished"></translation>
+        <translation> · {unclassified} 个未分类</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="647"/>
         <source>Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>已启用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="649"/>
         <source>Paused</source>
-        <translation type="unfinished"></translation>
+        <translation>已暂停</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="664"/>
         <source>Unlinked catalog clips
 {count} clips from removed folders · Select More → Remove saved entries… to review</source>
-        <translation type="unfinished"></translation>
+        <translation>未关联的片库片段
+{count} 个片段来自已移除的文件夹 · 选择“更多 → 移除已保存条目…”进行检查</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="674"/>
         <source>{count} clips from removed folders</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个片段来自已移除的文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="677"/>
         <source>Select More → Remove saved entries… to review</source>
-        <translation type="unfinished"></translation>
+        <translation>选择“更多 → 移除已保存条目…”进行检查</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="691"/>
         <source>{count} folder</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="693"/>
         <source>{count} folders</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="696"/>
         <source>{count} clip</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="698"/>
         <source>{count} clips</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="701"/>
         <source>{folders} · {clips}</source>
-        <translation type="unfinished"></translation>
+        <translation>{folders} · {clips}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="712"/>
         <source>Add folders containing recordings. Rescans discover new clips; source media is never modified.</source>
-        <translation type="unfinished"></translation>
+        <translation>添加存放录像的文件夹。重新扫描会发现新片段；源媒体文件不会被修改。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="723"/>
         <source>Add folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>添加文件夹…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="730"/>
         <source>Games…</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="734"/>
         <source>Rescan</source>
-        <translation type="unfinished"></translation>
+        <translation>重新扫描</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="738"/>
         <source>Find new files in all enabled folders. Reuse cached media information for unchanged files.</source>
-        <translation type="unfinished"></translation>
+        <translation>在所有已启用的文件夹中查找新文件。未更改的文件复用已缓存的媒体信息。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="747"/>
         <source>More…</source>
-        <translation type="unfinished"></translation>
+        <translation>更多…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="748"/>
         <source>More capture folder actions</source>
-        <translation type="unfinished"></translation>
+        <translation>更多录制文件夹操作</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="755"/>
         <source>Edit capture folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑录制文件夹…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="758"/>
         <source>Pause scanning and exclude this folder from new sessions. Existing clips and sessions remain.</source>
-        <translation type="unfinished"></translation>
+        <translation>暂停扫描，并让此文件夹不参与新批次。已有片段和批次保留。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="764"/>
         <source>Remove saved entries…</source>
-        <translation type="unfinished"></translation>
+        <translation>移除已保存条目…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="768"/>
         <source>Rebuild media information…</source>
-        <translation type="unfinished"></translation>
+        <translation>重建媒体信息…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="771"/>
         <source>Rescan all enabled folders and reread every file’s media information, ignoring the cache.</source>
-        <translation type="unfinished"></translation>
+        <translation>重新扫描所有已启用的文件夹，忽略缓存并重新读取每个文件的媒体信息。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="799"/>
         <source>Right-click a folder to edit its settings or pause or resume scanning.
 Paused folders remain in the library but are excluded from new sessions. Unlinked clips are saved entries from folders no longer tracked.</source>
-        <translation type="unfinished"></translation>
+        <translation>右键单击文件夹可编辑其设置，或暂停、恢复扫描。
+已暂停的文件夹仍保留在片库中，但不参与新批次。未关联的片段是来自不再跟踪的文件夹的已保存条目。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="834"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation>添加</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="839"/>
         <location filename="../src/dfsorter/folder_controller.py" line="842"/>
         <source>Dismiss NVIDIA recording folder</source>
-        <translation type="unfinished"></translation>
+        <translation>忽略 NVIDIA 录制文件夹</translation>
     </message>
 </context>
 <context>
@@ -2134,93 +2168,93 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="34"/>
         <source>New game</source>
-        <translation type="unfinished"></translation>
+        <translation>新游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="46"/>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="49"/>
         <source>Search driver profiles</source>
-        <translation type="unfinished"></translation>
+        <translation>搜索驱动程序配置文件</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="54"/>
         <source>Driver profiles</source>
-        <translation type="unfinished"></translation>
+        <translation>驱动程序配置文件</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="64"/>
         <source>&amp;Name</source>
-        <translation type="unfinished"></translation>
+        <translation>名称(&amp;N)</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="65"/>
         <source>&amp;Code</source>
-        <translation type="unfinished"></translation>
+        <translation>代号(&amp;C)</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="73"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="74"/>
         <source>Create</source>
-        <translation type="unfinished"></translation>
+        <translation>创建</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="155"/>
         <source>Game folder</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="156"/>
         <source>Clips</source>
-        <translation type="unfinished"></translation>
+        <translation>片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="157"/>
         <source>Game</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="177"/>
         <source>(this folder)</source>
-        <translation type="unfinished"></translation>
+        <translation>（此文件夹）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="186"/>
         <source>Game for {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name} 的游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="217"/>
         <source>Detected: {game}</source>
-        <translation type="unfinished"></translation>
+        <translation>识别结果：{game}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="218"/>
         <source>no game</source>
-        <translation type="unfinished"></translation>
+        <translation>未分类</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="225"/>
         <source>{name} (new)</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}（新）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="237"/>
         <source>{name} (configuration unavailable)</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}（配置不可用）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="242"/>
         <source>New game…</source>
-        <translation type="unfinished"></translation>
+        <translation>新游戏…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_mapping_table.py" line="243"/>
         <source>No game</source>
-        <translation type="unfinished"></translation>
+        <translation>不指定游戏</translation>
     </message>
 </context>
 <context>
@@ -2228,167 +2262,167 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="35"/>
         <source>Game assignment</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏指定</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="44"/>
         <source>Select a game…</source>
-        <translation type="unfinished"></translation>
+        <translation>选择游戏…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="49"/>
         <source>{game} (configuration unavailable)</source>
-        <translation type="unfinished"></translation>
+        <translation>{game}（配置不可用）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="57"/>
         <source>Applies to this folder, all subfolders, and future discoveries. Scans preserve existing assigned games and can fill missing games.</source>
-        <translation type="unfinished"></translation>
+        <translation>作用于此文件夹、所有子文件夹以及今后发现的文件。扫描会保留已指定的游戏，并可补全缺失的游戏。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="67"/>
         <source>NVIDIA folders detect games from NVIDIA&apos;s folder names</source>
-        <translation type="unfinished"></translation>
+        <translation>NVIDIA 文件夹会根据 NVIDIA 的文件夹名称识别游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="71"/>
         <source>Additional games can be added from Games… on Home.</source>
-        <translation type="unfinished"></translation>
+        <translation>可在主页的“游戏…”中添加更多游戏。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="136"/>
         <source>Copy full path</source>
-        <translation type="unfinished"></translation>
+        <translation>复制完整路径</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="162"/>
         <source>Manage capture folder</source>
-        <translation type="unfinished"></translation>
+        <translation>管理录制文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="164"/>
         <source>Add capture folder</source>
-        <translation type="unfinished"></translation>
+        <translation>添加录制文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="194"/>
         <source>Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="207"/>
         <source>Relink folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>重新关联文件夹…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="209"/>
         <source>Edit folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑文件夹…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="217"/>
         <source>Scanning: Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>扫描：已启用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="219"/>
         <source>Scanning: Paused</source>
-        <translation type="unfinished"></translation>
+        <translation>扫描：已暂停</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="233"/>
         <source>Catalog: {count} video saved</source>
-        <translation type="unfinished"></translation>
+        <translation>片库：已保存 {count} 个视频</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="234"/>
         <source>Catalog: {count} videos saved</source>
-        <translation type="unfinished"></translation>
+        <translation>片库：已保存 {count} 个视频</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="237"/>
         <source>{count} video found</source>
-        <translation type="unfinished"></translation>
+        <translation>找到 {count} 个视频</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="238"/>
         <source>{count} videos found</source>
-        <translation type="unfinished"></translation>
+        <translation>找到 {count} 个视频</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="277"/>
         <source>{warnings} media inspection warning</source>
-        <translation type="unfinished"></translation>
+        <translation>{warnings} 条媒体检查警告</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="279"/>
         <source>{warnings} media inspection warnings</source>
-        <translation type="unfinished"></translation>
+        <translation>{warnings} 条媒体检查警告</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="431"/>
         <source>{count} clip will change game.</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个片段将更改游戏。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="433"/>
         <source>{count} clips will change game.</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个片段将更改游戏。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="450"/>
         <source>{count} video detected as other games will be assigned to {game}.</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个识别为其他游戏的视频将被指定为 {game}。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="455"/>
         <source>{count} videos detected as other games will be assigned to {game}.</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个识别为其他游戏的视频将被指定为 {game}。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="259"/>
         <source>Games come from the nearest folder name or the choice below. Clips in folders set to No game stay unclassified.</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏取自最近的文件夹名称或下方的选择。设为“不指定游戏”的文件夹中的片段保持未分类。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="265"/>
         <source>Automatic detection uses the nearest recognized folder name, including the selected folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>自动识别使用最近的可识别文件夹名称，包括所选文件夹本身。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="297"/>
         <source>To include other game folders, use Edit folder… to select their parent recordings folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>如需包含其他游戏文件夹，请使用“编辑文件夹…”选择它们的上级录像文件夹。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="320"/>
         <source>Remove folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>移除文件夹…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="333"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="335"/>
         <source>Add folder</source>
-        <translation type="unfinished"></translation>
+        <translation>添加文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="342"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="403"/>
         <source>Capture folder</source>
-        <translation type="unfinished"></translation>
+        <translation>录制文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_preview_dialog.py" line="443"/>
         <source>No game</source>
-        <translation type="unfinished"></translation>
+        <translation>不指定游戏</translation>
     </message>
 </context>
 <context>
@@ -2396,27 +2430,27 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     <message>
         <location filename="../src/dfsorter/game_identity.py" line="19"/>
         <source>Enter a game name.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入游戏名称。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity.py" line="22"/>
         <source>This game name is already used.</source>
-        <translation type="unfinished"></translation>
+        <translation>此游戏名称已被使用。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity.py" line="24"/>
         <source>Enter a code with 2–6 uppercase letters or digits.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入 2–6 个大写字母或数字组成的代号。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity.py" line="27"/>
         <source>This game code is already used.</source>
-        <translation type="unfinished"></translation>
+        <translation>此游戏代号已被使用。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity.py" line="59"/>
         <source>No available display code for {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name} 没有可用的显示代号</translation>
     </message>
 </context>
 <context>
@@ -2424,104 +2458,104 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="33"/>
         <source>Canonical name</source>
-        <translation type="unfinished"></translation>
+        <translation>规范名称</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="34"/>
         <source>Display code</source>
-        <translation type="unfinished"></translation>
+        <translation>显示代号</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="35"/>
         <source>Command example</source>
-        <translation type="unfinished"></translation>
+        <translation>命令示例</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="36"/>
         <source>Game aliases</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏别名</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="37"/>
         <source>Source</source>
-        <translation type="unfinished"></translation>
+        <translation>来源</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="38"/>
         <source>Clips</source>
-        <translation type="unfinished"></translation>
+        <translation>片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="77"/>
         <source>Game fields are edited in Full mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏字段需在 FULL 模式下编辑。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="79"/>
         <source>Game identity stored in the catalog.</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏基本信息保存在片库中。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="97"/>
         <source>Identity</source>
-        <translation type="unfinished"></translation>
+        <translation>基本信息</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="133"/>
         <source>Merge into…</source>
-        <translation type="unfinished"></translation>
+        <translation>合并到…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="141"/>
         <source>Fields add structured metadata such as maps, agents and weapons.</source>
-        <translation type="unfinished"></translation>
+        <translation>字段可添加地图、特工、武器等结构化元数据。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="150"/>
         <source>Add fields…</source>
-        <translation type="unfinished"></translation>
+        <translation>添加字段…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="272"/>
         <source>{count} clip will move to {target}. {source}&apos;s names become aliases of {target}.</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个片段将移到 {target}。{source} 的名称将成为 {target} 的别名。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="277"/>
         <source>{count} clips will move to {target}. {source}&apos;s names become aliases of {target}.</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个片段将移到 {target}。{source} 的名称将成为 {target} 的别名。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="25"/>
         <location filename="../src/dfsorter/game_identity_pane.py" line="154"/>
         <source>Fields</source>
-        <translation type="unfinished"></translation>
+        <translation>字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="27"/>
         <source>Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="254"/>
         <location filename="../src/dfsorter/game_identity_pane.py" line="262"/>
         <source>Merge game</source>
-        <translation type="unfinished"></translation>
+        <translation>合并游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="255"/>
         <source>Destination game</source>
-        <translation type="unfinished"></translation>
+        <translation>目标游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="265"/>
         <source>Merge {source} into {target}?</source>
-        <translation type="unfinished"></translation>
+        <translation>将 {source} 合并到 {target}？</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="287"/>
         <source>Merge</source>
-        <translation type="unfinished"></translation>
+        <translation>合并</translation>
     </message>
 </context>
 <context>
@@ -2529,7 +2563,7 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     <message>
         <location filename="../src/dfsorter/i18n.py" line="23"/>
         <source>Settings must be a mapping</source>
-        <translation type="unfinished"></translation>
+        <translation>设置文件必须是映射结构</translation>
     </message>
 </context>
 <context>
@@ -2540,27 +2574,27 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
         <location filename="../src/dfsorter/media.py" line="89"/>
         <location filename="../src/dfsorter/media.py" line="97"/>
         <source>Scan canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>扫描已取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/media.py" line="41"/>
         <source>Media inspection timed out after {timeout} seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>媒体检查在 {timeout} 秒后超时</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/media.py" line="51"/>
         <source>Media inspection failed</source>
-        <translation type="unfinished"></translation>
+        <translation>媒体检查失败</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/media.py" line="79"/>
         <source>Capture folder unavailable: {root}</source>
-        <translation type="unfinished"></translation>
+        <translation>录制文件夹不可用：{root}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/media.py" line="94"/>
         <source>Discovering files: {count} videos</source>
-        <translation type="unfinished"></translation>
+        <translation>正在查找文件：{count} 个视频</translation>
     </message>
 </context>
 <context>
@@ -2568,54 +2602,54 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     <message>
         <location filename="../src/dfsorter/output.py" line="75"/>
         <source>verdict is pending</source>
-        <translation type="unfinished"></translation>
+        <translation>仍为待定</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="79"/>
         <source>assign a configured game</source>
-        <translation type="unfinished"></translation>
+        <translation>需指定已配置的游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="83"/>
         <source>add at least one metadata field or mainline</source>
-        <translation type="unfinished"></translation>
+        <translation>需添加至少一个元数据字段或主标题</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="86"/>
         <source>source unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>源文件不可用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="91"/>
         <source>{name}: </source>
-        <translation type="unfinished"></translation>
+        <translation>{name}：</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="110"/>
         <source>Output must be outside all configured capture folders</source>
-        <translation type="unfinished"></translation>
+        <translation>输出位置必须在所有已配置的录制文件夹之外</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="136"/>
         <source>Copy canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>复制已取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="147"/>
         <location filename="../src/dfsorter/output.py" line="310"/>
         <source>Source changed during copying</source>
-        <translation type="unfinished"></translation>
+        <translation>复制期间源文件发生变化</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="185"/>
         <location filename="../src/dfsorter/output.py" line="437"/>
         <source>Copying {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>正在复制 {name}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="218"/>
         <source>{name}: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}：{error}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="248"/>
@@ -2624,55 +2658,55 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
         <location filename="../src/dfsorter/output.py" line="348"/>
         <location filename="../src/dfsorter/output.py" line="427"/>
         <source>Export canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>导出已取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="339"/>
         <source>Export job no longer exists</source>
-        <translation type="unfinished"></translation>
+        <translation>导出任务已不存在</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="352"/>
         <source>Verifying {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>正在校验 {name}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="355"/>
         <location filename="../src/dfsorter/output.py" line="367"/>
         <source>Completed export copy changed: {target}. Repair the file before resuming.</source>
-        <translation type="unfinished"></translation>
+        <translation>已完成的导出副本已更改：{target}。请修复该文件后再继续。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="374"/>
         <source>Preparing export…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在准备导出…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="378"/>
         <source>Checking destination…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在检查目标位置…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="387"/>
         <location filename="../src/dfsorter/output.py" line="401"/>
         <location filename="../src/dfsorter/output.py" line="409"/>
         <source>Recovering previous output…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在恢复之前的输出…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="432"/>
         <source>Source changed since export was queued: {source}</source>
-        <translation type="unfinished"></translation>
+        <translation>导出排队后源文件已更改：{source}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="445"/>
         <source>Cleaning unfinished output…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在清理未完成的输出…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/output.py" line="462"/>
         <source>Export complete</source>
-        <translation type="unfinished"></translation>
+        <translation>导出完成</translation>
     </message>
 </context>
 <context>
@@ -2680,132 +2714,132 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     <message>
         <location filename="../src/dfsorter/overview.py" line="11"/>
         <source>7 days</source>
-        <translation type="unfinished"></translation>
+        <translation>7 天</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="12"/>
         <source>30 days</source>
-        <translation type="unfinished"></translation>
+        <translation>30 天</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="13"/>
         <source>3 months</source>
-        <translation type="unfinished"></translation>
+        <translation>3 个月</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="14"/>
         <source>6 months</source>
-        <translation type="unfinished"></translation>
+        <translation>6 个月</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="15"/>
         <source>1 year</source>
-        <translation type="unfinished"></translation>
+        <translation>1 年</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="16"/>
         <source>All time</source>
-        <translation type="unfinished"></translation>
+        <translation>全部时间</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="56"/>
         <source>Date unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>日期不可用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="59"/>
         <source>Just now</source>
-        <translation type="unfinished"></translation>
+        <translation>刚刚</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="61"/>
         <source>Yesterday</source>
-        <translation type="unfinished"></translation>
+        <translation>昨天</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="64"/>
         <source>{count} minute ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 分钟前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="65"/>
         <source>{count} minutes ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 分钟前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="68"/>
         <source>{count} hour ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 小时前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="69"/>
         <source>{count} hours ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 小时前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="72"/>
         <source>{count} day ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 天前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="73"/>
         <source>{count} days ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 天前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="76"/>
         <source>{count} month ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个月前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="77"/>
         <source>{count} months ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个月前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="80"/>
         <source>{count} year ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 年前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="81"/>
         <source>{count} years ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 年前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="94"/>
         <source>now</source>
-        <translation type="unfinished"></translation>
+        <translation>刚刚</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="96"/>
         <source>{count}m ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 分钟前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="97"/>
         <source>{count}h ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 小时前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="98"/>
         <source>{count}d ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 天前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="99"/>
         <source>{count}mo ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个月前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="100"/>
         <source>{count}y ago</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 年前</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/overview.py" line="134"/>
         <source>Uncategorized</source>
-        <translation type="unfinished"></translation>
+        <translation>未分类</translation>
     </message>
 </context>
 <context>
@@ -2813,52 +2847,52 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     <message>
         <location filename="../src/dfsorter/playback.py" line="137"/>
         <source>Clip timeline</source>
-        <translation type="unfinished"></translation>
+        <translation>片段时间轴</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/playback.py" line="382"/>
         <source>Fast-forward 3×</source>
-        <translation type="unfinished"></translation>
+        <translation>3 倍速快进</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/playback.py" line="393"/>
         <source>Previous clip</source>
-        <translation type="unfinished"></translation>
+        <translation>上一个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/playback.py" line="396"/>
         <source>Play / Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>播放 / 暂停</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/playback.py" line="398"/>
         <source>Next clip</source>
-        <translation type="unfinished"></translation>
+        <translation>下一个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/playback.py" line="400"/>
         <source>Mute / unmute</source>
-        <translation type="unfinished"></translation>
+        <translation>静音 / 取消静音</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/playback.py" line="417"/>
         <source>Volume</source>
-        <translation type="unfinished"></translation>
+        <translation>音量</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/playback.py" line="807"/>
         <source>Source unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>源文件不可用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/playback.py" line="809"/>
         <source>No clip selected</source>
-        <translation type="unfinished"></translation>
+        <translation>未选择片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/playback.py" line="895"/>
         <source>Video preview timed out. Press Play to retry.</source>
-        <translation type="unfinished"></translation>
+        <translation>视频预览超时。请按“播放”重试。</translation>
     </message>
 </context>
 <context>
@@ -2866,52 +2900,52 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     <message>
         <location filename="../src/dfsorter/ranges.py" line="40"/>
         <source>Set In to complete the range, or use Clear range.</source>
-        <translation type="unfinished"></translation>
+        <translation>请设置入点以完成范围，或使用“清除范围”。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ranges.py" line="41"/>
         <source>Set In to complete the range, or use Clear range, before leaving this clip.</source>
-        <translation type="unfinished"></translation>
+        <translation>离开此片段前，请设置入点以完成范围，或使用“清除范围”。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ranges.py" line="43"/>
         <source>Set Out to complete the range, or use Clear range.</source>
-        <translation type="unfinished"></translation>
+        <translation>请设置出点以完成范围，或使用“清除范围”。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ranges.py" line="44"/>
         <source>Set Out to complete the range, or use Clear range, before leaving this clip.</source>
-        <translation type="unfinished"></translation>
+        <translation>离开此片段前，请设置出点以完成范围，或使用“清除范围”。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ranges.py" line="46"/>
         <source>Set In earlier than Out to complete a valid range, or use Clear range.</source>
-        <translation type="unfinished"></translation>
+        <translation>请将入点设在出点之前以形成有效范围，或使用“清除范围”。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ranges.py" line="47"/>
         <source>Set In earlier than Out to complete a valid range, or use Clear range, before leaving this clip.</source>
-        <translation type="unfinished"></translation>
+        <translation>离开此片段前，请将入点设在出点之前以形成有效范围，或使用“清除范围”。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ranges.py" line="73"/>
         <source>I/O not set</source>
-        <translation type="unfinished"></translation>
+        <translation>未设置入点/出点</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ranges.py" line="73"/>
         <source>I/O invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>入点/出点无效</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ranges.py" line="76"/>
         <source>Set both In and Out to complete the range.</source>
-        <translation type="unfinished"></translation>
+        <translation>请同时设置入点和出点以完成范围。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ranges.py" line="78"/>
         <source>In must be earlier than Out.</source>
-        <translation type="unfinished"></translation>
+        <translation>入点必须早于出点。</translation>
     </message>
 </context>
 <context>
@@ -2919,105 +2953,105 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
     <message>
         <location filename="../src/dfsorter/release_update.py" line="25"/>
         <source>GitHub (direct)</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub（直连）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="68"/>
         <source>Invalid release version: {version}</source>
-        <translation type="unfinished"></translation>
+        <translation>无效的版本号：{version}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="87"/>
         <source>Release ZIP or SHA-256 digest missing</source>
-        <translation type="unfinished"></translation>
+        <translation>缺少发布 ZIP 或 SHA-256 摘要</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="104"/>
         <location filename="../src/dfsorter/release_update.py" line="109"/>
         <source>Update verification canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>更新校验已取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="111"/>
         <location filename="../src/dfsorter/release_update.py" line="148"/>
         <source>Release ZIP SHA-256 mismatch</source>
-        <translation type="unfinished"></translation>
+        <translation>发布 ZIP 的 SHA-256 不匹配</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="140"/>
         <location filename="../src/dfsorter/release_update.py" line="146"/>
         <source>Update download canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>更新下载已取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="171"/>
         <source>Invalid release ZIP entry: {filename}</source>
-        <translation type="unfinished"></translation>
+        <translation>无效的发布 ZIP 条目：{filename}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="178"/>
         <source>Duplicate release ZIP entry: {filename}</source>
-        <translation type="unfinished"></translation>
+        <translation>重复的发布 ZIP 条目：{filename}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="188"/>
         <source>Release manifest does not match the selected version</source>
-        <translation type="unfinished"></translation>
+        <translation>发布清单与所选版本不符</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="192"/>
         <source>Release manifest has an unexpected file layout</source>
-        <translation type="unfinished"></translation>
+        <translation>发布清单的文件结构异常</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="196"/>
         <source>Release file hashes missing</source>
-        <translation type="unfinished"></translation>
+        <translation>缺少发布文件哈希值</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="200"/>
         <source>Release ZIP contains unexpected or missing files</source>
-        <translation type="unfinished"></translation>
+        <translation>发布 ZIP 中有意外或缺失的文件</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="211"/>
         <source>Invalid release file path: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>无效的发布文件路径：{name}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="217"/>
         <source>Release file missing: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>缺少发布文件：{name}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="224"/>
         <source>Release file verification failed: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>发布文件校验失败：{name}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="251"/>
         <source>DFSorter did not close before the update</source>
-        <translation type="unfinished"></translation>
+        <translation>更新前 DFSorter 未关闭</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="262"/>
         <source>Update must be newer than the installed portable release</source>
-        <translation type="unfinished"></translation>
+        <translation>更新版本必须高于已安装的便携版</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="265"/>
         <source>Installed release layout is not recognized</source>
-        <translation type="unfinished"></translation>
+        <translation>无法识别已安装版本的文件结构</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="273"/>
         <source>Downloaded release ZIP changed after verification</source>
-        <translation type="unfinished"></translation>
+        <translation>下载的发布 ZIP 在校验后发生变化</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/release_update.py" line="340"/>
         <source>DFSorter update failed</source>
-        <translation type="unfinished"></translation>
+        <translation>DFSorter 更新失败</translation>
     </message>
 </context>
 <context>
@@ -3026,49 +3060,50 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
         <location filename="../src/dfsorter/scanning.py" line="74"/>
         <source>{phase}
 Cached: {hits} · Inspected: {probes} · Warnings: {warnings} · Catalog updates: {updates}</source>
-        <translation type="unfinished"></translation>
+        <translation>{phase}
+已缓存：{hits} · 已检查：{probes} · 警告：{warnings} · 片库更新：{updates}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/scanning.py" line="115"/>
         <source>File changed during inspection; retry next scan</source>
-        <translation type="unfinished"></translation>
+        <translation>检查期间文件发生变化；将在下次扫描时重试</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/scanning.py" line="138"/>
         <source>Discovering files</source>
-        <translation type="unfinished"></translation>
+        <translation>正在查找文件</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/scanning.py" line="163"/>
         <location filename="../src/dfsorter/scanning.py" line="193"/>
         <source>Inspecting media</source>
-        <translation type="unfinished"></translation>
+        <translation>正在检查媒体</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/scanning.py" line="173"/>
         <location filename="../src/dfsorter/scanning.py" line="203"/>
         <source>Scan canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>扫描已取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/scanning.py" line="213"/>
         <source>ffprobe unavailable; uncached media metadata cannot be inspected</source>
-        <translation type="unfinished"></translation>
+        <translation>ffprobe 不可用；无法检查未缓存的媒体元数据</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/scanning.py" line="223"/>
         <source>Updating catalog</source>
-        <translation type="unfinished"></translation>
+        <translation>正在更新片库</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/scanning.py" line="239"/>
         <source>Scan canceled; current folder was not ingested</source>
-        <translation type="unfinished"></translation>
+        <translation>扫描已取消；当前文件夹未导入</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/scanning.py" line="245"/>
         <source>Scan finished</source>
-        <translation type="unfinished"></translation>
+        <translation>扫描完成</translation>
     </message>
 </context>
 <context>
@@ -3078,231 +3113,235 @@ Cached: {hits} · Inspected: {probes} · Warnings: {warnings} · Catalog updates
         <source>Some NVIDIA HDR recordings contain Limited-range video marked as Full, which can cause raised blacks and washed-out contrast. With HDR input range set to Automatic, this override interprets HDR recordings with supported NVIDIA filenames as Limited in playback, thumbnails and Share. Turning it off makes Automatic follow file metadata.
 
 File metadata, Limited and Full selections bypass this override. SDR recordings and original files remain unchanged. Filename conventions cannot reliably identify renamed recordings or establish recording provenance.</source>
-        <translation type="unfinished"></translation>
+        <translation>部分 NVIDIA HDR 录像实际为有限范围视频，却被标记为完整范围，会导致黑位发灰、对比度偏低。当 HDR 输入范围设为“自动”时，此修正会把带有受支持 NVIDIA 文件名的 HDR 录像按有限范围处理，作用于播放、缩略图和分享。关闭后，“自动”将遵循文件元数据。
+
+选择“文件元数据”“有限范围”或“完整范围”时不使用此修正。SDR 录像和原始文件保持不变。文件名规则无法可靠识别重命名过的录像，也无法确定录像来源。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="46"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>设置</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="56"/>
         <source>&amp;Interface</source>
-        <translation type="unfinished"></translation>
+        <translation>界面(&amp;I)</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="61"/>
         <source>Lite shows Home, Browse and Games only.</source>
-        <translation type="unfinished"></translation>
+        <translation>LITE 只显示主页、浏览和游戏。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="85"/>
         <source>Browse</source>
-        <translation type="unfinished"></translation>
+        <translation>浏览</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="87"/>
         <source>Browse · Editing · Export</source>
-        <translation type="unfinished"></translation>
+        <translation>浏览 · 编辑 · 导出</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="91"/>
         <source>Start this many seconds from the end:</source>
-        <translation type="unfinished"></translation>
+        <translation>从结尾前多少秒开始播放：</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="94"/>
         <source>Applies to videos without a valid I/O range. Saved ranges start at the In point.</source>
-        <translation type="unfinished"></translation>
+        <translation>适用于没有有效入点/出点范围的视频。已保存的范围从入点开始。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="117"/>
         <source>Use separate start positions for Browse, Editing, and Export</source>
-        <translation type="unfinished"></translation>
+        <translation>浏览、编辑和导出分别使用不同的起始位置</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="137"/>
         <source>Browse: start this many seconds from the end:</source>
-        <translation type="unfinished"></translation>
+        <translation>浏览：从结尾前多少秒开始播放：</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="141"/>
         <source>Editing: start this many seconds from the end:</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑：从结尾前多少秒开始播放：</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="145"/>
         <source>Export: start this many seconds from the end:</source>
-        <translation type="unfinished"></translation>
+        <translation>导出：从结尾前多少秒开始播放：</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="176"/>
         <source>Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="320"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>导出</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="178"/>
         <source>Type to enter commands while video is paused</source>
-        <translation type="unfinished"></translation>
+        <translation>视频暂停时直接输入即可输入命令</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="184"/>
         <source>Show ghost expansions for command aliases</source>
-        <translation type="unfinished"></translation>
+        <translation>显示命令别名的预测补全</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="189"/>
         <source>Show rotating Editing tips</source>
-        <translation type="unfinished"></translation>
+        <translation>轮流显示编辑提示</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="194"/>
         <source>Field markers and tips size:</source>
-        <translation type="unfinished"></translation>
+        <translation>字段标记和提示字号：</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="217"/>
         <source>Lowercase working titles and generated filenames</source>
-        <translation type="unfinished"></translation>
+        <translation>暂定标题和生成的文件名使用小写</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="221"/>
         <source>Keeps game codes uppercase. Custom filenames and original filename fallbacks keep their casing. Uncheck to use stored capitalization.</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏代号保持大写。自定义文件名和原始文件名保留原有大小写。取消勾选则使用保存时的大小写。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="230"/>
         <source>Share</source>
-        <translation type="unfinished"></translation>
+        <translation>分享</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="232"/>
         <source>Output quality:</source>
-        <translation type="unfinished"></translation>
+        <translation>输出质量：</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="245"/>
         <source>Native resolution retains existing Share quality and frame timing. Web creates H.264 MP4 up to 1080p and 60 fps, without upscaling, at 8 Mbps through 30 fps or 12 Mbps above 30 fps. Applies to subsequent Shares in Browse, Editing and Export.</source>
-        <translation type="unfinished"></translation>
+        <translation>“原始分辨率”保持现有的分享画质和帧时序。“网页”生成最高 1080p、60 fps 的 H.264 MP4，不会放大画面；30 fps 及以下码率为 8 Mbps，高于 30 fps 为 12 Mbps。适用于之后在浏览、编辑和导出中进行的分享。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="259"/>
         <source>Updates</source>
-        <translation type="unfinished"></translation>
+        <translation>更新</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="262"/>
         <source>Download source:</source>
-        <translation type="unfinished"></translation>
+        <translation>下载来源：</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="275"/>
         <source>gh-proxy.org mirrors release ZIP downloads. Version checks use GitHub. Downloaded ZIPs are verified against GitHub&apos;s SHA-256 digest.</source>
-        <translation type="unfinished"></translation>
+        <translation>gh-proxy.org 为发布 ZIP 提供镜像下载。版本检查使用 GitHub。下载的 ZIP 会按 GitHub 的 SHA-256 摘要校验。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="290"/>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>常规</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="294"/>
         <source>Theme:</source>
-        <translation type="unfinished"></translation>
+        <translation>主题：</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="73"/>
         <location filename="../src/dfsorter/settings_dialog.py" line="297"/>
         <source>System</source>
-        <translation type="unfinished"></translation>
+        <translation>跟随系统</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="71"/>
         <source>&amp;Language</source>
-        <translation type="unfinished"></translation>
+        <translation>语言(&amp;L)</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="298"/>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>浅色</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="299"/>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>深色</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="311"/>
         <source>System follows the operating-system appearance. The toolbar control selects an explicit Light or Dark theme.</source>
-        <translation type="unfinished"></translation>
+        <translation>“跟随系统”使用操作系统的外观。工具栏按钮可直接选择浅色或深色主题。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="321"/>
         <source>Export hotkey labels</source>
-        <translation type="unfinished"></translation>
+        <translation>导出快捷键标签</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="324"/>
         <source>Show [A]dd selected, [S]kip selected and [R]emove selected in Export only</source>
-        <translation type="unfinished"></translation>
+        <translation>仅在导出中显示 [A]添加所选、[S]跳过所选和 [R]移除所选</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="332"/>
         <source>Show bracketed hotkey letters on Export selection actions. A, S and R shortcuts remain available in either label style.</source>
-        <translation type="unfinished"></translation>
+        <translation>在导出的选择操作上显示带方括号的快捷键字母。无论使用哪种标签样式，A、S 和 R 快捷键都可用。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="344"/>
         <source>Appearance</source>
-        <translation type="unfinished"></translation>
+        <translation>外观</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="348"/>
         <source>HDR video</source>
-        <translation type="unfinished"></translation>
+        <translation>HDR 视频</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="356"/>
         <source>HDR input range:</source>
-        <translation type="unfinished"></translation>
+        <translation>HDR 输入范围：</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="362"/>
         <source>HDR-to-SDR mapping:</source>
-        <translation type="unfinished"></translation>
+        <translation>HDR 到 SDR 映射：</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="381"/>
         <location filename="../src/dfsorter/settings_dialog.py" line="390"/>
         <source>NVIDIA HDR override</source>
-        <translation type="unfinished"></translation>
+        <translation>NVIDIA HDR 修正</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="395"/>
         <source>About NVIDIA HDR override</source>
-        <translation type="unfinished"></translation>
+        <translation>关于 NVIDIA HDR 修正</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="402"/>
         <source>Input range applies to all HDR recordings in playback, thumbnails and Share. With NVIDIA HDR override enabled, Automatic uses Limited for supported NVIDIA filenames and file metadata otherwise. Filenames indicate a convention, not recording provenance. File metadata, Limited and Full bypass automatic correction.
 
 BT.2390 maps HDR to SDR for thumbnails and Share, and for playback on SDR displays. Native HDR playback remains HDR. Unavailable BT.2390 processing stops Share; Legacy can be selected explicitly. Original files and Project Export remain unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>输入范围作用于播放、缩略图和分享中的所有 HDR 录像。开启 NVIDIA HDR 修正后，“自动”对受支持的 NVIDIA 文件名使用有限范围，其他情况使用文件元数据。文件名只代表命名规则，不能证明录像来源。选择“文件元数据”“有限范围”或“完整范围”时不进行自动修正。
+
+BT.2390 将 HDR 映射为 SDR，用于缩略图、分享以及在 SDR 显示器上播放。原生 HDR 播放保持 HDR。BT.2390 处理不可用时会停止分享；也可以明确选择旧版映射。原始文件和项目导出保持不变。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="419"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>视频</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/settings_dialog.py" line="480"/>
         <source>The language will change after DFSorter restarts.</source>
-        <translation type="unfinished"></translation>
+        <translation>语言将在 DFSorter 重启后更改。</translation>
     </message>
 </context>
 <context>
@@ -3310,98 +3349,98 @@ BT.2390 maps HDR to SDR for thumbnails and Share, and for playback on SDR displa
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="112"/>
         <source>Share in progress · Open Output Jobs for progress</source>
-        <translation type="unfinished"></translation>
+        <translation>正在分享 · 在“输出任务”中查看进度</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="114"/>
         <source>Shared</source>
-        <translation type="unfinished"></translation>
+        <translation>已分享</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="116"/>
         <location filename="../src/dfsorter/share_controller.py" line="197"/>
         <source>Share</source>
-        <translation type="unfinished"></translation>
+        <translation>分享</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="180"/>
         <source>Share clip</source>
-        <translation type="unfinished"></translation>
+        <translation>分享片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="186"/>
         <source>Selected range · {value:.3f}–{value_2:.3f}s · {value_3:.3f}s</source>
-        <translation type="unfinished"></translation>
+        <translation>所选范围 · {value:.3f}–{value_2:.3f} 秒 · {value_3:.3f} 秒</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="196"/>
         <source>Whole clip</source>
-        <translation type="unfinished"></translation>
+        <translation>整个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="200"/>
         <source>H.264 MP4 · All audio tracks mixed to stereo AAC</source>
-        <translation type="unfinished"></translation>
+        <translation>H.264 MP4 · 所有音轨混合为立体声 AAC</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="211"/>
         <source>Submit the command with Enter before sharing.</source>
-        <translation type="unfinished"></translation>
+        <translation>分享前请先按 Enter 提交命令。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="219"/>
         <source>Range changes are pending; selected range uses the saved markers.</source>
-        <translation type="unfinished"></translation>
+        <translation>范围更改尚未保存；所选范围使用已保存的标记。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="226"/>
         <source>Output folder</source>
-        <translation type="unfinished"></translation>
+        <translation>输出文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="230"/>
         <source>Share folder</source>
-        <translation type="unfinished"></translation>
+        <translation>分享文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="235"/>
         <source>Browse</source>
-        <translation type="unfinished"></translation>
+        <translation>浏览</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="239"/>
         <source>Leave empty to generate; .mp4 is appended</source>
-        <translation type="unfinished"></translation>
+        <translation>留空则自动生成；会自动添加 .mp4</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="241"/>
         <source>Custom filename stem</source>
-        <translation type="unfinished"></translation>
+        <translation>自定义文件名</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="242"/>
         <source>All fields</source>
-        <translation type="unfinished"></translation>
+        <translation>全部字段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="245"/>
         <source>Game code prefix</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏代号前缀</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="289"/>
         <source>Choose a share folder</source>
-        <translation type="unfinished"></translation>
+        <translation>选择分享文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="304"/>
         <source>Share · {game}</source>
-        <translation type="unfinished"></translation>
+        <translation>分享 · {game}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_controller.py" line="305"/>
         <source>Unassigned</source>
-        <translation type="unfinished"></translation>
+        <translation>未分类</translation>
     </message>
 </context>
 <context>
@@ -3409,12 +3448,12 @@ BT.2390 maps HDR to SDR for thumbnails and Share, and for playback on SDR displa
     <message>
         <location filename="../src/dfsorter/share_profiles.py" line="9"/>
         <source>Native resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>原始分辨率</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/share_profiles.py" line="10"/>
         <source>Web · 1080p</source>
-        <translation type="unfinished"></translation>
+        <translation>网页 · 1080p</translation>
     </message>
 </context>
 <context>
@@ -3424,117 +3463,117 @@ BT.2390 maps HDR to SDR for thumbnails and Share, and for playback on SDR displa
         <location filename="../src/dfsorter/sharing.py" line="49"/>
         <location filename="../src/dfsorter/sharing.py" line="296"/>
         <source>Share canceled</source>
-        <translation type="unfinished"></translation>
+        <translation>分享已取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="61"/>
         <source>Media processing failed</source>
-        <translation type="unfinished"></translation>
+        <translation>媒体处理失败</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="74"/>
         <source>Share requires ffprobe on PATH</source>
-        <translation type="unfinished"></translation>
+        <translation>分享需要 PATH 中有 ffprobe</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="90"/>
         <source>Share requires ffmpeg on PATH</source>
-        <translation type="unfinished"></translation>
+        <translation>分享需要 PATH 中有 ffmpeg</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="94"/>
         <source>Inspecting source…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在检查源文件…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="99"/>
         <source>Source has no video stream</source>
-        <translation type="unfinished"></translation>
+        <translation>源文件没有视频流</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="104"/>
         <source>Checking HDR processing…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在检查 HDR 处理…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="111"/>
         <source>A saved valid In/Out range is required</source>
-        <translation type="unfinished"></translation>
+        <translation>需要已保存的有效入点/出点范围</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="114"/>
         <source>Saved range is outside the source duration</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存的范围超出源文件时长</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="186"/>
         <source>Sharing {name}: {value} · {value_2:.2f} seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>正在分享 {name}：{value} · {value_2:.2f} 秒</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="193"/>
         <source>Retrying with software encoding…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在改用软件编码重试…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="195"/>
         <source>Starting encoding…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在开始编码…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="220"/>
         <source>Encoding {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>正在编码 {name}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="243"/>
         <source>NVIDIA encoding unavailable; retrying with software encoding</source>
-        <translation type="unfinished"></translation>
+        <translation>NVIDIA 编码不可用；正在改用软件编码重试</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="248"/>
         <source>Validating output</source>
-        <translation type="unfinished"></translation>
+        <translation>正在校验输出</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="257"/>
         <source>Share output failed codec/stream validation</source>
-        <translation type="unfinished"></translation>
+        <translation>分享输出未通过编码/流校验</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="264"/>
         <source>Share output failed web profile validation</source>
-        <translation type="unfinished"></translation>
+        <translation>分享输出未通过网页规格校验</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="269"/>
         <source>Share output failed SDR color validation</source>
-        <translation type="unfinished"></translation>
+        <translation>分享输出未通过 SDR 色彩校验</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="271"/>
         <source>Share output failed SDR range validation</source>
-        <translation type="unfinished"></translation>
+        <translation>分享输出未通过 SDR 范围校验</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="273"/>
         <source>Share output failed audio validation</source>
-        <translation type="unfinished"></translation>
+        <translation>分享输出未通过音频校验</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="275"/>
         <source>Share output failed duration validation</source>
-        <translation type="unfinished"></translation>
+        <translation>分享输出未通过时长校验</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="278"/>
         <source>Source changed during sharing</source>
-        <translation type="unfinished"></translation>
+        <translation>分享期间源文件发生变化</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/sharing.py" line="302"/>
         <source>Saving shared clip</source>
-        <translation type="unfinished"></translation>
+        <translation>正在保存分享片段</translation>
     </message>
 </context>
 <context>
@@ -3543,229 +3582,229 @@ BT.2390 maps HDR to SDR for thumbnails and Share, and for playback on SDR displa
         <location filename="../src/dfsorter/clip_actions.py" line="277"/>
         <location filename="../src/dfsorter/ui.py" line="745"/>
         <source>Reset clip metadata…</source>
-        <translation type="unfinished"></translation>
+        <translation>重置片段元数据…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="277"/>
         <location filename="../src/dfsorter/ui.py" line="746"/>
         <source>Edit tag…</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑标签…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="240"/>
         <source>Settings: {settings_error}</source>
-        <translation type="unfinished"></translation>
+        <translation>设置：{settings_error}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="343"/>
         <source>Home</source>
-        <translation type="unfinished"></translation>
+        <translation>主页</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="344"/>
         <source>Browse</source>
-        <translation type="unfinished"></translation>
+        <translation>浏览</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="345"/>
         <source>Session</source>
-        <translation type="unfinished"></translation>
+        <translation>批次</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="346"/>
         <source>Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="347"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>导出</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="348"/>
         <location filename="../src/dfsorter/ui.py" line="679"/>
         <source>Games</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="368"/>
         <location filename="../src/dfsorter/ui.py" line="769"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>撤销</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="369"/>
         <location filename="../src/dfsorter/ui.py" line="770"/>
         <source>Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>重做</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="379"/>
         <source>Output Jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>输出任务</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="391"/>
         <location filename="../src/dfsorter/ui.py" line="814"/>
         <source>Switch to dark mode</source>
-        <translation type="unfinished"></translation>
+        <translation>切换到深色模式</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="396"/>
         <source>Settings and actions</source>
-        <translation type="unfinished"></translation>
+        <translation>设置和操作</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="421"/>
         <source>Library</source>
-        <translation type="unfinished"></translation>
+        <translation>片库</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="474"/>
         <location filename="../src/dfsorter/ui.py" line="1030"/>
         <location filename="../src/dfsorter/ui.py" line="1038"/>
         <source>Loading…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在加载…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="536"/>
         <source>Configuration errors — see Games</source>
-        <translation type="unfinished"></translation>
+        <translation>配置有误 — 请查看“游戏”</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="549"/>
         <source>Choose interface</source>
-        <translation type="unfinished"></translation>
+        <translation>选择界面</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="550"/>
         <source>Choose an interface for DFSorter.</source>
-        <translation type="unfinished"></translation>
+        <translation>请为 DFSorter 选择界面。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="551"/>
         <source>Lite (recommended for new users)</source>
-        <translation type="unfinished"></translation>
+        <translation>LITE（推荐新用户使用）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="552"/>
         <source>Full</source>
-        <translation type="unfinished"></translation>
+        <translation>FULL</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="576"/>
         <source>Interface mode · Lite shows Home, Browse and Games only.</source>
-        <translation type="unfinished"></translation>
+        <translation>界面模式 · LITE 只显示主页、浏览和游戏。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="623"/>
         <source>{value} after restart</source>
-        <translation type="unfinished"></translation>
+        <translation>重启后切换为 {value}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="623"/>
         <source>Interface mode</source>
-        <translation type="unfinished"></translation>
+        <translation>界面模式</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="625"/>
         <source>Set by DFSORTER_INTERFACE for this source run.</source>
-        <translation type="unfinished"></translation>
+        <translation>本次源码运行由 DFSORTER_INTERFACE 设定。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="626"/>
         <source>{prefix} · Lite shows Home, Browse and Games only.</source>
-        <translation type="unfinished"></translation>
+        <translation>{prefix} · LITE 只显示主页、浏览和游戏。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="663"/>
         <source>Restart DFSorter</source>
-        <translation type="unfinished"></translation>
+        <translation>重启 DFSorter</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="659"/>
         <source>The interface will change after DFSorter restarts.</source>
-        <translation type="unfinished"></translation>
+        <translation>界面将在 DFSorter 重启后更改。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="665"/>
         <source>Restart now</source>
-        <translation type="unfinished"></translation>
+        <translation>立即重启</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="666"/>
         <source>Later</source>
-        <translation type="unfinished"></translation>
+        <translation>稍后</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="679"/>
         <source>Capture folders</source>
-        <translation type="unfinished"></translation>
+        <translation>录制文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="679"/>
         <source>No active session</source>
-        <translation type="unfinished"></translation>
+        <translation>没有当前批次</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="689"/>
         <source>Game identity</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏基本信息</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="727"/>
         <source>{count} clip</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="727"/>
         <source>{count} clips</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="740"/>
         <source>Settings…</source>
-        <translation type="unfinished"></translation>
+        <translation>设置…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="741"/>
         <source>Check for updates…</source>
-        <translation type="unfinished"></translation>
+        <translation>检查更新…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="742"/>
         <source>Capture folders…</source>
-        <translation type="unfinished"></translation>
+        <translation>录制文件夹…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="749"/>
         <source>Delete marked clips…</source>
-        <translation type="unfinished"></translation>
+        <translation>删除已标记片段…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="749"/>
         <source>Delete discarded originals…</source>
-        <translation type="unfinished"></translation>
+        <translation>删除已舍弃的原始文件…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="750"/>
         <source>Manage unavailable clips…</source>
-        <translation type="unfinished"></translation>
+        <translation>管理不可用片段…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="751"/>
         <source>Reset window and panes</source>
-        <translation type="unfinished"></translation>
+        <translation>重置窗口和窗格</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="753"/>
         <source>Exit</source>
-        <translation type="unfinished"></translation>
+        <translation>退出</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="814"/>
         <source>Switch to light mode</source>
-        <translation type="unfinished"></translation>
+        <translation>切换到浅色模式</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="2180"/>
@@ -3774,84 +3813,90 @@ BT.2390 maps HDR to SDR for thumbnails and Share, and for playback on SDR displa
 {notices}
 
 Details: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>部分新的游戏设置无法合并，已保留本地设置。
+
+{notices}
+
+详细信息：{path}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="877"/>
         <source>Confirm catalog operation</source>
-        <translation type="unfinished"></translation>
+        <translation>确认片库操作</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="1128"/>
         <source>Create a session before entering Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>请先创建批次，再进入编辑</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="1737"/>
         <source>Working…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在处理…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="1741"/>
         <source>Wait for the current operation to finish</source>
-        <translation type="unfinished"></translation>
+        <translation>请等待当前操作完成</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="1750"/>
         <source>Automatic scan: {message}</source>
-        <translation type="unfinished"></translation>
+        <translation>自动扫描：{message}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="1766"/>
         <source>Automatic scan: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>自动扫描：{error}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="1771"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="1779"/>
         <source>Canceling… Please wait.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在取消… 请稍候。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="2073"/>
         <source>Exit while output jobs are active?</source>
-        <translation type="unfinished"></translation>
+        <translation>输出任务进行中，仍要退出？</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="2074"/>
         <source>Output jobs are queued or running. Exit and cancel them?</source>
-        <translation type="unfinished"></translation>
+        <translation>有输出任务正在排队或运行。退出并取消这些任务？</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="2086"/>
         <source>Closing after output jobs stop…</source>
-        <translation type="unfinished"></translation>
+        <translation>输出任务停止后将关闭…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="2094"/>
         <source>Closing after the current operation stops…</source>
-        <translation type="unfinished"></translation>
+        <translation>当前操作停止后将关闭…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="2179"/>
         <source>Game configuration conflicts</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏配置冲突</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="2195"/>
         <source>Restart failed</source>
-        <translation type="unfinished"></translation>
+        <translation>重启失败</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="2195"/>
         <source>Could not restart DFSorter.
 
 {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>无法重启 DFSorter。
+
+{error}</translation>
     </message>
 </context>
 <context>
@@ -3860,27 +3905,27 @@ Details: {path}</source>
         <location filename="../src/dfsorter/ui_menus.py" line="116"/>
         <location filename="../src/dfsorter/ui_menus.py" line="159"/>
         <source>{label} filter</source>
-        <translation type="unfinished"></translation>
+        <translation>{label}筛选</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui_menus.py" line="136"/>
         <source>{label}: {selected}</source>
-        <translation type="unfinished"></translation>
+        <translation>{label}：{selected}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui_menus.py" line="227"/>
         <source>all</source>
-        <translation type="unfinished"></translation>
+        <translation>全部</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui_menus.py" line="230"/>
         <source>Clips: {choices}</source>
-        <translation type="unfinished"></translation>
+        <translation>片段：{choices}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui_menus.py" line="232"/>
         <source>{label} ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>{label}（{count}）</translation>
     </message>
 </context>
 <context>
@@ -3888,135 +3933,137 @@ Details: {path}</source>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="41"/>
         <source>Not a file</source>
-        <translation type="unfinished"></translation>
+        <translation>不是文件</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="62"/>
         <source>Manage unavailable clips</source>
-        <translation type="unfinished"></translation>
+        <translation>管理不可用片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="66"/>
         <source>Catalog clips whose original video files are missing or unreachable. Actions affect only unavailable entries in the selected folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>原始视频文件缺失或无法访问的片库片段。操作只作用于所选文件夹中的不可用条目。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="80"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="97"/>
         <source>No unavailable clips need review.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有需要检查的不可用片段。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="112"/>
         <source>Do nothing</source>
-        <translation type="unfinished"></translation>
+        <translation>不处理</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="113"/>
         <source>Delete…</source>
-        <translation type="unfinished"></translation>
+        <translation>删除…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="114"/>
         <source>Reassociate…</source>
-        <translation type="unfinished"></translation>
+        <translation>重新关联…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="126"/>
         <source>Uncategorized</source>
-        <translation type="unfinished"></translation>
+        <translation>未分类</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="138"/>
         <source>{first:%Y-%m-%d}–{last:%Y-%m-%d} ({count} dated)</source>
-        <translation type="unfinished"></translation>
+        <translation>{first:%Y-%m-%d}–{last:%Y-%m-%d}（{count} 个有日期）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="140"/>
         <source>Date unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>日期不可用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="143"/>
         <source>{total:.2f} GB cached ({count} of {count_2})</source>
-        <translation type="unfinished"></translation>
+        <translation>已缓存 {total:.2f} GB（{count_2} 个中的 {count} 个）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="145"/>
         <source>Size unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>大小不可用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="148"/>
         <source>{count} video</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个视频</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="149"/>
         <source>{count} videos</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个视频</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="151"/>
         <source>{video_count} · {keep} Keep · {discard} Discard · {pending} Pending
 {games_text} · {date_text} · {size_text}</source>
-        <translation type="unfinished"></translation>
+        <translation>{video_count} · {keep} 个保留 · {discard} 个舍弃 · {pending} 个待定
+{games_text} · {date_text} · {size_text}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="176"/>
         <source>Delete unavailable catalog entries</source>
-        <translation type="unfinished"></translation>
+        <translation>删除不可用的片库条目</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="179"/>
         <source>Remove {count} unavailable catalog entries, including metadata? {in_session} are in the current session and {in_projects} are in projects. A database backup will be saved first. No video files will be deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>移除 {count} 个不可用的片库条目及其元数据？其中 {in_session} 个在当前批次中，{in_projects} 个在项目中。会先保存数据库备份。不会删除任何视频文件。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="182"/>
         <source>Remove from catalog</source>
-        <translation type="unfinished"></translation>
+        <translation>从片库中移除</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="202"/>
         <source>Catalog entries removed. Backup: {backup}</source>
-        <translation type="unfinished"></translation>
+        <translation>已移除片库条目。备份：{backup}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="206"/>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="247"/>
         <source>Unavailable clips</source>
-        <translation type="unfinished"></translation>
+        <translation>不可用片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="214"/>
         <source>Replacement folder for unavailable clips</source>
-        <translation type="unfinished"></translation>
+        <translation>不可用片段的替换文件夹</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="220"/>
         <source>Review reassociation</source>
-        <translation type="unfinished"></translation>
+        <translation>检查重新关联</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="221"/>
         <source>{count} of {count_2} clips match in {destination}</source>
-        <translation type="unfinished"></translation>
+        <translation>{count_2} 个片段中有 {count} 个在 {destination} 中匹配</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="223"/>
         <source>{count} filenames absent · {count_2} cached size mismatches. Matched clips keep their metadata and project/session references. Unmatched clips remain at their original paths.</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个文件名不存在 · {count_2} 个缓存大小不一致。匹配的片段会保留其元数据以及项目和批次引用。未匹配的片段保持原路径。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="226"/>
         <source>Matched:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>已匹配：
+</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="228"/>
@@ -4024,7 +4071,10 @@ Details: {path}</source>
 
 Missing:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+缺失：
+</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="230"/>
@@ -4032,12 +4082,15 @@ Missing:
 
 Size mismatches:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+大小不一致：
+</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="233"/>
         <source>Reassociate matched clips</source>
-        <translation type="unfinished"></translation>
+        <translation>重新关联已匹配的片段</translation>
     </message>
 </context>
 <context>
@@ -4045,107 +4098,109 @@ Size mismatches:
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="56"/>
         <source>Portable updates</source>
-        <translation type="unfinished"></translation>
+        <translation>便携版更新</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="57"/>
         <source>Update checks are available in packaged Windows releases.</source>
-        <translation type="unfinished"></translation>
+        <translation>更新检查仅在打包的 Windows 版本中可用。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="63"/>
         <source>Checking for updates…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在检查更新…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="67"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="68"/>
         <source>DFSorter update</source>
-        <translation type="unfinished"></translation>
+        <translation>DFSorter 更新</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="94"/>
         <source>Update check failed</source>
-        <translation type="unfinished"></translation>
+        <translation>检查更新失败</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="99"/>
         <source>DFSorter updates</source>
-        <translation type="unfinished"></translation>
+        <translation>DFSorter 更新</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="99"/>
         <source>This copy is up to date.</source>
-        <translation type="unfinished"></translation>
+        <translation>此版本已是最新。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="106"/>
         <source>An install ZIP for version {version} was located in the installation folder. Verify and install it now?</source>
-        <translation type="unfinished"></translation>
+        <translation>在安装文件夹中找到版本 {version} 的安装 ZIP。现在校验并安装吗？</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="108"/>
         <source>Version {version} is available. Download and install it now?</source>
-        <translation type="unfinished"></translation>
+        <translation>版本 {version} 已发布。现在下载并安装吗？</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="112"/>
         <source>DFSorter update available</source>
-        <translation type="unfinished"></translation>
+        <translation>DFSorter 有可用更新</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="119"/>
         <location filename="../src/dfsorter/update_ui.py" line="144"/>
         <source>Verifying install ZIP…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在校验安装 ZIP…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="119"/>
         <location filename="../src/dfsorter/update_ui.py" line="144"/>
         <source>Downloading update…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在下载更新…</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="150"/>
         <source>{phase} {percent}%
 {received:.1f} / {value:.1f} MB</source>
-        <translation type="unfinished"></translation>
+        <translation>{phase} {percent}%
+{received:.1f} / {value:.1f} MB</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="154"/>
         <source>{phase}
 {received:.1f} MB downloaded</source>
-        <translation type="unfinished"></translation>
+        <translation>{phase}
+已下载 {received:.1f} MB</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="170"/>
         <location filename="../src/dfsorter/update_ui.py" line="177"/>
         <source>Update unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>更新不可用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="170"/>
         <source>Update helper is missing.</source>
-        <translation type="unfinished"></translation>
+        <translation>缺少更新助手。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="206"/>
         <source>Update verification failed</source>
-        <translation type="unfinished"></translation>
+        <translation>更新校验失败</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="206"/>
         <source>Update download failed</source>
-        <translation type="unfinished"></translation>
+        <translation>更新下载失败</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/update_ui.py" line="209"/>
         <source>{text}&lt;br&gt;&lt;br&gt;&lt;a href=&quot;{text_2}&quot;&gt;Download the release ZIP&lt;/a&gt; and save it in the installation folder as &lt;b&gt;{text_3}&lt;/b&gt;.&lt;br&gt;Installation folder: {text_4}&lt;br&gt;Run Check for updates again to locate, verify and install the ZIP.</source>
-        <translation type="unfinished"></translation>
+        <translation>{text}&lt;br&gt;&lt;br&gt;请&lt;a href=&quot;{text_2}&quot;&gt;下载发布 ZIP&lt;/a&gt;，并以 &lt;b&gt;{text_3}&lt;/b&gt; 为名保存到安装文件夹。&lt;br&gt;安装文件夹：{text_4}&lt;br&gt;然后再次运行“检查更新”，以查找、校验并安装该 ZIP。</translation>
     </message>
 </context>
 <context>
@@ -4153,97 +4208,97 @@ Size mismatches:
     <message>
         <location filename="../src/dfsorter/widgets.py" line="311"/>
         <source>Scan: {cached} cached, {inspected} inspected</source>
-        <translation type="unfinished"></translation>
+        <translation>扫描：已缓存 {cached} 个，已检查 {inspected} 个</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="312"/>
         <source>{count} warning</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 条警告</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="312"/>
         <source>{count} warnings</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 条警告</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="482"/>
         <source>Shortcut {shortcut_hint}</source>
-        <translation type="unfinished"></translation>
+        <translation>快捷键 {shortcut_hint}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="542"/>
         <source>{processed} of {total} clips processed</source>
-        <translation type="unfinished"></translation>
+        <translation>已处理 {processed}/{total} 个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="544"/>
         <source>{processed} of {total} clips processed; cursor after clip {last_processed}</source>
-        <translation type="unfinished"></translation>
+        <translation>已处理 {processed}/{total} 个片段；光标位于第 {last_processed} 个片段之后</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="578"/>
         <source>{processed} processed ({value:.0%})</source>
-        <translation type="unfinished"></translation>
+        <translation>已处理 {processed} 个（{value:.0%}）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="578"/>
         <source>0 processed (0%)</source>
-        <translation type="unfinished"></translation>
+        <translation>已处理 0 个（0%）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1084"/>
         <source>Live filename preview</source>
-        <translation type="unfinished"></translation>
+        <translation>实时文件名预览</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1359"/>
         <source>  Unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>  不可用</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1360"/>
         <source>Unlinked</source>
-        <translation type="unfinished"></translation>
+        <translation>未关联</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1401"/>
         <source>Unassigned</source>
-        <translation type="unfinished"></translation>
+        <translation>未分类</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1501"/>
         <source>In project</source>
-        <translation type="unfinished"></translation>
+        <translation>在项目中</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1501"/>
         <source>Outside project</source>
-        <translation type="unfinished"></translation>
+        <translation>不在项目中</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1583"/>
         <source>Found automatically from NVIDIA App settings</source>
-        <translation type="unfinished"></translation>
+        <translation>已根据 NVIDIA App 设置自动找到</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1688"/>
         <source> ({new} new)</source>
-        <translation type="unfinished"></translation>
+        <translation>（新增 {new} 个）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1690"/>
         <source> ({deleted} deleted)</source>
-        <translation type="unfinished"></translation>
+        <translation>（已删除 {deleted} 个）</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1736"/>
         <source>Rating, one to five stars; right-click to clear</source>
-        <translation type="unfinished"></translation>
+        <translation>评分，一到五星；右键单击清除</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1737"/>
         <source>Click a star to rate · Right-click to clear</source>
-        <translation type="unfinished"></translation>
+        <translation>单击星星评分 · 右键单击清除</translation>
     </message>
 </context>
 </TS>
