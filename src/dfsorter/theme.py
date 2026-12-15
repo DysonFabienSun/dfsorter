@@ -454,6 +454,7 @@ def stylesheet(colors=None, *, lite=False):
         QLabel[role="sectionHeading"] { font-size: %(font_section_heading)spx; font-weight: 600; color: %(text_primary)s; }
         QLabel[role="paneHeading"] { font-size: %(font_pane_heading)spx; font-weight: 600; color: %(text_primary)s; }
         QLabel[role="formHeading"] { font-size: %(font_md)spx; font-weight: 600; color: %(text_primary)s; }
+        QWidget[role="sessionChip"] { background: %(surface_control)s; border-radius: 3px; }
         QWidget[role="filenamePreview"] { background: %(surface_control)s; border: 1px solid %(border_subtle)s; border-radius: 4px; }
         QFrame[role="warningNotice"] { background: %(status_warning_soft)s; border-left: 3px solid %(status_warning)s; border-radius: 4px; }
         QComboBox[role="projectIdentity"], QComboBox[role="projectIdentity"] QAbstractItemView { font-size: %(font_md)spx; font-weight: 600; }

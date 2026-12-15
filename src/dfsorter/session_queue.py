@@ -69,6 +69,43 @@ def date_span(first, last, format_date, separator):
     return separator.join(dict.fromkeys(labels))
 
 
+class GameSwatch(QWidget):
+    def __init__(self, game, palette):
+        super().__init__()
+        self.game = game
+        self.palette_tokens = palette
+        self.setFixedSize(10, 10)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        paint_game_color(painter, self.rect(), self.game, self.palette_tokens)
+
+
+class QueueCompositionBar(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.counts = ()
+        self.total = 0
+        self.palette_tokens = {}
+        self.setFixedHeight(10)
+
+    def set_counts(self, counts, palette):
+        self.counts = counts
+        self.total = sum(count for _, count in counts)
+        self.palette_tokens = palette
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        left = cumulative = 0
+        for game, count in self.counts:
+            cumulative += count
+            right = round(self.width() * cumulative / self.total)
+            if right > left:
+                paint_game_color(painter, QRect(left, 0, right - left, self.height()), game, self.palette_tokens)
+            left = right
+
+
 class SessionQueueStack(QWidget):
     firstCountRequested = Signal(int)
     BAR_WIDTH = 44

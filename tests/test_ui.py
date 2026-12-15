@@ -1513,6 +1513,42 @@ def test_session_queue_stack_scope_interaction(window, application, tmp_path):
     assert image.pixelColor(20, stack.position_at(1)) == QColor(COLORS["game_palette_1"])
 
 
+def test_session_scope_summary_reflects_each_mode(window, application, tmp_path):
+    window.set_theme("dark", persist=False)
+    games = list(window.registry.games)[:5] + [None]
+    folder = window.catalogue.add_folder(tmp_path)
+    for index, game in enumerate(games):
+        path = tmp_path / f"summary-{index}.mp4"
+        path.touch()
+        window.catalogue.ingest(folder, [{"path": str(path), "game": game}])
+        clip = next(clip for clip in window.catalogue.clips() if Path(clip["source_path"]) == path)
+        window.media_info[clip["source_path"]] = {"created": f"2026-01-0{index + 1}T12:00:00+08:00"}
+    window.panel("Session")
+    window.session_count.setValue(2)
+    assert window.session_scope_heading.text() == "This session · 2 clips"
+    assert window.session_scope_dates.text() == "1 Jan 2026 → 2 Jan 2026"
+    assert window.session_create_button.text() == "Create session (2)"
+    assert window.page_strips["Session"].summary.text() == "6 pending · oldest first"
+
+    window.choose_session_mode("all")
+    chips = window.session_scope_chips.layout()
+    more = chips.itemAt(4).widget()
+    assert chips.count() == 5
+    assert more.findChild(QLabel).text() == "+2 more 2"
+    assert "Uncategorized: 1" in more.toolTip()
+    assert window.session_create_button.text() == "Create session (6)"
+    assert window.session_scope_dates.text() == "1 Jan 2026 → 6 Jan 2026"
+
+    window.library.clearSelection()
+    window.choose_session_mode("selected")
+    assert window.session_scope_empty.isVisible()
+    assert window.session_create_button.text() == "Create session (0)"
+    window.library.item(3).setSelected(True)
+    assert window.session_scope_heading.text() == "This session · 1 clips"
+    assert window.session_create_button.text() == "Create session (1)"
+    assert window.session_scope_dates.text() == "4 Jan 2026"
+
+
 def test_session_overview_reports_unavailable_files_in_all_time(window, application, tmp_path):
     root = tmp_path / "overview-missing"
     root.mkdir()

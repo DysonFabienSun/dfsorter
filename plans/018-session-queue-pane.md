@@ -109,7 +109,7 @@ Verified at Base `d91ef7f`.
 - [x] S2 Captured filter (Q6, Q7, Q9): single-choice menu button in the shared row, visible on Session only; applied in `filtered_clips` for Session; drives `library_overview`'s period; remove the segmented period buttons. — check: test that 7 days narrows the Session list and the `All (N)` count, excludes undated clips, leaves Home unchanged, and resets to All time in a new window.
 - [x] S3 Queue model (Q10) in `session_queue.py`. — check: `uv run pytest tests/test_session_queue.py -k segments` (runs, Mixed grouping, single-game merge, undated spans).
 - [x] S4 `SessionQueueStack` (Q5, Q11) replaces `SessionGameBar` and the legend; scope wiring is kept in `update_session_scope_outline`. — check: tests for the cut position at N, drag/click setting First N and the spin box, All covering the stack, Selected ticks; a Dark offscreen grab.
-- [ ] S5 "This session" summary and the one-line scope row (Q12, Q13, Q16). — check: test of summary counts, chips with `+K more`, date span, `Create session (N)` text for each mode.
+- [x] S5 "This session" summary and the one-line scope row (Q12, Q13, Q16). — check: test of summary counts, chips with `+K more`, date span, `Create session (N)` text for each mode.
 - [ ] S6 Games table (Q8, Q14, Q15) replaces the overview rows; disclosure line; active-Session layout. — check: tests of row order, truncation and toggle, the total row, the In session column for the scope and for an active Session, the period effect.
 - [ ] S7 Remove dead code (`SessionGameBar`, `add_overview_row`, the overview widgets, and `VerdictBar` plus its `ui.py:729` loop if unused); update the affected `test_ui.py` cases to the new widgets. — check: the selected Session/overview cases in `tests/test_ui.py` and `tests/test_overview.py` pass (Dark only).
 - [ ] S8 Spec sync: rewrite the §12 overview, game bar and scope-indicator paragraphs and add the Captured filter (fix the "informational" sentence); rewrite the layout guide's Session section. — check: diff review.
@@ -139,5 +139,7 @@ Baseline: `4d980441202c99aac22936c7bd2b2b682d745de7`, 2026-12-15. Clean worktree
 - S2: 8063d34. Captured filter and rolling boundary checks: 2 passed
 
 - S3: 1b0b033. Queue segment checks: 2 passed
+
+- S4: cc25dfd. Dark stack drag, click, Selected pixels and offscreen grab: 1 passed
 
 ## Review
