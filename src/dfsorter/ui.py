@@ -23,6 +23,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import (
     QAction,
+    QFont,
     QIcon,
 )
 from PySide6.QtGui import (
@@ -618,7 +619,11 @@ class Window(QMainWindow):
         for value, segment in self.interface_mode_buttons.items():
             selected = value == mode
             segment.setChecked(selected)
-            segment.setFont(font("md", "semibold" if selected else "medium"))
+            segment_font = font("md", "semibold" if selected else "medium")
+            # Display in caps; the source strings stay "Full" / "Lite" for translation.
+            segment_font.setCapitalization(QFont.Capitalization.AllUppercase)
+            segment_font.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 106)
+            segment.setFont(segment_font)
             segment.setToolTip(tooltip)
 
     def set_interface_mode(self, mode, parent):
