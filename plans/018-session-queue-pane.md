@@ -184,3 +184,16 @@ Findings:
 - **R1-A** [must] `src/dfsorter/session_queue.py:57`: `queue_segments` takes `dates[0]` / `dates[-1]` as a run's first and last capture dates, so a run that starts or ends with an undated clip loses that end of its label. `session-dark-first-50.png` shows "VALORANT · 63 · Feb 2025" for a run whose dated clips start in Oct 2024 (the summary above the scope row says 6 Oct 2024). Oldest-first sorting puts undated clips at the head of the queue, so the owner's library will hit this on the very first run. Expected: first/last = the earliest and latest *dated* clips in the run (or group). None only when every clip in it is undated. Add a `test_session_queue.py` case.
 - **R1-B** [should] `src/dfsorter/session_page.py:163`: scope chips render `f"{name} {count}"` in one style, so "Helldivers 2 1" reads as one name (see `session-dark-selected.png`). The mockup sets the count apart in semibold primary text. Expected: name in secondary, count in semibold primary, as Q12/the mockup intend.
 - **R1-C** [note] The `+15 more games` toggle row starts about 10 px right of the game-name column (`session-dark-first-50.png`). Align it with the swatch column if touched again.
+
+### R2 — 2026-12-15
+Verdict: pass
+Reviewed: 921a79e..0c5401e
+Checks run:
+- `uv run pytest tests/test_session_queue.py -q` → 4 passed (run by the reviewer at 0c5401e; the diff touches this file).
+- `uv run pytest tests/test_ui.py::test_session_queue_matches_pending_library_order` → passed, accepted from the Response to R1 at cabb9ab.
+- Read `.scratch/2026-12-15-018-session-queue/r1-a/session-dark-first-50.png` (run by the reviewer). The first run reads "VALORANT · 63 · Oct 2024 – Feb 2025", consistent with the summary's 6 Oct 2024 start.
+Earlier findings:
+- R1-A [must] fixed (cabb9ab). `_dated_bounds` takes the earliest and latest dated clips for runs, merged runs and Mixed groups. The modified merge test still asserts the merge and adds an undated tail. The new test covers undated heads, Mixed groups and all-undated runs.
+- R1-B [should] open, awaiting the owner's call.
+- R1-C [note] open; goes to Ideas if not addressed.
+Findings: none.
