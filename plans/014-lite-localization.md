@@ -1,6 +1,6 @@
 # P14 — Lite localization: American English, wrapped strings, language setting, zh-CN
 
-Status: in progress
+Status: review
 Base: c5abc6e
 Created: 2026-12-12 · Updated: 2026-12-15 · Approved: 2026-12-15
 
@@ -77,13 +77,13 @@ Verified at Base `c5abc6e`.
 - [x] S3 Wrap every Lite-visible string per Q43; generate `i18n/dfsorter_zh_CN.ts` with `pyside6-lupdate` over the wrapped modules; commit the `.ts` with empty translations. — check: the extract script, re-run, finds no unwrapped UI candidates in the Lite modules (list the remaining exclusions with reasons in Execution notes); the Lite UI tests in English pass (narrow selection, Dark).
 - [x] S4 Language setting (Q44) with the shared restart prompt. — check: tests that System/English/简体中文 save `system`/`en`/`zh_CN` and prompt, and that `system` resolves from a mocked Chinese locale. **Then report with `worker_done` and stop.**
 - [x] S5 *(coordinator)* Translate every message in `i18n/dfsorter_zh_CN.ts` following `AGENTS.md → ## Localization` and the DFS zh-CN rules; mark them finished; commit. — check: `pyside6-lrelease` reports 0 unfinished/untranslated for the Lite contexts.
-- [ ] S6 Fit and smoke check in zh-CN: Lite Home, Browse (Clip panel, Share bar open), Games, Settings, Output Jobs, delete-marked dialog, unavailable dialog, update dialog, the first-run chooser, in Dark and Light at 1400×950 and the minimum window width. Fix clipped primary button text; list the rest as follow-ups. Add the one zh_CN loader test (Q46). — check: the screenshots under `.scratch/2026-12-15-014-l10n/`; the new test passes.
+- [x] S6 Fit and smoke check in zh-CN: Lite Home, Browse (Clip panel, Share bar open), Games, Settings, Output Jobs, delete-marked dialog, unavailable dialog, update dialog, the first-run chooser, in Dark and Light at 1400×950 and the minimum window width. Fix clipped primary button text; list the rest as follow-ups. Add the one zh_CN loader test (Q46). — check: the screenshots under `.scratch/2026-12-15-014-l10n/`; the new test passes.
 
 ## Acceptance checks
 - [x] `uv run pytest tests/test_interface_mode.py tests/test_i18n.py` → pass. The S1/S3 touched test cases pass (Dark, narrow selection).
-- [ ] `uv run pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/…/check.qm` → no untranslated messages.
-- [ ] English run, Dark: Lite Home/Browse look and read as before apart from the American spelling and Q42 wording.
-- [ ] Language 简体中文 + restart: Lite Home, Browse, Games, Settings, Output Jobs and the listed dialogs show Chinese with the glossary terms; standard dialog buttons (OK/Cancel) are Chinese; no primary button text clipped at the minimum width; Dark and Light captures.
+- [x] `uv run pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/…/check.qm` → no untranslated messages.
+- [x] English run, Dark: Lite Home/Browse look and read as before apart from the American spelling and Q42 wording.
+- [x] Language 简体中文 + restart: Lite Home, Browse, Games, Settings, Output Jobs and the listed dialogs show Chinese with the glossary terms; standard dialog buttons (OK/Cancel) are Chinese; no primary button text clipped at the minimum width; Dark and Light captures.
 - [x] Language System with a Chinese Windows locale → Chinese; English locale → English.
 - [x] A missing `.qm` falls back to English with no dialog.
 
@@ -107,9 +107,19 @@ Deviation from Q45, approved by the coordinator: both frozen catalogs ship under
 - S4: language preference and shared restart prompt commit. `uv run --no-sync pytest -q tests/test_interface_mode.py tests/test_i18n.py` passed 31 cases. Tests checked all three values in Lite and Full and mocked Simplified Chinese, Traditional Chinese, and English system locales. The missing-catalog probe logged once and kept English. The updated TS contains 798 empty, unfinished entries. Changed application code and the new locale test passed scoped Ruff. The existing test_interface_mode.py has a pre-existing unused QWidget import.
 Evidence: `.scratch/2026-12-15-l10n/package-probe.py`, `.scratch/2026-12-15-l10n/pseudo.py`, `.scratch/2026-12-15-l10n/fallback.py`.
 
-Summary: S1–S4 complete. Portable catalogs are built in the approved managed directory. The Chinese translation and visual checks remain in S5 and S6.
-Follow-ups: S5 translates the 798 messages, then S6 checks fit and adds the real zh-CN loader test. The repository has a clean handoff at the S4 commit.
-Blocked: None.
 - S5 (coordinator): 8b11c83 — Claude translated all 798 messages per AGENTS.md → Localization; placeholder, newline and mnemonic checks via `.scratch/2026-12-15-014-l10n/apply.py`; `pyside6-lupdate` normalised the file; `pyside6-lrelease` → 798 finished, 0 unfinished.
+
+- S6 baseline: `249869b`, 2026-12-15. Interface and locale tests passed 31 cases. lrelease compiled 798 finished and 0 unfinished messages.
+- S6: `uv run --no-sync pytest -q tests/test_interface_mode.py tests/test_i18n.py` passed 32 cases, including a test that compiles the actual TS, loads both translators, and checks application labels and Qt’s OK and Cancel buttons. `uv run --no-sync pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/2026-12-15-014-l10n/check.qm` generated 798 finished and 0 unfinished translations. Scoped Ruff and diff checks passed. The restart probe selected 简体中文 in an English Settings dialog, clicked Restart now, then verified that a fresh launch read the saved preference and rendered Chinese navigation.
+- S6 fit: Captured nine zh-CN surfaces in Dark and Light at 1400×950 and the layout minimum at 760 px high. Home reached 572 px and Browse and Games reached 708 px. The deletion, unavailable and Settings dialogs were resized within the narrow host for the fit check. Output Jobs and the update and first-run prompts used their natural sizes. Direct image inspection showed intact primary labels, including the default buttons in the update prompt and first-run chooser, where the conservative Qt style rectangle was 2 px narrower than the text advance. Dark English Home and expanded Browse matched the base captures in layout and visible labels. The offscreen Browse player reached the preview timeout on the base and current revisions, so these captures verify text and controls rather than rendered playback.
+Evidence: `.scratch/2026-12-15-014-l10n/zh-cn-dark/` and `.scratch/2026-12-15-014-l10n/zh-cn-light/` contain 18 context captures and 12 standalone dialog/popup captures apiece, with sizes and dialog titles in `geometry.json`. English comparison captures are in `en-base-dark/` and `en-dark/`. Reproduction scripts: `capture.py` and `restart.py` in the same evidence directory.
+
+Follow-ups:
+- The minimum-width deletion review table scrolls horizontally to expose the complete date and size/status columns. Source headers: `Date` and `Size / status`. The action buttons remain fully visible.
+- In Lite Games → Game identity, source `Display code` renders 显示代号. Review against the glossary’s 游戏代号 for the game code.
+- In Lite Manage unavailable clips, the row summary source `{video_count} · {keep} Keep · {discard} Discard · {pending} Pending\n{games_text} · {date_text} · {size_text}` uses the shared Full verdict terms 舍弃 and 待定. Review whether the Lite summary should use 稍后删除 and 未整理 via a mode-specific source string.
+
+Summary: S1–S6 are complete. The Chinese catalog and Qt standard button translations load after restart. Fit checks found no primary button clipping and required no production layout or translation edits.
+Blocked: None.
 
 ## Review
