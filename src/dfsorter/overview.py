@@ -70,11 +70,16 @@ def compact_capture_time(captured, current_time=None):
     return f"{count}{suffix} ago"
 
 
-def library_overview(clips, media_info, period="All time", current_time=None, stat_for=None):
-    current_time = current_time or datetime.now(timezone.utc)
-    current_time = current_time.astimezone(timezone.utc)
+def capture_period_bounds(period, current_time=None):
     days = PERIOD_DAYS[period]
-    cutoff = current_time - timedelta(days=days) if days is not None else None
+    if days is None:
+        return None
+    now = (current_time or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    return now - timedelta(days=days), now
+
+
+def library_overview(clips, media_info, period="All time", current_time=None, stat_for=None):
+    bounds = capture_period_bounds(period, current_time)
     counts = {}
     sizes = Counter()
     undated = 0
@@ -91,9 +96,9 @@ def library_overview(clips, media_info, period="All time", current_time=None, st
         captured = capture_datetime(clip, media_info, stat_for)
         if captured is None:
             undated += 1
-            if cutoff is not None:
+            if bounds is not None:
                 continue
-        elif cutoff is not None and not cutoff <= captured <= current_time:
+        elif bounds is not None and not bounds[0] <= captured <= bounds[1]:
             continue
         game = clip["game"] or "Uncategorized"
         state = clip["triage"] or "pending"

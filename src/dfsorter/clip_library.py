@@ -18,10 +18,10 @@ from PySide6.QtWidgets import (
 )
 
 from .config import title
-from .overview import compact_capture_time, relative_capture_time
+from .overview import PERIOD_DAYS, capture_period_bounds, compact_capture_time, relative_capture_time
 from .parsing import query_clips
 from .theme import SIZES, role, title_styles, widget_colors
-from .ui_menus import FilterMenuButton
+from .ui_menus import ChoiceFilterButton, FilterMenuButton
 from .widgets import (
     CLIP_ROLE,
     ClipDelegate,
@@ -380,6 +380,13 @@ class ClipLibrary:
             if panel == "Session":
                 excluded = window.catalogue.session_excluded_ids()
                 clips = [clip for clip in clips if clip["clip_id"] not in excluded]
+                bounds = capture_period_bounds(window.captured_filter.selected)
+                if bounds is not None:
+                    clips = [
+                        clip for clip in clips
+                        if (captured := window.capture_datetime(clip)) is not None
+                        and bounds[0] <= captured <= bounds[1]
+                    ]
         if not window.settings.get(window.unavailable_setting_key(panel), False):
             clips = [clip for clip in clips if window.source_available(clip["source_path"])]
         clip_filter, game_filter, project_filter = window.library_filter_buttons(panel)
@@ -792,6 +799,10 @@ class ClipLibrary:
                 control.selectionChanged.connect(window.refresh_library_from_controls)
                 filter_row.addWidget(control)
         if not window.lite:
+            window.captured_filter = ChoiceFilterButton("Captured", PERIOD_DAYS, "All time")
+            window.captured_filter.hide()
+            window.captured_filter.selectionChanged.connect(window.session_page.change_capture_period)
+            filter_row.addWidget(window.captured_filter)
             filter_row.addStretch()
         window.unavailable_toggle = tool(
             "eye-off", "Unavailable clips hidden · Show unavailable clips", window.toggle_unavailable

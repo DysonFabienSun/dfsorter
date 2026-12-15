@@ -1,5 +1,5 @@
 from PySide6.QtCore import QRect, Qt, Signal
-from PySide6.QtGui import QAction, QColor, QPainter
+from PySide6.QtGui import QAction, QActionGroup, QColor, QPainter
 from PySide6.QtWidgets import QMenu, QPushButton, QStyleOptionMenuItem
 
 from .theme import COLORS, SIZES
@@ -101,6 +101,38 @@ class ProjectMembershipMenu(CheckMenu):
                                rect.center().y() - size // 2 + SIZES["menu_cycle_y_offset"],
                                size, size)
             )
+
+
+class ChoiceFilterButton(QPushButton):
+    selectionChanged = Signal()
+
+    def __init__(self, label, options, selected):
+        super().__init__()
+        self.label = label
+        self.setAccessibleName(f"{label} filter")
+        menu = CheckMenu(self)
+        self.choices = QActionGroup(menu)
+        self.choices.setExclusive(True)
+        for option in options:
+            action = menu.addAction(option)
+            action.setCheckable(True)
+            self.choices.addAction(action)
+            action.setChecked(option == selected)
+        self.choices.triggered.connect(self._choose)
+        self.setMenu(menu)
+        self._update_text()
+
+    @property
+    def selected(self):
+        return self.choices.checkedAction().text()
+
+    def _update_text(self):
+        self.setText(f"{self.label}: {self.selected}")
+
+    def _choose(self, _action):
+        self._update_text()
+        self.menu().hide()
+        self.selectionChanged.emit()
 
 
 class FilterMenuButton(QPushButton):

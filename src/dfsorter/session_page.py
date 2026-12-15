@@ -6,7 +6,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLayout,
-    QPushButton,
     QScrollArea,
     QSizePolicy,
     QSpinBox,
@@ -48,19 +47,17 @@ class SessionPage:
             or "No pending clips in the library results."
         )
 
-    def set_overview_period(self, period):
+    def change_capture_period(self):
         window = self.window
-        window.overview_period = period
-        for label, control in window.overview_period_buttons.items():
-            control.setChecked(label == period)
         window.refresh_library_overview()
+        window.refresh_library_from_controls()
 
     def refresh_library_overview(self, clips=None):
         window = self.window
         clips = clips if clips is not None else window.catalogue.clips()
         window.session_game_bar.palette_tokens = game_palette(clips)
         total, rows, undated, unavailable, sizes = library_overview(
-            clips, window.media_info, window.overview_period, stat_for=window.source_stat
+            clips, window.media_info, window.captured_filter.selected, stat_for=window.source_stat
         )
         while window.overview_rows.count():
             item = window.overview_rows.takeAt(0)
@@ -73,7 +70,7 @@ class SessionPage:
         for game, counts in rows:
             window.add_overview_row(game, counts, sizes[game], reference_total=aggregate_total)
         window.overview_empty.setVisible(not sum(total.values()))
-        finite = PERIOD_DAYS[window.overview_period] is not None
+        finite = PERIOD_DAYS[window.captured_filter.selected] is not None
         exclusions = []
         if unavailable:
             noun = "file is" if unavailable == 1 else "files are"
@@ -241,27 +238,6 @@ class SessionPage:
         )
         role(overview_description, "secondary")
         overview_layout.addWidget(overview_description)
-        periods = QHBoxLayout()
-        periods.setSpacing(0)
-        window.overview_period = "All time"
-        window.overview_period_buttons = {}
-        period_labels = list(PERIOD_DAYS)
-        for index, label in enumerate(period_labels):
-            control = QPushButton(label)
-            control.setCheckable(True)
-            control.setChecked(label == window.overview_period)
-            control.setProperty("periodSegment", True)
-            control.setProperty(
-                "periodPosition",
-                "first" if index == 0 else "last" if index == len(period_labels) - 1 else "middle",
-            )
-            control.clicked.connect(
-                lambda checked=False, label=label: window.set_overview_period(label)
-            )
-            periods.addWidget(control)
-            window.overview_period_buttons[label] = control
-        periods.addStretch()
-        overview_layout.addLayout(periods)
         window.overview_rows = QVBoxLayout()
         window.overview_rows.setSpacing(12)
         overview_layout.addLayout(window.overview_rows)

@@ -1045,6 +1045,8 @@ class Window(QMainWindow):
         for controls in (self.shared_filter_buttons, self.browse_filter_buttons):
             for control in controls:
                 control.setVisible(controls is active_filters)
+        if not self.lite:
+            self.captured_filter.setVisible(name == "Session")
         self.update_unavailable_control()
         self.completed_session_armed = False
         if name != "Editing":
@@ -1138,9 +1140,6 @@ class Window(QMainWindow):
 
     def update_session_game_bar(self, clips=None):
         return self.session_page.update_session_game_bar(clips)
-
-    def set_overview_period(self, period):
-        return self.session_page.set_overview_period(period)
 
     def refresh_library_overview(self, clips=None):
         if self.lite:

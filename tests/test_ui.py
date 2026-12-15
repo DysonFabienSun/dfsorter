@@ -1399,7 +1399,7 @@ def test_quiet_update_check_only_prompts_for_new_release(
     assert dialogs == expected
 
 
-def test_session_library_overview_defaults_and_does_not_change_filters(
+def test_session_library_overview_defaults_to_all_time(
     window, application, tmp_path
 ):
     root = tmp_path / "overview"
@@ -1423,21 +1423,7 @@ def test_session_library_overview_defaults_and_does_not_change_filters(
     window.panel("Session")
     application.processEvents()
 
-    assert window.overview_period == "All time"
-    assert window.overview_period_buttons["All time"].isChecked()
-    period_buttons = list(window.overview_period_buttons.values())
-    assert all(
-        right.geometry().left() == left.geometry().right() + 1
-        for left, right in zip(period_buttons, period_buttons[1:])
-    )
-    assert [button.property("periodPosition") for button in period_buttons] == [
-        "first",
-        "middle",
-        "middle",
-        "middle",
-        "middle",
-        "last",
-    ]
+    assert window.captured_filter.selected == "All time"
     summary = window.findChild(QWidget, "overviewSummary")
     games = window.findChildren(QWidget, "overviewGame")
     assert [game.findChild(QLabel).text() for game in games] == ["VALORANT", "Uncategorized"]
@@ -1453,8 +1439,45 @@ def test_session_library_overview_defaults_and_does_not_change_filters(
     assert any("0.03 GB" in label.text() for label in summary.findChildren(QLabel))
     assert "3 clips · 2 processed (67%)" in [label.text() for label in summary.findChildren(QLabel)]
     selected = window.clip_filter.selected_values()
-    window.set_overview_period("7 days")
+    window.captured_filter.menu().actions()[0].trigger()
     assert window.clip_filter.selected_values() == selected
+
+
+def test_session_capture_filter_only_changes_session(window, application, tmp_path, close_window):
+    window.set_theme("dark", persist=False)
+    paths = [tmp_path / f"{name}.mp4" for name in ("recent", "old", "undated")]
+    for path in paths[:2]:
+        path.write_bytes(b"clip")
+    folder = window.catalogue.add_folder(tmp_path)
+    window.catalogue.ingest(folder, [{"path": str(path), "game": None} for path in paths])
+    now = datetime.now(timezone.utc)
+    for clip in window.catalogue.clips():
+        days = {"recent": 1, "old": 8}.get(Path(clip["source_path"]).stem)
+        if days is not None:
+            window.media_info[clip["source_path"]] = {"created": (now - timedelta(days=days)).isoformat()}
+    window.settings["show_unavailable_clips"] = True
+
+    window.panel("Session")
+    window.choose_session_mode("all")
+    assert window.library.count() == 3
+    captured = window.captured_filter
+    assert captured.isVisible()
+    captured.menu().actions()[0].trigger()
+    assert captured.text() == "Captured: 7 days"
+    assert [action.text() for action in captured.menu().actions() if action.isChecked()] == ["7 days"]
+    assert window.library.count() == 1
+    assert window.session_choices["all"].text() == "All (1)"
+
+    window.panel("Home")
+    assert not captured.isVisible()
+    assert window.library.count() == 3
+    window.panel("Session")
+    assert window.library.count() == 1
+    restarted = Window(tmp_path)
+    try:
+        assert restarted.captured_filter.selected == "All time"
+    finally:
+        close_window(restarted, application)
 
 
 def test_session_overview_reports_unavailable_files_in_all_time(window, application, tmp_path):
