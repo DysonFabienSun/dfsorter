@@ -1726,7 +1726,7 @@ Save the configuration?</source>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="38"/>
         <source>Includes all clips marked for deletion, even from disabled or removed capture folders. Current filters do not apply. Catalog records and sidecars remain.</source>
-        <translation>包括所有标记为待删除的片段，包括已停用或已移除的录制文件夹中的片段。当前筛选不适用。片库记录和附属文件会保留。</translation>
+        <translation>包含所有标记为待删除的片段，也包括已停用或已移除的录制文件夹中的片段。当前筛选不适用。片库记录和附属文件会保留。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="44"/>
