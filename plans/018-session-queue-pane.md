@@ -1,6 +1,6 @@
 # P18 — Queue-first Session pane
 
-Status: review
+Status: in progress
 Base: d91ef7f
 Created: 2026-12-15 · Approved: 2026-12-15
 
@@ -166,3 +166,15 @@ Blocked: None.
 **Summary** — The inactive Session pane now puts the pending queue first, with a draggable scope cut, live scope summary and one Games table beneath. The Captured menu drives the Session list and the table's rolling period. The Games table counts active membership within its available clips for the selected period. Verification used a generated catalogue fixture and offscreen Qt captures.
 
 ## Review
+### R1 — 2026-12-15
+Verdict: fix needed
+Reviewed: d91ef7f..921a79e
+Checks run:
+- `uv run pytest tests/test_session_queue.py` → 3 passed; `tests/test_overview.py` → 9 passed; `tests/test_ui.py -k "session and not light"` → 51 passed. All accepted from Execution notes at 57e37ee; 921a79e changes only the plan file.
+- `uv run pytest tests/test_lite_browse.py::test_filter_labels_and_defaults` → 2 passed, accepted from Execution notes at 22dacf4. No later Browse filter changes.
+- Read the seven captures in `.scratch/2026-12-15-018-session-queue/` against mockup option A (run by the reviewer). Matches: layout, ranked palette in Dark and Light, cut line and tint, Selected ticks, All tint, Captured 7 days narrowing the list/queue/summary/table, disclosure line, the Session-only Captured button.
+- Read the diff of `session_queue.py`, `session_games.py`, `session_page.py`, `clip_library.py`, `ui_menus.py`, `theme.py` and `editing.py` (run by the reviewer). `editing.py` only swaps two calls to the new API, so it is in scope.
+Findings:
+- **R1-A** [must] `src/dfsorter/session_queue.py:57`: `queue_segments` takes `dates[0]` / `dates[-1]` as a run's first and last capture dates, so a run that starts or ends with an undated clip loses that end of its label. `session-dark-first-50.png` shows "VALORANT · 63 · Feb 2025" for a run whose dated clips start in Oct 2024 (the summary above the scope row says 6 Oct 2024). Oldest-first sorting puts undated clips at the head of the queue, so the owner's library will hit this on the very first run. Expected: first/last = the earliest and latest *dated* clips in the run (or group). None only when every clip in it is undated. Add a `test_session_queue.py` case.
+- **R1-B** [should] `src/dfsorter/session_page.py:163`: scope chips render `f"{name} {count}"` in one style, so "Helldivers 2 1" reads as one name (see `session-dark-selected.png`). The mockup sets the count apart in semibold primary text. Expected: name in secondary, count in semibold primary, as Q12/the mockup intend.
+- **R1-C** [note] The `+15 more games` toggle row starts about 10 px right of the game-name column (`session-dark-first-50.png`). Align it with the swatch column if touched again.
