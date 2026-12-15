@@ -174,8 +174,8 @@ def test_home_opens_selected_clip_in_browse(open_window, application, app_root, 
     window = open_window()
     assert window.folders.count() == 1
     assert window.library.count() == 2
-    for name in ("sessionOverview", "sessionSetup"):
-        session_control = window.findChild(QWidget, name)
+    for name in ("session_queue_stack", "session_create_button"):
+        session_control = getattr(window, name, None)
         if mode == "lite":
             assert session_control is None
         else:
