@@ -111,7 +111,7 @@ Verified at Base `d91ef7f`.
 - [x] S4 `SessionQueueStack` (Q5, Q11) replaces `SessionGameBar` and the legend; scope wiring is kept in `update_session_scope_outline`. — check: tests for the cut position at N, drag/click setting First N and the spin box, All covering the stack, Selected ticks; a Dark offscreen grab.
 - [x] S5 "This session" summary and the one-line scope row (Q12, Q13, Q16). — check: test of summary counts, chips with `+K more`, date span, `Create session (N)` text for each mode.
 - [x] S6 Games table (Q8, Q14, Q15) replaces the overview rows; disclosure line; active-Session layout. — check: tests of row order, truncation and toggle, the total row, the In session column for the scope and for an active Session, the period effect.
-- [ ] S7 Remove dead code (`SessionGameBar`, `add_overview_row`, the overview widgets, and `VerdictBar` plus its `ui.py:729` loop if unused); update the affected `test_ui.py` cases to the new widgets. — check: the selected Session/overview cases in `tests/test_ui.py` and `tests/test_overview.py` pass (Dark only).
+- [x] S7 Remove dead code (`SessionGameBar`, `add_overview_row`, the overview widgets, and `VerdictBar` plus its `ui.py:729` loop if unused); update the affected `test_ui.py` cases to the new widgets. — check: the selected Session/overview cases in `tests/test_ui.py` and `tests/test_overview.py` pass (Dark only).
 - [ ] S8 Spec sync: rewrite the §12 overview, game bar and scope-indicator paragraphs and add the Captured filter (fix the "informational" sentence); rewrite the layout guide's Session section. — check: diff review.
 
 ## Acceptance checks
@@ -143,5 +143,7 @@ Baseline: `4d980441202c99aac22936c7bd2b2b682d745de7`, 2026-12-15. Clean worktree
 - S4: cc25dfd. Dark stack drag, click, Selected pixels and offscreen grab: 1 passed
 
 - S5: be22404. Summary counts, composition chips, date span and button labels: 1 passed
+
+- S6: fa37f81. Games table sort, truncation, total, active membership and period: 1 passed
 
 ## Review

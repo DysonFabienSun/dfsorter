@@ -165,7 +165,7 @@ class ClipLibrary:
         if not window.lite:
             window.workspace.refresh_references()
         clips = window.folder_controller.refresh_folders()
-        window.refresh_library_overview(list(clips.values()))
+        window.refresh_session_games(list(clips.values()))
         window.refresh_session_status(clips)
         window.refreshing = False
         window.reference_stamp = window.catalogue_stamp()
@@ -585,7 +585,6 @@ class ClipLibrary:
                             else:
                                 window.browse.retained_id = None
             if window.current_panel == "Session":
-                window.update_session_scope_label(clips)
                 window.update_session_queue(clips)
             signature = tuple(
                 (

@@ -107,7 +107,6 @@ from .widgets import (
     PanelGround,
     PanelHeader,
     ScanStatusBar,
-    VerdictBar,
     icon,
     refresh_heading_icon,
     refresh_icons,
@@ -726,8 +725,6 @@ class Window(QMainWindow):
             player.seek.update()
             player.fast_indicator.update()
         self.rating.update()
-        for bar in self.findChildren(VerdictBar):
-            bar.update()
         self.update()
 
     def system_theme_changed(self, _scheme):
@@ -1141,13 +1138,10 @@ class Window(QMainWindow):
     def update_session_queue(self, clips=None):
         return self.session_page.update_session_queue(clips)
 
-    def refresh_library_overview(self, clips=None):
+    def refresh_session_games(self, clips=None):
         if self.lite:
             return
-        return self.session_page.refresh_library_overview(clips)
-
-    def add_overview_row(self, name, counts, size, *, emphasized=False, reference_total=None):
-        return self.session_page.add_overview_row(name, counts, size, emphasized=emphasized, reference_total=reference_total)
+        return self.session_page.refresh_session_games(clips)
 
     def render_card(self, item, clip):
         return self.clip_library.render_card(item, clip)
@@ -1354,9 +1348,6 @@ class Window(QMainWindow):
 
     def update_session_scope_outline(self, *_args):
         return self.session_page.update_session_scope_outline(*_args)
-
-    def update_session_scope_label(self, clips=None):
-        return self.session_page.update_session_scope_label(clips)
 
     @editing_action
     def edit_tag(self):

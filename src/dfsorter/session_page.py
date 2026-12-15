@@ -14,7 +14,7 @@ from .overview import PERIOD_DAYS, capture_period_bounds, library_overview
 from .session_games import SessionGamesTable
 from .session_queue import GameSwatch, QueueCompositionBar, SessionQueueStack, date_span, game_name
 from .theme import font, game_palette, role
-from .widgets import FlowLayout, SessionProgressBar, VerdictBar, button, storage_gb
+from .widgets import FlowLayout, SessionProgressBar, button
 
 
 class SessionPage:
@@ -31,6 +31,7 @@ class SessionPage:
         if clips is None:
             clips = window.filtered_clips(window.catalogue.clips(), "Session")
         self.pending_clips = [clip for clip in clips if clip["triage"] is None]
+        window.session_choices["all"].setText(f"All ({len(self.pending_clips)})")
         self.pending_captures = [window.capture_datetime(clip) for clip in self.pending_clips]
         window.session_queue_stack.set_queue([
             (clip["game"], captured)
@@ -42,10 +43,10 @@ class SessionPage:
 
     def change_capture_period(self):
         window = self.window
-        window.refresh_library_overview()
+        window.refresh_session_games()
         window.refresh_library_from_controls()
 
-    def refresh_library_overview(self, clips=None):
+    def refresh_session_games(self, clips=None):
         window = self.window
         clips = clips if clips is not None else window.catalogue.clips()
         palette = game_palette(clips)
@@ -94,54 +95,12 @@ class SessionPage:
         )
         window.session_games.set_scope(counts)
 
-    def add_overview_row(self, name, counts, size, *, emphasized=False, reference_total=None):
-        window = self.window
-        keep = counts["keep"]
-        discard = counts["discard"]
-        pending = counts["pending"]
-        total = keep + discard + pending
-        processed = keep + discard
-        percentage = processed / total if total else 0
-        row = QWidget()
-        row.setObjectName("overviewSummary" if emphasized else "overviewGame")
-        layout = QVBoxLayout(row)
-        layout.setContentsMargins(0, 4 if emphasized else 0, 0, 4 if emphasized else 0)
-        layout.setSpacing(4)
-        heading = QHBoxLayout()
-        label = QLabel(name)
-        label.setFont(
-            font("base" if emphasized else "md", "semibold" if emphasized else "medium")
-        )
-        heading.addWidget(label)
-        heading.addStretch()
-        progress = QLabel(f"{total} clips · {processed} processed ({percentage:.0%})")
-        role(progress, "secondary")
-        heading.addWidget(progress)
-        layout.addLayout(heading)
-        bar = VerdictBar()
-        if not emphasized:
-            bar.setFixedHeight(12)
-            bar.set_reference_total(reference_total)
-        bar.set_counts(keep, discard, pending)
-        layout.addWidget(bar)
-        details = QHBoxLayout()
-        verdicts = QLabel(f"{keep} Keep · {discard} Discard · {pending} Pending")
-        role(verdicts, "muted")
-        details.addWidget(verdicts)
-        details.addStretch()
-        storage = QLabel(storage_gb(size))
-        role(storage, "muted")
-        details.addWidget(storage)
-        layout.addLayout(details)
-        window.overview_rows.addWidget(row)
-
     def choose_session_mode(self, mode):
         window = self.window
         window.session_mode = mode
         window.session_count.setEnabled(mode == "first")
         for name, control in window.session_choices.items():
             control.setChecked(name == mode)
-        window.update_session_scope_label()
         window.update_session_scope_outline()
 
     def update_session_scope_outline(self, *_args):
@@ -228,13 +187,6 @@ class SessionPage:
         window.session_count.setValue(count)
         if window.session_mode != "first":
             self.choose_session_mode("first")
-
-    def update_session_scope_label(self, clips=None):
-        window = self.window
-        if clips is None:
-            clips = window.filtered_clips(window.catalogue.clips(), "Session")
-        count = sum(clip["triage"] is None for clip in clips)
-        window.session_choices["all"].setText(f"All ({count})")
 
     def create_session(self, mode):
         window = self.window
@@ -344,13 +296,9 @@ class SessionPage:
         window.session_mode = "first"
         window.session_count.valueChanged.connect(window.update_session_scope_outline)
         window.session_choices = {}
-        for text, mode in [
-            ("Session from selected", "selected"),
-            ("Session from first N", "first"),
-            ("Session from all results", "all"),
-        ]:
+        for mode, label in (("selected", "Selected"), ("first", "First N"), ("all", "All")):
             control = button(
-                {"selected": "Selected", "first": "First N", "all": "All"}[mode],
+                label,
                 lambda checked=False, mode=mode: window.choose_session_mode(mode),
             )
             control.setCheckable(True)
@@ -362,6 +310,7 @@ class SessionPage:
         window.session_create_button = button(
             "Create session (0)", lambda: window.create_session(window.session_mode),
         )
+        role(window.session_create_button, "primary")
         session_choices.addWidget(window.session_create_button)
         create_session.addLayout(session_choices)
         session.addWidget(self.setup_page, 1)

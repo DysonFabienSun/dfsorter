@@ -152,7 +152,7 @@ class SessionGamesTable(QWidget):
         self.scroll.setWidget(body)
         layout.addWidget(self.scroll)
         self.toggle = button("", self.toggle_rows)
-        role(self.toggle, "ghost")
+        self.toggle.setProperty("navUtilityStyle", "ghost")
         layout.addWidget(self.toggle, 0, Qt.AlignmentFlag.AlignLeft)
         self.total = GamesRow("total")
         layout.addWidget(self.total)

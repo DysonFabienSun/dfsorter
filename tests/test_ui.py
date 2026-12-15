@@ -60,12 +60,12 @@ from dfsorter.command_input import CommandInput, command_expansions
 from dfsorter.deletion import preview
 from dfsorter.deletion_dialog import DeletionDialog
 from dfsorter.settings_dialog import SettingsDialog
-from dfsorter.theme import COLORS, FONT_SIZES, font, symbol_text
+from dfsorter.theme import COLORS, FONT_SIZES, SIZES, font, symbol_text
 from dfsorter.tips import TipWidget
 from dfsorter.ui import ROOT, FilterMenuButton, Window, style_application
 from dfsorter.unavailable_dialog import UnavailableClipsDialog
 from dfsorter.update_ui import UpdateController
-from dfsorter.widgets import CLIP_ROLE, FOLDER_ROLE, CaptureFolderDelegate, VerdictBar, icon
+from dfsorter.widgets import CLIP_ROLE, FOLDER_ROLE, CaptureFolderDelegate, icon
 
 
 @pytest.fixture(scope="module")
@@ -1399,9 +1399,10 @@ def test_quiet_update_check_only_prompts_for_new_release(
     assert dialogs == expected
 
 
-def test_session_library_overview_defaults_to_all_time(
+def test_session_games_default_to_all_time_and_include_decided_clips(
     window, application, tmp_path
 ):
+    window.set_theme("dark", persist=False)
     root = tmp_path / "overview"
     root.mkdir()
     folder = window.catalogue.add_folder(root)
@@ -1424,20 +1425,17 @@ def test_session_library_overview_defaults_to_all_time(
     application.processEvents()
 
     assert window.captured_filter.selected == "All time"
-    summary = window.findChild(QWidget, "overviewSummary")
-    games = window.findChildren(QWidget, "overviewGame")
-    assert [game.findChild(QLabel).text() for game in games] == ["VALORANT", "Uncategorized"]
-    summary_bar = summary.findChild(VerdictBar)
-    game_bars = [game.findChild(VerdictBar) for game in games]
-    assert summary_bar.height() == 16
-    assert all(bar.height() == 12 and bar.reference_total == 3 for bar in game_bars)
-    assert summary_bar.width() == game_bars[0].width()
-    game_image = game_bars[0].grab().toImage()
-    scaled_width = round(game_bars[0].width() * 2 / 3)
-    assert game_image.pixelColor(scaled_width - 3, 6) == QColor(COLORS["status_danger"])
-    assert game_image.pixelColor(scaled_width + 2, 6) != QColor(COLORS["status_danger"])
-    assert any("0.03 GB" in label.text() for label in summary.findChildren(QLabel))
-    assert "3 clips · 2 processed (67%)" in [label.text() for label in summary.findChildren(QLabel)]
+    table = window.session_games
+    assert [row.name.name for row in table.display_rows] == ["VALORANT", "Uncategorized"]
+    assert table.total.pending.text() == "1"
+    assert table.total.percentage.text() == "67%"
+    assert table.total.size.text() == "0.03"
+    assert table.total.processed.counts == (1, 1, 1)
+    bar = table.display_rows[0].processed
+    assert bar.size() == QSize(90, 6)
+    image = bar.grab().toImage()
+    assert image.pixelColor(3, 3) == QColor(COLORS["status_success"])
+    assert image.pixelColor(87, 3) == QColor(COLORS["status_danger"])
     selected = window.clip_filter.selected_values()
     window.captured_filter.menu().actions()[0].trigger()
     assert window.clip_filter.selected_values() == selected
@@ -1599,7 +1597,8 @@ def test_session_games_table_tracks_scope_period_and_active_session(window, appl
     assert table.display_rows[1].in_session.text() == "1"
 
 
-def test_session_overview_reports_unavailable_files_in_all_time(window, application, tmp_path):
+def test_session_games_disclose_unavailable_files_in_all_time(window, application, tmp_path):
+    window.set_theme("dark", persist=False)
     root = tmp_path / "overview-missing"
     root.mkdir()
     available = root / "available.mp4"
@@ -1614,48 +1613,10 @@ def test_session_overview_reports_unavailable_files_in_all_time(window, applicat
     window.panel("Session")
     application.processEvents()
 
-    summary = window.findChild(QWidget, "overviewSummary")
-    assert "1 clips · 0 processed (0%)" in [
-        label.text() for label in summary.findChildren(QLabel)
-    ]
-    assert window.overview_undated.text() == (
-        "1 clip file is missing or unreachable (excluded)."
-    )
-    assert window.overview_undated.isVisible()
-
-
-def test_verdict_bar_scales_game_total_and_keeps_tiny_game_visible(application):
-    bar = VerdictBar()
-    bar.setFixedHeight(12)
-    bar.set_reference_total(100)
-    bar.set_counts(25, 15, 10)
-    bar.resize(200, 12)
-    bar.show()
-    application.processEvents()
-
-    image = bar.grab().toImage()
-    assert image.pixelColor(10, 6) == QColor(COLORS["status_success"])
-    assert image.pixelColor(65, 6) == QColor(COLORS["status_danger"])
-    assert image.pixelColor(90, 6) == QColor(COLORS["text_muted"])
-    assert image.pixelColor(110, 6) != QColor(COLORS["status_success"])
-    assert image.pixelColor(110, 6) != QColor(COLORS["status_danger"])
-    assert image.pixelColor(110, 6) != QColor(COLORS["text_muted"])
-
-    bar.set_counts(0, 0, 1)
-    bar.set_reference_total(301)
-    application.processEvents()
-    image = bar.grab().toImage()
-    assert image.pixelColor(1, 6) == QColor(COLORS["text_muted"])
-    assert image.pixelColor(4, 6) != QColor(COLORS["text_muted"])
-
-    bar.resize(300, 12)
-    bar.set_counts(25, 15, 10)
-    bar.set_reference_total(100)
-    application.processEvents()
-    image = bar.grab().toImage()
-    assert image.pixelColor(149, 6) == QColor(COLORS["text_muted"])
-    assert image.pixelColor(151, 6) != QColor(COLORS["text_muted"])
-    bar.close()
+    table = window.session_games
+    assert table.total.pending.text() == "1"
+    assert table.disclosure.text() == "1 clip file is missing or unreachable (excluded)."
+    assert table.disclosure.isVisible()
 
 
 def test_session_and_home_panel_headings_align(window, application):
@@ -1667,9 +1628,9 @@ def test_session_and_home_panel_headings_align(window, application):
         session_strip = window.page_strips["Session"]
         assert session_strip.mapTo(window, QPoint()).y() == window.library_strip.mapTo(window, QPoint()).y()
         assert session_strip.label.text() == "No active session"
-        overview_label = window.findChild(QLabel, "overviewHeading")
-        assert overview_label.mapTo(window, QPoint()).y() > session_strip.mapTo(window, QPoint()).y()
-        assert overview_label.property("role") == "formHeading"
+        games = window.session_games.heading
+        assert games.mapTo(window, QPoint()).y() > session_strip.mapTo(window, QPoint()).y()
+        assert games.font().pixelSize() == 14
     session_top = session_strip.mapTo(window, QPoint()).y()
     window.panel("Home")
     application.processEvents()
@@ -1868,64 +1829,49 @@ def test_editing_session_header_uses_panel_strip(window, application, tmp_path):
     assert strip.isAncestorOf(action)
 
 
-def test_session_overview_scrolls_above_pinned_setup(
+def test_session_games_scroll_below_setup_and_active_progress(
     window, application, tmp_path, monkeypatch
 ):
     window.set_theme("dark", persist=False)
+    window.resize(1400, 700)
+    (tmp_path / "captures").mkdir()
+    folder = window.catalogue.add_folder(tmp_path / "captures")
+    for index, name in enumerate(window.registry.games):
+        path = tmp_path / "captures" / f"game-{index}.mp4"
+        path.write_bytes(b"clip")
+        window.catalogue.ingest(folder, [{"path": str(path), "game": name}])
     window.panel("Session")
-    window.resize(1400, 600)
-    for index in range(40):
-        window.overview_rows.addWidget(QLabel(f"Additional game {index}"))
+    table = window.session_games
+    table.toggle.click()
     application.processEvents()
-
-    scroll = window.findChild(QScrollArea, "sessionOverviewScroll")
-    overview = window.findChild(QWidget, "sessionOverview")
-    setup = window.findChild(QWidget, "sessionSetup")
-    assert overview.property("role") == "transparent"
-    assert setup.property("role") == "transparent"
-    controls = {control.text(): control for control in setup.findChildren(QPushButton)}
-    assert scroll.verticalScrollBar().maximum() > 0
-    assert abs(overview.width() - scroll.viewport().width()) <= 2
-    assert setup.width() == scroll.width()
-    assert setup.geometry().top() > scroll.geometry().bottom()
+    stack = window.session_queue_stack
+    assert stack.height() >= 160
+    assert table.scroll.verticalScrollBar().maximum() > 0
+    assert table.mapTo(window, QPoint()).y() > stack.mapTo(window, QPoint(0, stack.height())).y()
     assert window.session_setup_heading.text() == "No active session"
-    assert controls["Create Session"].isVisible()
-    assert not controls["End session"].isVisible()
-    assert "Resume session" not in controls
-
-    setup_height = setup.height()
+    assert window.session_create_button.isVisible()
     assert window.splitter.count() == 2
-    assert not hasattr(window, "projects_toggle")
-    application.processEvents()
-    assert window.splitter.count() == 2
-    assert abs(overview.width() - scroll.viewport().width()) <= 2
-    assert setup.height() == setup_height
-    assert scroll.verticalScrollBar().maximum() > 0
 
-    add_clips(window, tmp_path)
+    first = window.catalogue.clips()[0]["clip_id"]
+    window.catalogue.create_session([first])
     window.refresh_references()
     application.processEvents()
-    assert setup.height() == setup_height
     assert window.session_setup_heading.text() == "Active session"
     assert window.session_progress.states == ("pending",)
-    assert window.session_progress.processed == 0
-    assert window.session_progress.last_processed == 0
+    assert window.session_progress.processed == window.session_progress.last_processed == 0
     assert window.session_verdicts.text() == "0 Keep · 0 Discard · 1 Pending"
-    assert window.session_setup_heading.parentWidget() is window.page_strips["Session"]
-    assert 10 < window.session_progress.mapTo(setup, QPoint()).y() < 25
-    assert controls["End session"].isVisible()
-    assert not controls["Create Session"].isVisible()
+    assert table.mapTo(window, QPoint()).y() > window.session_progress.mapTo(window, QPoint()).y()
+    assert table.scroll.verticalScrollBar().maximum() > 0
+    assert not window.session_create_button.isVisible()
 
     monkeypatch.setattr(window, "confirm", lambda *_args: True)
-    controls["End session"].click()
-    application.processEvents()
+    end = next(button for button in window.session_page.active_page.findChildren(QPushButton)
+               if button.text() == "End session")
+    end.click()
     assert window.catalogue.state("session") is None
     assert window.session_setup_heading.text() == "No active session"
-    assert controls["Create Session"].isVisible()
-    assert not controls["End session"].isVisible()
-
-    window.refresh_library_overview([])
-    assert wait_for(application, lambda: scroll.verticalScrollBar().maximum() == 0, timeout=1)
+    assert window.session_create_button.isVisible()
+    assert not end.isVisible()
 
 
 def test_session_progress_follows_frozen_order_and_marks_unavailable(
@@ -4150,13 +4096,9 @@ def test_completed_session_ends_without_confirmation_and_decided_clips_do_not_re
     assert window.catalogue.state("session")["ids"] == [pending_id]
 
 
-def test_inactive_session_game_bar_matches_pending_library_order(
-    window, application, tmp_path
-):
-    from dfsorter.theme import game_color
-
+def test_session_queue_matches_pending_library_order(window, application, tmp_path):
     window.set_theme("dark", persist=False)
-    ids = add_clips(window, tmp_path)
+    add_clips(window, tmp_path)
     folder_id = window.catalogue.folders()[0]["folder_id"]
     for name, game in (("other", "Escape from Tarkov"), ("unassigned", None), ("kept", "VALORANT")):
         source = tmp_path / "captures" / f"{name}.mp4"
@@ -4165,104 +4107,43 @@ def test_inactive_session_game_bar_matches_pending_library_order(
     kept = next(clip for clip in window.catalogue.clips() if Path(clip["source_path"]).stem == "kept")
     window.catalogue.patch(kept["clip_id"], {"triage": "keep"})
     window.catalogue.set_state("session", None)
-    window.refresh_references()
     window.panel("Session")
-    window.choose_session_mode("first")
-    window.session_count.setValue(1)
+    window.clip_filter.set_selected_values({None, "keep"})
     application.processEvents()
 
     expected = tuple(
         clip["game"] or "" for clip in window.filtered_clips(window.catalogue.clips(), "Session")
         if clip["triage"] is None
     )
-    assert window.session_game_bar.isVisible()
-    assert len(expected) == 3
-    assert window.session_game_bar.games == expected
-    legend = window.session_game_legend.text()
-    for game in expected:
-        assert f'{game or "Uncategorized"} (1)' in legend
-    assert len({game_color(game).name() for game in expected}) == 3
-    assert window.session_game_bar.first_count == 1
-    image = window.session_game_bar.grab().toImage()
-    cyan = QColor(COLORS["session_scope_outline"])
-    assert image.pixelColor(image.width() // 6, 27) == cyan
-    assert image.pixelColor(image.width() // 6, 28) == cyan
-    assert image.pixelColor(image.width() // 6, 29).name() == game_color(expected[0]).name()
-    assert image.pixelColor(image.width() // 2, 27) != cyan
-    cursor = round(image.width() / 3)
-    assert image.pixelColor(cursor, 36) == QColor(COLORS["accent_default"])
-    assert image.pixelColor(cursor - 12, 3) == QColor(COLORS["accent_default"])
-    for index, game in enumerate(expected):
-        midpoint = round((index + 0.5) * image.width() / len(expected))
-        assert image.pixelColor(midpoint, 36).name() == game_color(game).name()
-
-    window.session_count.setValue(2)
-    image = window.session_game_bar.grab().toImage()
-    assert image.pixelColor(image.width() // 2, 27) == cyan
-    assert image.pixelColor(image.width() * 5 // 6, 27) != cyan
-    window.session_count.setValue(50)
-    image = window.session_game_bar.grab().toImage()
-    assert image.pixelColor(image.width() * 5 // 6, 27) == cyan
-    assert image.pixelColor(image.width() - 2, 36) == QColor(COLORS["accent_default"])
-    assert image.pixelColor(image.width() - 12, 3) == QColor(COLORS["accent_default"])
-    window.choose_session_mode("all")
-    assert window.session_game_bar.first_count == 3
-    assert window.session_game_bar.scope_label == "All"
-    image = window.session_game_bar.grab().toImage()
-    assert image.pixelColor(image.width() // 6, 27) == cyan
-    assert image.pixelColor(image.width() - 12, 3) == QColor(COLORS["accent_default"])
+    stack = window.session_queue_stack
+    assert stack.isVisible()
+    assert stack.pending_count == len(expected) == 3
+    assert tuple(run.game for run in stack.segments[0].runs) == expected
+    assert len(set(stack.palette_tokens.values())) == 2
     window.choose_session_mode("selected")
     window.library.clearSelection()
-    assert window.session_game_bar.first_count == 0
-    assert window.session_game_bar.scope_label == "Selected"
-    selected_ids = {window.session_game_clip_ids[0], window.session_game_clip_ids[2], kept["clip_id"]}
+    assert stack.scope_count == 0
+    selected_ids = {window.session_page.pending_clips[0]["clip_id"],
+                    window.session_page.pending_clips[2]["clip_id"], kept["clip_id"]}
     for index in range(window.library.count()):
         item = window.library.item(index)
         item.setSelected(item.data(Qt.ItemDataRole.UserRole) in selected_ids)
-    assert window.session_game_bar.selected_indices == {0, 2}
-    assert window.session_game_bar.first_count == 3
-    image = window.session_game_bar.grab().toImage()
-    assert image.pixelColor(image.width() // 6, 36) == cyan
-    assert image.pixelColor(image.width() // 2, 36).name() == game_color(expected[1]).name()
-    assert image.pixelColor(image.width() * 5 // 6, 36) == cyan
-    assert image.pixelColor(image.width() - 12, 3) == QColor(COLORS["accent_default"])
-    for item in window.library.selectedItems():
-        if item.data(Qt.ItemDataRole.UserRole) == window.session_game_clip_ids[2]:
-            item.setSelected(False)
-    assert window.session_game_bar.selected_indices == {0}
-    assert window.session_game_bar.first_count == 1
-    image = window.session_game_bar.grab().toImage()
-    assert image.pixelColor(round(image.width() / 3), 36) == QColor(COLORS["accent_default"])
-    window.library.clearSelection()
-    image = window.session_game_bar.grab().toImage()
-    assert image.pixelColor(image.width() - 12, 3) == QColor(COLORS["surface_workspace"])
-    window.choose_session_mode("first")
+    assert stack.selected_indices == (0, 2)
+    assert stack.scope_count == 2
 
-    window.library_newest = not window.library_newest
-    window.refresh_library()
-    assert window.session_game_bar.games == expected[::-1]
-    assert game_color("VALORANT").name() in window.session_game_legend.text()
+    window.toggle_time_sort()
+    assert tuple(run.game for run in stack.segments[0].runs) == expected[::-1]
+    assert "newest first" in window.page_strips["Session"].summary.text()
+    palette = stack.palette_tokens.copy()
     window.search.setText("other")
-    window.refresh_library()
-    assert window.session_game_bar.games == ("Escape from Tarkov",)
+    assert stack.segments[0].runs[0].game == "Escape from Tarkov"
+    assert stack.palette_tokens == palette
     window.catalogue.enable_folder(folder_id, False)
     window.refresh_library()
-    assert window.session_game_bar.games == ()
-    image = window.session_game_bar.grab().toImage()
-    assert image.pixelColor(image.width() // 2, 27) == QColor(COLORS["surface_pressed"])
-    assert "No pending clips" in window.session_game_legend.text()
-    window.catalogue.enable_folder(folder_id, True)
-    window.search.clear()
-    window.refresh_library()
-    window.catalogue.create_session(ids, replace=True)
-    inactive_bar_top = window.session_game_bar.mapTo(window.session_setup_states, QPoint()).y() + 26
-    window.refresh_session_status()
-    application.processEvents()
-    assert not window.session_game_bar.isVisible()
-    assert window.session_progress.isVisible()
-    assert window.session_progress.states == ("pending",)
-    active_bar_top = window.session_progress.mapTo(window.session_setup_states, QPoint()).y() + 26
-    assert inactive_bar_top == active_bar_top
+    assert stack.segments == ()
+    assert stack.accessibleName() == "0 pending clips in queue, 0 in scope"
+    image = stack.grab().toImage()
+    assert image.pixelColor(20, 27) == QColor(COLORS["surface_pressed"])
 
 
 def test_session_all_scope_count_tracks_pending_filtered_eligible_clips(
@@ -4301,7 +4182,7 @@ def test_session_all_scope_count_tracks_pending_filtered_eligible_clips(
     window.refresh_library()
     assert window.session_choices["all"].text() == "All (1)"
     window.choose_session_mode("first")
-    assert window.session_choices["all"].text() == "All"
+    assert window.session_choices["all"].text() == "All (1)"
     window.choose_session_mode("all")
     window.create_session("all")
     assert len(window.catalogue.state("session")["ids"]) == 1
@@ -4963,14 +4844,16 @@ def test_editing_session_counts_and_list_height(window, application, tmp_path):
     assert window.session_counts.isHidden()
     window.panel("Session")
     application.processEvents()
-    toolbar_x = window.library_toolbar.mapTo(window, QPoint(0, 0)).x() + 8
+    toolbar_x = window.library_toolbar.mapTo(window, QPoint(0, 0)).x() + SIZES["panel_padding"]
     assert window.search.mapTo(window, QPoint(0, 0)).x() == toolbar_x
     assert window.clip_filter.mapTo(window, QPoint(0, 0)).x() == toolbar_x
+    assert window.captured_filter.isVisible()
     window.panel("Browse")
     application.processEvents()
-    toolbar_x = window.library_toolbar.mapTo(window, QPoint(0, 0)).x() + 8
+    toolbar_x = window.library_toolbar.mapTo(window, QPoint(0, 0)).x() + SIZES["panel_padding"]
     assert window.browse_search.mapTo(window, QPoint(0, 0)).x() == toolbar_x
     assert window.clip_filter.mapTo(window, QPoint(0, 0)).x() == toolbar_x
+    assert not window.captured_filter.isVisible()
     assert wait_for(application, lambda: not window.transition_pending)
     window.grab().save(str(artifact / "browse-dark.png"))
 

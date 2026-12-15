@@ -68,7 +68,6 @@ from .theme import (
     RADII,
     SIZES,
     font,
-    paint_game_color,
     lite_heading_font,
     role,
     widget_colors,
@@ -523,59 +522,6 @@ class ShortcutHintButton(QPushButton):
         painter.drawText(hint_rect, Qt.AlignmentFlag.AlignCenter, self.shortcut_hint)
 
 
-class VerdictBar(QWidget):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.counts = (0, 0, 0)
-        self.reference_total = None
-        self.setFixedHeight(16)
-        self.setMinimumWidth(120)
-        self.setAccessibleName("No clips")
-
-    def set_reference_total(self, total):
-        self.reference_total = total
-        self.update()
-
-    def set_counts(self, keep, discard, pending):
-        self.counts = (keep, discard, pending)
-        text = f"{keep} Keep, {discard} Discard, {pending} Pending"
-        self.setToolTip(text)
-        self.setAccessibleName(text)
-        self.update()
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        total = sum(self.counts)
-        if self.reference_total is not None:
-            if not total or not self.reference_total:
-                return
-            bar_width = min(self.width(), max(3, round(self.width() * total / self.reference_total)))
-        else:
-            bar_width = self.width()
-        path = QPainterPath()
-        path.addRoundedRect(
-            QRectF(0, 0, bar_width, self.height()),
-            min(5, bar_width / 2),
-            min(5, bar_width / 2),
-        )
-        painter.setClipPath(path)
-        painter.fillRect(0, 0, bar_width, self.height(), QColor(COLORS["surface_pressed"]))
-        if not total:
-            return
-        edges = [round(bar_width * sum(self.counts[:index]) / total) for index in range(4)]
-        widths = [right - left for left, right in zip(edges, edges[1:])]
-        left = 0
-        for width, color in zip(
-            widths,
-            ("status_success", "status_danger", "text_muted"),
-            strict=True,
-        ):
-            if width > 0:
-                painter.fillRect(left, 0, width, self.height(), QColor(COLORS[color]))
-            left += width
-
-
 class SessionProgressBar(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -655,60 +601,6 @@ def draw_session_cursor(painter, bar_width, cursor, label):
     painter.setPen(QColor(COLORS["text_inverse"]))
     painter.drawText(QRect(tag_left, 0, tag_width, 19), Qt.AlignmentFlag.AlignCenter, label)
     painter.fillRect(QRect(cursor, bar_top, 2, bar_height), QColor(COLORS["accent_default"]))
-
-
-class SessionGameBar(QWidget):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.games = ()
-        self.palette_tokens = {}
-        self.first_count = 0
-        self.scope_label = "First N"
-        self.selected_indices = set()
-        self.setFixedHeight(48)
-        self.setMinimumWidth(120)
-
-    def set_games(self, games):
-        self.games = tuple(games)
-        self.setAccessibleName(f"{len(self.games)} pending library clips by game")
-        self.update()
-
-    def set_scope(self, count, label, selected_indices=()):
-        self.first_count = count
-        self.scope_label = label
-        self.selected_indices = set(selected_indices)
-        self.update()
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        bar_top = 26
-        bar_height = 20
-        painter.fillRect(QRect(0, bar_top, self.width(), bar_height), QColor(COLORS["surface_pressed"]))
-        total = len(self.games)
-        for index, game in enumerate(self.games):
-            left = round(index * self.width() / total)
-            right = round((index + 1) * self.width() / total)
-            if right <= left:
-                continue
-            rect = QRect(left, bar_top, right - left, bar_height)
-            if index in self.selected_indices:
-                painter.fillRect(rect, QColor(COLORS["session_scope_outline"]))
-            else:
-                paint_game_color(painter, rect, game, self.palette_tokens)
-        if total and self.first_count:
-            right = round(min(self.first_count, total) * self.width() / total)
-            if self.scope_label != "Selected":
-                painter.setPen(QPen(QColor(COLORS["session_scope_outline"]), 3))
-                painter.setBrush(Qt.BrushStyle.NoBrush)
-                painter.drawRect(QRectF(1.5, bar_top + 1.5, max(0, right - 3), bar_height - 3))
-            cursor = max(0, min(self.width() - 2, right))
-            count = (
-                len(self.selected_indices) if self.scope_label == "Selected"
-                else min(self.first_count, total)
-            )
-            draw_session_cursor(
-                painter, self.width(), cursor, f"{self.scope_label} ({count})"
-            )
 
 
 class EdgeChevron(QWidget):
