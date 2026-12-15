@@ -76,7 +76,7 @@ Verified at Base `c5abc6e`.
 - [x] S2 Plumbing: `i18n.py` (Q45), the `.ts` path `i18n/dfsorter_zh_CN.ts`, the startup compile for source runs, the build-script `lrelease` and copy steps, the test fixture (Q46), and a spike proving which call form `pyside6-lupdate` extracts. — check: `uv run pyside6-lupdate src/dfsorter/browse.py -ts .scratch/…/probe.ts` shows the spike string; the app starts with and without a `.qm`.
 - [x] S3 Wrap every Lite-visible string per Q43; generate `i18n/dfsorter_zh_CN.ts` with `pyside6-lupdate` over the wrapped modules; commit the `.ts` with empty translations. — check: the extract script, re-run, finds no unwrapped UI candidates in the Lite modules (list the remaining exclusions with reasons in Execution notes); the Lite UI tests in English pass (narrow selection, Dark).
 - [x] S4 Language setting (Q44) with the shared restart prompt. — check: tests that System/English/简体中文 save `system`/`en`/`zh_CN` and prompt, and that `system` resolves from a mocked Chinese locale. **Then report with `worker_done` and stop.**
-- [ ] S5 *(coordinator)* Translate every message in `i18n/dfsorter_zh_CN.ts` following `AGENTS.md → ## Localization` and the DFS zh-CN rules; mark them finished; commit. — check: `pyside6-lrelease` reports 0 unfinished/untranslated for the Lite contexts.
+- [x] S5 *(coordinator)* Translate every message in `i18n/dfsorter_zh_CN.ts` following `AGENTS.md → ## Localization` and the DFS zh-CN rules; mark them finished; commit. — check: `pyside6-lrelease` reports 0 unfinished/untranslated for the Lite contexts.
 - [ ] S6 Fit and smoke check in zh-CN: Lite Home, Browse (Clip panel, Share bar open), Games, Settings, Output Jobs, delete-marked dialog, unavailable dialog, update dialog, the first-run chooser, in Dark and Light at 1400×950 and the minimum window width. Fix clipped primary button text; list the rest as follow-ups. Add the one zh_CN loader test (Q46). — check: the screenshots under `.scratch/2026-12-15-014-l10n/`; the new test passes.
 
 ## Acceptance checks
@@ -110,5 +110,6 @@ Evidence: `.scratch/2026-12-15-l10n/package-probe.py`, `.scratch/2026-12-15-l10n
 Summary: S1–S4 complete. Portable catalogs are built in the approved managed directory. The Chinese translation and visual checks remain in S5 and S6.
 Follow-ups: S5 translates the 798 messages, then S6 checks fit and adds the real zh-CN loader test. The repository has a clean handoff at the S4 commit.
 Blocked: None.
+- S5 (coordinator): 8b11c83 — Claude translated all 798 messages per AGENTS.md → Localization; placeholder, newline and mnemonic checks via `.scratch/2026-12-15-014-l10n/apply.py`; `pyside6-lupdate` normalised the file; `pyside6-lrelease` → 798 finished, 0 unfinished.
 
 ## Review
