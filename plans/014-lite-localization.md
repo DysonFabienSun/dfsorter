@@ -126,7 +126,7 @@ Blocked: None.
 
 - R1-A [must] fixed in `74c541b`. The unavailable-clips folder row now uses the Keep, Delete later, and Unsorted template in Lite. Full retains its existing template. The dialog has no other verdict counts. The new Lite regression failed before the fix. `uv run --no-sync pytest -q tests/test_interface_mode.py::test_unavailable_summary_uses_lite_verdicts tests/test_ui.py::test_manage_unavailable_dialog_groups_paths_and_dismisses_one_row` passed both cases. The real zh-CN loader test and scoped Ruff check passed.
 - `pyside6-lupdate` extracted 799 sources, including the new Lite template. `pyside6-lrelease` compiled 798 finished translations and ignored the one intentionally empty source the coordinator will translate. Dark captures in `.scratch/2026-12-15-014-l10n/review-r1-a/` show the current English source fallback in the Lite row and the translated Full row.
-- R1-B [should] remains pending the owner’s decision.
+- R1-B [should] fixed in `95c6acb` after owner approval. Settings translates the seconds suffix for unified and per-pane playback offsets. Clips translates its verdict separator. `uv run --no-sync pytest -q tests/test_lite_browse.py::test_filter_labels_and_defaults tests/test_ui.py::test_playback_preferences_persist tests/test_ui.py::test_separate_playback_preferences_persist` passed four cases. The scratch probe in `.scratch/2026-12-15-014-l10n/review-r1-b/` verified both strings at runtime using temporary in-memory values. `pyside6-lupdate` extracted 801 sources. `pyside6-lrelease` compiled the original 798 translations and ignored all three new empty entries, which await coordinator translation.
 - R1-C [note] remains recorded under Follow-ups.
 
 ## Review
