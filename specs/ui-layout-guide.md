@@ -34,7 +34,7 @@ unambiguous form such as `surface_canvas`; do not maintain a second legacy vocab
 
 | Role | Value | Intended use |
 | --- | --- | --- |
-| `surface.ground` | `#DCE1E6` | Window ground, gutters, splitter, navigation, status bar and caption |
+| `surface.ground` | `#DCE1E6` | Window ground, gutters, splitter, navigation and caption |
 | `surface.canvas` | `#DCE1E6` | Window canvas and video letterbox |
 | `surface.workspace` | `#FFFFFF` | Primary page and working surface |
 | `surface.sidebar` | `#FFFFFF` | Library panel |
@@ -95,7 +95,7 @@ unambiguous form such as `surface_canvas`; do not maintain a second legacy vocab
 
 | Role | Value | Intended use |
 | --- | --- | --- |
-| `surface.ground` | `#0B0E13` | Window ground, gutters, splitter, navigation, status bar and caption |
+| `surface.ground` | `#0B0E13` | Window ground, gutters, splitter, navigation and caption |
 | `surface.canvas` | `#0B0E13` | Window canvas and video letterbox |
 | `surface.workspace` | `#11151B` | Primary page and working surface |
 | `surface.sidebar` | `#11151B` | Library panel |
@@ -354,7 +354,7 @@ design checks rather than a claim of formal application-wide WCAG conformance.
 ### Navigation and workspace
 
 ```text
-Home  Browse  Review Queue  ›  Editing  Export  Games   [stretch]   [Full | Lite]   Undo Redo   Output Jobs Theme Settings
+Home  Browse  Review Queue  ›  Editing  Export  Games   [stretch]   [Full | Lite]   Undo Redo   Notifications Output Jobs Theme Settings
 -----------------------------------------------------------------------------------------------------------------
 Left pane: shared list and filters | Main content: page/player and information
 ```
@@ -370,11 +370,20 @@ center panel. Browse stacks Preview and Clip panels in the center with a 6 px gu
 On Home, Browse and Export the library list runs to the panel's bottom border, unless Lite's
 delete-marked footer is shown; its bottom fade is the scroll cue. In Chinese, stacked card lines
 (title and detail, folder card lines, folder game rows) get 2 px more spacing than in English.
-The status bar uses the window ground and is shown only while it has a message or scan summary. Scan summaries show a green-dot chip with
-`Scan: N cached, M inspected` and an amber-dot chip for a positive warning count.
-Use `1 warning` or `N warnings` as appropriate and clear the chips after 12 seconds.
+Notifications sits between Redo and Output Jobs in Full and Lite. It uses an icon-only 26 px
+ghost navigation button with no menu arrow, 16 px after Redo and 8 px before Output Jobs.
+A filled `status_warning` circle at the bell's top right shows the unseen problem count in 10 px
+semibold `text_inverse`. Display `9+` above nine, and hide the badge when the count is zero or
+the menu opens. The navigation tooltip and accessible name include the actual count when positive.
+The panels end at the 8 px window ground.
 
-Output Jobs sits between Redo and Theme as an icon-only 26 px navigation utility with no menu arrow. Its icon and outline share a vertical center; the icon turns cyan while output jobs are active, and its tooltip gives the outstanding count. Its compact dropdown shows each job's name, phase, progress bar and Cancel, Resume or Dismiss action. Failures use danger text. A successfully submitted Share briefly uses the shared success palette on its initiating control.
+The Notifications dropdown shares the Output Jobs width, heading, close control and card styling.
+Problems appear first, with a warning dot, a one-line title, a secondary reason with the full text
+in a tooltip, and Dismiss. File problems also offer Show in folder. Messages follow with local
+`HH:mm` timestamps, newest first, and Clear in the section heading. Empty sections are hidden.
+With both sections empty, show **No notifications**.
+
+Output Jobs sits between Notifications and Theme as an icon-only 26 px navigation utility with no menu arrow. Its icon and outline share a vertical center; the icon turns cyan while output jobs are active, and its tooltip gives the outstanding count. Its compact dropdown shows each job's name, phase, progress bar and Cancel, Resume or Dismiss action. Failures use danger text. A successfully submitted Share briefly uses the shared success palette on its initiating control.
 
 Populated Output Jobs uses compact cards with a subtle surface and border. Each card shows Share and the clip's game or Export and the project name, followed by the planned Share filename or the Export clip count in secondary text. Actions align at the top right. A colored status dot, state and percentage precede the current phase and a thin full-width progress bar. An icon button to the right of the phase opens the output folder; completed Share jobs show a distinct file-search icon and select their generated file in Explorer. Project Export jobs show a folder-open icon and open the export folder without selecting a file. Running uses the accent color, completion uses success, failure uses danger, and queued or canceled states use muted gray. Cards stack with a small gap.
 
