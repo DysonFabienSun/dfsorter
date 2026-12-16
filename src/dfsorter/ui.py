@@ -101,6 +101,7 @@ from .theme import (
     font,
     resolved_scheme,
     role,
+    stylesheet,
     widget_colors,
 )
 from .thumbnails import ThumbnailCache
@@ -453,6 +454,12 @@ class Window(QMainWindow):
         self.splitter.addWidget(self.content_panel)
         self.pages = {}
         self.build_pages()
+        self.work_area_frames = (self.content_panel, self.browse.preview_panel, self.browse.clip_panel)
+        if self.lite:
+            self.work_area_frames += (self.browse.share_panel,)
+        for frame in self.work_area_frames:
+            frame.setProperty("workArea", True)
+        self.apply_work_area_theme()
         self.panel_ground.track(self.library_panel, self.content_panel,
                                 self.browse.preview_panel, self.browse.clip_panel)
         if self.lite:
@@ -847,6 +854,23 @@ class Window(QMainWindow):
         scheme = resolved_scheme(QApplication.instance(), self.settings.get("theme", "light"))
         self.set_theme("dark" if scheme == "light" else "light")
 
+    def apply_work_area_theme(self):
+        colors = widget_colors(self)
+        surface = colors["work_surface"]
+        work_colors = {
+            **colors,
+            "surface_workspace": surface,
+            "surface_panel": surface,
+            "surface_panel_header": surface,
+            "bg_library_toolbar": surface,
+            "bg_library_search": colors["work_track"],
+            "surface_pressed": colors["work_active"],
+        }
+        sheet = stylesheet(work_colors, lite=self.lite)
+        for frame in self.work_area_frames:
+            frame.setStyleSheet(sheet)
+            frame.update()
+
     def set_theme(self, mode, *, persist=True):
         if mode not in {"system", "light", "dark"}:
             raise ValueError(f"Unknown theme: {mode}")
@@ -857,6 +881,7 @@ class Window(QMainWindow):
             apply_lite_theme(self, QApplication.instance(), mode)
         else:
             apply_theme(QApplication.instance(), mode)
+        self.apply_work_area_theme()
         refresh_icons(self)
         if self.share_spinner.isActive():
             self.advance_share_spinner()

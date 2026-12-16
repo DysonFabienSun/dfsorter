@@ -331,7 +331,8 @@ class PanelFrame(QWidget):
         edge = QColor(colors["panel_edge"])
         edge.setAlphaF(colors["panel_edge_opacity"])
         painter.setPen(edge)
-        painter.setBrush(QColor(colors["surface_panel"]))
+        surface = "work_surface" if self.property("workArea") else "surface_panel"
+        painter.setBrush(QColor(colors[surface]))
         painter.drawRoundedRect(bounds, radius, radius)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
         if colors["panel_highlight_opacity"]:

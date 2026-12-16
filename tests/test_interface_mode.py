@@ -498,6 +498,33 @@ def test_dark_ground_shared_by_full_and_lite(open_window, application, monkeypat
     monkeypatch.delattr(application, "styleHints")
 
 
+@pytest.mark.parametrize("mode", ["full", "lite"])
+def test_working_area_styles_reapply_to_frames_and_inputs(mode, open_window, monkeypatch, application):
+    monkeypatch.setenv("DFSORTER_INTERFACE", mode)
+    window = open_window()
+    frame = window.browse.clip_panel
+    probe = QWidget(frame)
+    probe.resize(40, 40)
+    probe.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+    entry = QLineEdit(probe)
+    entry.resize(20, 20)
+    window.panel("Browse")
+    probe.show()
+    entry.show()
+    for scheme in ("dark", "light", "dark"):
+        window.set_theme(scheme, persist=False)
+        application.processEvents()
+        colors = widget_colors(window)
+        assert all(panel.property("workArea") for panel in window.work_area_frames)
+        assert not window.library_panel.property("workArea")
+        assert frame.grab().toImage().pixelColor(30, 30) == QColor(colors["work_surface"])
+        assert window.library_panel.grab().toImage().pixelColor(5, 5) == QColor(colors["surface_panel"])
+        assert entry.grab().toImage().pixelColor(8, 10) == QColor(colors["surface_control"])
+        if window.lite:
+            verdict = window.browse.verdict_switch
+            assert verdict.grab().toImage().pixelColor(2, verdict.height() // 2) == QColor(colors["work_track"])
+
+
 def test_lite_heading_font_registers_bundled_font_once(application, monkeypatch):
     from dfsorter import theme
 
