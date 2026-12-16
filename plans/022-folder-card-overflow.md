@@ -1,0 +1,43 @@
+# P22 — Folder cards: collapse the grey game tail
+
+Status: ready
+Base: 5c12491
+Created: 2026-12-16 · Updated: 2026-12-16 · Approved: 2026-12-16
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Leave new zh translations empty (the coordinator writes them). Set Status to `review` when every step is done.
+
+## Goal
+A capture folder with many games no longer takes a huge amount of vertical space on Home. Each folder card shows every coloured game, at most three grey games, and a toggle row that expands to show the rest.
+
+## Context
+Verified at Base `5c12491`.
+- Folder cards are painted by `CaptureFolderDelegate` in `src/dfsorter/widgets.py` (D11b-Q3a, commit d9c32e9): a share bar, then one row per game via `game_rows()`, `breakdown_height()` and `_paint_breakdown()`. Used by Full and Lite Home (`window.folders`, a `QListWidget`).
+- Row data comes from `FolderController.refresh_folders()` in `src/dfsorter/folder_controller.py`: each `game_details` entry has `name` (None for no game), `label`, `count`, `new`, `deleted`, `size`, `color` (a `game_palette_N` key for the library-wide top 7, else None) and `text`. Rows are sorted by count descending with "No game" last.
+- Grey = `color` is None. Today all grey rows are shown, e.g. MEDAL\Clips shows 7 grey games plus No game.
+- Existing counterpart: the Review Queue Games table (`session_games.py:226`) uses "+{remaining} more games" / "Show fewer".
+- Design record: DFDesign `art/app-themes/dfsorter/` D11b.
+
+## Decisions
+- Q1 Which rows show when collapsed: every coloured game; the first three grey games in the existing order (largest count first); the "No game" row always, last, not counted among the three. A card with at most three grey games has no toggle.
+- Q2 The toggle is one more row after the visible rows, in the row font, `accent_default` colour, left-aligned with the game names: "+{count} more games" collapsed (count = hidden games), "Show fewer" expanded, with a small chevron (down / up) after the text. Separate English sources for 1 game: "+1 more game". Same wording as the Review Queue Games table.
+- Q3 Expanded shows every row in the existing order, with the toggle last (before nothing; "No game" stays immediately above it).
+- Q4 The share bar always shows all games, hidden ones included.
+- Q5 Clicking the toggle row toggles that folder only and does not change the list selection or current item; clicking elsewhere on the card behaves as today. Hover over the toggle uses the pointing-hand cursor. State is kept per folder id for this run only (not persisted) and survives folder list refreshes.
+- Q6 Same behaviour in Full and Lite.
+
+## Constraints
+- Reuse theme tokens (`folder_row_gap` etc.) and the existing delegate; no new widget per card.
+- English captions and layout of cards without overflow are unchanged.
+
+## Steps
+- [ ] S1 Delegate: visible-row selection (Q1, Q3), toggle row painting and size (Q2), click handling via `editorEvent` without selection change, hover cursor, expanded state per folder id that survives `refresh_folders()` (Q5); keep the bar complete (Q4). Wrap the new strings for translation and run `pyside6-lupdate -no-obsolete` over `src/dfsorter/*.py`, leaving them empty. — check: a focused test builds a card with 3 coloured, 6 grey and a No-game row: collapsed shows 3 + 3 + No game + toggle "+3 more games", height grows after a toggle click and returns after a second click, the selection is unchanged, and a card with 3 grey games has no toggle; existing folder-card tests pass (Dark).
+- [ ] S2 Check: Dark captures of Home with a folder of 12 games, collapsed and expanded, in Full and Lite, plus a folder with no overflow (unchanged). — check: captures under `.scratch/2026-12-16-022-folder-overflow/`; then report with `worker_done`.
+
+## Acceptance checks
+- [ ] The S1 test and the existing Home folder-card tests pass (`tests/test_ui.py` folder cases, `tests/test_interface_mode.py::test_lite_folder_card_reflow`).
+- [ ] Captures show at most three grey rows plus No game while collapsed, and all rows after expanding.
+
+## Out of scope
+- Changing the palette size or ranking; per-card colour ranking.
+
+## Execution notes
