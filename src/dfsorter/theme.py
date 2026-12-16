@@ -1,4 +1,5 @@
 import html
+import re
 from collections import Counter
 
 from PySide6.QtCore import QLocale, Qt
@@ -474,24 +475,6 @@ def stylesheet(colors=None, *, lite=False):
     base = (
         """
         QWidget { background: %(surface_workspace)s; color: %(text_primary)s; }
-        /* Match plain QWidget containers without overriding specialized controls. */
-        WorkAreaFrame .QWidget,
-        WorkAreaFrame QListWidget,
-        WorkAreaFrame QWidget#pageLoading, WorkAreaFrame QWidget#commandCover,
-        WorkAreaFrame QWidget[role="panel"], WorkAreaFrame QWidget[role="outlinedGroup"],
-        WorkAreaFrame QWidget#libraryToolbar, WorkAreaFrame QWidget#projectWorkspaceToolbar,
-        WorkAreaFrame QWidget#configSidebarSearch,
-        WorkAreaFrame QComboBox QAbstractItemView, WorkAreaFrame QMenuBar, WorkAreaFrame QMenu,
-        WorkAreaFrame QTabWidget::pane { background: %(work_fill)s; }
-        WorkAreaFrame QLineEdit[librarySearch="true"] { background: %(work_track)s; }
-        WorkAreaFrame QWidget[panelHeader="true"] QToolButton:pressed,
-        WorkAreaFrame QSpinBox::up-button:pressed, WorkAreaFrame QSpinBox::down-button:pressed,
-        WorkAreaFrame QPushButton:pressed, WorkAreaFrame QToolButton:pressed,
-        WorkAreaFrame QToolButton#configYamlButton:pressed,
-        WorkAreaFrame QPushButton[role="undefined"]:checked,
-        WorkAreaFrame QToolButton#captureFolderMenuButton:pressed {
-            background: %(work_active)s;
-        }
         QMainWindow { background: %(surface_ground)s; }
         QWidget#panelFrame, QWidget#workspaceSplitter, QWidget#workspaceCenter, QWidget#workspacePages,
         QWidget#browsePageContent, QWidget#browsePanels { background: transparent; }
@@ -823,10 +806,7 @@ def stylesheet(colors=None, *, lite=False):
         QPushButton[role="completed"] { font-weight: 600; }
         QLabel:disabled, QMenu::item:disabled, QMenuBar::item:disabled { color: %(text_disabled)s; }
         """
-        % values
     )
-    if not lite:
-        return base
     for key, role in (
         ("lite_commit_fill", "accent_default"),
         ("lite_commit_hover", "accent_hover"),
@@ -834,7 +814,7 @@ def stylesheet(colors=None, *, lite=False):
         ("lite_commit_text", "text_inverse"),
     ):
         values.setdefault(key, values[role])
-    return base + """
+    lite_rules = """
         QPushButton:enabled { background: %(surface_control)s; border-color: %(border_default)s; }
         QPushButton:hover:enabled { background: %(surface_hover)s; border-color: %(border_strong)s; }
         QPushButton:pressed:enabled { background: %(surface_pressed)s; }
@@ -859,10 +839,6 @@ def stylesheet(colors=None, *, lite=False):
         #liteVerdictSwitch QPushButton[role="keep"]:checked { background: %(status_success_soft)s; }
         #liteVerdictSwitch QPushButton[role="discard"]:checked { background: %(status_danger_soft)s; }
         #liteVerdictSwitch QPushButton:checked:hover { border-color: %(border_strong)s; }
-        WorkAreaFrame QWidget#liteVerdictSwitch { background: %(work_track)s; }
-        WorkAreaFrame #liteVerdictSwitch QPushButton:pressed,
-        WorkAreaFrame #liteVerdictSwitch QPushButton[role="undefined"]:checked,
-        WorkAreaFrame QPushButton:pressed:enabled { background: %(work_active)s; }
         #liteVerdictSwitch QPushButton:checked:pressed { border-color: %(text_muted)s; }
         #liteVerdictSwitch QPushButton:focus { border-color: %(focus)s; }
         #liteVerdictSwitch QPushButton:disabled { color: %(text_disabled)s; }
@@ -878,7 +854,51 @@ def stylesheet(colors=None, *, lite=False):
         QPushButton#navigation:checked:enabled { background: %(accent_selection)s; color: %(text_primary)s; }
         QWidget[litePanelHeader="true"] QToolButton:focus,
         QToolButton[navUtilityStyle="ghost"]:focus { border: 1px solid %(focus)s; }
-    """ % values
+    """
+    source = base + (lite_rules if lite else "")
+    return source % values + _working_area_rules(source, values)
+
+
+def _working_area_rules(source, values):
+    # The shared template contains plain rule blocks with comma-separated selectors.
+    source = re.sub(r"/\*.*?\*/", "", source, flags=re.S)
+    overlays = {**values, **{role: values[token] for role, token in WORK_AREA_ROLES.items()}}
+    rules = []
+    for selectors, declarations in re.findall(r"([^{}]+)\{([^{}]+)\}", source):
+        # Repeat competing color declarations with the same scope so their original
+        # cascade still resolves transparent, focus, selection and semantic states.
+        declarations = "".join(
+            f"{declaration};" for declaration in declarations.split(";")
+            if re.match(r"\s*(?:background|border|selection-)[\w-]*\s*:|\s*gridline-color\s*:", declaration)
+        )
+        if not declarations:
+            continue
+        scoped = [
+            f"WorkAreaFrame {selector.strip()}"
+            for selector in selectors.split(",")
+            if not any(part in selector for part in (
+                "QMenu", "QToolTip", "QComboBox QAbstractItemView", "WorkAreaFrame",
+            ))
+        ]
+        if scoped:
+            rules.append(f"{', '.join(scoped)} {{{declarations % overlays}}}")
+    rules.append("""
+        WorkAreaFrame .QWidget,
+        WorkAreaFrame QListWidget,
+        WorkAreaFrame QWidget#pageLoading, WorkAreaFrame QWidget#commandCover,
+        WorkAreaFrame QWidget[role="panel"], WorkAreaFrame QWidget[role="outlinedGroup"],
+        WorkAreaFrame QWidget#libraryToolbar, WorkAreaFrame QWidget#projectWorkspaceToolbar,
+        WorkAreaFrame QWidget#configSidebarSearch,
+        WorkAreaFrame QTabWidget::pane { background: %(work_fill)s; }
+        WorkAreaFrame QListWidget[contentSurface="secondary"] { background: %(work_raised)s; }
+        WorkAreaFrame QLineEdit[librarySearch="true"],
+        WorkAreaFrame QWidget#liteVerdictSwitch { background: %(work_track)s; }
+        WorkAreaFrame QPushButton[role="undefined"]:checked,
+        WorkAreaFrame #liteVerdictSwitch QPushButton[role="undefined"]:checked {
+            background: %(work_active)s;
+        }
+    """ % values)
+    return "\n".join(rules)
 
 
 class ApplicationStyle(QProxyStyle):

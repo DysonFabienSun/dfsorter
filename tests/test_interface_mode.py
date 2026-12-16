@@ -8,6 +8,7 @@ from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QPalette
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
     QApplication,
+    QComboBox,
     QLabel,
     QLineEdit,
     QListWidgetItem,
@@ -533,7 +534,11 @@ def test_working_area_styles_reapply_to_frames_and_inputs(mode, open_window, mon
         assert not window.library_panel.property("workArea")
         assert frame.grab().toImage().pixelColor(30, 30) == QColor(colors["work_surface"])
         assert window.library_panel.grab().toImage().pixelColor(5, 5) == QColor(colors["surface_panel"])
-        assert entry.grab().toImage().pixelColor(8, 10) == QColor(colors["surface_control"])
+        fill = entry.grab().toImage().pixelColor(8, 10)
+        control = QColor(colors["work_control"])
+        assert fill.name() == control.name()
+        # Qt draws the input background and then the line-edit panel over it.
+        assert fill.alphaF() == pytest.approx(1 - (1 - control.alphaF()) ** 2, abs=0.01)
         if window.lite:
             verdict = window.browse.verdict_switch
             assert verdict.grab().toImage().pixelColor(2, verdict.height() // 2) == QColor(colors["work_track"])
@@ -542,6 +547,48 @@ def test_working_area_styles_reapply_to_frames_and_inputs(mode, open_window, mon
                 button.setEnabled(True)
                 button.setChecked(True)
                 assert button.grab().toImage().pixelColor(7, 5) == QColor(colors[fill])
+
+
+@pytest.mark.parametrize("mode", ["full", "lite"])
+def test_working_area_home_neutral_controls(mode, open_window, monkeypatch, application):
+    monkeypatch.setenv("DFSORTER_INTERFACE", mode)
+    window = open_window()
+    window.panel("Home")
+    window.cancel_page_transition()
+
+    def controls(parent):
+        widgets = [kind(parent) for kind in (QPushButton, QLineEdit, QComboBox)]
+        for index, widget in enumerate(widgets):
+            widget.setGeometry(16, 60 + index * 40, 90, 30)
+            widget.show()
+            widget.raise_()
+        return widgets
+
+    working = controls(window.content_panel)
+    library = controls(window.library_panel)
+    window.setFocus()
+    application.processEvents()
+    image = window.grab().toImage()
+    colors = widget_colors(window)
+
+    def pixel(widget):
+        return image.pixelColor(widget.mapTo(window, QPoint(10, 14)))
+
+    for stage, (work, slate) in enumerate(zip(working, library)):
+        base = QColor(colors["work_surface"])
+        role = "surface_control" if stage or window.lite else "surface_subtle"
+        assert pixel(slate) == QColor(colors[role])
+        assert pixel(work) != pixel(slate)
+        if stage and not window.lite:
+            assert pixel(work).lightness() < base.lightness()
+        else:
+            assert base.lightness() < pixel(work).lightness() < 255
+
+    window.set_theme("light", persist=False)
+    application.processEvents()
+    image = window.grab().toImage()
+    assert pixel(working[1]) == QColor("#FFFFFF")
+    assert pixel(library[1]) == QColor(THEMES["light"]["surface_control"])
 
 
 def test_lite_heading_font_registers_bundled_font_once(application, monkeypatch):

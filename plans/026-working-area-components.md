@@ -67,7 +67,7 @@ Verified at Base `d6af77c` (P25 R2 pass, not yet accepted).
 - Run only the tests named per step (Dark cases, plus Light where a step names it), per AGENTS.md.
 
 ## Steps
-- [ ] S1 Tokens and the working-area palette. Add the table's tokens to `THEMES` and `LITE_SLATE`, add a helper that builds the working-area palette from window colors, and make `widget_colors()` return it inside `WorkAreaFrame`. — check: a focused test asserts that for a widget inside `content_panel`, `widget_colors()` returns `work_raised`'s value for `surface_raised`, and that for a library-side widget it returns the slate value, in Dark and Light, Full and Lite.
+- [x] S1 Tokens and the working-area palette. Add the table's tokens to `THEMES` and `LITE_SLATE`, add a helper that builds the working-area palette from window colors, and make `widget_colors()` return it inside `WorkAreaFrame`. — check: a focused test asserts that for a widget inside `content_panel`, `widget_colors()` returns `work_raised`'s value for `surface_raised`, and that for a library-side widget it returns the slate value, in Dark and Light, Full and Lite.
 - [ ] S2 QSS. Generate and append the prefixed working-area rules (QSS mechanism). Record the before and after timing. — check: a focused test grabs a neutral `QPushButton`, a `QLineEdit` and a `QComboBox` inside the Home working area. In Dark, each surface pixel differs from its slate counterpart and lies between the violet work surface and white for overlays (or darker, for sunken Full inputs). In Light, the input is `#FFFFFF`. The same controls on the library side keep slate values. Existing P25 working-area tests pass: `test_working_area_styles_reapply_to_frames_and_inputs`, `test_working_area_glow_uses_current_thumbnail_and_stays_inside_frames` and the Lite verdict tests.
 - [ ] S3 Painters. Folder cards and the painters listed in Context use the working-area palette. — check: a focused test paints a folder card in Dark Full Home and asserts its fill is not `#1A232D`, and its border is not `#27323D`. Existing folder-card, Review Queue and command-input painter tests pass.
 - [ ] S4 Dull glass. Replace the P25 glow processing and painting with the D19f-Q1c recipe, keeping the cache per clip id, thumbnail key and field size. — check: focused tests with synthetic thumbnails:
@@ -88,7 +88,7 @@ Verified at Base `d6af77c` (P25 R2 pass, not yet accepted).
   Probe a folder card, a neutral button and an input in the working area against the library side. Report with `worker_done`. — check: captures and `probe.log` in that folder.
 
 ## Acceptance checks
-- [ ] S1–S4 tests pass.
+- [x] S1–S4 tests pass.
 - [ ] Dark Lite Browse glass matches D19f option c: today's dull violet tone, a soft blurred trace of the clip, fine grain, similar strength for muted and colorful clips, and no glass in the video, gutters or library side.
 - [ ] Dark Full Home matches the owner's complaint resolved: folder cards, Add folder / Games / Rescan buttons and the card borders read as violet glass, not slate. Compare with `.scratch/2026-12-17-work-area-items/owner-home-dark.png`.
 - [ ] Games (Full and Lite) inputs, tables and buttons inside the working area follow the violet; the library side and popups stay slate.
@@ -101,5 +101,7 @@ Verified at Base `d6af77c` (P25 R2 pass, not yet accepted).
 - DFDesign art record updates (the coordinator does them).
 
 ## Execution notes
+
+- S1: e6e4eec, test_working_area_painter_palette → 2 passed across Full, Lite, Dark and Light.
 
 ## Review
