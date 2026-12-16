@@ -88,6 +88,14 @@ Blocked: None.
 
 Summary: Full and Lite now use the bell for problems and confirmations. Scan results maintain named file problems even when the inspection is cached. A failed single-clip deletion uses Problems, while a successful deletion uses Messages. A canceled scan leaves problems for unscanned folders in place. The command error label remains inline.
 
+### Response to R1 — 2026-12-16
+
+- R1-A [should] fixed in `2df1582`. File problems skip path-only lines and remove the leading ffprobe diagnostic tag. Manual and quiet scan checks both verify that the reason is exactly “moov atom not found.”
+- R1-B [should] fixed in `2df1582`. The bell shares Output Jobs' 1 px default outline, hover and pressed styles. Refreshed all six native Dark captures in `.scratch/2026-12-16-023-r1-ab/` and inspected `review.png`.
+- R1-C and R1-D were outside the requested fix.
+
+Checks: `uv run pytest -q tests/test_ui.py -k 'notification_bell_badge or notification_replacement or scan_notifications_name_failed_file'` → 4 passed, 401 deselected. Ruff on changed Python files and `git diff --check` passed.
+
 ## Review
 
 ### R1 — 2026-12-16
