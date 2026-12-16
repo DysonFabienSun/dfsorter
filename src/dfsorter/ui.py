@@ -56,6 +56,7 @@ from PySide6.QtWidgets import (
 )
 
 from .activities import Activities
+from .notifications import NotificationButton, Notifications
 from .app_paths import (
     ROOT,
     app_identity,
@@ -392,6 +393,10 @@ class Window(QMainWindow):
         navigation.addSpacing(4)
         navigation.addWidget(self.redo_button, 0, Qt.AlignmentFlag.AlignVCenter)
         navigation.addSpacing(16)
+        self.notifications = Notifications(self)
+        self.notifications_button = NotificationButton(self.notifications, self.navigation_strip)
+        navigation.addWidget(self.notifications_button, 0, Qt.AlignmentFlag.AlignVCenter)
+        navigation.addSpacing(8)
         self.activities_button = tool("list-todo", translate("ui", "Output Jobs"), lambda: None)
         self.activities_button.setFixedSize(26, 26)
         self.activities_button.setObjectName("activitiesButton")

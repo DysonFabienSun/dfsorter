@@ -9126,3 +9126,64 @@ def test_nvidia_hdr_override_settings_persist_refresh_and_explain(window, applic
     assert window.browse.player.loaded_color_policy.source_range == "limited"
     reopened.close()
     window.browse.player.loaded_clip = None
+
+def test_notification_bell_badge_and_open(window, application):
+    window.set_theme("dark", persist=False)
+    model = window.notifications
+    button = window.notifications_button
+    menu = button.menu()
+    button.showMenu if False else None
+    menu.popup(button.mapToGlobal(button.rect().bottomLeft()))
+    application.processEvents()
+    assert any(label.text() == "No notifications" for label in menu.scroll.widget().findChildren(QLabel))
+    menu.hide()
+
+    model.report("first", "First problem")
+    assert button.badge_text == "1"
+    assert button.accessibleName() == "Notifications · 1 problem"
+    for key in range(9):
+        model.report(str(key), f"Problem {key}")
+    assert button.badge_text == "9+"
+    assert button.toolTip() == "Notifications · 10 problems"
+    menu.popup(button.mapToGlobal(button.rect().bottomLeft()))
+    application.processEvents()
+    assert button.badge_text == ""
+    menu.hide()
+    model.resolve("first")
+    model.report("first", "First problem again")
+    assert model.unseen_count == 0
+    model.report("new", "New problem")
+    assert button.badge_text == "1"
+
+
+def test_notification_replacement_and_message_limit(window):
+    window.set_theme("dark", persist=False)
+    model = window.notifications
+    issue = dict(path="recording.mp4", folder_id=1, size=10, mtime_ns=1, error=" broken \n more")
+    key = "file:recording.mp4"
+    model.replace_file_problems([1], [issue])
+    assert model.problems[key].reason == "broken"
+    model.dismiss(key)
+    model.replace_file_problems([1], [dict(issue, error="still broken")])
+    assert key not in model.problems
+    model.replace_file_problems([1], [dict(issue, size=11)])
+    assert model.unseen_count == 1
+    model.replace_file_problems([2], [])
+    assert key in model.problems
+    model.replace_file_problems([1], [])
+    assert key not in model.problems
+
+    model.report("config", "Config", "Old reason")
+    model.dismiss("config")
+    model.report("config", "Config", "Old reason")
+    assert "config" not in model.problems
+    model.report("config", "Config", "New reason")
+    assert model.unseen_count == 1
+
+    for index in range(51):
+        model.message(str(index))
+    assert [text for _, text in model.messages] == [str(i) for i in range(50, 0, -1)]
+    assert model.unseen_count == 1
+    assert not window.notifications_button.menu().isVisible()
+    model.clear_messages()
+    assert not model.messages
