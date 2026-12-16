@@ -1330,11 +1330,10 @@ class ProjectWorkspace:
             self.invalidate_clip_histories(changed)
             if changed:
                 self.clear_selection()
-            self.window.statusBar().showMessage(
+            self.window.notifications.message(
                 (translate("project_workspace", "Added {count} clips; {unchanged} already included.") if include
                  else translate("project_workspace", "Removed {count} clips; {unchanged} already absent."))
-                .format(count=len(changed), unchanged=len(ids) - len(changed)),
-                12000,
+                .format(count=len(changed), unchanged=len(ids) - len(changed))
             )
         except (ValueError, sqlite3.Error) as error:
             self.window.error(error)
@@ -1386,7 +1385,7 @@ class ProjectWorkspace:
                     "project_workspace",
                     "Skipped {count} clips · {total} clips temporarily skipped in this project until restart.",
                 )
-            self.window.statusBar().showMessage(message.format(count=count, total=total), 12000)
+            self.window.notifications.message(message.format(count=count, total=total))
             self.refresh(restore=True, select_current=True)
 
     def undo(self, redo=False):

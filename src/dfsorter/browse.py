@@ -482,7 +482,7 @@ class BrowsePage(QWidget):
             if window.current_panel != "Browse":
                 return
             widgets = [window.navigation_strip, window.library_panel, window.left,
-                       window.statusBar(), self.clip_panel, self.details]
+                       self.clip_panel, self.details]
             if window.lite:
                 widgets.append(self.share_panel)
             layouts = [window.splitter.parentWidget().layout(), self.parentWidget().layout(),
@@ -520,8 +520,6 @@ class BrowsePage(QWidget):
             else:
                 window.restoreGeometry(geometry)
             window.splitter.setSizes(sizes)
-            # A message may have expired while the bar was hidden for full screen.
-            window.status_bar.update_visibility()
         set_icon(
             self.fullscreen_button,
             "minimize" if enabled else "maximize",
@@ -932,7 +930,9 @@ class BrowsePage(QWidget):
                     if self.window.lite
                     else translate("deletion", "Deleted")
                 )
-            self.window.statusBar().showMessage(status, 12000)
+                self.window.notifications.message(status)
+            else:
+                self.window.notifications.report(f"error:{status}", status)
 
         self.window.background(
             lambda cancelled, progress: delete_reviewed(

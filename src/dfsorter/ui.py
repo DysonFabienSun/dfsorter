@@ -56,7 +56,6 @@ from PySide6.QtWidgets import (
 )
 
 from .activities import Activities
-from .notifications import NotificationButton, Notifications
 from .app_paths import (
     ROOT,
     app_identity,
@@ -80,6 +79,7 @@ from .folder_controller import folder_storage as folder_storage
 from .history import EditHistory
 from .i18n import active_language, install_translators, read_settings
 from .interface_mode import LITE_PAGES, is_lite, source_override, valid_mode
+from .notifications import NotificationButton, Notifications
 from .nvidia import detect_root as detect_nvidia_root
 from .output import share_clip as share_clip
 from .overview import (
@@ -114,7 +114,6 @@ from .widgets import (
     PanelFrame,
     PanelGround,
     PanelHeader,
-    ScanStatusBar,
     icon,
     refresh_heading_icon,
     refresh_icons,
@@ -231,9 +230,11 @@ class Window(QMainWindow):
         self.catalogue = Catalogue(self.root / "data/dfsorter.db")
         self.nvidia_root = detect_nvidia_root()
         self.catalogue.convert_nvidia_root(self.nvidia_root)
+        self.notifications = Notifications(self)
         self.load_game_registry()
         self.tips = TipLibrary(self.root / "configs/tips", language=active_language())
         self.registry.errors.extend(self.tips.errors)
+        self.update_config_notification()
         self.settings_path = self.root / "data/settings.yaml"
         self.settings, settings_error = (
             read_settings(self.settings_path) if settings_state is None else settings_state
@@ -323,8 +324,6 @@ class Window(QMainWindow):
         self.setWindowTitle(title)
         self.setWindowIcon(QIcon(str(icon_path)))
         self.resize(1400, 918)
-        self.status_bar = ScanStatusBar(self)
-        self.setStatusBar(self.status_bar)
         central, outer = page()
         self.central = central
         self.setCentralWidget(central)
@@ -393,7 +392,6 @@ class Window(QMainWindow):
         navigation.addSpacing(4)
         navigation.addWidget(self.redo_button, 0, Qt.AlignmentFlag.AlignVCenter)
         navigation.addSpacing(16)
-        self.notifications = Notifications(self)
         self.notifications_button = NotificationButton(self.notifications, self.navigation_strip)
         navigation.addWidget(self.notifications_button, 0, Qt.AlignmentFlag.AlignVCenter)
         navigation.addSpacing(8)
@@ -502,10 +500,6 @@ class Window(QMainWindow):
         self.loading_indicator_timer.setSingleShot(True)
         self.loading_indicator_timer.setInterval(1000)
         self.loading_indicator_timer.timeout.connect(self.loading_label.show)
-        self.pending_navigation_timer = QTimer(self)
-        self.pending_navigation_timer.setSingleShot(True)
-        self.pending_navigation_timer.setInterval(1000)
-        self.pending_navigation_timer.timeout.connect(self.show_pending_navigation_status)
         self.command_cover = QWidget(self.command_area)
         self.command_cover.setObjectName("commandCover")
         self.command_cover.hide()
@@ -553,8 +547,6 @@ class Window(QMainWindow):
         self.schedule_preload()
         if not self.lite:
             self.restore_export_jobs()
-        if self.registry.errors:
-            self.statusBar().showMessage(translate("ui", "Configuration errors — see Games"))
         QTimer.singleShot(0, self.rescan)
         if installed_release():
             QTimer.singleShot(0, lambda: self.check_for_updates(quiet=True))
@@ -808,7 +800,7 @@ class Window(QMainWindow):
 
     def error(self, message):
         logging.error("%s", message)
-        self.statusBar().showMessage(str(message), 12000)
+        self.notifications.report(f"error:{message}", str(message))
         self.command_error.setText(str(message))
         self.command_error.setVisible(bool(str(message)))
 
@@ -1053,16 +1045,9 @@ class Window(QMainWindow):
             return
         self.pending_page_generation += 1
         self.pending_page = None
-        self.pending_navigation_timer.stop()
-        if self.statusBar().currentMessage() == translate("ui", "Loading…"):
-            self.statusBar().clearMessage()
         active_control = self.nav.get(self.current_panel)
         for control in self.nav.values():
             control.setChecked(control is active_control)
-
-    def show_pending_navigation_status(self):
-        if self.pending_page is not None:
-            self.statusBar().showMessage(translate("ui", "Loading…"))
 
     def navigate_panel(self, name):
         if name not in self.interface_pages:
@@ -1097,7 +1082,6 @@ class Window(QMainWindow):
         }
         for destination, control in self.nav.items():
             control.setChecked(destination == self.current_panel)
-        self.pending_navigation_timer.start()
         if player.loaded_clip is None or self.clip_load_key(player.loaded_clip, name) != key:
             if name in {"Browse", "Editing"}:
                 self.prepared_clips[name] = key
@@ -1793,7 +1777,7 @@ class Window(QMainWindow):
 
             def failed_quietly(message):
                 if not self.close_requested:
-                    self.statusBar().showMessage(translate("ui", "Automatic scan: {message}").format(message=message), 12000)
+                    self.folder_controller.report_scan_problem(message)
 
             self.worker.failed.connect(failed_quietly)
 
@@ -1809,7 +1793,7 @@ class Window(QMainWindow):
                         done(results[0])
                     except Exception as error:
                         logging.exception("Automatic scan refresh failed")
-                        self.statusBar().showMessage(translate("ui", "Automatic scan: {error}").format(error=error), 12000)
+                        self.folder_controller.report_scan_problem(str(error))
 
             self.worker.finished.connect(finished_quietly)
             self.worker.start()
@@ -2022,6 +2006,16 @@ class Window(QMainWindow):
         self.registry = registry
         write_validation_report(self.registry, directory, directory.parent / "validation-report.txt")
         self.external_game_configs_pending = False
+        self.update_config_notification()
+
+    def update_config_notification(self):
+        if self.registry.errors:
+            self.notifications.report(
+                "config", translate("ui", "Configuration errors — see Games"),
+                "\n".join(self.registry.errors),
+            )
+        else:
+            self.notifications.resolve("config")
 
     def check_external_game_configs(self, snapshot=None):
         editor = self.config_editor
@@ -2129,7 +2123,7 @@ class Window(QMainWindow):
             self.scan_retry_timer.stop()
             self.activities.cancel_all()
             if self.activities.busy():
-                self.statusBar().showMessage(translate("ui", "Closing after output jobs stop…"))
+                self.notifications.message(translate("ui", "Closing after output jobs stop…"))
                 event.ignore()
                 return
         if self.worker:
@@ -2137,7 +2131,7 @@ class Window(QMainWindow):
             self.scan_timer.stop()
             self.scan_retry_timer.stop()
             self.worker.cancelled.set()
-            self.statusBar().showMessage(translate("ui", "Closing after the current operation stops…"))
+            self.notifications.message(translate("ui", "Closing after the current operation stops…"))
             event.ignore()
             return
         if self.folder_size_worker:

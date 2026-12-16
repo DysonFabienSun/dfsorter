@@ -435,8 +435,10 @@ class ProjectExportDialog(QDialog):
         try:
             window.save_settings()
         except OSError as error:
-            window.statusBar().showMessage(
-                translate("project_export_dialog", 'Job queued; application preferences could not be saved: {error}').format(error=error), 12000
+            window.notifications.report(
+                "settings",
+                translate("project_export_dialog", "Job queued; application preferences could not be saved"),
+                str(error),
             )
         self.accept()
         window.add_export_job(job_id, translate("project_export_dialog", 'Export · {project}').format(project=self.project['name']))

@@ -463,7 +463,7 @@ def test_home_opens_clip_by_widening_browse_filters(browse, assigned):
     assert games.selected_values() == {"", "VALORANT"}
     assert projects.selected_values() == {unrelated, selected_project}
     assert projects.all_selected() is not assigned
-    assert browse.statusBar().currentMessage() == "Filters widened to show this clip"
+    assert browse.notifications.messages[0][1] == "Filters widened to show this clip"
 
 
 @pytest.fixture
@@ -500,11 +500,14 @@ def test_lite_immediate_recycle(browse, synchronous_deletion, monkeypatch, outco
         assert not source.exists()
         assert clip_id in browse.catalogue.hidden_deleted_ids()
         assert not browse.source_available(str(source))
-        assert browse.statusBar().currentMessage() == "Moved to Recycle Bin"
+        assert browse.notifications.messages[0][1] == "Moved to Recycle Bin"
     else:
         assert source.exists()
         assert clip_id not in browse.catalogue.hidden_deleted_ids()
-        assert "No Recycle Bin on this drive" in browse.statusBar().currentMessage()
+        assert any(
+            "No Recycle Bin on this drive" in problem.title
+            for problem in browse.notifications.problems.values()
+        )
 
 
 def test_lite_recycle_menu_availability(browse, monkeypatch):

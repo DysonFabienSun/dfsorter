@@ -25,7 +25,7 @@ from . import nvidia_profiles
 from .catalogue import folder_overlaps
 from .folder_assignment import assignment_summary, validate_assignment
 from .folder_preview_dialog import FolderPathLabel, FolderPreviewDialog
-from .scanning import ScanCoordinator, game_candidates
+from .scanning import ScanCoordinator, ffprobe_unavailable_message, game_candidates
 from .theme import font, game_palette, role
 from .widgets import FOLDER_ROLE, CaptureFolderDelegate, button, set_icon, storage_gb
 
@@ -324,11 +324,10 @@ class FolderController:
             window.refresh_references()
             window.refresh_library()
             if backup:
-                window.statusBar().showMessage(
+                window.notifications.message(
                     translate(
                         "folder_controller", "Catalog entries removed. Backup: {backup}"
-                    ).format(backup=backup),
-                    20000,
+                    ).format(backup=backup)
                 )
             return True
         except Exception as error:
@@ -495,15 +494,33 @@ class FolderController:
         window.refresh_references()
         self.scan_folders([folder])
 
+    def report_scan_problem(self, message):
+        self.window.notifications.report(
+            f"scan:{message}", translate("folder_controller", "Automatic scan"), message
+        )
+
     def scan_folders(self, folders, *, force=False, quiet=False):
         window = self.window
+
         def scan(cancelled, progress):
             return ScanCoordinator(window.catalogue, window.registry, cancelled, progress, force).run(
                 folders
             )
 
         def done(result):
-            found, errors, metrics = result
+            found, _, metrics = result
+            notifications = window.notifications
+            notifications.replace_file_problems(metrics["scanned_folder_ids"], metrics["file_problems"])
+            errors = metrics["folder_errors"]
+            for key in tuple(notifications.problems):
+                if key.startswith("scan:") and key[5:] not in errors:
+                    notifications.resolve(key)
+            for error in errors:
+                self.report_scan_problem(error)
+            if metrics["ffprobe_unavailable"]:
+                notifications.report("ffprobe", ffprobe_unavailable_message())
+            else:
+                notifications.resolve("ffprobe")
             started = time.perf_counter()
             window.deleted_clip_counts.update(metrics["deleted"])
             window.catalogue.hidden_deleted_ids()
@@ -514,19 +531,7 @@ class FolderController:
             window.refresh_references()
             window.request_folder_sizes(force=True)
             window.refresh_library()
-            metrics["ui_refresh"] = time.perf_counter() - started
-            logging.info("Scan including UI refresh: %s", metrics)
-            if not quiet:
-                window.status_bar.show_scan_summary(
-                    metrics["hits"], metrics["probes"], metrics["warnings"], errors,
-                )
-            elif errors:
-                window.statusBar().showMessage(
-                    translate("folder_controller", "Automatic scan: {errors}").format(
-                        errors=" · ".join(errors)
-                    ),
-                    12000,
-                )
+            logging.info("Scan UI refresh: %.3fs", time.perf_counter() - started)
 
         window.background(
             scan, done, label=translate("folder_controller", "Discovering files…"), quiet=quiet

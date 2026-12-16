@@ -901,7 +901,7 @@ class EditingPage:
                 window.switch_editing_clip(session["ids"][session["index"] + 1])
             else:
                 window.render_clip()
-                window.statusBar().showMessage(translate("editing", "Added to review destination — end of review."), 12000)
+                window.notifications.message(translate("editing", "Added to review destination — end of review."))
             window.review_mode()
         except (ValueError, OSError) as error:
             window.error(error)
@@ -974,8 +974,8 @@ class EditingPage:
                 unfinished = any(clips[clip_id]["triage"] is None for clip_id in session["ids"])
                 window.completed_session_armed = finish_completed and not unfinished
                 if unfinished:
-                    window.statusBar().showMessage(
-                        translate("editing", "No pending clips ahead — earlier clips in this review remain pending."), 12000
+                    window.notifications.message(
+                        translate("editing", "No pending clips ahead — earlier clips in this review remain pending.")
                     )
                 else:
                     window.show_session_complete()
@@ -985,8 +985,8 @@ class EditingPage:
 
     def show_session_complete(self):
         window = self.window
-        window.statusBar().showMessage(
-            translate("editing", "Review complete — press Shift+Enter again to end the review."), 12000
+        window.notifications.message(
+            translate("editing", "Review complete — press Shift+Enter again to end the review.")
         )
 
     def remove_from_session(self):
@@ -1029,7 +1029,7 @@ class EditingPage:
         if next_id is not None:
             window.switch_editing_clip(next_id)
         else:
-            window.statusBar().showMessage(translate("editing", "No pending clips ahead in this review."), 12000)
+            window.notifications.message(translate("editing", "No pending clips ahead in this review."))
 
     def review_mode(self):
         window = self.window

@@ -17,7 +17,6 @@ from PySide6.QtCore import (
     QRectF,
     QSize,
     Qt,
-    QTimer,
     QVariantAnimation,
     Signal,
 )
@@ -49,7 +48,6 @@ from PySide6.QtWidgets import (
     QListWidget,
     QPushButton,
     QSizePolicy,
-    QStatusBar,
     QStyle,
     QStyledItemDelegate,
     QStyleOption,
@@ -383,81 +381,6 @@ class PanelGround(QWidget):
                 ring.addRoundedRect(inner, radius + distance, radius + distance)
                 color.setAlphaF(widget_colors(self)["panel_drop_opacity"] * ((extent - distance) / extent) ** 2)
                 painter.fillPath(ring, color)
-
-
-class ScanStatusBar(QStatusBar):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.scan_summary = QWidget()
-        self.scan_summary.setObjectName("scanStatusSummary")
-        row = QHBoxLayout(self.scan_summary)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.setSpacing(6)
-        self.scan_metrics, self.metrics_label = self._add_chip(row)
-        self.scan_warnings, self.warnings_label = self._add_chip(row, warning=True)
-        self.scan_details = QLabel()
-        self.scan_details.setTextFormat(Qt.TextFormat.PlainText)
-        self.scan_details.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        role(self.scan_details, "secondary")
-        row.addWidget(self.scan_details, 1)
-        row.addStretch()
-        self.addWidget(self.scan_summary, 1)
-        self.scan_summary.hide()
-        self.scan_timer = QTimer(self)
-        self.scan_timer.setSingleShot(True)
-        self.scan_timer.setInterval(12_000)
-        self.scan_timer.timeout.connect(self.clear_scan_summary)
-        self.messageChanged.connect(self._message_changed)
-        self.hide()
-
-    @staticmethod
-    def _add_chip(row, *, warning=False):
-        chip = QWidget()
-        chip.setProperty("scanStatusChip", True)
-        layout = QHBoxLayout(chip)
-        layout.setContentsMargins(6, 2, 6, 2)
-        layout.setSpacing(5)
-        dot = QWidget()
-        dot.setFixedSize(6, 6)
-        dot.setProperty("scanStatusDot", "warning" if warning else "success")
-        layout.addWidget(dot)
-        text = QLabel()
-        role(text, "secondary")
-        layout.addWidget(text)
-        row.addWidget(chip)
-        return chip, text
-
-    def show_scan_summary(self, cached, inspected, warnings, errors):
-        self.clearMessage()
-        self.metrics_label.setText(translate("widgets", "Scan: {cached} cached, {inspected} inspected").format(cached=cached, inspected=inspected))
-        warning = translate("widgets", "{count} warning") if warnings == 1 else translate("widgets", "{count} warnings")
-        self.warnings_label.setText(warning.format(count=warnings) if warnings else "")
-        self.scan_warnings.setVisible(warnings > 0)
-        details = " · ".join(errors)
-        self.scan_details.setText(details)
-        self.scan_details.setToolTip(details)
-        self.scan_details.setVisible(bool(details))
-        self.scan_summary.show()
-        self.scan_timer.start()
-        self.update_visibility()
-
-    def clear_scan_summary(self):
-        self.scan_timer.stop()
-        self.scan_summary.hide()
-        self.update_visibility()
-
-    def update_visibility(self):
-        """Show the bar only while it has something to say; full-screen playback keeps it hidden."""
-        window = self.window()
-        if window is not self and window.isFullScreen():
-            return
-        self.setVisible(bool(self.currentMessage()) or not self.scan_summary.isHidden())
-
-    def _message_changed(self, message):
-        if message:
-            self.clear_scan_summary()
-        else:
-            self.update_visibility()
 
 
 def storage_gb(size):

@@ -70,18 +70,7 @@ class ScanCoordinator:
     def report(self, phase, force=False):
         current = time.monotonic()
         if force or current - self.last_progress >= 0.1:
-            self.progress(
-                translate(
-                    "scanning",
-                    "{phase}\nCached: {hits} · Inspected: {probes} · Warnings: {warnings} · Catalog updates: {updates}",
-                ).format(
-                    phase=phase,
-                    hits=self.metrics["hits"],
-                    probes=self.metrics["probes"],
-                    warnings=self.metrics["warnings"],
-                    updates=self.metrics["updates"],
-                )
-            )
+            self.progress(phase)
             self.last_progress = current
 
     def inspect(self, item):

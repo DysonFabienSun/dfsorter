@@ -216,8 +216,8 @@ class UnavailableClipsDialog(QDialog):
                 self.window.player.load(None)
             self.window.refresh_references()
             self.window.refresh_library()
-            self.window.statusBar().showMessage(
-                translate("unavailable_dialog", "Catalog entries removed. Backup: {backup}").format(backup=backup), 20000
+            self.window.notifications.message(
+                translate("unavailable_dialog", "Catalog entries removed. Backup: {backup}").format(backup=backup)
             )
             self.refresh()
         except (ValueError, OSError) as error:

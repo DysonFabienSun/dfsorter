@@ -20,8 +20,8 @@ from PySide6.QtGui import (
     QImage,
     QKeyEvent,
     QMouseEvent,
-    QPalette,
     QPainter,
+    QPalette,
     QTextDocument,
 )
 from PySide6.QtMultimedia import QMediaPlayer
@@ -42,8 +42,8 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QProgressDialog,
     QPushButton,
-    QScrollArea,
     QSpinBox,
+    QStatusBar,
     QStyle,
     QStyleOptionButton,
     QStyleOptionComboBox,
@@ -1168,14 +1168,13 @@ def test_editing_tips_rotate_on_pane_return_but_not_clip_change(window, applicat
     assert window.tip_timer.isActive()
 
 
-def test_status_bar_exists_before_deferred_startup_work(window):
-    assert window.status_bar is window.statusBar()
-    assert window.status_bar.isHidden()
-    assert window.status_bar.currentMessage() == ""
-    window.status_bar.showMessage("Scanning")
-    assert not window.status_bar.isHidden()
-    window.status_bar.clearMessage()
-    assert window.status_bar.isHidden()
+def test_notifications_exist_without_status_bar(window):
+    window.set_theme("dark", persist=False)
+    window.error("Unreadable recording")
+    assert window.command_error.text() == "Unreadable recording"
+    assert window.notifications.problems["error:Unreadable recording"].title == "Unreadable recording"
+    assert not window.findChildren(QStatusBar)
+
 
 
 def test_startup_filters_never_show_as_standalone_windows(application, tmp_path, close_window):
@@ -2225,7 +2224,7 @@ def test_shift_enter_twice_ends_completed_session(session_window, initial, focus
     assert window.current_panel == "Editing"
     assert window.catalogue.state("session") is not None
     assert window.completed_session_armed
-    assert "Shift+Enter again" in window.statusBar().currentMessage()
+    assert "Shift+Enter again" in window.notifications.messages[0][1]
     snapshot = window.catalogue.snapshot(ids[-1])
     history = list(window.catalogue.undo_stack)
     target.setFocus()
@@ -4396,7 +4395,7 @@ def test_review_advance_is_separate_from_submission(window, application, tmp_pat
     assert window.catalogue.clip(next_id)["triage"] is None
     QTest.keyClick(window.command, Qt.Key.Key_Return, Qt.KeyboardModifier.ShiftModifier)
     assert window.catalogue.clip(next_id)["triage"] == "keep"
-    assert "Review complete" in window.statusBar().currentMessage()
+    assert "Review complete" in window.notifications.messages[0][1]
 
 
 @pytest.mark.parametrize("atomic", [False, True])
@@ -5010,11 +5009,11 @@ def test_review_advance_skips_verdicts_without_wrapping(window, application, tmp
     window.edit({"triage": "discard"})
     window.advance_review()
     assert window.current_id == ids[3]
-    assert "earlier" in window.statusBar().currentMessage()
+    assert "earlier" in window.notifications.messages[0][1]
     window.catalogue.patch(ids[1], {"triage": "keep"})
     window.advance_review()
     assert window.current_id == ids[3]
-    assert "Review complete" in window.statusBar().currentMessage()
+    assert "Review complete" in window.notifications.messages[0][1]
     assert window.catalogue.state("session")["ids"] == ids
 
 
@@ -6115,6 +6114,7 @@ def test_selected_export_preview_preloads_while_page_is_inactive(
 def test_navigation_waits_on_outgoing_page_and_ignores_cancelled_preview(
     window, application, tmp_path, monkeypatch
 ):
+    window.set_theme("dark", persist=False)
     add_clips(window, tmp_path)
     window.preload_timer.stop()
     monkeypatch.setattr(window, "schedule_preload", lambda: None)
@@ -7459,36 +7459,74 @@ def test_folder_assignment_persists_for_future_discoveries(
     assert clips["later.mp4"]["game"] == "Battlefield 6"
 
 
-@pytest.mark.parametrize("warnings, warning_label", [(0, ""), (1, "1 warning"), (2, "2 warnings")])
-def test_scan_status_plural(window, application, monkeypatch, warnings, warning_label):
+@pytest.mark.parametrize("quiet", [False, True])
+def test_scan_notifications_name_failed_file(window, tmp_path, monkeypatch, quiet):
     from dfsorter.scanning import ScanCoordinator
 
     window.set_theme("dark", persist=False)
-    errors = ["Details from the scan"] if warnings == 2 else []
-    metrics = dict(deleted=[], learned_games=False, hits=6, probes=2, warnings=warnings)
-    monkeypatch.setattr(ScanCoordinator, "run", lambda self, folders: ([], errors, metrics))
-    monkeypatch.setattr(window, "background", lambda run, done, **_: done(run(None, None)))
+    folder_path = tmp_path / "recordings"
+    folder_path.mkdir()
+    source = folder_path / "damaged.mp4"
+    source.write_bytes(b"truncated")
+    window.catalogue.add_folder(folder_path)
+    probes = []
+    results = []
+    real_run = ScanCoordinator.run
 
-    window.folder_controller.scan_folders([])
-    application.processEvents()
-    bar = window.status_bar
-    assert bar.scan_summary.isVisible()
-    assert bar.metrics_label.text() == "Scan: 6 cached, 2 inspected"
-    assert bar.scan_warnings.isVisible() == bool(warnings)
-    assert bar.warnings_label.text() == warning_label
-    assert bar.scan_details.toolTip() == " · ".join(errors)
-    assert bar.scan_metrics.width() == bar.scan_metrics.sizeHint().width()
-    if warnings:
-        assert bar.scan_warnings.width() == bar.scan_warnings.sizeHint().width()
-        assert bar.scan_warnings.x() == bar.scan_metrics.geometry().right() + 7
-    assert bar.scan_timer.isActive() and bar.scan_timer.interval() == 12_000
-    if warnings:
-        bar.showMessage("Other status message")
-        assert bar.currentMessage() == "Other status message"
-    else:
-        bar.scan_timer.timeout.emit()
-    assert not bar.scan_summary.isVisible()
-    assert not bar.scan_timer.isActive()
+    def probe(path, *args):
+        probes.append(path)
+        return dict(duration=None, created=None, error="moov atom not found\nother detail", hdr=None)
+
+    def run(coordinator, folders):
+        result = real_run(coordinator, folders)
+        results.append(result[2])
+        return result
+
+    monkeypatch.setattr("dfsorter.scanning.tool", lambda _: "ffprobe")
+    monkeypatch.setattr("dfsorter.scanning.inspect_media", probe)
+    monkeypatch.setattr(ScanCoordinator, "run", run)
+    monkeypatch.setattr(
+        window, "background", lambda run, done, **_: done(run(lambda: False, lambda _: None))
+    )
+    folders = window.catalogue.folders()
+    for _ in range(2):
+        window.folder_controller.scan_folders(folders, quiet=quiet)
+    assert probes == [source]
+    assert [result["probes"] for result in results] == [1, 0]
+    model = window.notifications
+    problem, = model.problems.values()
+    assert (problem.title, problem.reason, problem.path) == (
+        source.name, "moov atom not found", str(source)
+    )
+    assert not window.findChildren(QStatusBar)
+    assert not model.messages
+
+    source.unlink()
+    window.folder_controller.scan_folders(folders, quiet=quiet)
+    assert not model.problems
+    folder_path.rmdir()
+    window.folder_controller.scan_folders(folders, quiet=quiet)
+    problem, = model.problems.values()
+    assert str(folder_path) in problem.reason
+
+    folder_path.mkdir()
+    monkeypatch.setattr("dfsorter.scanning.tool", lambda _: None)
+    window.folder_controller.scan_folders(folders, quiet=quiet)
+    assert set(model.problems) == {"ffprobe"}
+    monkeypatch.setattr("dfsorter.scanning.tool", lambda _: "ffprobe")
+    window.folder_controller.scan_folders(folders, quiet=quiet)
+    assert not model.problems
+
+
+def test_config_notification_resolves_on_clean_reload(window, tmp_path):
+    window.set_theme("dark", persist=False)
+    broken = tmp_path / "configs/games/broken.yaml"
+    broken.write_text("name: [broken", encoding="utf-8")
+    window.load_game_registry()
+    assert broken.name in window.notifications.problems["config"].reason
+    broken.unlink()
+    window.load_game_registry()
+    assert "config" not in window.notifications.problems
 
 
 def test_rescan_modal_cache_restart(window, application, tmp_path, monkeypatch):
@@ -7592,6 +7630,7 @@ def test_add_project_next_requires_destination_and_preserves_triage(window, appl
 
 
 def test_next_undefined_navigation_is_editing_only(window, application, tmp_path):
+    window.set_theme("dark", persist=False)
     add_clips(window, tmp_path)
     folder = window.catalogue.folders()[0]
     window.catalogue.ingest(
@@ -7611,7 +7650,7 @@ def test_next_undefined_navigation_is_editing_only(window, application, tmp_path
     assert window.catalogue.clip(ids[0])["triage"] is None
     window.next_undefined_button.click()
     assert window.current_id == ids[3]
-    assert "No pending clips ahead" in window.statusBar().currentMessage()
+    assert "No pending clips ahead" in window.notifications.messages[0][1]
     window.navigate(-3)
     assert window.command.text() == "draft"
     for panel in ["Home", "Session", "Export", "Config"]:
@@ -8570,6 +8609,7 @@ def test_browse_delete_confirmation(window, application, tmp_path, monkeypatch, 
 
 
 def test_auto_scan_discovers_without_modal_or_selection_reset(window, application, tmp_path):
+    window.set_theme("dark", persist=False)
     ids = add_clips(window, tmp_path)
     folder = window.catalogue.folders()[0]
     sources = []
@@ -8592,12 +8632,12 @@ def test_auto_scan_discovers_without_modal_or_selection_reset(window, applicatio
     new_source.write_bytes(b"new video")
     assert window.scan_timer.interval() == 30_000
     assert window.scan_timer.isActive()
-    window.statusBar().clearMessage()
+    window.notifications.clear_messages()
     window.scan_timer.timeout.emit()
     assert window.scan_retry_timer.isActive()
     assert wait_for(application, lambda: window.worker is None and window.library.count() == 27)
     assert QApplication.activeModalWidget() is None
-    assert window.statusBar().currentMessage() == ""
+    assert not window.notifications.messages
     assert window.browse_id == selected_id
     anchor = window.library.itemAt(1, 1)
     assert anchor.data(Qt.ItemDataRole.UserRole) == anchor_id
@@ -8882,6 +8922,7 @@ def test_browse_fullscreen_chrome_and_share_flow(window, application, tmp_path):
 @pytest.mark.desktop
 @pytest.mark.parametrize("maximized", [False, True])
 def test_browse_fullscreen_restores_player_and_window(window, application, tmp_path, maximized):
+    window.set_theme("dark", persist=False)
     add_clips(window, tmp_path, valid=True)
     if maximized:
         window.showMaximized()
@@ -8904,7 +8945,7 @@ def test_browse_fullscreen_restores_player_and_window(window, application, tmp_p
     assert not browse.fullscreen_transition_cover.isVisible()
     assert window.isFullScreen()
     assert window.navigation_strip.isHidden() and window.left.isHidden()
-    assert browse.details.isHidden() and window.statusBar().isHidden()
+    assert browse.details.isHidden() and not window.notifications_button.isVisible()
     assert player.isVisible() and browse.fullscreen_button.isVisible()
     assert int(player.video.winId()) == surface_id
     assert player.media.playbackState() == playback_state

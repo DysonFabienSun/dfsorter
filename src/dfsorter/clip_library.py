@@ -120,8 +120,8 @@ class ClipLibrary:
                 window.library.setCurrentItem(candidate)
                 window.library.scrollToItem(candidate)
                 if widened:
-                    window.statusBar().showMessage(
-                        translate("clip_library", "Filters widened to show this clip"), 12000
+                    window.notifications.message(
+                        translate("clip_library", "Filters widened to show this clip")
                     )
                 break
 

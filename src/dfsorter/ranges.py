@@ -157,7 +157,6 @@ class RangeController:
             window.reset_pending_range()
             window.command_error.clear()
             window.command_error.hide()
-            window.statusBar().clearMessage()
             window.render_clip()
         except (ValueError, OSError) as error:
             window.error(error)

@@ -428,16 +428,7 @@ def stylesheet(colors=None, *, lite=False):
     base = (
         """
         QWidget { background: %(surface_workspace)s; color: %(text_primary)s; }
-        QMainWindow, QStatusBar { background: %(surface_ground)s; }
-        QStatusBar::item { border: none; }
-        QWidget#scanStatusSummary { background: transparent; }
-        QWidget[scanStatusChip="true"] {
-            background: %(surface_raised)s; border: 1px solid %(border_panel)s;
-            border-radius: %(radius_structural)spx;
-        }
-        QWidget[scanStatusDot] { border-radius: 3px; }
-        QWidget[scanStatusDot="success"] { background: %(status_success)s; }
-        QWidget[scanStatusDot="warning"] { background: %(status_warning)s; }
+        QMainWindow { background: %(surface_ground)s; }
         QWidget#panelFrame, QWidget#workspaceSplitter, QWidget#workspaceCenter, QWidget#workspacePages,
         QWidget#browsePageContent, QWidget#browsePanels { background: transparent; }
         QWidget[panelHeader="true"] {
