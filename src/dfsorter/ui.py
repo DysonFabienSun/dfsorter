@@ -102,7 +102,6 @@ from .theme import (
     game_palette,
     resolved_scheme,
     role,
-    stylesheet,
     widget_colors,
 )
 from .thumbnails import ThumbnailCache
@@ -114,6 +113,7 @@ from .update_ui import UpdateController
 from .widgets import (
     NavigationTab,
     PanelFrame,
+    WorkAreaFrame,
     PanelGround,
     PanelHeader,
     icon,
@@ -453,21 +453,19 @@ class Window(QMainWindow):
         self.center = CurrentPageStack()
         self.center.setObjectName("workspacePages")
         center_layout.addWidget(self.center, 1)
-        self.content_panel = PanelFrame(self.center_column)
+        self.content_panel = WorkAreaFrame(self.center_column)
         self.splitter.addWidget(self.content_panel)
         self.pages = {}
         self.build_pages()
         self.work_area_frames = (self.content_panel, self.browse.preview_panel, self.browse.clip_panel)
         if self.lite:
             self.work_area_frames += (self.browse.share_panel,)
-        for frame in self.work_area_frames:
-            frame.setProperty("workArea", True)
         self.panel_ground.track_work_area(self.work_area_frames)
         self.work_glow_timer = QTimer(self)
         self.work_glow_timer.setSingleShot(True)
         self.work_glow_timer.timeout.connect(self.refresh_work_glow)
         self.library.selectionModel().currentChanged.connect(self.queue_work_glow)
-        self.apply_work_area_theme()
+        self.refresh_work_glow()
         self.panel_ground.track(self.library_panel, self.content_panel,
                                 self.browse.preview_panel, self.browse.clip_panel)
         if self.lite:
@@ -879,24 +877,6 @@ class Window(QMainWindow):
         )
         self.panel_ground.set_glow_source(clip_id, key, image)
 
-    def apply_work_area_theme(self):
-        colors = widget_colors(self)
-        surface = "transparent" if colors["work_glow_opacity"] else colors["work_surface"]
-        work_colors = {
-            **colors,
-            "surface_workspace": surface,
-            "surface_panel": surface,
-            "surface_panel_header": surface,
-            "bg_library_toolbar": surface,
-            "bg_library_search": colors["work_track"],
-            "surface_pressed": colors["work_active"],
-        }
-        sheet = stylesheet(work_colors, lite=self.lite)
-        for frame in self.work_area_frames:
-            frame.setStyleSheet(sheet)
-            frame.update()
-        self.refresh_work_glow()
-
     def set_theme(self, mode, *, persist=True):
         if mode not in {"system", "light", "dark"}:
             raise ValueError(f"Unknown theme: {mode}")
@@ -907,7 +887,7 @@ class Window(QMainWindow):
             apply_lite_theme(self, QApplication.instance(), mode)
         else:
             apply_theme(QApplication.instance(), mode)
-        self.apply_work_area_theme()
+        self.refresh_work_glow()
         refresh_icons(self)
         if self.share_spinner.isActive():
             self.advance_share_spinner()

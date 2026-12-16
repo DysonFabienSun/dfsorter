@@ -35,9 +35,9 @@ from .playback import Player
 from .share_profiles import share_quality
 from .theme import COLORS, SIZES, font, mono_font, role, title_styles, widget_colors
 from .widgets import (
-    PanelFrame,
     PanelHeader,
     ShortcutHintButton,
+    WorkAreaFrame,
     set_icon,
     success_check_icon,
     tag_prefix,
@@ -129,7 +129,7 @@ class BrowsePage(QWidget):
         self.player.volume_changed.connect(window.set_playback_volume)
         self.player.previous.connect(lambda: window.navigate(-1))
         self.player.next.connect(lambda: window.navigate(1))
-        self.preview_panel = PanelFrame(
+        self.preview_panel = WorkAreaFrame(
             self.player,
             header=PanelHeader(
                 translate("browse", "Preview"), glyph="monitor-play"
@@ -139,7 +139,7 @@ class BrowsePage(QWidget):
         self.details = QWidget()
         if not window.lite:
             self.details.setObjectName("browseClipDetails")
-        self.clip_panel = PanelFrame(
+        self.clip_panel = WorkAreaFrame(
             self.details,
             header=PanelHeader(translate("browse", "Clip"), glyph="film"),
         )
@@ -280,7 +280,7 @@ class BrowsePage(QWidget):
         body_layout.setSpacing(8)
         self.build_lite_share_form(body_layout, choose, info)
         panel_layout.addWidget(self.share_body)
-        self.share_panel = PanelFrame(container)
+        self.share_panel = WorkAreaFrame(container)
         layout.addWidget(self.share_panel)
         self.share_expanded = False
         self.share_body.hide()

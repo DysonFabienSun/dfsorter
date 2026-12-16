@@ -362,6 +362,12 @@ class PanelFrame(QWidget):
             painter.fillRect(width - 2, height - 12, 2, 12, accent)
 
 
+class WorkAreaFrame(PanelFrame):
+    def __init__(self, content, *, header=None):
+        super().__init__(content, header=header)
+        self.setProperty("workArea", True)
+
+
 class PanelGround(QWidget):
     """Paint panel shadows on the workspace without touching native video windows."""
 

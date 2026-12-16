@@ -503,6 +503,7 @@ def test_working_area_styles_reapply_to_frames_and_inputs(mode, open_window, mon
     monkeypatch.setenv("DFSORTER_INTERFACE", mode)
     window = open_window()
     frame = window.browse.clip_panel
+    assert all(not panel.styleSheet() for panel in window.work_area_frames)
     probe = QWidget(frame)
     probe.resize(40, 40)
     probe.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
@@ -523,6 +524,11 @@ def test_working_area_styles_reapply_to_frames_and_inputs(mode, open_window, mon
         if window.lite:
             verdict = window.browse.verdict_switch
             assert verdict.grab().toImage().pixelColor(2, verdict.height() // 2) == QColor(colors["work_track"])
+            for state, fill in ((None, "work_active"), ("keep", "status_success_soft"), ("discard", "status_danger_soft")):
+                button = window.browse.verdict_buttons[state]
+                button.setEnabled(True)
+                button.setChecked(True)
+                assert button.grab().toImage().pixelColor(7, 5) == QColor(colors[fill])
 
 
 def test_lite_heading_font_registers_bundled_font_once(application, monkeypatch):

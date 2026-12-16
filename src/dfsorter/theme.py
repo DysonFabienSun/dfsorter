@@ -419,9 +419,28 @@ def stylesheet(colors=None, *, lite=False):
         ).as_posix(),
         "check_icon": resource_path("resources/icons/check.svg").as_posix(),
     }
+    values["work_fill"] = "transparent" if values["work_glow_opacity"] else values["work_surface"]
     base = (
         """
         QWidget { background: %(surface_workspace)s; color: %(text_primary)s; }
+        /* Match plain QWidget containers without overriding specialized controls. */
+        WorkAreaFrame .QWidget,
+        WorkAreaFrame QListWidget,
+        WorkAreaFrame QWidget#pageLoading, WorkAreaFrame QWidget#commandCover,
+        WorkAreaFrame QWidget[role="panel"], WorkAreaFrame QWidget[role="outlinedGroup"],
+        WorkAreaFrame QWidget#libraryToolbar, WorkAreaFrame QWidget#projectWorkspaceToolbar,
+        WorkAreaFrame QWidget#configSidebarSearch,
+        WorkAreaFrame QComboBox QAbstractItemView, WorkAreaFrame QMenuBar, WorkAreaFrame QMenu,
+        WorkAreaFrame QTabWidget::pane { background: %(work_fill)s; }
+        WorkAreaFrame QLineEdit[librarySearch="true"] { background: %(work_track)s; }
+        WorkAreaFrame QWidget[panelHeader="true"] QToolButton:pressed,
+        WorkAreaFrame QSpinBox::up-button:pressed, WorkAreaFrame QSpinBox::down-button:pressed,
+        WorkAreaFrame QPushButton:pressed, WorkAreaFrame QToolButton:pressed,
+        WorkAreaFrame QToolButton#configYamlButton:pressed,
+        WorkAreaFrame QPushButton[role="undefined"]:checked,
+        WorkAreaFrame QToolButton#captureFolderMenuButton:pressed {
+            background: %(work_active)s;
+        }
         QMainWindow { background: %(surface_ground)s; }
         QWidget#panelFrame, QWidget#workspaceSplitter, QWidget#workspaceCenter, QWidget#workspacePages,
         QWidget#browsePageContent, QWidget#browsePanels { background: transparent; }
@@ -789,6 +808,10 @@ def stylesheet(colors=None, *, lite=False):
         #liteVerdictSwitch QPushButton[role="keep"]:checked { background: %(status_success_soft)s; }
         #liteVerdictSwitch QPushButton[role="discard"]:checked { background: %(status_danger_soft)s; }
         #liteVerdictSwitch QPushButton:checked:hover { border-color: %(border_strong)s; }
+        WorkAreaFrame QWidget#liteVerdictSwitch { background: %(work_track)s; }
+        WorkAreaFrame #liteVerdictSwitch QPushButton:pressed,
+        WorkAreaFrame #liteVerdictSwitch QPushButton[role="undefined"]:checked,
+        WorkAreaFrame QPushButton:pressed:enabled { background: %(work_active)s; }
         #liteVerdictSwitch QPushButton:checked:pressed { border-color: %(text_muted)s; }
         #liteVerdictSwitch QPushButton:focus { border-color: %(focus)s; }
         #liteVerdictSwitch QPushButton:disabled { color: %(text_disabled)s; }
