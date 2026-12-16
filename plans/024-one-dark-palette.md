@@ -1,6 +1,6 @@
 # P24 — One dark palette: Slate on black for Full and Lite
 
-Status: in progress
+Status: done
 Base: 8d67a99
 Created: 2026-12-16 · Approved: 2026-12-16
 
@@ -37,7 +37,7 @@ Verified at Base `8d67a99`.
 - Run only the tests named in each step (Dark cases), per AGENTS.md.
 
 ## Steps
-- [ ] S1 Palette tokens in `theme.py`. Set `THEMES["dark"]` and `LITE_SLATE` to the values below, and set the Light clip scrollbar per Q3. Update `test_lite_slate_dark_isolates_windows` so that it asserts Full and Lite both paint the ground `#07080B` (`panel_ground` pixel and application `Window` palette role), while Lite keeps `surface_control` `#1E2832` and Full `#0E1318`. Keep the test name or rename it to `test_dark_ground_shared_by_full_and_lite`. — check: `uv run pytest tests/test_interface_mode.py -k "slate or dark_ground"`, `uv run pytest tests/test_lite_browse.py -k slate` and `uv run pytest "tests/test_ui.py::test_player_volume_geometry_and_media_colors"` → pass.
+- [x] S1 Palette tokens in `theme.py`. Set `THEMES["dark"]` and `LITE_SLATE` to the values below, and set the Light clip scrollbar per Q3. Update `test_lite_slate_dark_isolates_windows` so that it asserts Full and Lite both paint the ground `#07080B` (`panel_ground` pixel and application `Window` palette role), while Lite keeps `surface_control` `#1E2832` and Full `#0E1318`. Keep the test name or rename it to `test_dark_ground_shared_by_full_and_lite`. — check: `uv run pytest tests/test_interface_mode.py -k "slate or dark_ground"`, `uv run pytest tests/test_lite_browse.py -k slate` and `uv run pytest "tests/test_ui.py::test_player_volume_geometry_and_media_colors"` → pass.
 
   `THEMES["dark"]` (Full and the base for Lite):
 
@@ -81,17 +81,17 @@ Verified at Base `8d67a99`.
 
   `THEMES["light"]` clip scrollbar (Q3): `component_clip_scrollbar_track` `#FFFFFF`, `component_clip_scrollbar_thumb` `#CDD5DC`, `component_clip_scrollbar_thumb_hover` `#AEB8C1`.
 
-- [ ] S2 NVIDIA marker in `widgets.py:1784` and `:1788`: draw the radar icon and the "NVIDIA" text in `text_secondary` instead of `accent_default`. The adjacent `summary_new` text (`:1808`) keeps the accent. Update `test_nvidia_marker_dark`'s icon expectation to `COLORS["text_secondary"]`. — check: `uv run pytest "tests/test_ui.py::test_nvidia_marker_dark"` → pass.
-- [ ] S3 Specs. In `specs/ui-layout-guide.md`, update the dark token table (`:98-151`) to the S1 base values. Replace the Lite Slate paragraph (`:169`) with: one dark palette for both modes (Slate on black). Lite differs only in filled controls (`#1E2832`), search `#10161C`, hover and pressed values, borders and the primary fill. Scrollbars and the NVIDIA marker are neutral in both themes. Change `:393` so the muted caption text `#C5D1DC` applies to Full and Lite in Dark. In `specs/dfsorter-specs-clean.md:480`, replace "with Slate colors only in Dark and System resolved dark" with wording saying Lite shares the app's dark palette. — check: diff review; no stale `#0B0E13` / `#111820` / "night" references remain outside `specs/legacy/` (`rg -n "#0B0E13|#111820|#19222C" specs src tests` returns nothing outside legacy).
-- [ ] S4 Evidence captures. Adapt `.scratch/2026-12-16-theme-screens/capture.py` (fixture library, `widget.grab`, painted video frame) into `.scratch/2026-12-16-024-one-dark-palette/`. Capture Dark Full Home, Browse and Export, Dark Lite Home and Browse, and Light Full Home and Browse (clip scrollbar and NVIDIA marker), all at 1400 × 950 in English. Report with `worker_done`. — check: 7 PNGs in that folder.
+- [x] S2 NVIDIA marker in `widgets.py:1784` and `:1788`: draw the radar icon and the "NVIDIA" text in `text_secondary` instead of `accent_default`. The adjacent `summary_new` text (`:1808`) keeps the accent. Update `test_nvidia_marker_dark`'s icon expectation to `COLORS["text_secondary"]`. — check: `uv run pytest "tests/test_ui.py::test_nvidia_marker_dark"` → pass.
+- [x] S3 Specs. In `specs/ui-layout-guide.md`, update the dark token table (`:98-151`) to the S1 base values. Replace the Lite Slate paragraph (`:169`) with: one dark palette for both modes (Slate on black). Lite differs only in filled controls (`#1E2832`), search `#10161C`, hover and pressed values, borders and the primary fill. Scrollbars and the NVIDIA marker are neutral in both themes. Change `:393` so the muted caption text `#C5D1DC` applies to Full and Lite in Dark. In `specs/dfsorter-specs-clean.md:480`, replace "with Slate colors only in Dark and System resolved dark" with wording saying Lite shares the app's dark palette. — check: diff review; no stale `#0B0E13` / `#111820` / "night" references remain outside `specs/legacy/` (`rg -n "#0B0E13|#111820|#19222C" specs src tests` returns nothing outside legacy).
+- [x] S4 Evidence captures. Adapt `.scratch/2026-12-16-theme-screens/capture.py` (fixture library, `widget.grab`, painted video frame) into `.scratch/2026-12-16-024-one-dark-palette/`. Capture Dark Full Home, Browse and Export, Dark Lite Home and Browse, and Light Full Home and Browse (clip scrollbar and NVIDIA marker), all at 1400 × 950 in English. Report with `worker_done`. — check: 7 PNGs in that folder.
 
 ## Acceptance checks
-- [ ] S1 and S2 test commands pass (Dark).
-- [ ] `rg -n "#0B0E13|#111820|#19222C" src tests specs --glob "!specs/legacy/**"` → no matches.
-- [ ] Dark Full and Dark Lite captures show the same near-black ground (`#07080B`) in gutters, navigation strip and caption, and the same panel color (`#131A21`). Sample with a pixel probe and note the values under Execution notes.
-- [ ] Dark Full: inputs sunken (`#0E1318`, darker than panel). Dark Lite: filled controls (`#1E2832`). Same text colors (`#DCE5ED` / `#A1B1C0`) in both.
-- [ ] Clip-list scrollbar neutral in Dark Full, Dark Lite and Light Full. NVIDIA marker in secondary text on Home folder cards in Dark and Light. The selected library row, timeline, Export / Share primary button and "+N more games" link still use cyan.
-- [ ] Visual rubric: DFDesign `art/app-themes/dfsorter/passes/14-slate-depth/board.html`, option c, compared against the Dark Lite Browse capture.
+- [x] S1 and S2 test commands pass (Dark).
+- [x] `rg -n "#0B0E13|#111820|#19222C" src tests specs --glob "!specs/legacy/**"` → no matches.
+- [x] Dark Full and Dark Lite captures show the same near-black ground (`#07080B`) in gutters, navigation strip and caption, and the same panel color (`#131A21`). Sample with a pixel probe and note the values under Execution notes.
+- [x] Dark Full: inputs sunken (`#0E1318`, darker than panel). Dark Lite: filled controls (`#1E2832`). Same text colors (`#DCE5ED` / `#A1B1C0`) in both.
+- [x] Clip-list scrollbar neutral in Dark Full, Dark Lite and Light Full. NVIDIA marker in secondary text on Home folder cards in Dark and Light. The selected library row, timeline, Export / Share primary button and "+N more games" link still use cyan.
+- [x] Visual rubric: DFDesign `art/app-themes/dfsorter/passes/14-slate-depth/board.html`, option c, compared against the Dark Lite Browse capture.
 
 ## Out of scope
 - Light palette changes beyond Q3. Accent, status, rating and game colors (the game 7 chroma note from D13 is a separate idea).
@@ -102,4 +102,32 @@ Verified at Base `8d67a99`.
 
 Baseline: `d3418cd`, 2026-12-16. Clean worktree. The only change since Base was adding this plan and its index row. Interface mode Slate selection: 1 passed. Lite Browse Slate selection: 2 passed. Player volume/media colors and NVIDIA marker: 2 passed against the previous palette. The stale-color scan found 15 lines across the theme, interface mode test and UI layout guide.
 
+- S1 (`3e3b435`, `250fc76`): shared the dark palette, set the Light scrollbar colors and updated the palette assertions. During evidence review, found the existing DWM packing test also pinned the old values in Windows COLORREF byte order. Updated that Dark expectation and checked it directly.
+- S2 (`9a905da`): used the secondary text color for the radar icon and NVIDIA label. The NVIDIA marker test passed.
+- S3 (`53685b9`): reviewed the specification diff and confirmed zero stale color references outside legacy.
+- S4 (application at `53685b9` and unchanged at `250fc76`): adapted the fixture script and ran `uv run python .scratch/2026-12-16-024-one-dark-palette/capture.py`. It produced seven 1400 × 950 English PNGs with a native Windows caption crop above the Qt client grab and a representative decoded frame in the preview.
+
+Acceptance at `250fc76`:
+
+- `uv run pytest tests/test_interface_mode.py -k "slate or dark_ground"` → 1 passed, 25 deselected.
+- `uv run pytest tests/test_lite_browse.py -k slate` → 2 passed, 35 deselected.
+- `uv run pytest "tests/test_ui.py::test_player_volume_geometry_and_media_colors"` → 1 passed.
+- `uv run pytest "tests/test_ui.py::test_nvidia_marker_dark"` → 1 passed.
+- `uv run pytest tests/test_window_chrome.py -k dark` → 1 passed, 1 deselected.
+- `rg -n "#0B0E13|#111820|#19222C" src tests specs --glob "!specs/legacy/**"` → no matches (exit 1).
+- `uv run python .scratch/2026-12-16-024-one-dark-palette/probe.py` confirmed `#07080B` at caption (700, 15), navigation (700, 39) and bottom gutter (700, 948), and `#131A21` at panel (1350, 865) on all five Dark captures. Browse samples confirmed `#0E1318` in Full search, `#1E2832` on Lite filter controls and `#10161C` in Lite search. The rendered Browse titles and metadata contain exact `#DCE5ED` and `#A1B1C0` pixels in both modes.
+- Dark Full and Lite clip scrollbar thumb/track sampled `#43525F` / `#131A21`. Light Full sampled `#CDD5DC` / `#FFFFFF`. The NVIDIA label sampled `#A1B1C0` on both Dark Home captures and `#4F5B66` on Light Home. The Dark selection sampled `#1C343E`, and Dark timeline progress, Export, Full Share and the “+2 more games” link showed `#43B6C3`. Lite Share showed its approved `#32747B` fill.
+- Compared the Dark Lite Browse capture with the rendered D14 option c. Its near-black gutters, Slate panels, filled controls, selection wash, neutral scrollbar and cyan timeline match the palette treatment. The option c mockup uses a filled search swatch, while the running app uses the separately approved inset search value from Q2/S1.
+
+Evidence: `.scratch/2026-12-16-024-one-dark-palette/` contains `full-dark-home.png`, `full-dark-browse.png`, `full-dark-export.png`, `lite-dark-home.png`, `lite-dark-browse.png`, `full-light-home.png` and `full-light-browse.png`, plus `probe.log` and `board-option-c.jpg`.
+
+Follow-ups: DFDesign theme record update stays with the coordinator after review, per the plan.
+
+Blocked: None.
+
+Summary: Full and Lite now share Slate on black in Dark, including the Windows caption. The clip scrollbar and NVIDIA marker use neutral colors in both themes. All acceptance checks passed, including seven native-window captures.
+
 ## Review
+
+### R1 — 2026-12-16
+Owner accepted P24 as complete without a formal review pass (the worker was paused after reporting all steps done). Follow-up: the near-black ground (#07080B) reads as a void around the Slate panels; revisited as D15.

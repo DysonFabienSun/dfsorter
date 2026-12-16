@@ -27,7 +27,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P21 | [Review Queue: rename Session and link it to Editing](021-review-queue.md) | done | 2026-12-16 | R1 pass, owner accepted; Review Queue rename, linked nav with progress rail and count; R1-A–C → F31–F33 |
 | P22 | [Folder cards: collapse the grey game tail](022-folder-card-overflow.md) | done | 2026-12-16 | R1 pass, owner accepted; collapsed grey games with a +N more toggle; R1-A spec wording open |
 | P23 | [Replace the status bar with a notifications bell](023-notifications-bell.md) | done | 2026-12-16 | R2 pass, owner accepted; bell replaces the status bar, damaged files named and probed once a day; R1-C waived, R1-D → F34 |
-| P24 | [One dark palette: Slate on black for Full and Lite](024-one-dark-palette.md) | in progress | 2026-12-16 | D13-Q1b/Q2b, D14-Q1c; Q1a Q2a Q3a |
+| P24 | [One dark palette: Slate on black for Full and Lite](024-one-dark-palette.md) | done | 2026-12-16 | Owner accepted without review; shared Slate-on-black dark, neutral scrollbar and NVIDIA marker; ground depth revisited in D15 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
