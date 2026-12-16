@@ -59,7 +59,7 @@
 ## Localization
 - English UI text uses American spelling (catalog, canceled, canceling, color). Internal names, files and settings keys keep their current spelling.
 - zh-CN follows the dfs-localization DFS rules and defaults, overridden by this glossary (owner, 2026-12-15, Q30–Q40):
-  - clip → 片段; video file → 视频; Session → 批次 (Create session 创建批次, Active session 当前批次)
+  - clip → 片段; video file → 视频; Review Queue (formerly Session) → 审阅队列; a review in progress → 审阅 (Start review 开始审阅, End review 结束审阅, current review 当前审阅)
   - Full verdicts Pending / Keep / Discard → 待定 / 保留 / 舍弃; Lite Unsorted / ★ Keep / Delete later → 未整理 / ★ 保留 / 稍后删除
   - library and catalog → 片库; catalog entry/record → 片库条目; capture folder → 录制文件夹
   - Share → 分享; Output Jobs → 输出任务; Export (project copy) → 导出; project → 项目

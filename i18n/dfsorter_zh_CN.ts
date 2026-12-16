@@ -427,7 +427,10 @@ The catalog record remains as unavailable.</source>
 {path}
 
 Bypasses the Recycle Bin and cannot be undone. Catalog records and references from projects and reviews remain as unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>永久删除此视频？
+{path}
+
+不经过回收站，且无法撤销。片库记录以及项目和审阅中的引用会保留，并标为不可用。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/browse.py" line="929"/>
@@ -689,27 +692,27 @@ Bypasses the Recycle Bin and cannot be undone. Catalog records and references fr
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1230"/>
         <source>End or explicitly replace the existing review</source>
-        <translation type="unfinished"></translation>
+        <translation>请先结束或明确替换现有审阅</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1235"/>
         <source>A review requires at least one existing clip and no duplicates</source>
-        <translation type="unfinished"></translation>
+        <translation>审阅需要一组不重复且存在的片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1239"/>
         <source>Clips from disabled capture folders cannot be added to a review</source>
-        <translation type="unfinished"></translation>
+        <translation>已停用录制文件夹中的片段不能加入审阅</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1245"/>
         <source>Only pending clips can be added to a review</source>
-        <translation type="unfinished"></translation>
+        <translation>只有待定的片段可以加入审阅</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/catalogue.py" line="1251"/>
         <source>Clip is not in the current review</source>
-        <translation type="unfinished"></translation>
+        <translation>片段不在当前审阅中</translation>
     </message>
 </context>
 <context>
@@ -1957,7 +1960,8 @@ Save the configuration?</source>
         <location filename="../src/dfsorter/deletion_dialog.py" line="44"/>
         <source>All discarded clips known to the library, including disabled or removed capture folders. Current filters do not apply. Only original video files are deleted; catalog records, project and review references and sidecars remain.
 Permanent deletion bypasses the Recycle Bin and cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>片库中所有已舍弃的片段，包括已停用或已移除的录制文件夹中的片段。当前筛选不适用。只删除原始视频文件；片库记录、项目和审阅中的引用以及附属文件会保留。
+永久删除不经过回收站，且无法撤销。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/deletion_dialog.py" line="57"/>
@@ -2178,53 +2182,53 @@ Permanent deletion bypasses the Recycle Bin and cannot be undone.</source>
     <message>
         <location filename="../src/dfsorter/editing.py" line="583"/>
         <source>Review Queue</source>
-        <translation type="unfinished"></translation>
+        <translation>审阅队列</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="583"/>
         <source>No review in progress</source>
-        <translation type="unfinished"></translation>
+        <translation>没有进行中的审阅</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="904"/>
         <source>Added to review destination — end of review.</source>
-        <translation type="unfinished"></translation>
+        <translation>已加入审阅目标 — 已到审阅末尾。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="978"/>
         <source>No pending clips ahead — earlier clips in this review remain pending.</source>
-        <translation type="unfinished"></translation>
+        <translation>后面没有待定片段 — 此审阅中靠前的片段仍为待定。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="989"/>
         <source>Review complete — press Shift+Enter again to end the review.</source>
-        <translation type="unfinished"></translation>
+        <translation>审阅已完成 — 再按一次 Shift+Enter 结束审阅。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="1032"/>
         <source>No pending clips ahead in this review.</source>
-        <translation type="unfinished"></translation>
+        <translation>此审阅后面没有待定片段。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="1085"/>
         <location filename="../src/dfsorter/editing.py" line="1331"/>
         <source>Review queue</source>
-        <translation type="unfinished"></translation>
+        <translation>审阅队列</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="1102"/>
         <source>Review clip counts</source>
-        <translation type="unfinished"></translation>
+        <translation>审阅片段计数</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="1166"/>
         <source>Remove from review</source>
-        <translation type="unfinished"></translation>
+        <translation>从审阅中移除</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="1167"/>
         <source>Remove the current clip from the review</source>
-        <translation type="unfinished"></translation>
+        <translation>将当前片段从审阅中移除</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="1696"/>
@@ -2234,7 +2238,12 @@ Descriptions require -- mainline -- description, with nothing before the first -
 Rating and tag commands are literal text in this mode; use the rating stars or Edit tag.
 Shift+Enter saves and returns in single-clip Editing, or applies the verdict and advances within the review. The command bar must be empty.
 Keep + Next and Project Export require a configured game and metadata or mainline.</source>
-        <translation type="unfinished"></translation>
+        <translation>紫色命令栏按原样接受主标题文本。
+按 Enter 应用文本。开头的 -- 可省略。
+描述需写成 -- 主标题 -- 描述，第一个 -- 之前不能有内容。
+此模式下评分和标签命令按普通文本处理；请使用评分星级或“编辑标签”。
+在单片段编辑中，Shift+Enter 保存并返回；在审阅中，应用结论并前往下一个。命令栏须为空。
+保留并前往下一个以及项目导出都需要已配置的游戏，以及标注或主标题。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="1721"/>
@@ -2264,7 +2273,32 @@ Submit metadata with Enter, then Shift+Enter for verdict.
 Keep requires a configured game and at least one metadata field or mainline.
 Explicit Discard advances without metadata.
 Ratings never change verdicts. Drafts last for this run only.</source>
-        <translation type="unfinished"></translation>
+        <translation>审阅模式
+空格：播放/暂停 · 按住空格：3 倍速
+← / →：快退/快进 5 秒 · Shift+←/→：1 秒
+↑ / ↓：审阅中的上一个/下一个片段
+I / O：设置范围 · Backspace：舍弃
+F：最大化窗口 · / 或 Enter：标注 · ?：帮助
+Shift+Enter：应用结论并前往下一个待定片段（命令栏须为空）
+审阅完成后再按 Shift+Enter：结束审阅并打开审阅队列
+Ctrl+Enter：加入审阅目标并前往下一个（需要目标；保留原结论）
+
+输入模式
+Enter：提交命令并留在输入模式
+=：在开头插入“-- ”，在其他位置插入“ -- ”
+Shift+Enter：应用结论并前往下一个待定片段（命令栏须为空）
+Ctrl+Enter：不可用
+Escape：返回审阅模式，保留草稿
+
+暂停时直接输入即可进入输入模式（设置 → 常规）。
+蓝色：命令有效。琥珀色下划线：不完整。红色下划线：无效。
+短暂的绿色下划线：已保存。按空格继续播放时会显示提示。
+已有的审阅快捷键优先于暂停时的输入。
+使用 [LOW_FPS]、tag:LOW_FPS 或 tag:&quot;audio issue&quot;；tag:&quot;&quot; 清除标签。
+按 Enter 提交标注，再按 Shift+Enter 应用结论。
+保留需要已配置的游戏，以及至少一个标注字段或主标题。
+明确舍弃时无需标注即可前进。
+评分不会改变结论。草稿只在本次运行中保留。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="607"/>
@@ -2777,14 +2811,20 @@ Left-click: current clip membership
 
 {found} files found; {count_2} will be unavailable.
 Keep clip metadata, projects and review references. No files will be moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>将 {count} 个片库片段重新关联到：
+{new}
+
+找到 {found} 个文件；{count_2} 个将不可用。
+片段标注、项目和审阅引用会保留。不会移动任何文件。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="268"/>
         <source>{count} saved clips · {in_session} in the current review · {in_projects} in projects.
 
 Remove entries from the catalog, including their metadata and project and review references? A database backup will be saved first. Original files will stay untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存 {count} 个片段 · {in_session} 个在当前审阅中 · {in_projects} 个在项目中。
+
+从片库中移除这些条目，包括其标注以及项目和审阅中的引用？会先保存数据库备份。原始文件不会被改动。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="275"/>
@@ -2986,13 +3026,14 @@ Remove entries from the catalog, including their metadata and project and review
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="758"/>
         <source>Pause scanning and exclude this folder from new reviews. Existing clips and reviews remain.</source>
-        <translation type="unfinished"></translation>
+        <translation>暂停扫描，并让此文件夹不参与新的审阅。已有片段和审阅保留。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="799"/>
         <source>Right-click a folder to edit its settings or pause or resume scanning.
 Paused folders remain in the library but are excluded from new reviews. Unlinked clips are saved entries from folders no longer tracked.</source>
-        <translation type="unfinished"></translation>
+        <translation>右键单击文件夹可编辑其设置，或暂停、恢复扫描。
+已暂停的文件夹仍保留在片库中，但不参与新的审阅。未关联的片段是来自不再跟踪的文件夹的已保存条目。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="764"/>
@@ -4331,7 +4372,25 @@ Ready clips can export; Pending clips need a verdict; Blocked clips have an unav
 Export… opens destination, filename format, folder organization and a size summary. Resolve Pending and Blocked members before submission. Submission exports the project’s eligible saved members, regardless of row selection, list filters or temporary candidate skips. Settings are remembered separately for each project after submission.
 
 Project assembly preserves verdicts, metadata and original files and does not start a review. Export copies whole files; In/Out points do not trim them.</source>
-        <translation type="unfinished"></translation>
+        <translation>1. 选择项目并收集片段
+选择已有项目，或使用项目列表末尾的“新建项目…”创建项目。可通过编辑中“项目”的自动收集，或候选列表中的批量操作收集片段。“更多”中提供重命名和删除。
+
+2. 在候选列表中细化候选
+搜索、游戏和结论筛选可缩小结果范围；“日期”会显示录制日期筛选。候选列表不显示已保存的成员。“添加所选”收集非成员；已加入列表的下方提供“移除所选”。“批量操作 → 全部匹配项”作用于每个筛选结果，包括不在屏幕上的行。直接单击开始新的选择；Ctrl+单击添加不相邻的行；Shift+单击选择一段范围；Ctrl+A 选择所有可见行。上/下方向键选择上一个/下一个预览片段；预览按钮不会改变批量选择。眼睛开关用于显示或隐藏不可用的源文件。未选择项目时，视图选择器不可用，并显示整个片库。
+
+3. 在已加入列表中移除例外
+如需加入一大批片段但排除少数录像，先添加全部匹配项。切换到已加入列表，单击第一个例外，Ctrl+单击其他例外，然后使用“移除所选”；也可以筛选后使用“批量操作 → 移除全部匹配项”。移除只改变成员关系；一次移除超过 20 个匹配成员时会请求确认。回到候选列表，对非成员例外使用“跳过所选”，可在重启前对该项目隐藏这些候选。已保存的成员仍然显示。添加、移除和跳过共用撤销/重做；成功的添加/移除以及撤销/重做会清除选择。跳过会选中剩下的预览片段：被跳过片段的下一个，或在列表末尾时的上一个。
+
+4. 按需编辑或分享片段
+“设置入点”和“设置出点”会立即保存完整有效的范围。离开片段前，请补全未完成的范围或使用“清除范围”。分享使用已保存的范围或整个片段。“编辑片段…”会打开单片段编辑；保存或还原后返回原来的项目和视图。保存范围不计入导出的撤销/重做。
+
+5. 检查已加入列表和导出状态
+可导出的片段可以导出；待定片段需要结论；无法导出的片段源文件不可用或导出标注无效；已跳过计入舍弃的成员。这些计数针对整个项目。单击类别即可查看；“清除筛选”返回完整项目。导出前请处理或移除待定和无法导出的片段。临时跳过的候选不影响导出状态。
+
+6. 导出项目
+“导出…”会打开目标位置、文件名格式、文件夹结构和大小汇总。提交前请处理待定和无法导出的成员。提交会导出项目中符合条件的已保存成员，与行选择、列表筛选或临时跳过无关。每个项目的设置在提交后分别记住。
+
+组建项目会保留结论、标注和原始文件，且不会开始审阅。导出复制完整文件；入点/出点不会裁剪文件。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/project_workspace.py" line="656"/>
@@ -4832,7 +4891,7 @@ Cached: {hits} · Inspected: {probes} · Warnings: {warnings} · Catalog updates
     <message>
         <location filename="../src/dfsorter/session_games.py" line="99"/>
         <source>In review</source>
-        <translation type="unfinished"></translation>
+        <translation>审阅中</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/session_games.py" line="119"/>
@@ -4921,28 +4980,28 @@ Cached: {hits} · Inspected: {probes} · Warnings: {warnings} · Catalog updates
         <location filename="../src/dfsorter/session_page.py" line="159"/>
         <location filename="../src/dfsorter/session_page.py" line="298"/>
         <source>This review · {count} clips</source>
-        <translation type="unfinished"></translation>
+        <translation>此审阅 · {count} 个片段</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/session_page.py" line="167"/>
         <location filename="../src/dfsorter/session_page.py" line="337"/>
         <source>Start review ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>开始审阅 ({count})</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/session_page.py" line="235"/>
         <source>End the existing review and replace its queue? Clip metadata stays unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>结束现有审阅并替换其队列？片段标注保持不变。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/session_page.py" line="257"/>
         <source>End this review? Clip metadata stays unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>结束此审阅？片段标注保持不变。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/session_page.py" line="286"/>
         <source>End review</source>
-        <translation type="unfinished"></translation>
+        <translation>结束审阅</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/session_page.py" line="174"/>
@@ -5704,7 +5763,7 @@ BT.2390 将 HDR 映射为 SDR，用于缩略图、分享以及在 SDR 显示器�
     <message>
         <location filename="../src/dfsorter/ui.py" line="697"/>
         <source>No review in progress</source>
-        <translation type="unfinished"></translation>
+        <translation>没有进行中的审阅</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="675"/>
@@ -5714,7 +5773,7 @@ BT.2390 将 HDR 映射为 SDR，用于缩略图、分享以及在 SDR 显示器�
     <message>
         <location filename="../src/dfsorter/ui.py" line="345"/>
         <source>Review Queue</source>
-        <translation type="unfinished"></translation>
+        <translation>审阅队列</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="681"/>
@@ -5794,17 +5853,17 @@ BT.2390 将 HDR 映射为 SDR，用于缩略图、分享以及在 SDR 显示器�
     <message>
         <location filename="../src/dfsorter/ui.py" line="1150"/>
         <source>Start a review before entering Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>请先开始审阅，再进入编辑</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="1299"/>
         <source>{processed} of {total} reviewed</source>
-        <translation type="unfinished"></translation>
+        <translation>已审阅 {processed}/{total}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="1310"/>
         <source>Create a review queue first</source>
-        <translation type="unfinished"></translation>
+        <translation>请先创建审阅队列</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="2222"/>
@@ -6027,12 +6086,12 @@ Details: {path}</source>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="197"/>
         <source>Remove {count} unavailable catalog entries, including metadata? {in_session} are in the current review and {in_projects} are in projects. A database backup will be saved first. No video files will be deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>移除 {count} 个不可用的片库条目及其标注？其中 {in_session} 个在当前审阅中，{in_projects} 个在项目中。会先保存数据库备份。不会删除任何视频文件。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="241"/>
         <source>{count} filenames absent · {count_2} cached size mismatches. Matched clips keep their metadata and project and review references. Unmatched clips remain at their original paths.</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} 个文件名不存在 · {count_2} 个缓存大小不一致。匹配的片段会保留其标注以及项目和审阅引用。未匹配的片段保持原路径。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/unavailable_dialog.py" line="200"/>
