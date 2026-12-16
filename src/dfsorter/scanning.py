@@ -88,15 +88,19 @@ class ScanCoordinator:
         path = Path(item["path"])
         empty = dict(duration=None, created=None, error=None, hdr=None)
         probed = False
+        signature = dict(size=None, mtime_ns=None)
         try:
             before = path.stat()
+            signature = dict(size=before.st_size, mtime_ns=before.st_mtime_ns)
             cached = self.cache.get(item["path"])
             if (
                 not self.force
                 and cached
                 and (cached["size"], cached["mtime_ns"]) == (before.st_size, before.st_mtime_ns)
-                and cached["hdr"] is not None
-                and (not cached["error"] or time.time() - cached["inspected_at"] < 86400)
+                and (
+                    time.time() - cached["inspected_at"] < 86400
+                    if cached["error"] else cached["hdr"] is not None
+                )
             ):
                 return {**cached, **item}, None, True, False
             if not self.executable:
@@ -104,14 +108,16 @@ class ScanCoordinator:
             probed = True
             info = inspect_media(path, self.executable, self.cancelled)
             info.setdefault("hdr", 0)
-            if info.pop("tool_unavailable", False):
+            if info.get("tool_unavailable"):
                 return {**item, **info}, None, False, True
             after = path.stat()
+            signature = dict(size=after.st_size, mtime_ns=after.st_mtime_ns)
             if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
                 return (
                     {
                         **item,
                         **empty,
+                        **signature,
                         "error": translate(
                             "scanning", "File changed during inspection; retry next scan"
                         ),
@@ -122,16 +128,17 @@ class ScanCoordinator:
                 )
             entry = dict(
                 path=item["path"],
-                size=after.st_size,
-                mtime_ns=after.st_mtime_ns,
+                **signature,
                 inspected_at=time.time(),
                 **info,
             )
-            return {**item, **info}, entry, False, True
+            return {**item, **info, **signature}, entry, False, True
         except InterruptedError:
             raise
+        except FileNotFoundError:
+            return {**item, **empty}, None, False, probed
         except OSError as error:
-            return {**item, **empty, "error": str(error)}, None, False, probed
+            return {**item, **empty, **signature, "error": str(error)}, None, False, probed
 
     def folder(self, folder, *, profiles=None):
         started = time.perf_counter()
@@ -205,15 +212,13 @@ class ScanCoordinator:
 
     def run(self, folders):
         results, errors = [], []
+        scanned_folder_ids, file_problems, folder_errors = [], [], []
         deleted = []
         profiles = None
         self.metrics["learned_games"] = False
-        if not self.executable:
-            errors.append(
-                translate(
-                    "scanning", "ffprobe unavailable; uncached media metadata cannot be inspected"
-                )
-            )
+        ffprobe_unavailable = not self.executable
+        if ffprobe_unavailable:
+            errors.append(ffprobe_unavailable_message())
             self.metrics["warnings"] += 1
         for folder in folders:
             try:
@@ -234,6 +239,16 @@ class ScanCoordinator:
                 self.metrics["database"] += time.perf_counter() - started
                 self.metrics["updates"] += len(found)
                 results.extend(found)
+                folder_id = folder["folder_id"]
+                scanned_folder_ids.append(folder_id)
+                for item in found:
+                    if item.get("tool_unavailable"):
+                        ffprobe_unavailable = True
+                    elif item["error"]:
+                        file_problems.append(dict(
+                            path=item["path"], folder_id=folder_id, error=item["error"],
+                            size=item["size"], mtime_ns=item["mtime_ns"],
+                        ))
             except InterruptedError:
                 errors.append(
                     translate("scanning", "Scan canceled; current folder was not ingested")
@@ -241,8 +256,18 @@ class ScanCoordinator:
                 break
             except (OSError, ValueError, sqlite3.Error) as error:
                 errors.append(str(error))
+                folder_errors.append(str(error))
                 self.metrics["warnings"] += 1
         self.report(translate("scanning", "Scan finished"), True)
         self.metrics["deleted"] = deleted
         logging.info("Scan metrics: %s", self.metrics)
-        return results, errors, self.metrics
+        return results, errors, dict(
+            self.metrics, scanned_folder_ids=scanned_folder_ids, file_problems=file_problems,
+            folder_errors=folder_errors, ffprobe_unavailable=ffprobe_unavailable,
+        )
+
+
+def ffprobe_unavailable_message():
+    return translate(
+        "scanning", "ffprobe unavailable; uncached media metadata cannot be inspected"
+    )

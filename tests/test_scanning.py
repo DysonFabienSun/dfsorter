@@ -265,16 +265,32 @@ def test_scan_does_not_clean_unavailable_folder_or_explicit_deletion(
 
 def test_failure_expiry_change_and_purge(catalogue, registry, clips, monkeypatch):
     monkeypatch.setattr("dfsorter.scanning.tool", lambda name: "ffprobe")
-    monkeypatch.setattr(
-        "dfsorter.scanning.inspect_media",
-        lambda *args: dict(duration=None, created=None, error="broken"),
-    )
+    probed = []
+
+    def probe(path, *args):
+        probed.append(path)
+        return dict(duration=None, created=None, error="broken", hdr=None)
+
+    monkeypatch.setattr("dfsorter.scanning.inspect_media", probe)
     folders = catalogue.folders()
-    assert ScanCoordinator(catalogue, registry).run(folders)[2]["probes"] == 3
-    assert ScanCoordinator(catalogue, registry).run(folders)[2]["probes"] == 0
+    result = ScanCoordinator(catalogue, registry).run(folders)[2]
+    assert result["probes"] == 3
+    assert all(entry["hdr"] is None for entry in catalogue.media_cache().values())
+    cached = ScanCoordinator(catalogue, registry).run(folders)[2]
+    assert cached["probes"] == 0
+    assert len(probed) == 3
+    assert cached["scanned_folder_ids"] == [folders[0]["folder_id"]]
+    assert cached["file_problems"] == result["file_problems"]
+    assert len(cached["file_problems"]) == 3
+    path = Path(clips[0]["source_path"])
+    assert cached["file_problems"][0] == {
+        "path": str(path), "folder_id": folders[0]["folder_id"], "error": "broken",
+        "size": path.stat().st_size, "mtime_ns": path.stat().st_mtime_ns,
+    }
     with catalogue.connection() as database:
         database.execute("UPDATE media_cache SET inspected_at=0")
     assert ScanCoordinator(catalogue, registry).run(folders)[2]["probes"] == 3
+    assert len(probed) == 6
     Path(clips[0]["source_path"]).write_bytes(b"retry")
     assert ScanCoordinator(catalogue, registry).run(folders)[2]["probes"] == 1
     catalogue.remove_folder(folders[0]["folder_id"], purge=True)
