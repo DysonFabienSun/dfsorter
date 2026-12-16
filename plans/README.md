@@ -26,7 +26,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P20 | [Full localization: Editing, Export, Session, tips, zh-CN README](020-full-localization.md) | done | 2026-12-16 | R2 pass, owner accepted; 1,173 zh-CN strings, CJK typography, zh tips and README; R1-E waived |
 | P21 | [Review Queue: rename Session and link it to Editing](021-review-queue.md) | done | 2026-12-16 | R1 pass, owner accepted; Review Queue rename, linked nav with progress rail and count; R1-A–C → F31–F33 |
 | P22 | [Folder cards: collapse the grey game tail](022-folder-card-overflow.md) | review | 2026-12-16 | R1 pass; awaiting owner acceptance |
-| P23 | [Replace the status bar with a notifications bell](023-notifications-bell.md) | review | 2026-12-16 | Bell with problems and messages; fixes the damaged-file re-probe on every scan |
+| P23 | [Replace the status bar with a notifications bell](023-notifications-bell.md) | review | 2026-12-16 | R1 pass; R1-A–C should, awaiting owner call and acceptance |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

@@ -89,3 +89,17 @@ Blocked: None.
 Summary: Full and Lite now use the bell for problems and confirmations. Scan results maintain named file problems even when the inspection is cached. A failed single-clip deletion uses Problems, while a successful deletion uses Messages. A canceled scan leaves problems for unscanned folders in place. The command error label remains inline.
 
 ## Review
+
+### R1 — 2026-12-16
+Verdict: pass
+Reviewed: d218f11..f9c22b3
+Checks run:
+- Read the full diff (`scanning.py`, `folder_controller.py`, `ui.py`, `browse.py`, `theme.py`, new `notifications.py`, tests): Q1–Q12 implemented as decided; caller routing matches the Context list; `command_error` kept (run by the reviewer).
+- Focused suite (51 passed), Browse fullscreen desktop (2 passed), re-probe probe counts [1, 0], status-bar `rg` (no matches) and Ruff, accepted from Execution notes at 9a1833c / b380fc3 / 2eecfd5; only plan and translation commits follow.
+- Coordinator translated the 13 new strings in f9c22b3; `pyside6-lrelease` → 1181 finished, 0 unfinished; `uv run pytest -q tests/test_i18n.py` → 8 passed (run by the reviewer).
+- Read the native Dark captures in `.scratch/2026-12-16-023-notifications/` (run by the reviewer): bell between Redo and Output Jobs with 16 / 8 px gaps, yellow numbered badge only while unseen, menu sections, 8 px ground below the panels. Review sheet: `.scratch/2026-12-16-023-review/`.
+Findings:
+- **R1-A** [should] `notifications.py:85` — the reason is ffprobe's first line, which for the owner's damaged file reads "[mov,mp4,m4a,3gp,3g2,mj2 @ 000002310ac0da80] moov atom not found" and elides before the useful part. Expected: strip a leading `[demuxer @ 0x…]` tag and skip lines that only repeat the path, so the card reads "moov atom not found". (The plan's Q7 asked for the first line; this is a plan gap, not an executor error.)
+- **R1-B** [should] `theme.py:655` — the bell is a borderless ghost button, while Output Jobs beside it has a 1 px `border_default` outline (`QToolButton#activitiesButton`). The plan asked for Output Jobs' styling; either give the bell the same outline/hover/pressed rules, or confirm the borderless look (it matches Theme and Settings).
+- **R1-C** [should] `scanning.py:70` — the manual-scan progress dialog no longer shows "Cached · Inspected · Warnings · Catalog updates" (outside Q1, which covered only the bottom bar). Restore the counts there, or keep them log-only.
+- **R1-D** [note] "Review complete — press Shift+Enter again to end the review." is an instruction that now appears only in the bell's Messages (owner Q2). If it is missed in practice, consider an inline hint in the Editing command area.
