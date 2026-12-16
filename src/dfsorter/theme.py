@@ -46,6 +46,16 @@ THEMES = {
         "work_surface": "#F8F6FF",
         "work_track": "#EBE9F7",
         "work_active": "#DCD8F0",
+        "work_raised": "#FFFFFF",
+        "work_hover": "#0F4C3C8C",
+        "work_pressed": "#1A4C3C8C",
+        "work_prominent": "#FFFFFF",
+        "work_control": "#FFFFFF",
+        "work_border": "#2E4C3C8C",
+        "work_border_subtle": "#1A4C3C8C",
+        "work_border_strong": "#4C4C3C8C",
+        "work_edge_light": "#2E4C3C8C",
+        "work_edge_dark": "#424C3C8C",
         "work_glow_opacity": 0.0,
         "work_tint_opacity": 1.0,
         "panel_drop": "#101820",
@@ -143,6 +153,16 @@ THEMES = {
         "work_surface": "#1D1B28",
         "work_track": "#161520",
         "work_active": "#2E2C3B",
+        "work_raised": "#0AFFFFFF",
+        "work_hover": "#12FFFFFF",
+        "work_pressed": "#1CFFFFFF",
+        "work_prominent": "#1AFFFFFF",
+        "work_control": "#38000000",
+        "work_border": "#1AFFFFFF",
+        "work_border_subtle": "#0FFFFFFF",
+        "work_border_strong": "#2EFFFFFF",
+        "work_edge_light": "#24FFFFFF",
+        "work_edge_dark": "#4C000000",
         "work_glow_opacity": 0.6,
         "work_tint_opacity": 0.82,
         "panel_drop": "#000000",
@@ -217,6 +237,7 @@ THEMES = {
 # Lite's structural overrides for the shared dark palette.
 LITE_SLATE = {
     **THEMES["dark"],
+    "work_control": "#12FFFFFF",
     "bg_library_search": "#10161C",
     "surface_control": "#1E2832",
     "surface_hover": "#283542",
@@ -232,9 +253,39 @@ LITE_SLATE = {
 
 GEIST_FONT = "resources/fonts/Geist-Variable.ttf"
 
+WORK_AREA_ROLES = {
+    "surface_raised": "work_raised",
+    "surface_subtle": "work_raised",
+    "surface_hover": "work_hover",
+    "surface_pressed": "work_pressed",
+    "surface_prominent_neutral": "work_prominent",
+    "surface_control": "work_control",
+    "border_default": "work_border",
+    "border_subtle": "work_border_subtle",
+    "border_strong": "work_border_strong",
+    "button_edge_light": "work_edge_light",
+    "button_edge_dark": "work_edge_dark",
+}
+
+
+def working_area_colors(colors):
+    return {
+        **colors,
+        **{role: colors[token] for role, token in WORK_AREA_ROLES.items()},
+        "border_panel": colors["work_border_subtle"],
+    }
+
 
 def widget_colors(widget):
     window = widget.window() if widget is not None else None
+    ancestor = widget
+    while ancestor is not None:
+        if ancestor.property("workArea"):
+            palette = getattr(window, "work_area_colors", None)
+            return palette if palette is not None else working_area_colors(COLORS)
+        if ancestor is window:
+            break
+        ancestor = ancestor.parentWidget()
     return getattr(window, "theme_colors", COLORS)
 
 
@@ -853,6 +904,7 @@ class ApplicationStyle(QProxyStyle):
 def apply_lite_theme(window, application, mode):
     scheme = resolved_scheme(application, mode)
     window.theme_colors = LITE_SLATE if scheme == "dark" else THEMES["light"]
+    window.work_area_colors = working_area_colors(window.theme_colors)
     window.setPalette(theme_palette(window.theme_colors))
     window.setStyleSheet(stylesheet(window.theme_colors, lite=True))
     if window.isVisible():
@@ -864,6 +916,9 @@ def apply_theme(application, mode="light"):
     ACTIVE_SCHEME = resolved_scheme(application, mode)
     COLORS.clear()
     COLORS.update(THEMES[ACTIVE_SCHEME])
+    for window in application.topLevelWidgets():
+        if isinstance(window, QMainWindow) and not hasattr(window, "theme_colors"):
+            window.work_area_colors = working_area_colors(COLORS)
     application.setProperty("appearanceMode", str(mode or "light").casefold())
     if not isinstance(application.style(), ApplicationStyle):
         application.setStyle(ApplicationStyle("Fusion"))

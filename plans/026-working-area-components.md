@@ -1,6 +1,6 @@
 # P26 — Working-area components follow the violet, and a consistent dull glass
 
-Status: ready
+Status: in progress
 Base: a5c5bc6
 Created: 2026-12-17 · Approved: 2026-12-17
 

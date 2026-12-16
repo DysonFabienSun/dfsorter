@@ -499,6 +499,19 @@ def test_dark_ground_shared_by_full_and_lite(open_window, application, monkeypat
 
 
 @pytest.mark.parametrize("mode", ["full", "lite"])
+def test_working_area_painter_palette(mode, open_window, monkeypatch):
+    monkeypatch.setenv("DFSORTER_INTERFACE", mode)
+    window = open_window()
+    child = QWidget(window.content_panel)
+    for scheme in ("dark", "light"):
+        window.set_theme(scheme, persist=False)
+        colors = widget_colors(window)
+        assert widget_colors(window.content_panel)["surface_raised"] == colors["work_raised"]
+        assert widget_colors(child)["surface_raised"] == colors["work_raised"]
+        assert widget_colors(window.library)["surface_raised"] == colors["surface_raised"]
+
+
+@pytest.mark.parametrize("mode", ["full", "lite"])
 def test_working_area_styles_reapply_to_frames_and_inputs(mode, open_window, monkeypatch, application):
     monkeypatch.setenv("DFSORTER_INTERFACE", mode)
     window = open_window()
