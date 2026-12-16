@@ -5,8 +5,9 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QItemSelectionModel, QSize, Qt
+from PySide6.QtCore import QCoreApplication, QItemSelectionModel, QRect, QSize, Qt, Signal
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QComboBox,
     QDialog,
     QDialogButtonBox,
@@ -18,6 +19,9 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMenu,
     QPushButton,
+    QStyle,
+    QStyleOptionComboBox,
+    QStyleOptionFrame,
     QTextBrowser,
     QVBoxLayout,
     QWidget,
@@ -49,6 +53,14 @@ from .widgets import (
 translate = QCoreApplication.translate
 
 NEW_PROJECT = "__new_project__"
+
+
+class WorkspaceToolbar(QWidget):
+    resized = Signal()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.resized.emit()
 
 
 @dataclass
@@ -199,7 +211,7 @@ class ProjectWorkspace:
         self.errors = {}
         self.clips = []
         self.pending_view = None
-        self.controls = QWidget()
+        self.controls = WorkspaceToolbar()
         self.controls.setObjectName("projectWorkspaceToolbar")
         body = QVBoxLayout(self.controls)
         padding = SIZES["panel_padding"]
@@ -258,6 +270,7 @@ class ProjectWorkspace:
             control.setMinimumContentsLength(1)
             row.addWidget(control, 1)
         body.addLayout(row)
+        self.filter_row = row
         utilities = QHBoxLayout()
         self.dates_toggle = TrailingIconButton(translate("project_workspace", "Dates"))
         role(self.dates_toggle, "compactDisclosure")
@@ -296,6 +309,9 @@ class ProjectWorkspace:
         utilities.addStrut(self.from_date.sizeHint().height())
         utilities.addWidget(self.date_filters, 1)
         utilities.addStretch()
+        self.date_row = utilities
+        self.date_grid = filters
+        self.controls.resized.connect(self.fit_filter_rows)
         self.list_footer = QWidget()
         footer = QVBoxLayout(self.list_footer)
         footer.setContentsMargins(padding, 8, padding, padding)
@@ -428,6 +444,56 @@ class ProjectWorkspace:
         for control in (self.game, self.verdict, self.sort):
             control.currentIndexChanged.connect(self.filters_changed)
         window.library.itemSelectionChanged.connect(self.update_actions)
+
+    def fit_filter_rows(self):
+        margins = self.controls.layout().contentsMargins()
+        width = self.controls.width() - margins.left() - margins.right()
+        combo_widths = []
+        for combo in (self.game, self.verdict, self.sort):
+            option = QStyleOptionComboBox()
+            combo.initStyleOption(option)
+            option.rect = QRect(0, 0, 1024, combo.height())
+            text = combo.style().subControlRect(
+                QStyle.ComplexControl.CC_ComboBox, option, QStyle.SubControl.SC_ComboBoxEditField, combo,
+            )
+            captions = (
+                (translate("project_workspace", "All games"), translate("project_workspace", "Uncategorized"))
+                if combo is self.game else [combo.itemText(index) for index in range(combo.count())]
+            )
+            metrics = combo.fontMetrics()
+            caption_width = max(metrics.horizontalAdvance(caption) for caption in captions)
+            combo_widths.append(option.rect.width() - text.width() + caption_width)
+        # The inline row distributes space equally among the three filters.
+        filter_width = len(combo_widths) * max(combo_widths) + 2 * self.filter_row.spacing()
+        horizontal = QBoxLayout.Direction.LeftToRight
+        vertical = QBoxLayout.Direction.TopToBottom
+        self.filter_row.setDirection(horizontal if width >= filter_width else vertical)
+
+        dates_width = 3 * self.date_grid.horizontalSpacing()
+        for label, control in ((self.from_label, self.from_date), (self.through_label, self.through_date)):
+            option = QStyleOptionFrame()
+            control.initStyleOption(option)
+            option.rect = QRect(0, 0, 1024, control.height())
+            text = control.style().subElementRect(QStyle.SubElement.SE_LineEditContents, option, control)
+            dates_width += (
+                label.sizeHint().width()
+                + option.rect.width() - text.width()
+                + control.fontMetrics().horizontalAdvance(control.placeholderText()) + 4
+            )
+        inline_width = dates_width + self.dates_toggle.sizeHint().width() + self.date_row.spacing()
+        inline = not self.dates_toggle.isChecked() or width >= inline_width
+        self.date_row.setDirection(horizontal if inline else vertical)
+        self.date_row.setAlignment(
+            self.dates_toggle, Qt.AlignmentFlag(0) if inline else Qt.AlignmentFlag.AlignLeft,
+        )
+        through_row, through_column = (1, 0) if width < dates_width else (0, 2)
+        index = self.date_grid.indexOf(self.through_label)
+        if self.date_grid.getItemPosition(index)[:2] != (through_row, through_column):
+            self.date_grid.removeWidget(self.through_label)
+            self.date_grid.removeWidget(self.through_date)
+            self.date_grid.addWidget(self.through_label, through_row, through_column)
+            self.date_grid.addWidget(self.through_date, through_row, through_column + 1)
+            self.date_grid.setColumnStretch(3, int(through_column != 0))
 
     def show_guide(self):
         message = translate(
@@ -846,6 +912,7 @@ class ProjectWorkspace:
                 end=self.through_date.text() or translate("project_workspace", "Any"),
             )
         )
+        self.fit_filter_rows()
 
     def update_readiness_selection(self):
         for name, control in self.readiness_buttons.items():

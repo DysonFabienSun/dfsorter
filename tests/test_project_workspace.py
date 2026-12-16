@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QScrollArea,
     QStyle,
+    QStyleOptionComboBox,
     QStyleOptionViewItem,
     QTabWidget,
 )
@@ -2104,8 +2105,22 @@ def test_export_sidebar_preserves_editing_minimum_width(window, application, tmp
         window.panel(pane)
         application.processEvents()
         if pane == "Export":
-            window.workspace.dates_toggle.setChecked(True)
+            workspace = window.workspace
+            workspace.dates_toggle.setChecked(True)
+            workspace.verdict.setCurrentIndex(workspace.verdict.findData("all"))
             application.processEvents()
+            for combo in (workspace.game, workspace.verdict, workspace.sort):
+                option = QStyleOptionComboBox()
+                combo.initStyleOption(option)
+                text_rect = combo.style().subControlRect(
+                    QStyle.ComplexControl.CC_ComboBox, option,
+                    QStyle.SubControl.SC_ComboBoxEditField, combo,
+                )
+                assert text_rect.width() >= combo.fontMetrics().horizontalAdvance(combo.currentText())
+            for control in (workspace.from_date, workspace.through_date):
+                assert control._text_rect().width() >= control.fontMetrics().horizontalAdvance(
+                    control.placeholderText()
+                )
         assert window.left.width() == width
 
 

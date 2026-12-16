@@ -4128,214 +4128,214 @@ Paused folders remain in the library but are excluded from new sessions. Unlinke
 <context>
     <name>project_workspace</name>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="78"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="90"/>
         <source>From must be on or before Through</source>
         <translation>起始日期不能晚于截止日期</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="144"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="156"/>
         <source>Project no longer exists</source>
         <translation>项目已不存在</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="168"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="180"/>
         <source>Temporary skip history is stale</source>
         <translation>临时跳过的历史已过时</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="209"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="221"/>
         <source>Assigned</source>
         <translation>已加入列表</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="210"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="222"/>
         <source>Available</source>
         <translation>候选列表</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="215"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="227"/>
         <source>Project workspace view</source>
         <translation>项目工作区视图</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="219"/>
-        <location filename="../src/dfsorter/project_workspace.py" line="901"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="231"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="968"/>
         <source>Unavailable clips hidden · Show unavailable clips</source>
         <translation>已隐藏不可用片段 · 显示不可用片段</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="228"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="240"/>
         <source>Search · game:VAL rating:&gt;=4</source>
         <translation>搜索 · game:VAL rating:&gt;=4</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="229"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="241"/>
         <source>Project workspace search</source>
         <translation>项目工作区搜索</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="235"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="247"/>
         <source>Clear filters</source>
         <translation>清除筛选</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="241"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="253"/>
         <source>Workspace game filter</source>
         <translation>工作区游戏筛选</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="243"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="255"/>
         <source>Workspace verdict filter</source>
         <translation>工作区结论筛选</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="245"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="257"/>
         <source>All verdicts</source>
         <translation>全部结论</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="246"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="258"/>
         <source>Keep</source>
         <translation>保留</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="247"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="259"/>
         <source>Pending</source>
         <translation>待定</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="248"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="260"/>
         <source>Discard</source>
         <translation>舍弃</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="252"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="264"/>
         <source>Oldest first</source>
         <translation>最早优先</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="252"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="264"/>
         <source>Newest first</source>
         <translation>最新优先</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="253"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="265"/>
         <source>Workspace capture date order</source>
         <translation>工作区录制日期排序</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="262"/>
-        <location filename="../src/dfsorter/project_workspace.py" line="837"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="275"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="903"/>
         <source>Dates</source>
         <translation>日期</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="266"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="279"/>
         <source>Show capture date filters</source>
         <translation>显示录制日期筛选</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="281"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="294"/>
         <source>From</source>
         <translation>起始</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="282"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="295"/>
         <source>Through</source>
         <translation>截止</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="285"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="298"/>
         <source>Capture date from (inclusive, local time)</source>
         <translation>录制日期起始 (含当天，本地时间)</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="287"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="300"/>
         <source>Capture date through (inclusive, local time)</source>
         <translation>录制日期截止 (含当天，本地时间)</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="291"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="304"/>
         <source>YYYY-M-D or M-D · Omitted year defaults to the current local year</source>
         <translation>YYYY-M-D 或 M-D · 省略年份时默认为当前本地年份</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="320"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="336"/>
         <source>Bulk actions</source>
         <translation>批量操作</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="334"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="350"/>
         <source>Workspace project</source>
         <translation>工作区项目</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="335"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="351"/>
         <source>Choose project…</source>
         <translation>选择项目…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="341"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="357"/>
         <source>More</source>
         <translation>更多</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="343"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="359"/>
         <source>Rename…</source>
         <translation>重命名…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="344"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="360"/>
         <source>Delete…</source>
         <translation>删除…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="347"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="363"/>
         <source>Project assembly and export guide</source>
         <translation>项目组建与导出指南</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="371"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="387"/>
         <source>I/O not set</source>
         <translation>未设置入点/出点</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="384"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="400"/>
         <source>Set In</source>
         <translation>设置入点</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="385"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="401"/>
         <source>Set Out</source>
         <translation>设置出点</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="386"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="402"/>
         <source>Clear range</source>
         <translation>清除范围</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="387"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="403"/>
         <source>Share</source>
         <translation>分享</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="397"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="413"/>
         <source>Edit clip…</source>
         <translation>编辑片段…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="410"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="426"/>
         <source>Export…</source>
         <translation>导出…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="479"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="545"/>
         <source>Project assembly and export</source>
         <translation>项目组建与导出</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="433"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="499"/>
         <source>1. Choose a project and collect clips
 Select an existing project or use New project… at the end of the project list to create one. Collect through Editing’s Projects auto-add or bulk actions in Available. More contains Rename and Delete.
 
@@ -4376,279 +4376,281 @@ Project assembly preserves verdicts, metadata and original files and does not cr
 组建项目会保留结论、标注和原始文件，且不会创建批次。导出复制完整文件；入点/出点不会裁剪文件。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="541"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="607"/>
         <source>New project…</source>
         <translation>新建项目…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="544"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="460"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="610"/>
         <source>All games</source>
         <translation>全部游戏</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="545"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="460"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="611"/>
         <source>Uncategorized</source>
         <translation>未分类</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="590"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="656"/>
         <source>New project</source>
         <translation>新建项目</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="590"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="656"/>
         <source>Project name</source>
         <translation>项目名称</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="606"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="672"/>
         <source>Rename project</source>
         <translation>重命名项目</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="606"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="672"/>
         <source>New name</source>
         <translation>新名称</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="623"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="689"/>
         <source>Delete this project and its memberships? Clips and source files remain.</source>
         <translation>删除此项目及其成员关系？片段和源文件会保留。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="658"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="724"/>
         <source>{count} clip</source>
         <translation>{count} 个片段</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="659"/>
-        <location filename="../src/dfsorter/project_workspace.py" line="1067"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="725"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1134"/>
         <source>{count} clips</source>
         <translation>{count} 个片段</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="671"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="737"/>
         <source>Export · {project}</source>
         <translation>导出 · {project}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="801"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="867"/>
         <source>Clear search, game, verdict, date and readiness filters to show all project members</source>
         <translation>清除搜索、游戏、结论、日期和导出状态筛选，显示所有项目成员</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="805"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="871"/>
         <source>Ready only</source>
         <translation>仅可导出</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="806"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="872"/>
         <source>Pending only</source>
         <translation>仅待定</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="807"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="873"/>
         <source>Blocked only</source>
         <translation>仅无法导出</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="808"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="874"/>
         <source>Skipped only</source>
         <translation>仅已跳过</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="837"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="903"/>
         <source>Dates · Active</source>
         <translation>日期 · 已启用</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="841"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="907"/>
         <source>Collapse capture date filters</source>
         <translation>收起录制日期筛选</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="841"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="907"/>
         <source>Expand capture date filters</source>
         <translation>展开录制日期筛选</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="844"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="910"/>
         <source>From: {start} · Through: {end}</source>
         <translation>起始: {start} · 截止: {end}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="845"/>
-        <location filename="../src/dfsorter/project_workspace.py" line="846"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="911"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="912"/>
         <source>Any</source>
         <translation>不限</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="882"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="949"/>
         <source>Assigned - {project} ({count})</source>
         <translation>已加入列表 - {project} ({count})</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="886"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="953"/>
         <source>Assigned ({count})</source>
         <translation>已加入列表 ({count})</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="887"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="954"/>
         <source>Available ({count})</source>
         <translation>候选列表 ({count})</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="891"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="958"/>
         <source>{label} · Count uses default filters, excludes temporary skips</source>
         <translation>{label} · 计数使用默认筛选，不含临时跳过</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="900"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="967"/>
         <source>Unavailable clips shown · Hide unavailable clips</source>
         <translation>已显示不可用片段 · 隐藏不可用片段</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="937"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1004"/>
         <source>Show ready project members</source>
         <translation>显示可导出的项目成员</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="938"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1005"/>
         <source>Show pending project members</source>
         <translation>显示待定的项目成员</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="939"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1006"/>
         <source>Show blocked project members</source>
         <translation>显示无法导出的项目成员</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="940"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1007"/>
         <source>Show skipped project members</source>
         <translation>显示已跳过的项目成员</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="943"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1010"/>
         <source>Pending clips prevent export. Click to inspect.</source>
         <translation>待定片段会阻止导出。单击查看。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="945"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1012"/>
         <source>Blocked clips prevent export. Click to inspect.</source>
         <translation>无法导出的片段会阻止导出。单击查看。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="968"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1035"/>
         <source>{count} ready · Estimated export: {size}</source>
         <translation>{count} 个可导出 · 预计导出：{size}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="974"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1041"/>
         <source> Choose a project to estimate export size.</source>
         <translation>选择项目以估算导出大小。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="975"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1042"/>
         <source> Ready source sizes could not be read.</source>
         <translation>无法读取可导出片段的源文件大小。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1048"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1115"/>
         <source>In project</source>
         <translation>在项目中</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1048"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1115"/>
         <source>Outside project</source>
         <translation>不在项目中</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1068"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1135"/>
         <source> · {count} unknown capture dates excluded</source>
         <translation> · 已排除 {count} 个录制日期未知的片段</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1206"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1273"/>
         <source>[A]dd selected{suffix}</source>
         <translation>[A]添加所选{suffix}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1207"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1274"/>
         <source>Add selected{suffix}</source>
         <translation>添加所选{suffix}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1208"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1275"/>
         <source>Add selected clips to this project</source>
         <translation>将所选片段添加到此项目</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1210"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1277"/>
         <source>[R]emove selected{suffix}</source>
         <translation>[R]移除所选{suffix}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1211"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1278"/>
         <source>Remove selected{suffix}</source>
         <translation>移除所选{suffix}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1212"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1279"/>
         <source>Remove selected clips from this project</source>
         <translation>从此项目中移除所选片段</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1213"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1280"/>
         <source>[S]kip selected{suffix}</source>
         <translation>[S]跳过所选{suffix}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1214"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1281"/>
         <source>Skip selected{suffix}</source>
         <translation>跳过所选{suffix}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1219"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1286"/>
         <source>Temporarily hide selected candidates in this project</source>
         <translation>在此项目中临时隐藏所选候选</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1224"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1291"/>
         <source>Add all matching ({count})</source>
         <translation>添加全部匹配项 ({count})</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1225"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1292"/>
         <source>Remove all matching ({count})</source>
         <translation>移除全部匹配项 ({count})</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1257"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1324"/>
         <source>Remove all {count} matching clips from this project? Clip metadata and original files remain unchanged.</source>
         <translation>从此项目中移除全部 {count} 个匹配片段？片段标注和原始文件保持不变。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1267"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1334"/>
         <source>Added {count} clips; {unchanged} already included.</source>
         <translation>已添加 {count} 个片段；{unchanged} 个已在项目中。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1268"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1335"/>
         <source>Removed {count} clips; {unchanged} already absent.</source>
         <translation>已移除 {count} 个片段；{unchanged} 个本就不在项目中。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1308"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1375"/>
         <source>Skipped {count} clip · {total} clip temporarily skipped in this project until restart.</source>
         <translation>已跳过 {count} 个片段 · 此项目共有 {total} 个片段在重启前被临时跳过。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1313"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1380"/>
         <source>Skipped {count} clip · {total} clips temporarily skipped in this project until restart.</source>
         <translation>已跳过 {count} 个片段 · 此项目共有 {total} 个片段在重启前被临时跳过。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/project_workspace.py" line="1318"/>
+        <location filename="../src/dfsorter/project_workspace.py" line="1385"/>
         <source>Skipped {count} clips · {total} clips temporarily skipped in this project until restart.</source>
         <translation>已跳过 {count} 个片段 · 此项目共有 {total} 个片段在重启前被临时跳过。</translation>
     </message>
