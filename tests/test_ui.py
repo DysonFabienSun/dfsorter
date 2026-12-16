@@ -9172,21 +9172,21 @@ def test_notification_bell_badge_and_open(window, application):
     window.set_theme("dark", persist=False)
     model = window.notifications
     button = window.notifications_button
-    menu = button.menu()
-    button.showMenu if False else None
-    menu.popup(button.mapToGlobal(button.rect().bottomLeft()))
+    menu = button.menu_view
+    button.click()
     application.processEvents()
     assert any(label.text() == "No notifications" for label in menu.scroll.widget().findChildren(QLabel))
     menu.hide()
 
     model.report("first", "First problem")
+    assert button.size() == window.activities_button.size()
     assert button.badge_text == "1"
     assert button.accessibleName() == "Notifications · 1 problem"
     for key in range(9):
         model.report(str(key), f"Problem {key}")
     assert button.badge_text == "9+"
     assert button.toolTip() == "Notifications · 10 problems"
-    menu.popup(button.mapToGlobal(button.rect().bottomLeft()))
+    button.click()
     application.processEvents()
     assert button.badge_text == ""
     menu.hide()
@@ -9225,6 +9225,6 @@ def test_notification_replacement_and_message_limit(window):
         model.message(str(index))
     assert [text for _, text in model.messages] == [str(i) for i in range(50, 0, -1)]
     assert model.unseen_count == 1
-    assert not window.notifications_button.menu().isVisible()
+    assert not window.notifications_button.menu_view.isVisible()
     model.clear_messages()
     assert not model.messages

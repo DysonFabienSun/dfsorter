@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, QRect, QSize, Qt, QUrl, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QPoint, QRect, QSize, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QFont, QPainter
 from PySide6.QtWidgets import (
     QFrame,
@@ -128,10 +128,14 @@ class NotificationButton(QToolButton):
         self.setProperty("navUtility", True)
         set_icon(self, "bell", y_offset=-1)
         self.menu_view = NotificationsMenu(notifications, self)
-        self.setMenu(self.menu_view)
-        self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.clicked.connect(self.open_menu)
         notifications.changed.connect(self.update_label)
         self.update_label()
+
+    def open_menu(self):
+        self.menu_view.prepare_to_open()
+        width = self.menu_view.sizeHint().width()
+        self.menu_view.popup(self.mapToGlobal(QPoint(self.width() - width, self.height())))
 
     @property
     def badge_text(self):
@@ -225,11 +229,10 @@ class NotificationsMenu(QMenu):
         body_action = QWidgetAction(self)
         body_action.setDefaultWidget(self.scroll)
         self.addAction(body_action)
-        self.aboutToShow.connect(self._open)
         notifications.changed.connect(self._update_open_menu)
         self._rebuild()
 
-    def _open(self):
+    def prepare_to_open(self):
         self.notifications.mark_seen()
         self._rebuild()
         self.scroll.verticalScrollBar().setValue(0)
@@ -309,16 +312,20 @@ class NotificationsMenu(QMenu):
         role(dot, "warning")
         top.addWidget(dot)
         top.addWidget(ElidedLabel(problem.title, "outputJobTitle"), 1)
-        if problem.path:
-            reveal = QPushButton(translate("notifications", "Show in folder"))
-            reveal.clicked.connect(lambda: self._reveal(problem.path))
-            top.addWidget(reveal)
-        dismiss = QPushButton(translate("notifications", "Dismiss"))
-        dismiss.clicked.connect(lambda: self.notifications.dismiss(key))
-        top.addWidget(dismiss)
         layout.addLayout(top)
         if problem.reason:
             layout.addWidget(ElidedLabel(problem.reason, "outputJobSubtitle"))
+
+        actions = QHBoxLayout()
+        actions.addStretch()
+        if problem.path:
+            reveal = QPushButton(translate("notifications", "Show in folder"))
+            reveal.clicked.connect(lambda: self._reveal(problem.path))
+            actions.addWidget(reveal)
+        dismiss = QPushButton(translate("notifications", "Dismiss"))
+        dismiss.clicked.connect(lambda: self.notifications.dismiss(key))
+        actions.addWidget(dismiss)
+        layout.addLayout(actions)
         return card
 
     def _reveal(self, source):

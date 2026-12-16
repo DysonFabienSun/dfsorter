@@ -595,8 +595,7 @@ def stylesheet(colors=None, *, lite=False):
             background: %(accent_soft)s; border: 1px solid %(accent_default)s;
         }
         QToolButton#settingsMenuButton::menu-indicator, QToolButton#captureFolderMenuButton::menu-indicator,
-        QToolButton#activitiesButton::menu-indicator, QToolButton#notificationsButton::menu-indicator,
-        QToolButton[panelMenu="true"]::menu-indicator { image: none; width: 0px; }
+        QToolButton#activitiesButton::menu-indicator, QToolButton[panelMenu="true"]::menu-indicator { image: none; width: 0px; }
         QToolButton { background: transparent; border: 1px solid transparent; padding: 2px; }
         QToolButton[iconName] { max-height: 20px; }
         #playerControlBar QToolButton[iconName], #fullscreenChromeContent QToolButton[iconName],
@@ -653,6 +652,7 @@ def stylesheet(colors=None, *, lite=False):
         QPushButton[navUtilityStyle="ghost"]:disabled, QToolButton[navUtilityStyle="ghost"]:disabled { background: transparent; border-color: transparent; }
         QPushButton#sessionGamesToggle { text-align: left; padding-left: 0; border-left-width: 0; }
         QToolButton#activitiesButton { background: transparent; border: 1px solid %(border_default)s; min-height: 20px; max-height: 20px; }
+        QToolButton#notificationsButton { min-height: 20px; max-height: 20px; }
         QToolButton#activitiesButton:hover { background: %(surface_hover)s; border-color: %(border_strong)s; }
         QToolButton#activitiesButton:pressed { background: %(surface_pressed)s; border-color: %(border_strong)s; }
         QToolButton#activitiesButton[activityBusy="true"] { background: %(accent_soft)s; color: %(accent_default)s; border: 1px solid %(accent_default)s; }
