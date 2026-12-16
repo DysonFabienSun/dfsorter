@@ -575,7 +575,10 @@ class EditingPage:
         if clips is None:
             clips = {clip["clip_id"]: clip for clip in window.catalogue.clips()}
         session = window.catalogue.state("session")
-        window.nav["Editing"].setEnabled(bool(session))
+        session_ids = session["ids"] if session else ()
+        decided = [clips[clip_id]["triage"] is not None for clip_id in session_ids]
+        processed, total = sum(decided), len(session_ids)
+        window.update_review_navigation(processed, total)
         window.remove_session_button.setEnabled(bool(session) and not window.atomic_edit)
         window.session_setup_heading.setText(translate("editing", "Review Queue") if session else translate("editing", "No review in progress"))
         window.session_page.set_active(bool(session))
@@ -588,19 +591,15 @@ class EditingPage:
             return
         if session:
             states = []
-            decided = []
-            for clip_id in session["ids"]:
+            for clip_id in session_ids:
                 clip = clips[clip_id]
                 verdict = clip["triage"] or "pending"
                 states.append(
                     verdict if window.source_available(clip["source_path"]) else "unavailable"
                 )
-                decided.append(clip["triage"] is not None)
             counts = Counter(states)
-            total = len(session["ids"])
             window.session_position.setText(f"{session['index'] + 1} / {total}")
-            processed = sum(decided)
-            rejected = sum(clips[clip_id]["triage"] == "discard" for clip_id in session["ids"])
+            rejected = sum(clips[clip_id]["triage"] == "discard" for clip_id in session_ids)
             pending = total - processed
             remind_pending = bool(decided and decided[-1] and pending)
             window.next_undefined_button.set_pulsing(remind_pending)

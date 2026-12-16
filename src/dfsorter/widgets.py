@@ -94,6 +94,77 @@ def button(text, callback):
     return result
 
 
+class NavigationTab(QPushButton):
+    count_gap = 6
+
+    def __init__(self, text, callback, *, show_progress=False):
+        super().__init__(text)
+        self.clicked.connect(callback)
+        self.show_progress = show_progress
+        self.progress = 0.0
+        self.count = ""
+
+    def set_progress(self, progress):
+        if self.progress != progress:
+            self.progress = progress
+            self.update()
+
+    def set_count(self, count):
+        if self.count != count:
+            self.count = count
+            self.updateGeometry()
+            self.update()
+
+    def count_width(self):
+        return QFontMetrics(font("xs")).horizontalAdvance(self.count)
+
+    def sizeHint(self):
+        size = super().sizeHint()
+        if self.count:
+            size.setWidth(size.width() + self.count_gap + self.count_width())
+        return size
+
+    def paintEvent(self, event):
+        if self.count:
+            painter = QStylePainter(self)
+            option = QStyleOptionButton()
+            self.initStyleOption(option)
+            option.text = ""
+            painter.drawControl(QStyle.ControlElement.CE_PushButton, option)
+
+            count_width = self.count_width()
+            extra_width = self.count_gap + count_width
+            option.rect.adjust(0, 0, -extra_width, 0)
+            option.text = self.text()
+            painter.drawControl(QStyle.ControlElement.CE_PushButtonLabel, option)
+
+            contents = self.style().subElementRect(
+                QStyle.SubElement.SE_PushButtonContents, option, self
+            )
+            label_right = contents.center().x() + (self.fontMetrics().horizontalAdvance(self.text()) + 1) // 2
+            count_rect = QRect(label_right + self.count_gap, contents.y(), count_width, contents.height())
+            colors = widget_colors(self)
+            if not self.isEnabled():
+                count_color = "text_disabled"
+            elif self.isChecked():
+                count_color = "accent_default"
+            else:
+                count_color = "text_muted"
+            painter.setFont(font("xs"))
+            painter.setPen(QColor(colors[count_color]))
+            painter.drawText(count_rect, Qt.AlignmentFlag.AlignCenter, self.count)
+            return
+
+        super().paintEvent(event)
+        if self.show_progress and not self.isChecked():
+            painter = QPainter(self)
+            rail = QRect(6, self.height() - 2, self.width() - 12, 2)
+            colors = widget_colors(self)
+            painter.fillRect(rail, QColor(colors["border_subtle"]))
+            rail.setWidth(round(rail.width() * self.progress))
+            painter.fillRect(rail, QColor(colors["nav_review_progress"]))
+
+
 def page():
     widget = QWidget()
     layout = QVBoxLayout(widget)

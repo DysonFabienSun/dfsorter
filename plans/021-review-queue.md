@@ -36,14 +36,14 @@ Verified at `276a468`; P20 R1 fixes landed since (re-check line numbers).
 
 ## Steps
 - [x] S1 Rename visible text per Q58/Q60/Q68 across `src/dfsorter`, `README.md` and `specs/`; update the tests that assert the old text; regenerate `i18n/dfsorter_zh_CN.ts` with `pyside6-lupdate -no-obsolete` (changed sources become empty). List every old → new English string in Execution notes. — check: `rg -n "[Ss]ession" src/dfsorter --glob '*.py'` shows only identifiers, keys and non-UI text (list exceptions); touched tests pass (Dark, narrow selection).
-- [ ] S2 Nav per Q61–Q63: separator, Review Queue underline states, count / N/A, tooltips, progress token in both themes. — check: a unit test that the underline state and count follow no queue / active / finished / Review Queue open; Dark captures of the nav in the six board states (no queue on Home and on Review Queue; reviewing 30% on Editing, on Review Queue, on Home; finished on Editing) in English, compared with the board. **Then report with `worker_done` and stop.**
+- [x] S2 Nav per Q61–Q63: separator, Review Queue underline states, count / N/A, tooltips, progress token in both themes. — check: a unit test that the underline state and count follow no queue / active / finished / Review Queue open; Dark captures of the nav in the six board states (no queue on Home and on Review Queue; reviewing 30% on Editing, on Review Queue, on Home; finished on Editing) in English, compared with the board. **Then report with `worker_done` and stop.**
 - [ ] S3 *(coordinator)* Translate the new/changed sources; update `README.zh-CN.md`; replace 批次 with 审阅队列 / 审阅 in AGENTS.md's glossary. — check: `pyside6-lrelease` → 0 unfinished; `rg 批次 i18n README.zh-CN.md AGENTS.md` → none.
 - [ ] S4 zh-CN and Light check: the six nav states in zh-CN Dark and English Light; the Review Queue page and Editing headers in zh-CN at 1400×950 and minimum width. — check: captures under `.scratch/2026-12-16-021-review-nav/`; `uv run pytest tests/test_i18n.py tests/test_interface_mode.py` pass.
 
 ## Acceptance checks
-- [ ] Full nav, English Dark: "Home · Browse · Review Queue › Editing · Export · Games"; states match the round 3 board (Q61b) including N/A with no queue.
+- [x] Full nav, English Dark: "Home · Browse · Review Queue › Editing · Export · Games"; states match the round 3 board (Q61b) including N/A with no queue.
 - [ ] Same in zh-CN: 审阅队列 › 编辑, N/A, 0 unfinished translations, no 批次 left.
-- [ ] Page and dialogs use "review" sentences per Q60; no visible "Session" remains in Full (`rg` check plus a capture pass).
+- [x] Page and dialogs use "review" sentences per Q60; no visible "Session" remains in Full (`rg` check plus a capture pass).
 - [ ] Lite looks and reads as before.
 - [ ] Focused tests and i18n/interface tests pass.
 
@@ -54,8 +54,13 @@ Verified at `276a468`; P20 R1 fixes landed since (re-check line numbers).
 ## Execution notes
 Baseline: `0208917`, 2026-12-16. Worktree clean; one commit after plan Base (`de19d59`) added P21 and accepted P20. The existing Full navigation and setup-scope tests passed (2 Dark cases), with the old Session label and no nav progress rail, count or separator.
 
-- S1. Nine targeted Dark cases passed: setup-scope summary, setup and active headings, Editing header, both review-advance assertions, Full and Lite navigation/settings, and the zh catalog smoke test. The toast and mainline help use review wording. Running lupdate with both merge heuristics disabled produced 35 empty replacements among 1,173 sources. The app-source inventory leaves only identifiers, Qt translation contexts, keys/SQL, panel or data-role names, and three non-UI docstrings (activities, overview and project workspace). Scoped diff check passed. Ruff reported three pre-existing test import findings (test_ui twice and test_interface_mode once); touched app source and test_i18n lint clean.
+- S1 (`643bf40`). Nine targeted Dark cases passed: setup-scope summary, setup and active headings, Editing header, both review-advance assertions, Full and Lite navigation/settings, and the zh catalog smoke test. The toast and mainline help use review wording. Running lupdate with both merge heuristics disabled produced 35 empty replacements among 1,173 sources. The app-source inventory leaves only identifiers, Qt translation contexts, keys/SQL, panel or data-role names, and three non-UI docstrings (activities, overview and project workspace). Scoped diff check passed. Ruff reported three pre-existing test import findings (test_ui twice and test_interface_mode once); touched app source and test_i18n lint clean.
 
+
+- S2. The Dark progress test checks painted rail pixels, count and tooltip text, enabled and selected states, live verdict changes and ending a review. It passed alongside the Full and Lite navigation/settings and active Review Queue layout cases (4 passed). Scoped app Ruff and diff checks passed. Lupdate produced 1,175 sources with 37 empty replacements or additions across S1–S2. XML comparison verified the existing translations were preserved. S2 source additions are `{processed} of {total} reviewed` and `Create a review queue first`.
+- Evidence. `.scratch/2026-12-16-021-review-nav/s2-en-dark/nav-states.png` and the six individual nav captures were compared with the round 3 board, option b and the chevron. The no-queue, 30% and finished rails and counts matched the board states using the app's existing tab geometry and palette. The 1400×950 Full captures show the Review Queue setup and active headings and the Editing queue header. Offscreen Editing reported a libmpv playback error, so those captures verify the header and nav only.
+- Follow-ups. S3 translation and zh documentation are with the coordinator. S4 covers zh-CN Dark, English Light and minimum-width headings. Three pre-existing test import lint findings remain.
+- Blocked. None for S1–S2.
 #### S1 changed English sources
 
 Long help entries show the changed lines.

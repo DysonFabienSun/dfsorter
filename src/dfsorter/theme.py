@@ -65,6 +65,7 @@ THEMES = {
         "border_subtle": "#DEE5EA",
         "border_strong": "#AEB8C1",
         "accent_default": "#087F8C",
+        "nav_review_progress": "#518B91",
         "accent_hover": "#066E79",
         "accent_pressed": "#055E68",
         "accent_soft": "#E2F2F4",
@@ -153,6 +154,7 @@ THEMES = {
         "border_subtle": "#2A323D",
         "border_strong": "#515C67",
         "accent_default": "#43B6C3",
+        "nav_review_progress": "#2F9BA6",
         "accent_hover": "#58C2CD",
         "accent_pressed": "#32A4B1",
         "accent_soft": "#173D43",
@@ -673,6 +675,8 @@ def stylesheet(colors=None, *, lite=False):
         QPushButton#navigation:hover { color: %(text_primary)s; background: %(surface_hover)s; }
         QPushButton#navigation:checked { background: transparent; color: %(text_primary)s; font-weight: 600; border-bottom-color: %(accent_default)s; }
         QPushButton#navigation:disabled { background: transparent; color: %(text_disabled)s; border-bottom-color: transparent; }
+        QLabel#reviewNavSeparator { color: %(text_muted)s; font-size: %(font_sm)spx; }
+        QLabel#reviewNavSeparator:disabled { color: %(text_disabled)s; }
         QListWidget { background: %(surface_workspace)s; border: none; padding: 4px; outline: none; }
         QListWidget#clipLibrary { padding: 0px; }
         QListWidget#configGames { padding: 0px; }

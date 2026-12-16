@@ -251,6 +251,65 @@ def test_source_override_is_not_saved(open_window, app_root, monkeypatch):
     )
 
 
+def test_full_review_navigation_tracks_queue_progress(open_window, app_root):
+    window = open_window()
+    queue = window.nav["Session"]
+    editing = window.nav["Editing"]
+    separator = window.review_nav_separator
+    colors = widget_colors(window)
+
+    def rail_colors():
+        image = queue.grab().toImage()
+        return tuple(image.pixelColor(round((image.width() - 1) * fraction), image.height() - 1)
+                     for fraction in (0.25, 0.75))
+
+    track = QColor(colors["border_subtle"])
+    fill = QColor(colors["nav_review_progress"])
+    selected = QColor(colors["accent_default"])
+    assert separator.text() == "›"
+    assert queue.geometry().right() < separator.geometry().left() < editing.geometry().left()
+    assert not separator.isEnabled() and not editing.isEnabled()
+    assert editing.count == "N/A"
+    assert editing.toolTip() == "Create a review queue first"
+    assert queue.toolTip() == ""
+    assert rail_colors() == (track, track)
+
+    window.panel("Session")
+    assert rail_colors() == (selected, selected)
+
+    captures = app_root / "captures"
+    captures.mkdir()
+    folder_id = window.catalogue.add_folder(captures)
+    window.catalogue.ingest(folder_id, [
+        {"path": str(captures / name), "game": "VALORANT"} for name in ("one.mp4", "two.mp4")
+    ])
+    first, second = (clip["clip_id"] for clip in window.catalogue.clips())
+    window.catalogue.create_session([first, second])
+    window.catalogue.patch(first, {"triage": "discard"})
+    window.panel("Home")
+    assert separator.isEnabled() and editing.isEnabled()
+    assert editing.toolTip() == ""
+    assert editing.count == "1/2"
+    assert queue.toolTip() == "1 of 2 reviewed"
+    assert rail_colors() == (fill, track)
+
+    window.panel("Session")
+    assert editing.count == "1/2"
+    assert rail_colors() == (selected, selected)
+
+    window.panel("Editing")
+    window.switch_editing_clip(second)
+    window.edit({"triage": "keep"})
+    assert editing.isChecked() and editing.count == "2/2"
+    assert queue.toolTip() == "2 of 2 reviewed"
+    assert rail_colors() == (fill, fill)
+
+    window.end_session()
+    assert editing.count == "N/A" and not editing.isEnabled()
+    assert queue.toolTip() == ""
+    assert rail_colors() == (selected, selected)
+
+
 @pytest.mark.parametrize("mode", ["lite", "full"])
 def test_navigation_and_settings(open_window, application, app_root, mode):
     (app_root / "data/settings.yaml").write_text(

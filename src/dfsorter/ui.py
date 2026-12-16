@@ -109,6 +109,7 @@ from .ui_menus import FilterMenuButton as FilterMenuButton
 from .ui_menus import ProjectMembershipMenu as ProjectMembershipMenu
 from .update_ui import UpdateController
 from .widgets import (
+    NavigationTab,
     PanelFrame,
     PanelGround,
     PanelHeader,
@@ -338,17 +339,30 @@ class Window(QMainWindow):
             self.navigation_strip.setMinimumHeight(SIZES["lite_nav"])
         navigation.setSpacing(0)
         self.nav = {}
+        nav_labels = {
+            "Home": translate("ui", "Home"),
+            "Browse": translate("ui", "Browse"),
+            "Session": translate("ui", "Review Queue"),
+            "Editing": translate("ui", "Editing"),
+            "Export": translate("ui", "Export"),
+            "Config": translate("ui", "Games"),
+        }
         for name in self.interface_pages:
-            nav_labels = {
-                "Home": translate("ui", "Home"),
-                "Browse": translate("ui", "Browse"),
-                "Session": translate("ui", "Review Queue"),
-                "Editing": translate("ui", "Editing"),
-                "Export": translate("ui", "Export"),
-                "Config": translate("ui", "Games"),
-            }
-            self.nav[name] = button(nav_labels[name],
-                                    lambda checked=False, name=name: self.navigate_panel(name))
+            def navigate(checked=False, name=name):
+                self.navigate_panel(name)
+
+            if not self.lite and name in {"Session", "Editing"}:
+                if name == "Editing":
+                    self.review_nav_separator = QLabel("›")
+                    self.review_nav_separator.setObjectName("reviewNavSeparator")
+                    self.review_nav_separator.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                    self.review_nav_separator.setFixedWidth(10)
+                    navigation.addWidget(self.review_nav_separator)
+                self.nav[name] = NavigationTab(
+                    nav_labels[name], navigate, show_progress=name == "Session"
+                )
+            else:
+                self.nav[name] = button(nav_labels[name], navigate)
             self.nav[name].setObjectName("navigation")
             self.nav[name].setCheckable(True)
             self.nav[name].setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -357,6 +371,8 @@ class Window(QMainWindow):
                 navigation.addSpacing(3)
             else:
                 navigation.addWidget(self.nav[name])
+        if not self.lite:
+            self.update_review_navigation(0, 0)
         navigation.addStretch()
         navigation.addSpacing(4)
         mode_switch_host = self.build_interface_mode_switch()
@@ -1272,6 +1288,26 @@ class Window(QMainWindow):
         if self.lite:
             return
         return self.editing_page.refresh_session_status(clips)
+
+    def update_review_navigation(self, processed, total):
+        queue = self.nav["Session"]
+        editing = self.nav["Editing"]
+        queue.set_progress(processed / total if total else 0.0)
+        self.review_nav_separator.setEnabled(bool(total))
+        editing.setEnabled(bool(total))
+        if total:
+            progress = translate("ui", "{processed} of {total} reviewed").format(
+                processed=processed, total=total
+            )
+            queue.setToolTip(progress)
+            editing.set_count(f"{processed}/{total}")
+            editing.setAccessibleDescription(progress)
+            editing.setToolTip("")
+        else:
+            queue.setToolTip("")
+            editing.set_count("N/A")
+            editing.setAccessibleDescription("N/A")
+            editing.setToolTip(translate("ui", "Create a review queue first"))
 
     def update_session_queue(self, clips=None):
         return self.session_page.update_session_queue(clips)
