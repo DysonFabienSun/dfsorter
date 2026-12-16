@@ -1345,11 +1345,23 @@ class ClipDelegate(QStyledItemDelegate):
                 painter.drawRect(active_card)
             else:
                 painter.drawRoundedRect(active_card if selected or hovered else card, 3, 3)
-        if selected and not browse:
+        game_color = QColor(data.get("game_color") or "")
+        if selected and danger_selection:
             painter.fillRect(
                 QRect(active_card.left(), active_card.top(), 2, active_card.height()),
-                QColor(widget_colors(self.parent())["status_danger" if danger_selection else "accent_default"]),
+                QColor(widget_colors(self.parent())["status_danger"]),
             )
+        elif game_color.isValid():
+            tag = QRectF(option.rect.left(), option.rect.top() + 8, 3, option.rect.height() - 16)
+            radius = RADII["structural"]
+            path = QPainterPath(tag.topLeft())
+            path.lineTo(tag.right() - radius, tag.top())
+            path.quadTo(tag.topRight(), QPointF(tag.right(), tag.top() + radius))
+            path.lineTo(tag.right(), tag.bottom() - radius)
+            path.quadTo(tag.bottomRight(), QPointF(tag.right() - radius, tag.bottom()))
+            path.lineTo(tag.bottomLeft())
+            path.closeSubpath()
+            painter.fillPath(path, game_color)
         compact_time = data.get("compact_time")
         metadata_row = not browse
         title_size = "card_title" if browse or compact_card else "library_title"
@@ -1405,7 +1417,7 @@ class ClipDelegate(QStyledItemDelegate):
             span.start = fragment.position()
             span.length = fragment.length()
             char_format = fragment.charFormat()
-            if verdict_glyph == "trash-2":
+            if verdict_glyph == "trash-2" and char_format.foreground().color() != game_color:
                 char_format.setForeground(title_color)
             span.format = char_format
             formats.append(span)

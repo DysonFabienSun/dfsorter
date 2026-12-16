@@ -1167,7 +1167,10 @@ class ConfigEditor(QWidget):
                 registry,
                 rich=True,
                 mainline_separator=" | ",
-                rich_styles=title_styles(),
+                rich_styles=title_styles(
+                    colors=widget_colors(self.window),
+                    game_color=self.window.game_prefix_color(clip["game"]),
+                ),
                 lowercase=self.window.settings.get("lowercase_generated_titles", True),
             )
         )

@@ -99,6 +99,7 @@ from .theme import (
     apply_lite_theme,
     apply_theme,
     font,
+    game_palette,
     resolved_scheme,
     role,
     stylesheet,
@@ -251,7 +252,9 @@ class Window(QMainWindow):
         if self.settings.get("theme") not in {"system", "light", "dark"}:
             self.settings["theme"] = "light"
         application = QApplication.instance()
-        self.opening_clip_ids = {clip["clip_id"] for clip in self.catalogue.clips()}
+        opening_clips = self.catalogue.clips()
+        self.opening_clip_ids = {clip["clip_id"] for clip in opening_clips}
+        self.game_palette = game_palette(opening_clips)
         if (
             choose_first_run
             and not self.opening_clip_ids
@@ -1317,6 +1320,10 @@ class Window(QMainWindow):
 
     def refresh_references(self):
         return self.clip_library.refresh_references()
+
+    def game_prefix_color(self, game):
+        token = self.game_palette.get(game)
+        return widget_colors(self)[token] if token else None
 
     def update_folder_size_row(self, item, data):
         return self.folder_controller.update_folder_size_row(item, data)

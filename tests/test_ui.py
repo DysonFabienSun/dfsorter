@@ -4626,6 +4626,57 @@ def test_bracket_tag_rating_preview_and_third_party_title(window, application, t
     assert "font-size:13px" in tagged.data(CLIP_ROLE)["rich_title"]
 
 
+def test_clip_game_tag_and_prefix_match_across_panels(window, application, tmp_path):
+    from PySide6.QtGui import QImage, QPainter
+
+    window.set_theme("dark", persist=False)
+    clip_id = add_clips(window, tmp_path)[0]
+    window.catalogue.patch(clip_id, {"mainline": "Player clutch"})
+    no_game = tmp_path / "captures" / "unclassified.mp4"
+    no_game.touch()
+    window.catalogue.ingest(window.catalogue.folders()[0]["folder_id"], [{"path": str(no_game), "game": None}])
+    window.refresh_references()
+    window.refresh_library()
+    expected = COLORS["game_palette_1"]
+    prefix = f'color:{expected}; font-size:13px; font-weight:600">VAL_</span>'
+    view = window.library
+
+    def paint(item, *, selected=False):
+        index = view.indexFromItem(item)
+        options = QStyleOptionViewItem()
+        view.initViewItemOption(options)
+        options.rect = QRect(0, 0, 500, 80)
+        if selected:
+            options.state |= QStyle.StateFlag.State_Selected
+        image = QImage(options.rect.size(), QImage.Format.Format_RGB32)
+        image.fill(QColor(COLORS["surface_panel"]))
+        painter = QPainter(image)
+        view.itemDelegate().paint(painter, options, index)
+        painter.end()
+        return image
+
+    for panel in ("Home", "Browse"):
+        window.panel(panel)
+        application.processEvents()
+        items = {view.item(row).data(Qt.ItemDataRole.UserRole): view.item(row) for row in range(view.count())}
+        colored = items[clip_id]
+        neutral = next(item for id_, item in items.items() if id_ != clip_id)
+        pixels = paint(colored)
+        assert [pixels.pixelColor(x, 40) for x in range(3)] == [QColor(expected)] * 3
+        assert pixels.pixelColor(3, 40) != QColor(expected)
+        assert paint(neutral).pixelColor(1, 40) == QColor(COLORS["surface_panel"])
+        data = colored.data(CLIP_ROLE)
+        assert prefix in data["rich_title"]
+        colored.setData(CLIP_ROLE, {**data, "danger_selection": True})
+        assert paint(colored, selected=True).pixelColor(1, 40) == QColor(COLORS["status_danger"])
+        colored.setData(CLIP_ROLE, data)
+
+    view.setCurrentItem(colored)
+    assert prefix in window.browse.working_title.text()
+    window.render_working_title(window.catalogue.clip(clip_id))
+    assert prefix in window.working_title.text()
+
+
 def test_clip_card_title_sizes_are_shared_with_export(window, tmp_path):
     clip_id = add_clips(window, tmp_path)[0]
     window.catalogue.patch(clip_id, {"mainline": "Player clutch"})
@@ -4649,7 +4700,7 @@ def test_clip_card_title_sizes_are_shared_with_export(window, tmp_path):
         ), None)
         assert card is not None, panel
         assert card["compact_card"] is compact
-        assert f"font-size:{metadata_size}px; font-weight:400" in card["rich_title"]
+        assert f'font-size:{metadata_size}px; font-weight:600">VAL_</span>' in card["rich_title"]
         assert f"font-size:{mainline_size}px; font-weight:{weight}" in card["rich_title"]
 
 

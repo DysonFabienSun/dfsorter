@@ -89,7 +89,7 @@ def test_lite_slate_rich_title_uses_window_palette_after_refresh(browse, monkeyp
 
     rich_title = browse.library.currentItem().data(CLIP_ROLE)["rich_title"]
     assert 'color:#DCE5ED; font-size:14px; font-weight:700">clean extraction</span>' in rich_title
-    assert 'color:#A1B1C0; font-size:13px; font-weight:400">VAL </span>' in rich_title
+    assert 'color:#E37BA8; font-size:13px; font-weight:600">VAL </span>' in rich_title
 
 
 def test_lite_slate_working_title_uses_window_palette_after_refresh(browse, monkeypatch):
@@ -99,7 +99,7 @@ def test_lite_slate_working_title_uses_window_palette_after_refresh(browse, monk
 
     working_title = browse.browse.working_title.text()
     assert 'color:#DCE5ED; font-size:16px; font-weight:700">clean extraction</span>' in working_title
-    assert 'color:#A1B1C0; font-size:13px; font-weight:400">VAL_</span>' in working_title
+    assert 'color:#E37BA8; font-size:13px; font-weight:600">VAL_</span>' in working_title
 
 
 def test_verdict_history_keeps_selected_clip(browse):

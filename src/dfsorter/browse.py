@@ -1,6 +1,7 @@
 """Library preview, Lite clip editing and disposable Share controls."""
 
 from copy import deepcopy
+from html import escape
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QEvent, QEventLoop, QSize, Qt
@@ -162,6 +163,7 @@ class BrowsePage(QWidget):
             title_row.setSpacing(6)
             self.title_code = QLabel()
             self.title_code.setObjectName("workingTitleCode")
+            self.title_code.setTextFormat(Qt.TextFormat.RichText)
             title_row.addWidget(self.title_code)
             self.title_input = InlineClipTitle()
             self.title_input.editingFinished.connect(self.save_title)
@@ -590,10 +592,15 @@ class BrowsePage(QWidget):
             self.window.start_atomic_edit(self.clip["clip_id"], "Browse")
 
     def render_title(self):
+        colors = widget_colors(self.window)
+        game_color = self.window.game_prefix_color(self.clip["game"]) if self.clip else None
+        styles = title_styles(colors=colors, game_color=game_color)
         if self.window.lite:
             game = self.window.registry.game(self.clip["game"]) if self.clip else None
             self.title_code.setVisible(bool(game))
-            self.title_code.setText(game.code if game else "")
+            self.title_code.setText(
+                f'<span style="{styles["prefix"]}">{escape(game.code)}</span>' if game else ""
+            )
             if not self.title_input.hasFocus() or not self.title_input.isModified():
                 self.restore_title()
             self.title_input.setEnabled(bool(self.clip))
@@ -609,7 +616,7 @@ class BrowsePage(QWidget):
             tag_prefix(self.clip, rich=True) + title(
                 self.clip, self.window.registry, rich=True, mainline_separator=" | ",
                 lowercase=self.window.settings.get("lowercase_generated_titles", True),
-                rich_styles=title_styles(colors=widget_colors(self.window)),
+                rich_styles=styles,
                 underline_first_mainline_word=(self.clip.get("tag") or "").strip().casefold() == "3rd",
             ) if self.clip else ""
         )

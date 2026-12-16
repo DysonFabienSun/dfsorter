@@ -20,7 +20,7 @@ from .session_queue import (
     date_span,
     game_name,
 )
-from .theme import font, game_palette, role
+from .theme import font, role
 from .widgets import FlowLayout, SessionProgressBar, TextBaselineLayout, button
 
 translate = QCoreApplication.translate
@@ -59,7 +59,7 @@ class SessionPage:
     def refresh_session_games(self, clips=None):
         window = self.window
         clips = clips if clips is not None else window.catalogue.clips()
-        palette = game_palette(clips)
+        palette = window.game_palette
         window.session_queue_stack.palette_tokens = palette
         period = window.captured_filter.selected
         now = datetime.now(timezone.utc)

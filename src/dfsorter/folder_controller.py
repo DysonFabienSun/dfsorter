@@ -565,15 +565,17 @@ class FolderController:
         for item in found:
             window.media_info[normalized(item["path"])] = item
 
-    def refresh_folders(self):
+    def refresh_folders(self, clips=None):
         window = self.window
+        if clips is None:
+            clips = {clip["clip_id"]: clip for clip in window.catalogue.clips()}
+            window.game_palette = game_palette(clips.values())
         folder_selection = window.selected_id(window.folders)
         window.folders.clear()
-        clips = {clip["clip_id"]: clip for clip in window.catalogue.clips()}
         folders = window.catalogue.folders()
         self.refresh_nvidia_detection(folders)
         window.request_folder_sizes(folders)
-        palette = game_palette(clips.values())
+        palette = window.game_palette
         linked_clip_count = 0
         for folder in sorted(folders, key=lambda folder: folder["kind"] != "nvidia"):
             ids = [

@@ -30,7 +30,7 @@ from .config_store import GameFile
 from .history import EditHistory
 from .parsing import parse_command_details, preview_command_details
 from .playback import Player
-from .theme import COLORS, SIZES, help_text, role, symbol_text, title_styles
+from .theme import COLORS, SIZES, help_text, role, symbol_text, title_styles, widget_colors
 from .tips import TipWidget
 from .ui_menus import ProjectMembershipMenu
 from .widgets import PanelHeader, Rating, TextBaselineLayout, button, icon, page, tag_prefix, tool
@@ -1581,6 +1581,7 @@ class EditingPage:
     def render_working_title(self, clip, label=None):
         window = self.window
         game = window.registry.game(clip["game"])
+        styles = title_styles(colors=widget_colors(window), game_color=window.game_prefix_color(clip["game"]))
         title_fields = game.display_order if game else ["mainline"]
         has_title = any(
             (clip.get("mainline") if key == "mainline" else clip["metadata"].get(key))
@@ -1594,14 +1595,14 @@ class EditingPage:
                 rich=True,
                 mainline_separator=" | ",
                 lowercase=window.settings.get("lowercase_generated_titles", True),
-                rich_styles=title_styles(),
+                rich_styles=styles,
                 underline_first_mainline_word=(clip.get("tag") or "").strip().casefold() == "3rd",
             )
         else:
             fallback = html.escape(source_fallback(clip, game, include_suffix=True))
             if game:
                 fallback = (
-                    f'<span style="{title_styles()["prefix"]}">'
+                    f'<span style="{styles["prefix"]}">'
                     f"{html.escape(game.code + '_')}</span>{fallback}"
                 )
             rendered = fallback

@@ -25,7 +25,7 @@ from .overview import (
     relative_capture_time,
 )
 from .parsing import query_clips
-from .theme import SIZES, role, title_styles, widget_colors
+from .theme import SIZES, game_palette, role, title_styles, widget_colors
 from .ui_menus import ChoiceFilterButton, FilterMenuButton
 from .widgets import (
     CLIP_ROLE,
@@ -191,6 +191,8 @@ class ClipLibrary:
         window.library_items_cache.clear()
         window.update_history_controls()
         window.refreshing = True
+        clips = {clip["clip_id"]: clip for clip in window.catalogue.clips()}
+        window.game_palette = game_palette(clips.values())
         projects = window.catalogue.projects()
         window.update_collection_controls(projects)
         for _clips, games, project_filter in (
@@ -207,7 +209,7 @@ class ClipLibrary:
             )
         if not window.lite:
             window.workspace.refresh_references()
-        clips = window.folder_controller.refresh_folders()
+        window.folder_controller.refresh_folders(clips)
         window.refresh_session_games(list(clips.values()))
         window.refresh_session_status(clips)
         window.refreshing = False
@@ -261,6 +263,7 @@ class ClipLibrary:
             )
         item.setToolTip(tooltip + "\n" + clip["source_path"])
         item.setData(Qt.ItemDataRole.UserRole, clip["clip_id"])
+        game_color = window.game_prefix_color(clip["game"])
         item.setData(
             CLIP_ROLE,
             {
@@ -282,6 +285,7 @@ class ClipLibrary:
                         library=False,
                         compact_card=compact_card,
                         colors=widget_colors(window),
+                        game_color=game_color,
                     ),
                     mainline_separator=" | ",
                     underline_first_mainline_word=(clip.get("tag") or "").strip().casefold()
@@ -291,6 +295,7 @@ class ClipLibrary:
                 "compact_time": compact_time,
                 "compact_card": compact_card,
                 "game": clip["game"],
+                "game_color": game_color,
                 "rating": clip["rating"],
                 "folder": folder_name,
                 "hdr": hdr,

@@ -909,7 +909,9 @@ def symbol_text(text, size=None):
     return f'<span style="{style}">{html.escape(text)}</span>'
 
 
-def title_styles(card=False, on_video=False, library=False, compact_card=False, *, colors=None):
+def title_styles(
+    card=False, on_video=False, library=False, compact_card=False, *, colors=None, game_color=None
+):
     colors = COLORS if colors is None else colors
     small = FONT_SIZES["fullscreen_title_small"] if on_video else FONT_SIZES[
         "base" if library and not compact_card else "md"
@@ -927,8 +929,10 @@ def title_styles(card=False, on_video=False, library=False, compact_card=False, 
     muted = colors["player_chrome_muted" if on_video else "text_muted"]
     secondary = colors["player_chrome_secondary" if on_video else "text_secondary"]
     primary = colors["player_chrome_text" if on_video else "text_primary"]
+    prefix_color = game_color if not on_video else None
+    prefix_weight = 600 if prefix_color else 400
     return {
-        "prefix": f"color:{muted}; font-size:{small}px; font-weight:400",
+        "prefix": f"color:{prefix_color or muted}; font-size:{small}px; font-weight:{prefix_weight}",
         "metadata": f"color:{secondary}; font-size:{small}px; font-weight:400",
         "separator": f"color:{muted}; font-size:{small}px; font-weight:400",
         "mainline": f"color:{primary}; font-size:{large}px; font-weight:{mainline_weight}",
