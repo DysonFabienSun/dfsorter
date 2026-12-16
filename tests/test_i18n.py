@@ -10,7 +10,7 @@ from dfsorter.app_paths import ROOT
 from dfsorter.i18n import install_translators, resolve_language
 from dfsorter.parsing import preview_command
 from dfsorter.session_queue import SessionQueueStack, capture_date_label, queue_segments
-from dfsorter.theme import apply_theme, cjk_ui, font, help_text, mono_font
+from dfsorter.theme import SIZES, apply_theme, cjk_ui, font, help_text, line_gap, mono_font
 from dfsorter.widgets import panel_heading
 
 
@@ -50,9 +50,12 @@ def test_real_zh_cn_catalog_loads_app_and_qt_strings(tmp_path, monkeypatch, regi
         assert heading.font().capitalization() == QFont.Capitalization.MixedCase
         assert heading.font().letterSpacing() == 0
         assert font("xs").pixelSize() == 11
-        if "Microsoft YaHei UI" in QFontDatabase.families():
-            assert application.font().families()[0] == "Microsoft YaHei UI"
-            assert lite_heading.font().families()[0] == "Microsoft YaHei UI"
+        assert line_gap("card_line_gap") == SIZES["card_line_gap"] + 2
+        if {"Segoe UI", "Microsoft YaHei UI"} <= set(QFontDatabase.families()):
+            # Latin keeps the English face; YaHei UI covers Chinese glyphs only.
+            assert application.font().families()[:2] == ["Segoe UI", "Microsoft YaHei UI"]
+            assert lite_heading.font().families()[0] != "Microsoft YaHei UI"
+            assert "Microsoft YaHei UI" in lite_heading.font().families()
             assert mono_font().families()[-1] == "Microsoft YaHei UI"
         document = QTextDocument()
         document.setHtml(help_text("第一行\n第二行"))

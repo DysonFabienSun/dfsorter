@@ -71,6 +71,7 @@ from .theme import (
     SIZES,
     cjk_ui,
     font,
+    line_gap,
     lite_heading_font,
     role,
     widget_colors,
@@ -1284,7 +1285,9 @@ class ClipDelegate(QStyledItemDelegate):
         height = (
             QFontMetrics(font(title_size, "semibold" if compact_card else "bold", base=option.font)).height()
             + QFontMetrics(font("xs" if compact_card else "sm", base=option.font)).height()
-            + 14 + 2 * (SIZES["card_line_gap"] - 2)
+            + 14 + 2 * (
+                line_gap("compact_card_line_gap") - 3 if compact_card else line_gap("card_line_gap") - 2
+            )
         )
         minimum = SIZES["browse_card"] if browse else SIZES["compact_card" if compact_card else "card"]
         project_height = (
@@ -1445,8 +1448,8 @@ class ClipDelegate(QStyledItemDelegate):
                     high = middle - 1
             text_layout, line = layout_for(low)
         line_height = max(title_metrics.height(), round(line.height()))
-        line_gap = 3 if compact_card else SIZES["card_line_gap"]
-        block_height = line_height + line_gap + detail_metrics.height()
+        title_gap = line_gap("compact_card_line_gap" if compact_card else "card_line_gap")
+        block_height = line_height + title_gap + detail_metrics.height()
         if data.get("project_workspace"):
             block_height += detail_metrics.height() + 4
         optical_y = -1 if metadata_row else 0
@@ -1460,7 +1463,7 @@ class ClipDelegate(QStyledItemDelegate):
         detail_left = area.left() + (12 if browse else 0)
         detail = QRect(
             detail_left,
-            area.bottom() + line_gap + 1,
+            area.bottom() + title_gap + 1,
             max(0, content_right - detail_left),
             detail_metrics.height(),
         )
@@ -1720,7 +1723,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
 
     def _toggle_row(self, metrics, left, rows_top, right, visible_count):
         name_left = self._game_name_left(left)
-        top = rows_top + visible_count * (metrics.height() + SIZES["folder_row_gap"])
+        top = rows_top + visible_count * (metrics.height() + line_gap("folder_row_gap"))
         return QRect(name_left, top, max(0, right - name_left), metrics.height())
 
     def toggle_rect(self, option, index):
@@ -1731,7 +1734,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         metrics = QFontMetrics(font("sm", base=option.font))
         path_height = QFontMetrics(font("md", "semibold", base=option.font)).height()
         breakdown_top = (card.top() + SIZES["folder_card_pad_top"] + path_height
-                         + SIZES["folder_card_line_gap"] + metrics.height())
+                         + line_gap("folder_card_line_gap") + metrics.height())
         text_rect = self._toggle_row(
             metrics, card.left() + SIZES["folder_card_pad_x"], self._rows_top(breakdown_top),
             card.right() - SIZES["folder_card_pad_x"], len(visible),
@@ -1744,11 +1747,11 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         details, caption = self.visible_games(index)
         if details:
             detail_height = self._rows_top(0) + (len(details) + bool(caption)) * (
-                summary_height + SIZES["folder_row_gap"]
+                summary_height + line_gap("folder_row_gap")
             )
         else:
-            detail_height = SIZES["folder_card_line_gap"] + QFontMetrics(font("xs", base=option.font)).height()
-        return QSize(100, SIZES["folder_card_pad_top"] + path_height + SIZES["folder_card_line_gap"]
+            detail_height = line_gap("folder_card_line_gap") + QFontMetrics(font("xs", base=option.font)).height()
+        return QSize(100, SIZES["folder_card_pad_top"] + path_height + line_gap("folder_card_line_gap")
                      + summary_height + detail_height + SIZES["folder_card_pad_bottom"] + self._card_gap)
 
     def card_rect(self, option):
@@ -1853,7 +1856,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
                 Qt.AlignmentFlag.AlignVCenter, self._marker_text,
             )
 
-        summary_top = top + path_metrics.height() + SIZES["folder_card_line_gap"]
+        summary_top = top + path_metrics.height() + line_gap("folder_card_line_gap")
         painter.setFont(summary_font)
         painter.setPen(QColor(widget_colors(self.parent())["text_secondary"]))
         summary_new = data.get("summary_new", "")
@@ -1880,7 +1883,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
                 painter, index, game_details, summary_metrics, left, summary_top + summary_metrics.height(), right
             )
         else:
-            detail_top = summary_top + summary_metrics.height() + SIZES["folder_card_line_gap"]
+            detail_top = summary_top + summary_metrics.height() + line_gap("folder_card_line_gap")
             painter.setFont(detail_font)
             painter.setPen(QColor(widget_colors(self.parent())["text_muted"]))
             painter.drawText(
@@ -1894,7 +1897,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
 
     def game_rows(self, details, metrics, left, top, right):
         """Lay out the per-game breakdown: one row per game below the share bar."""
-        row_height = metrics.height() + SIZES["folder_row_gap"]
+        row_height = metrics.height() + line_gap("folder_row_gap")
         size_width = max((metrics.horizontalAdvance(detail.get("size", "")) for detail in details), default=0)
         change_width = max((metrics.horizontalAdvance(self.change_text(detail)) for detail in details), default=0)
         count_width = max((metrics.horizontalAdvance(str(detail.get("count", ""))) for detail in details), default=0)
@@ -1975,7 +1978,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         if caption:
             rect = self._toggle_row(metrics, left, rows_top, right, len(visible))
             size = SIZES["icon_xs"]
-            gap = SIZES["folder_row_gap"]
+            gap = line_gap("folder_row_gap")
             text = metrics.elidedText(caption, Qt.TextElideMode.ElideRight, max(0, rect.width() - size - gap))
             accent = colors["accent_default"]
             painter.setPen(QColor(accent))

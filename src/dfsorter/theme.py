@@ -258,10 +258,6 @@ def lite_heading_font(application):
     result = font("lite_heading", "semibold", base=application.font())
     family = register_heading_family(application)
     if family:
-        if cjk_ui() and "Microsoft YaHei UI" in result.families():
-            families = result.families()
-            result.setFamilies([families[0], family, *families[1:]])
-            return result
         result.setFamilies([family, *result.families()])
     return result
 
@@ -304,6 +300,7 @@ SIZES = {
     "card_padding": 7,
     "card_dot_space": 18,
     "card_line_gap": 2,
+    "compact_card_line_gap": 3,
     "folder_card_pad_x": 10,
     "folder_card_pad_top": 8,
     "folder_card_pad_bottom": 9,
@@ -360,6 +357,14 @@ def paint_game_color(painter, rect, game, palette):
 
 def cjk_ui():
     return active_language() == "zh_CN"
+
+
+# YaHei UI fills more of its line than Segoe UI, so stacked lines need extra leading in Chinese.
+CJK_LINE_GAP_EXTRA = 2
+
+
+def line_gap(key):
+    return SIZES[key] + (CJK_LINE_GAP_EXTRA if cjk_ui() else 0)
 
 
 def help_text(text):
@@ -866,7 +871,8 @@ def apply_theme(application, mode="light"):
     }:
         chinese_families = tuple(reversed(chinese_families))
     chinese_families = [name for name in chinese_families if name in available]
-    families = [*chinese_families, family] if cjk_ui() else [family, *chinese_families]
+    # Latin text keeps the English face in every language; Chinese glyphs fall back to YaHei UI.
+    families = [family, *chinese_families]
     application_font = QFont()
     application_font.setFamilies(families)
     application.setPalette(theme_palette(COLORS))
