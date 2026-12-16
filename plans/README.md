@@ -28,7 +28,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P22 | [Folder cards: collapse the grey game tail](022-folder-card-overflow.md) | done | 2026-12-16 | R1 pass, owner accepted; collapsed grey games with a +N more toggle; R1-A spec wording open |
 | P23 | [Replace the status bar with a notifications bell](023-notifications-bell.md) | done | 2026-12-16 | R2 pass, owner accepted; bell replaces the status bar, damaged files named and probed once a day; R1-C waived, R1-D → F34 |
 | P24 | [One dark palette: Slate on black for Full and Lite](024-one-dark-palette.md) | done | 2026-12-16 | Owner accepted without review; shared Slate-on-black dark, neutral scrollbar and NVIDIA marker; ground depth revisited in D15 |
-| P25 | [Violet working area, frosted glass, game colors and one heading style](025-working-area-and-headings.md) | ready | 2026-12-16 | D15–D18; palette Q1a, code prefix Q2a |
+| P25 | [Violet working area, frosted glass, game colors and one heading style](025-working-area-and-headings.md) | review | 2026-12-16 | D15–D18; palette Q1a, code prefix Q2a |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

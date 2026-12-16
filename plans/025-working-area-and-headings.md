@@ -1,6 +1,6 @@
 # P25 — Violet working area, frosted glass, game colors and one heading style
 
-Status: ready
+Status: review
 Base: c7a0a91
 Created: 2026-12-16 · Approved: 2026-12-16
 
@@ -101,25 +101,25 @@ Verified at Base `c7a0a91`. Design record: DFDesign `art/app-themes/dfsorter/FEE
 - Run only the tests named per step, Dark cases, per AGENTS.md.
 
 ## Steps
-- [ ] S1 Tokens and edges. Add the D15, D18 and Q1 values from Decisions to `THEMES` and `LITE_SLATE`: ground, new edge, drop and `work_*` tokens, and the reordered game palette. Paint the new edges in `PanelFrame` and the per-theme drop extent in `PanelGround`. Update ground and palette expectations in tests. — check: `uv run pytest tests/test_interface_mode.py -k "dark_ground or slate"` and `uv run pytest tests/test_ui.py -k "folder_card or game_palette or session_games"` → pass.
-- [ ] S2 One heading style. `PanelHeader` always takes a glyph and the integrated style, `lite_heading` is 14, the base stylesheet carries the transparent header rule, every header uses the glyph map, and `package.svg` is copied in. Update tests that pin the old Full strip (height 28, uppercase, muted label) to the new style; keep their coverage. — check: the header tests found by `rg -n "panel_header|lite_heading|panelHeaderLabel|AllUppercase|litePanelHeader" tests` pass.
-- [ ] S3 Working-area surface. Add the `workArea` property, the per-frame `work_colors` stylesheet, re-apply on theme, mode and language change, and the Lite verdict colors. Record theme-switch timings before and after. — check: a focused test asserts that in Dark and Light, Full and Lite, a working-area frame's child `QWidget` paints `work_surface` while the library panel paints `surface_panel`, and that the frame's `QLineEdit` keeps its input colors. Run the existing Lite verdict and Browse clip tests.
-- [ ] S4 Frosted glass (Dark). Add the glow field, cache and paint order from the D17c decision, and transparent descendants in glass mode. — check: a focused test with a solid-color thumbnail (for example pure blue) asserts that a pixel inside the Clip frame in Dark is bluer than the opaque `#1D1B28`, that a gutter pixel between the library and the Preview equals `#0E131A`, that the Light Clip frame pixel equals `#F8F6FF`, and that with no current clip the Dark Clip frame pixel equals `#1D1B28`.
-- [ ] S5 Game color. Add the shared `window.game_palette`, row tags in `ClipDelegate`, and the `title_styles` game color passed by every caller listed in Context (find any others with `rg -n "title_styles\(" src`). — check: focused tests assert a top-7 clip row paints its game color in the left 3 px, a no-game row does not, a danger selection paints the red bar, and that the Browse Clip title and the library `rich_title` for the same clip contain the same prefix style. Existing folder-card and Review Queue palette tests pass.
-- [ ] S6 Specs. Update `specs/ui-layout-guide.md`: token tables (ground, edges, drop, `work_*`, game palette order), panel headings (one style, 14 px, glyph map), working area and glass, game tag and colored code prefix. Update `specs/dfsorter-specs-clean.md` where it describes Lite-only headings or Slate. — check: diff review; `rg -n "#07080B|uppercase" specs --glob "!specs/legacy/**"` returns nothing that describes the old behavior.
-- [ ] S7 Evidence. Adapt `.scratch/2026-12-16-024-one-dark-palette/capture.py` into `.scratch/2026-12-16-025-working-area/`. Capture at 1400 × 950, English:
+- [x] S1 Tokens and edges. Add the D15, D18 and Q1 values from Decisions to `THEMES` and `LITE_SLATE`: ground, new edge, drop and `work_*` tokens, and the reordered game palette. Paint the new edges in `PanelFrame` and the per-theme drop extent in `PanelGround`. Update ground and palette expectations in tests. — check: `uv run pytest tests/test_interface_mode.py -k "dark_ground or slate"` and `uv run pytest tests/test_ui.py -k "folder_card or game_palette or session_games"` → pass.
+- [x] S2 One heading style. `PanelHeader` always takes a glyph and the integrated style, `lite_heading` is 14, the base stylesheet carries the transparent header rule, every header uses the glyph map, and `package.svg` is copied in. Update tests that pin the old Full strip (height 28, uppercase, muted label) to the new style; keep their coverage. — check: the header tests found by `rg -n "panel_header|lite_heading|panelHeaderLabel|AllUppercase|litePanelHeader" tests` pass.
+- [x] S3 Working-area surface. Add the `workArea` property, the per-frame `work_colors` stylesheet, re-apply on theme, mode and language change, and the Lite verdict colors. Record theme-switch timings before and after. — check: a focused test asserts that in Dark and Light, Full and Lite, a working-area frame's child `QWidget` paints `work_surface` while the library panel paints `surface_panel`, and that the frame's `QLineEdit` keeps its input colors. Run the existing Lite verdict and Browse clip tests.
+- [x] S4 Frosted glass (Dark). Add the glow field, cache and paint order from the D17c decision, and transparent descendants in glass mode. — check: a focused test with a solid-color thumbnail (for example pure blue) asserts that a pixel inside the Clip frame in Dark is bluer than the opaque `#1D1B28`, that a gutter pixel between the library and the Preview equals `#0E131A`, that the Light Clip frame pixel equals `#F8F6FF`, and that with no current clip the Dark Clip frame pixel equals `#1D1B28`.
+- [x] S5 Game color. Add the shared `window.game_palette`, row tags in `ClipDelegate`, and the `title_styles` game color passed by every caller listed in Context (find any others with `rg -n "title_styles\(" src`). — check: focused tests assert a top-7 clip row paints its game color in the left 3 px, a no-game row does not, a danger selection paints the red bar, and that the Browse Clip title and the library `rich_title` for the same clip contain the same prefix style. Existing folder-card and Review Queue palette tests pass.
+- [x] S6 Specs. Update `specs/ui-layout-guide.md`: token tables (ground, edges, drop, `work_*`, game palette order), panel headings (one style, 14 px, glyph map), working area and glass, game tag and colored code prefix. Update `specs/dfsorter-specs-clean.md` where it describes Lite-only headings or Slate. — check: diff review; `rg -n "#07080B|uppercase" specs --glob "!specs/legacy/**"` returns nothing that describes the old behavior.
+- [x] S7 Evidence. Adapt `.scratch/2026-12-16-024-one-dark-palette/capture.py` into `.scratch/2026-12-16-025-working-area/`. Capture at 1400 × 950, English:
   - Dark and Light, Full and Lite: Home, Browse and Export (Export in Full only).
   - Dark Lite Browse twice: once with a colorful fixture thumbnail and once with a muted one.
 
   Probe pixels for the S4 rules on the real captures. Report with `worker_done`. — check: captures and `probe.log` in that folder.
 
 ## Acceptance checks
-- [ ] S1–S5 test commands pass (Dark).
-- [ ] Dark captures: gutters, navigation strip and caption are `#0E131A` (probe), and the library panel is `#131A21`. Working-area panels are violet and frosted, tinting with the clip (colorful vs muted), with no glow outside them. Compare with D17c option b, confined.
-- [ ] Light captures: working-area panels are flat `#F8F6FF`, the library panel is white, edges are faint with a soft shadow, and there is no glass. Compare with D18 in the Light view.
-- [ ] Every panel heading in Full and Lite is 14 px title case with an icon and no strip background. Compare with D18 Q1c.
-- [ ] Clip rows show a 3 px game tag; the game code is colored identically in rows, the Browse Clip title and Editing. The rank-2 game is amber, not violet.
-- [ ] Theme-switch timings recorded before and after, under Execution notes.
+- [x] S1–S5 test commands pass (Dark).
+- [x] Dark captures: gutters, navigation strip and caption are `#0E131A` (probe), and the library panel is `#131A21`. Working-area panels are violet and frosted, tinting with the clip (colorful vs muted), with no glow outside them. Compare with D17c option b, confined.
+- [x] Light captures: working-area panels are flat `#F8F6FF`, the library panel is white, edges are faint with a soft shadow, and there is no glass. Compare with D18 in the Light view.
+- [x] Every panel heading in Full and Lite is 14 px title case with an icon and no strip background. Compare with D18 Q1c.
+- [x] Clip rows show a 3 px game tag; the game code is colored identically in rows, the Browse Clip title and Editing. The rank-2 game is amber, not violet.
+- [x] Theme-switch timings recorded before and after, under Execution notes.
 
 ## Out of scope
 - Home library thumbnails, a Home hero or recent-clips strip, one button system, tabular figures, and Mica in the caption (D16 "noted for later").
@@ -128,5 +128,31 @@ Verified at Base `c7a0a91`. Design record: DFDesign `art/app-themes/dfsorter/FEE
 - Updating DFDesign `art/app-themes/dfsorter.md` (the coordinator does that after review).
 
 ## Execution notes
+
+Baseline: `25d1aed`, 2026-12-16, clean tree. Only P25's plan and index changed after `c7a0a91`. `uv run pytest tests/test_interface_mode.py -k "dark_ground or slate"` → 1 passed, 25 deselected. `uv run pytest tests/test_ui.py -k "folder_card or game_palette or session_games"` → 4 passed, 401 deselected.
+
+- S1: `964b2e2`. Dark ground and Slate → 1 passed, 25 deselected. Folder cards, game palette and session games → 4 passed, 401 deselected.
+
+- S2: `935b069`. Named Dark heading/layout checks → 10 passed, 22 deselected. Games sidebar → 1 passed. Chinese typography → 1 passed. The Games test had pre-existing stale geometry assertions: on an isolated `964b2e2` snapshot the header measured 28 px vs. an expected 26 px, and after correcting the old heading expectations the search inset measured 12 px vs. an expected 8 px. The sidebar test now checks the existing shared 12 px inset, alignment and non-overlap. The corrected spacing assertions also pass against the isolated baseline.
+
+- S3: `1c7be55`. Working-area paint and inputs in both modes and themes, Lite verdicts, and Full Browse clip checks → 6 passed. Mode and language changes reapply styles at restart, through the normal window construction path.
+- Theme switching, `uv run python .scratch/2026-12-16-025-working-area/timing.py` with offscreen Qt, median of six alternating switches after two warmups. Base `935b069`, Full 2352.1 ms and Lite 268.5 ms. S3 `1c7be55`, Full 4965.3 ms and Lite 507.4 ms. Timed the appearance function for the running interface plus the new per-frame styling.
+
+- S4: `dc03bfa`. Blue-thumbnail glass, gutter, Light and no-current-clip pixel check → 1 passed. S3 paint/input check after the glass integration → 2 passed.
+
+- S5: `950f509`. Focused row tags, danger selection, Browse and Editing prefix checks, Lite palette checks, and folder/queue checks passed in final acceptance.
+- S6: `182865b`. Reviewed both specification diffs. `rg -n "#07080B|uppercase" specs --glob "!specs/legacy/**"` → eight matches for code or filename casing and zero for the superseded ground or headings.
+- S7: Native 1400 × 950 English captures and probes passed. Capture review found that Full's heading icons were initially loaded only after a theme switch. Startup initialization fixed in `938b466`; six affected checks passed, and the capture script verifies visible heading pixmaps. The two reference frames come from the D17c board's existing D13 capture assets. Qt captures the live UI; the script composites an extracted fixture frame into the native mpv video rectangle. Windows minimized the last Lite Light Browse window during the first final capture run. The scoped retry restored the window and completed Lite Light.
+- Owner-directed change, 2026-12-17: `afd1d97` changes D17c saturation from ×1.8 to ×0.5. Value stays ×1.25, glow opacity 0.6, and violet tint opacity 0.82. The focused test checks a changed Clip pixel, lower saturation than the blue source, and 0.5 field saturation. The UI guide records the revised processing.
+- Final acceptance at `afd1d97`: `uv run pytest -q @nodes`, with `$nodes = Get-Content ".scratch/2026-12-16-025-working-area/acceptance-nodes.txt"` → 29 passed in 120.28s (0:02:00). The surface and glow checks include their required Light cases. `git diff --check c7a0a91..afd1d97` passed.
+- Capture commands: `uv run python .scratch/2026-12-16-025-working-area/capture.py`, `uv run python .scratch/2026-12-16-025-working-area/capture.py lite light`, and `uv run python .scratch/2026-12-16-025-working-area/verify-captures.py`. Verified 14 captures. Dark caption, navigation and gutter probes were `#0E131A`, and library probes were `#131A21`. A probe one pixel inward from the outer gutter recorded the retained shadow at `#0E1319`. The Dark Lite Clip sample was `#222030` with VALORANT, `#272632` with muted Call of Duty, and `#1D1B28` with no current clip. Light working-area probes were `#F8F6FF` with a white library. Full Dark Browse captured the rank-two amber tag in 54 pixels along its left-edge scan line.
+
+Evidence: `.scratch/2026-12-16-025-working-area/probe.log`, `.scratch/2026-12-16-025-working-area/acceptance-tests.log`, `.scratch/2026-12-16-025-working-area/timing-before.log`, `.scratch/2026-12-16-025-working-area/timing-after-s3.log`, and 14 PNGs in that folder. Compare `lite-dark-browse-colorful.png` and `lite-dark-browse-muted-cod.png` for the confined D17c glow, and `full-light-browse.png` and `lite-light-browse.png` for D18's flat working area and icon headings. `full-dark-editing.png` captures the matching game-code color in Editing.
+
+Follow-ups: Profile the theme-switch slowdown from the per-frame stylesheets (S3 Full +111%, Lite +89%). The plan records slowdowns over 20% as follow-ups.
+
+Blocked: None.
+
+Summary: The library remains neutral, with a violet working area that samples the current thumbnail in Dark and uses flat lavender in Light. Shared docked headings, ranked tags and game-code prefixes apply across both interfaces. Dark glass uses the owner's revised 0.5 saturation multiplier. The measured theme-switch slowdown remains open for profiling.
 
 ## Review
