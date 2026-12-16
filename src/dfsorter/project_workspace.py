@@ -8,6 +8,8 @@ from pathlib import Path
 from PySide6.QtCore import QCoreApplication, QItemSelectionModel, QSize, Qt
 from PySide6.QtWidgets import (
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QGridLayout,
     QHBoxLayout,
     QInputDialog,
@@ -15,8 +17,8 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidgetItem,
     QMenu,
-    QMessageBox,
     QPushButton,
+    QTextBrowser,
     QVBoxLayout,
     QWidget,
 )
@@ -33,7 +35,7 @@ from .project_summary import (
     ready_source_bytes,
     size_explanation,
 )
-from .theme import SIZES, help_text, role
+from .theme import SIZES, cjk_ui, help_text, role
 from .widgets import (
     CLIP_ROLE,
     MiddleElideComboBox,
@@ -474,11 +476,25 @@ class ProjectWorkspace:
             "Project assembly preserves verdicts, metadata and original files and does "
             "not create a Session. Export copies whole files; In/Out points do not trim them.",
         )
-        QMessageBox.information(
-            self.window,
-            translate("project_workspace", "Project assembly and export"),
-            help_text(message),
-        )
+        title = translate("project_workspace", "Project assembly and export")
+        dialog = QDialog(self.window)
+        dialog.setWindowTitle(title)
+        layout = QVBoxLayout(dialog)
+        content = QTextBrowser()
+        content.setAccessibleName(title)
+        content.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        if cjk_ui():
+            content.setHtml(help_text(message))
+        else:
+            content.setPlainText(message)
+        layout.addWidget(content, 1)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok)
+        buttons.accepted.connect(dialog.accept)
+        layout.addWidget(buttons)
+        available = self.window.screen().availableGeometry()
+        # Leave room for the native window frame, including the caption.
+        dialog.resize(min(600, available.width() - 48), min(850, available.height() - 48))
+        dialog.exec()
 
     @property
     def state(self):
