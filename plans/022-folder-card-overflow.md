@@ -57,3 +57,16 @@ Follow-ups: Coordinator to translate the three new zh-CN captions. The canonical
 Blocked: None.
 
 Summary: Full and Lite share the delegate. The collapsed card keeps the colored games, the three highest-ranked grey games and No game. The toggle preserves the current item and selection, and per-folder expansion survives refreshes. Both acceptance checks passed.
+
+## Review
+
+### R1 — 2026-12-16
+Verdict: pass
+Reviewed: ab31ef6..5518082
+Checks run:
+- Read the S1 diff in `src/dfsorter/widgets.py` and the new test (run by the reviewer): visible rows follow Q1 (all coloured, first three grey, No game last), the toggle row follows Q2, the bar keeps every game (Q4), the click is consumed without changing selection and expansion is keyed by folder id (Q5).
+- Read the Full Dark collapsed and expanded captures (run by the reviewer): collapsed shows 7 coloured + 3 grey + No game + "+2 more games"; expanded shows all 12 + No game + "Show fewer"; the second card without overflow is unchanged.
+- Focused tests (10) and the Lite captures, accepted from Execution notes at 33605e7 / d2efb7d.
+- Coordinator translated the three captions in 5518082 (收起, 另有 1 个游戏, 另有 {count} 个游戏); `pyside6-lrelease` → 1176 finished, 0 unfinished; `uv run --no-sync pytest -q tests/test_ui.py::test_home_folder_game_overflow_dark tests/test_i18n.py` → 9 passed (run by the reviewer).
+Findings:
+- **R1-A** [note] `specs/dfsorter-specs-clean.md` still describes Home game counts as chips (worker follow-up); update the spec wording separately.
