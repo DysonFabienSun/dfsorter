@@ -107,3 +107,22 @@ Follow-ups from S6:
 - Session capture dates still render English month abbreviations. The Games repair view shows the raw YAML parser diagnostic in English alongside the localized validation error. Native captures preserve both for review.
 
 Blocked: None for S6.
+
+## Review
+
+### R1 — 2026-12-16
+Verdict: pass
+Reviewed: 354887d..e43a74c
+Checks run:
+- `uv run --no-sync pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/…/check.qm` → 1172 finished, 0 unfinished (run by the reviewer).
+- `extract.py .` → 483 rows / 297 unique; the remainder in the Full modules are panel/view keys, readiness identifiers used as data (displayed text is wrapped, e.g. `addItem(translate(...), "Assigned")`), key names, HTML/CSS and number formats (run by the reviewer).
+- `uv run --no-sync pytest -q tests/test_i18n.py tests/test_interface_mode.py` → 33 passed, accepted from Execution notes at fb3ae6c (only plan/index commits after).
+- S1–S3 focused tests (11, 2, 16) and the English pixel comparisons, accepted from Execution notes at 0a597f7 / cc542f4 / 42f6b7a.
+- Read the S3 diff (run by the reviewer): `cjk_ui()` keys off the installed translators; YaHei UI leads the Chinese stacks and backs the mono stack; 12 px floor through `ui_font_size`; Full headings 13 px semibold without caps or spacing in Chinese; `TextBaselineLayout` aligns text on the title baseline and controls on its visual centre. Tips seeding (`app_paths.prepare_tip_configs`) and `build-release.ps1` handle `configs/tips/zh_CN/`.
+- Read the S6 zh-CN captures (run by the reviewer): Session, Export (wide and minimum), single-clip Editing, the shortcut dialog, the Share header. Glossary terms and half-width chips are in place; review sheet `.scratch/2026-12-16-020-review/sheet.html`.
+Findings:
+- **R1-A** [should] `src/dfsorter/session_page.py:154` and `session_queue.py:298` format dates with `%b %Y`, so Chinese shows "Dec 2026" / "16 Dec 2026". Expected: translatable date templates (or `QLocale` formatting) so zh-CN reads "2026年12月" / "2026年12月16日".
+- **R1-B** [note] The single-clip notice and the tip "Submit multiple commands for one clip; …" elide in Chinese (full text on hover). The coordinator can shorten both translations.
+- **R1-C** [note] At the minimum width with Dates open, Export filter combos clip their captions and the date placeholders elide; the Chinese Export guide needs about 1243 px of height.
+- **R1-D** [note] Pre-existing from P18: a Mixed queue segment with a single run reads "Mixed · 1 games · 1" / "混合 · 1 个游戏 · 1".
+- **R1-E** [note] Raw YAML parser diagnostics in the Games repair view stay English (library text, outside Q49).
