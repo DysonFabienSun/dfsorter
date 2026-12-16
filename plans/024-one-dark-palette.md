@@ -1,6 +1,6 @@
 # P24 — One dark palette: Slate on black for Full and Lite
 
-Status: ready
+Status: in progress
 Base: 8d67a99
 Created: 2026-12-16 · Approved: 2026-12-16
 
@@ -99,5 +99,7 @@ Verified at Base `8d67a99`.
 - Updating DFDesign `art/app-themes/dfsorter.md` (the coordinator does that after review).
 
 ## Execution notes
+
+Baseline: `d3418cd`, 2026-12-16. Clean worktree. The only change since Base was adding this plan and its index row. Interface mode Slate selection: 1 passed. Lite Browse Slate selection: 2 passed. Player volume/media colors and NVIDIA marker: 2 passed against the previous palette. The stale-color scan found 15 lines across the theme, interface mode test and UI layout guide.
 
 ## Review

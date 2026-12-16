@@ -465,15 +465,16 @@ def test_restart_command_repeats_the_original_launch(monkeypatch, frozen, orig_a
     assert ui.restart_command() == expected
 
 
-def test_lite_slate_dark_isolates_windows(open_window, application, app_root, monkeypatch):
+def test_dark_ground_shared_by_full_and_lite(open_window, application, monkeypatch):
     full = open_window()
     monkeypatch.setenv("DFSORTER_INTERFACE", "lite")
     lite = open_window()
-    assert widget_colors(lite)["surface_ground"] == "#111820"
-    assert lite.panel_ground.grab().toImage().pixelColor(0, 0) == QColor("#111820")
-    assert widget_colors(full)["surface_ground"] == THEMES["dark"]["surface_ground"]
-    assert full.panel_ground.grab().toImage().pixelColor(0, 0) == QColor("#0B0E13")
-    assert application.palette().color(QPalette.ColorRole.Window) == QColor("#0B0E13")
+    ground = QColor("#07080B")
+    assert full.panel_ground.grab().toImage().pixelColor(0, 0) == ground
+    assert lite.panel_ground.grab().toImage().pixelColor(0, 0) == ground
+    assert application.palette().color(QPalette.ColorRole.Window) == ground
+    assert widget_colors(full)["surface_control"] == "#0E1318"
+    assert widget_colors(lite)["surface_control"] == "#1E2832"
 
     class StyleHints:
         scheme = Qt.ColorScheme.Dark
