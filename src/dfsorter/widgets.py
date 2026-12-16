@@ -285,6 +285,7 @@ class PanelFrame(QWidget):
         self.setObjectName("panelFrame")
         self.active = False
         self.framed = True
+        self.work_ground = None
         self.header = None
         layout = QVBoxLayout(self)
         layout.setSpacing(0)
@@ -330,10 +331,23 @@ class PanelFrame(QWidget):
         colors = widget_colors(self)
         edge = QColor(colors["panel_edge"])
         edge.setAlphaF(colors["panel_edge_opacity"])
-        painter.setPen(edge)
-        surface = "work_surface" if self.property("workArea") else "surface_panel"
-        painter.setBrush(QColor(colors[surface]))
-        painter.drawRoundedRect(bounds, radius, radius)
+        is_work_area = self.property("workArea")
+        fill = QColor(colors["work_surface" if is_work_area else "surface_panel"])
+        glow = self.work_ground.work_glow() if is_work_area and colors["work_glow_opacity"] else None
+        shape = QPainterPath()
+        shape.addRoundedRect(bounds, radius, radius)
+        painter.fillPath(shape, fill if glow is None else QColor(colors["surface_ground"]))
+        if glow is not None:
+            painter.save()
+            painter.setClipPath(shape)
+            painter.setOpacity(colors["work_glow_opacity"])
+            origin = self.mapTo(self.work_ground, QPoint()) - self.work_ground.work_origin()
+            painter.drawImage(self.rect(), glow, QRect(origin, self.size()))
+            painter.setOpacity(1.0)
+            fill.setAlphaF(colors["work_tint_opacity"])
+            painter.fillRect(self.rect(), fill)
+            painter.restore()
+        painter.strokePath(shape, QPen(edge))
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
         if colors["panel_highlight_opacity"]:
             highlight = QColor(colors["panel_edge"])
@@ -355,6 +369,53 @@ class PanelGround(QWidget):
         super().__init__()
         self.panels = []
         self.show_drop = True
+        self.work_frames = ()
+        self.glow_source = None
+        self.glow_seed = None
+        self.glow_field = None
+        self.glow_size = QSize()
+
+    def track_work_area(self, frames):
+        self.work_frames = frames
+        for frame in frames:
+            frame.work_ground = self
+
+    def set_glow_source(self, clip_id, thumbnail_key, image):
+        source = (clip_id, thumbnail_key, image.cacheKey()) if image and not image.isNull() else None
+        if source == self.glow_source:
+            return
+        self.glow_source = source
+        self.glow_seed = None
+        self.glow_field = None
+        if source is not None:
+            height = max(1, round(32 * image.height() / image.width()))
+            seed = image.scaled(32, height, Qt.AspectRatioMode.IgnoreAspectRatio,
+                                Qt.TransformationMode.SmoothTransformation)
+            for y in range(seed.height()):
+                for x in range(seed.width()):
+                    hue, saturation, value, alpha = seed.pixelColor(x, y).getHsvF()
+                    seed.setPixelColor(x, y, QColor.fromHsvF(
+                        hue, min(saturation * 1.8, 1.0), min(value * 1.25, 1.0), alpha
+                    ))
+            self.glow_seed = seed
+        for frame in self.work_frames:
+            frame.update()
+
+    def work_origin(self):
+        return self.work_frames[0].mapTo(self, QPoint())
+
+    def work_glow(self):
+        if self.glow_seed is None:
+            return None
+        size = self.work_frames[0].size()
+        if size.isEmpty():
+            return None
+        if self.glow_field is None or self.glow_size != size:
+            self.glow_field = self.glow_seed.scaled(
+                size, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation
+            )
+            self.glow_size = size
+        return self.glow_field
 
     def track(self, *panels):
         self.panels.extend(panels)
@@ -364,6 +425,9 @@ class PanelGround(QWidget):
     def eventFilter(self, watched, event):
         if event.type() in {QEvent.Type.Move, QEvent.Type.Resize, QEvent.Type.Show, QEvent.Type.Hide}:
             self.update()
+            if watched in self.work_frames:
+                for frame in self.work_frames:
+                    frame.update()
         return super().eventFilter(watched, event)
 
     def paintEvent(self, event):

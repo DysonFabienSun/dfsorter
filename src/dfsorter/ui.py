@@ -459,6 +459,11 @@ class Window(QMainWindow):
             self.work_area_frames += (self.browse.share_panel,)
         for frame in self.work_area_frames:
             frame.setProperty("workArea", True)
+        self.panel_ground.track_work_area(self.work_area_frames)
+        self.work_glow_timer = QTimer(self)
+        self.work_glow_timer.setSingleShot(True)
+        self.work_glow_timer.timeout.connect(self.refresh_work_glow)
+        self.library.selectionModel().currentChanged.connect(self.queue_work_glow)
         self.apply_work_area_theme()
         self.panel_ground.track(self.library_panel, self.content_panel,
                                 self.browse.preview_panel, self.browse.clip_panel)
@@ -854,9 +859,26 @@ class Window(QMainWindow):
         scheme = resolved_scheme(QApplication.instance(), self.settings.get("theme", "light"))
         self.set_theme("dark" if scheme == "light" else "light")
 
+    def queue_work_glow(self, *_args):
+        if widget_colors(self)["work_glow_opacity"]:
+            self.work_glow_timer.start(0)
+
+    def refresh_work_glow(self):
+        clip_id = self.selected_id(self.library)
+        clip = self.catalogue.clip(clip_id) if clip_id and widget_colors(self)["work_glow_opacity"] else None
+        if clip is None:
+            self.panel_ground.set_glow_source(None, None, None)
+            return
+        media = self.media_info.get(clip["source_path"], {})
+        source = {**clip, "hdr": media.get("hdr"), "duration": media.get("duration") or clip.get("duration")}
+        key, image = (
+            self.thumbnails.get(source) if self.current_panel == "Browse" else self.thumbnails.request(source)
+        )
+        self.panel_ground.set_glow_source(clip_id, key, image)
+
     def apply_work_area_theme(self):
         colors = widget_colors(self)
-        surface = colors["work_surface"]
+        surface = "transparent" if colors["work_glow_opacity"] else colors["work_surface"]
         work_colors = {
             **colors,
             "surface_workspace": surface,
@@ -870,6 +892,7 @@ class Window(QMainWindow):
         for frame in self.work_area_frames:
             frame.setStyleSheet(sheet)
             frame.update()
+        self.refresh_work_glow()
 
     def set_theme(self, mode, *, persist=True):
         if mode not in {"system", "light", "dark"}:
@@ -1350,6 +1373,8 @@ class Window(QMainWindow):
         return self.clip_library.thumbnail_status(item, key)
 
     def thumbnail_ready(self, clip_id, key, image):
+        if clip_id == self.selected_id(self.library):
+            self.queue_work_glow()
         return self.clip_library.thumbnail_ready(clip_id, key, image)
 
     def refresh_browse_times(self):

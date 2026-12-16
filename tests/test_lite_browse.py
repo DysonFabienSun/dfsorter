@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 from PySide6.QtCore import QEvent, QPoint, Qt
-from PySide6.QtGui import QKeyEvent
+from PySide6.QtGui import QColor, QImage, QKeyEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QDialog, QLabel, QMessageBox, QPushButton
 from test_interface_mode import app_root as app_root
@@ -38,6 +38,35 @@ def browse(request, app_root, open_window, application):
     window.activateWindow()
     application.processEvents()
     return window
+
+
+def test_working_area_glow_uses_current_thumbnail_and_stays_inside_frames(browse, application):
+    window = browse
+    clip = window.catalogue.clip(window.browse_id)
+    key = window.thumbnails.signature(clip)
+    thumbnail = QImage(168, 96, QImage.Format.Format_RGB32)
+    thumbnail.fill(QColor("blue"))
+    window.cancel_page_transition()
+    window.thumbnails.ready.emit(clip["clip_id"], key, thumbnail)
+    application.processEvents()
+
+    QTest.qWait(20)
+    frame = window.browse.clip_panel
+    clip_point = frame.mapTo(window, QPoint(frame.width() - 20, 8))
+    handle = window.splitter.handle(1)
+    gutter_point = handle.mapTo(window, QPoint(1, 60))
+    pixels = window.grab().toImage()
+    assert pixels.pixelColor(clip_point).blue() > QColor("#1D1B28").blue()
+    assert pixels.pixelColor(gutter_point) == QColor("#0E131A")
+
+    window.set_theme("light", persist=False)
+    application.processEvents()
+    assert frame.grab().toImage().pixelColor(frame.width() - 20, 8) == QColor("#F8F6FF")
+
+    window.set_theme("dark", persist=False)
+    window.library.setCurrentRow(-1)
+    application.processEvents()
+    assert frame.grab().toImage().pixelColor(frame.width() - 20, 8) == QColor("#1D1B28")
 
 
 def test_title_undo_shortcut(browse):
