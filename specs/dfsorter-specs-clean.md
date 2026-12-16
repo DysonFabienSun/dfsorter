@@ -368,7 +368,12 @@ Each clip may store one optional non-destructive In/Out range.
 Use the application-wide semantic design system in [UI Layout Guide](ui-layout-guide.md).
 DFSorter provides System, Light and Dark appearance modes. Light is the default when no
 preference has been saved. System follows the operating-system color scheme while retaining
-DFSorter's own semantic palette rather than adopting unrelated native component styling.
+DFSorter's own semantic palette.
+
+Both interfaces use a neutral library and violet working area. Dark working panels take a
+frosted tint from the current library clip thumbnail when available. Light panels use flat
+lavender. The catalog's seven most common games share consistent row tags, game-code prefixes
+and game indicators across views. See the UI Layout Guide for palettes and headings.
 
 The selected mode persists across restarts. A theme control in the top-right application
 toolbar switches immediately between explicit Light and Dark modes. When the saved mode is
@@ -477,7 +482,7 @@ The Settings selector tooltip reads **Lite shows Home, Browse and Games only.** 
 
 Store the selection as `interface_mode: full | lite` in settings. Treat missing or invalid values as unset. For an unset mode with an empty catalog, ask once with **Lite (recommended for new users)** and **Full** and save the answer. Existing populated catalogs with an unset mode start in Full. Source runs may read the `DFSORTER_INTERFACE=lite|full` override at startup without saving it or showing the first-run chooser.
 
-Lite provides Home, Browse and Games. Use a single native caption with the existing app identity and fallback. Align the tabs to the workspace panel edge and keep utilities at the right. Lite uses integrated icon headings and soft controls in both appearances and shares the app's dark palette. See the UI Layout Guide for visual roles and dimensions. Review Queue, Editing and Export pages, shortcuts and entry points are unavailable, including the command bar and **Edit clip…**. Settings omits **Reset clip metadata…** and **Edit tag…** and offers **Delete marked clips…** and **Manage unavailable clips…**. The General tab hides paused command typing, ghost alias expansions, rotating Editing tips and the separate-start-positions option. Show only the applicable Browse start position controls.
+Lite provides Home, Browse and Games. Use a single native caption with the existing app identity and fallback. Align the tabs to the workspace panel edge and keep utilities at the right. Lite uses soft controls in both appearances. Both interfaces use integrated icon headings and share the slate library and violet working-area treatment. See the UI Layout Guide for visual roles and dimensions. Review Queue, Editing and Export pages, shortcuts and entry points are unavailable, including the command bar and **Edit clip…**. Settings omits **Reset clip metadata…** and **Edit tag…** and offers **Delete marked clips…** and **Manage unavailable clips…**. The General tab hides paused command typing, ghost alias expansions, rotating Editing tips and the separate-start-positions option. Show only the applicable Browse start position controls.
 
 Lite Home retains capture folders, the NVIDIA suggestion and the clip list. Its search placeholder is **Search clips**. Folder cards retain the full path and summary in the tooltip, preserve the final path component where space permits, and reflow all game counts as the pane changes width. Opening a clip goes to Browse with the filter behavior in §10.1. Review Queue overview and Start/Resume review are unavailable. **Games…** opens the reduced Games page.
 

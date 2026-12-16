@@ -36,10 +36,10 @@ unambiguous form such as `surface_canvas`; do not maintain a second legacy vocab
 | --- | --- | --- |
 | `surface.ground` | `#DCE1E6` | Window ground, gutters, splitter, navigation and caption |
 | `surface.canvas` | `#DCE1E6` | Window canvas and video letterbox |
-| `surface.workspace` | `#FFFFFF` | Primary page and working surface |
+| `surface.workspace` | `#FFFFFF` | Neutral base for ordinary widgets |
 | `surface.sidebar` | `#FFFFFF` | Library panel |
 | `surface.panel` | `#FFFFFF` | Docked panel bodies and dialogs |
-| `surface.panelHeader` | `#F3F5F7` | Panel header strips |
+| `surface.panelHeader` | `#F3F5F7` | Reserved structural fill for themed containers |
 | `surface.raised` | `#F8F9FA` | Folder cards, chips and header action hover |
 | `surface.subtle` | `#FFFFFF` | Neutral button fill and secondary groups |
 | `surface.prominentNeutral` | `#FFFFFF` | Brighter neutral fill for the leading Capture folders action |
@@ -57,9 +57,13 @@ unambiguous form such as `surface_canvas`; do not maintain a second legacy vocab
 | `border.default` | `#C8D1D9` | Input and emphasized control boundaries |
 | `border.subtle` | `#DEE5EA` | Separators and quiet button boundaries |
 | `border.strong` | `#AEB8C1` | Emphasized neutral boundaries |
-| `border.panel` | `#C3CCD5` | Panel outline, strip and toolbar dividers, card and chip outlines |
-| `panel.highlight` | `#FFFFFF` | Inner top highlight |
-| `panel.drop` | `#101820` at 12% | Panel shadow at its inner edge |
+| `border.panel` | `#C3CCD5` | Toolbar dividers and card and chip outlines |
+| `panel.edge` | `#101820` at 9% | 1 px docked panel outline |
+| `panel.highlightOpacity` | 0 | No inner highlight |
+| `panel.drop` / `panel.dropExtent` | `#101820` at 7% / 2 px | Panel shadow, strongest at its inner edge |
+| `work.surface` | `#F8F6FF` | Flat working-area fill |
+| `work.track` | `#EBE9F7` | Working-area verdict track |
+| `work.active` | `#DCD8F0` | Checked Unsorted segment |
 | `button.edgeLight` | `#C8D1D9` | Top edge of neutral buttons |
 | `button.edgeDark` | `#AEB8C1` | Bottom edge of neutral buttons |
 | `accent.default` | `#087F8C` | Primary action, active indicator and meaningful emphasis |
@@ -97,12 +101,12 @@ unambiguous form such as `surface_canvas`; do not maintain a second legacy vocab
 
 | Role | Value | Intended use |
 | --- | --- | --- |
-| `surface.ground` | `#07080B` | Window ground, gutters, splitter, navigation and caption |
-| `surface.canvas` | `#07080B` | Window canvas and video letterbox |
-| `surface.workspace` | `#131A21` | Primary page and working surface |
+| `surface.ground` | `#0E131A` | Window ground, gutters, splitter, navigation and caption |
+| `surface.canvas` | `#0E131A` | Window canvas and video letterbox |
+| `surface.workspace` | `#131A21` | Neutral base for ordinary widgets |
 | `surface.sidebar` | `#131A21` | Library panel |
 | `surface.panel` | `#131A21` | Docked panel bodies and dialogs |
-| `surface.panelHeader` | `#172029` | Panel header strips |
+| `surface.panelHeader` | `#172029` | Reserved structural fill for themed containers |
 | `surface.raised` | `#1A232D` | Folder cards, chips and header action hover |
 | `surface.subtle` | `#1A232D` | Neutral button fill and secondary groups |
 | `surface.prominentNeutral` | `#2A3744` | Brighter neutral fill for the leading Capture folders action |
@@ -121,9 +125,14 @@ unambiguous form such as `surface_canvas`; do not maintain a second legacy vocab
 | `border.default` | `#33414E` | Control boundaries |
 | `border.subtle` | `#1C252E` | Separators and quiet card boundaries |
 | `border.strong` | `#43525F` | Emphasized neutral boundaries |
-| `border.panel` | `#27323D` | Panel outline, strip and toolbar dividers, card and chip outlines |
-| `panel.highlight` | `#1B232C` | Inner top highlight |
-| `panel.drop` | `#000000` at 35% | Panel shadow at its inner edge |
+| `border.panel` | `#27323D` | Toolbar dividers and card and chip outlines |
+| `panel.edge` | `#FFFFFF` at 6.5% | 1 px docked panel outline |
+| `panel.highlightOpacity` | 4.5% | White 1 px inner top highlight |
+| `panel.drop` / `panel.dropExtent` | `#000000` at 35% / 8 px | Panel shadow, strongest at its inner edge |
+| `work.surface` | `#1D1B28` | Working-area tint and opaque fallback |
+| `work.track` | `#161520` | Working-area verdict track |
+| `work.active` | `#2E2C3B` | Checked Unsorted segment |
+| `work.glowOpacity` / `work.tintOpacity` | 60% / 82% | Thumbnail field and tint over the ground |
 | `button.edgeLight` | `#43525F` | Top edge of neutral buttons |
 | `button.edgeDark` | `#27323D` | Bottom edge of neutral buttons |
 | `accent.default` | `#43B6C3` | Primary action, active indicator and meaningful emphasis |
@@ -169,9 +178,25 @@ missing metadata or unavailable sources. Gold rating tokens are reserved for sta
 Clip-list rating labels use their dedicated five-step scale. Pending triage uses muted gray.
 Always retain text or shape cues in addition to color.
 
+#### Ranked game palette
+
+Rank games by catalog clip count, with alphabetical ties. Share the seven ranked colors across
+folder cards, Review Queue, library tags and working-title game codes. Unranked games use the
+neutral treatment appropriate to each component.
+
+| Rank | Light | Dark |
+| --- | --- | --- |
+| 1 | `#C2457F` | `#E37BA8` |
+| 2 | `#B87814` | `#E2A64E` |
+| 3 | `#3565C4` | `#5E8FE8` |
+| 4 | `#6E8A1F` | `#A9C35B` |
+| 5 | `#B05E2B` | `#D58C5C` |
+| 6 | `#8C7650` | `#C7B08A` |
+| 7 | `#6F55C9` | `#9C82E6` |
+
 #### Full and Lite appearance
 
-Full and Lite share the Slate-on-black palette in Dark and when System resolves to Dark. Lite uses filled controls (`#1E2832`), an inset search field (`#10161C`), its own hover and pressed values, quieter control borders and a soft primary fill. Scrollbars are neutral and the NVIDIA marker uses secondary text in both themes. See §3 for Lite headings and navigation.
+Full and Lite share a slate library and a violet working area in Dark and when System resolves to Dark. Lite uses filled controls (`#1E2832`), an inset search field (`#10161C`), its own hover and pressed values, quieter control borders and a soft primary fill. Scrollbars are neutral and the NVIDIA marker uses secondary text in both themes. See §3 for navigation.
 
 ### Theme selection and switching
 
@@ -212,12 +237,12 @@ and widgets. Components must never retain colors captured from the previous mode
 
 ### Typography, spacing and dimensions
 
-Use Segoe UI on Windows, then installed Inter, Arial and Qt's sans-serif fallback. For Chinese glyphs, prefer installed Microsoft YaHei UI; prefer Microsoft JhengHei UI first on Traditional Chinese Windows locales. Bundle Geist and its redistribution license for Lite panel headings. Register the bundled family through Qt and use the UI semibold face if it is unavailable, with the existing CJK fallback in either case. All dimensions below are logical pixels and scale with Qt's display scaling.
+Use Segoe UI on Windows, then installed Inter, Arial and Qt's sans-serif fallback. For Chinese glyphs, prefer installed Microsoft YaHei UI; prefer Microsoft JhengHei UI first on Traditional Chinese Windows locales. Bundle Geist and its redistribution license for docked panel headings. Register the bundled family through Qt and use the UI semibold face if it is unavailable, with the existing CJK fallback in either case. All dimensions below are logical pixels and scale with Qt's display scaling.
 
 | Tokens | Values |
 | --- | --- |
 | Font sizes xs / sm / md / base / card title / lg / xl / xxl | 11 / 12 / 13 / 14 / 14 / 16 / 20 / 26 |
-| Panel strip label / strip summary / pane heading font sizes | 11 / 12 / 16 |
+| Panel heading / header summary / pane heading font sizes | 14 / 12 / 16 |
 | Weights regular / medium / semibold / bold | 400 / 500 / 600 / 700 |
 | Spacing 1–6 | 4 / 8 / 12 / 16 / 24 / 32 |
 | Radius none / structural / sm / md / lg | 0 / 2 / 3 / 5 / 7 |
@@ -226,7 +251,7 @@ Use Segoe UI on Windows, then installed Inter, Arial and Qt's sans-serif fallbac
 | Toolbar / navigation / panel strip / strip action height | 28 / 34 / 26 / 22 |
 | Icons xs / sm / md / lg / xl | 12 / 14 / 16 / 20 / 24 |
 
-Ordinary controls and menus use 13 px regular. Secondary and card metadata use 12 px. Editing working titles use 13 px regular metadata in `text.secondary`, 13 px regular game codes and separators in `text.muted`, and 16 px bold mainline in `text.primary`. Separate metadata and mainline with ` | ` only when both are present. Retain wrapping. When no populated field contributes to the configured title display order, show the original filename followed by a smaller, secondary-colored “— Working title not set” hint. Home, Review Queue and Games use the docked strip as the page heading. Compact pane headings use 16 px semibold primary text. Where icons accompany headings, align the painted text and icon centers. The Review queue header uses the shared library toolbar surface, shows the numeric review position as secondary text beside its title, and keeps its right action near the pane edge. Avoid excessive bold text and bordered metadata boxes. Format multi-value metadata as readable comma-separated text, never Python list syntax.
+Ordinary controls and menus use 13 px regular. Secondary and card metadata use 12 px. Editing working titles use 13 px regular metadata in `text.secondary`, 13 px game codes in the shared ranked color at weight 600 (muted regular outside the top seven) and regular separators in `text.muted`, and 16 px bold mainline in `text.primary`. Separate metadata and mainline with ` | ` only when both are present. Retain wrapping. When no populated field contributes to the configured title display order, show the original filename followed by a smaller, secondary-colored “— Working title not set” hint. Home, Review Queue and Games use the docked strip as the page heading. Compact pane headings use 16 px semibold primary text. Where icons accompany headings, align the painted text and icon centers. The integrated Review queue header shows the numeric review position as secondary text beside its title, and keeps its right action near the pane edge. Avoid excessive bold text and bordered metadata boxes. Format multi-value metadata as readable comma-separated text, never Python list syntax.
 
 Use 12 px panel padding, 4–8 px gaps within groups, 12–16 px between groups, and 24 px between large sections. Prefer 32 px ordinary actions, 36 px prominent commit actions, and 28 px icon toolbar controls. Full button/input radius is 4 px; structural panels and grouped containers use at most 2 px. Avoid simultaneously visible nested rounded container contours within 16 logical pixels: remove redundant framing or square the inner container. This rule excludes ordinary controls, menus, tooltips and transient row highlights. Font metrics take precedence over dimensions where necessary to avoid clipping. Empty space may remain when a screen has little content; deliberate alignment and constrained group widths should keep content from appearing stranded.
 
@@ -308,26 +333,55 @@ as one prose label.
 
 ### Surface and border hierarchy
 
-Show `surface.ground` in 6 px gutters around the workspace and between docked panels. Each
-panel has a `surface.panel` body, a 1 px `border.panel` edge, 2 px corners and a 1 px
-`panel.highlight` just inside the top edge. Keep the existing layouts inside the panels.
-Use `surface.control` for sunken inputs and `surface.subtle` with lighter top and darker
-bottom edges for raised neutral buttons. Reserve interior borders for meaningful groups,
-dividers and control states. Leave individual labels and statistics unframed.
+Show `surface.ground` around the workspace and between panels. Neutral panel bodies use
+`surface.panel`. Docked panels use the palette's 1 px translucent edge and 2 px corners.
+Dark adds the 1 px inner top highlight. Use `surface.control` for sunken inputs and
+`surface.subtle` with lighter top and darker bottom edges for raised neutral buttons.
+Reserve interior borders for meaningful groups, dividers and control states.
 
-Use 26 px `surface.panelHeader` strips with a 1 px `border.panel` bottom rule. Labels use
-uppercase 11 px semibold `text.muted` with 0.09 em tracking. Summaries use 12 px regular
-`text.muted` in their original case. Strip actions use 22 px ghost buttons.
+Use integrated, transparent docked panel headings in both interface modes and themes.
+Headings use 14 px Geist semibold in title case and a muted 16 px icon. Use a 36 px header
+height, 15 px inset and 8 px icon gap. Summaries use 12 px regular `text.muted`; actions use
+22 px ghost buttons. Preserve the Share bar's 44 px row, with the same heading typography
+and icon alignment. Use these icons by panel.
+
+| Panel | Icon |
+| --- | --- |
+| Library | `library` |
+| Capture folders | `folders` |
+| Review Queue and Editing's queue header | `list-todo` |
+| Editing | `pencil` |
+| Export | `package` |
+| Games page and sidebar headings | `gamepad-2` |
+| Lite Game identity | `id-card` |
+| Preview | `monitor-play` |
+| Clip | `film` |
+| Share | `share-2` |
 
 The panel containing keyboard focus has 12 px by 2 px `accent.default` corner ticks at the
 top left and bottom right. Focus outside the panels leaves all corners quiet. Keep the ticks
-within the panel frame. Paint a soft 6 px shadow on the workspace ground behind each panel.
+within the panel frame. Paint the theme's soft panel shadow on the workspace ground.
 Keep native video free of ancestor graphics effects. Hide workspace gutters, strips,
 panel borders, ticks and shadows in Browse fullscreen. Menus, popovers, transient overlays
 and modal dialogs may use shadows when Qt renders them consistently. Avoid decorative
 animation. Ordinary hover or selection transitions must remain short and preserve immediate
 input, theme switching and navigation.
 
+
+### Working area
+
+The right column uses `work.surface` on every page. Browse applies the same treatment to
+Preview, Clip and Lite Share. Light always uses the flat surface. In Dark, paint the ground,
+then the selected library clip's thumbnail field at 60% opacity, then the violet tint at
+82% opacity, then the panel edge and content. Downsample the thumbnail smoothly to 32 px
+wide, multiply saturation by 1.8 and value by 1.25 with clamping, and scale smoothly to the
+working column. Cache by clip, thumbnail and field size. In Browse each frame samples its
+position within this continuous field. Keep glow inside the working frames. The no-clip and
+no-thumbnail states use opaque `work.surface`.
+
+Working-area containers inherit the panel treatment. Keep the video surface and letterbox
+opaque, and preserve input fills. The Lite verdict switch uses `work.track` and checked
+Unsorted uses `work.active`; checked Keep and Delete later use their status soft fills.
 
 ### Controls and visual states
 
@@ -397,13 +451,12 @@ The dropdown has a compact heading and a top-right Close icon. An automatic open
 
 Full and Lite use muted Slate caption text `#C5D1DC` where supported in Dark. Lite uses the native caption as its only app title. Align tabs with the outer workspace panel edge (10 px) in a 42 px target row. Give the active tab a soft selection fill and align utilities at the right. The first settled layout and explicit reset target a 37% library share of usable splitter width.
 
-Lite integrates panel headings into their panels with a 36 px target height, a 15 px inset and an 8 px gap after a muted 16 px icon. Set headings in natural title case, 15 px Geist semibold. Use library, folders, monitor-play, film, share-2, gamepad-2 and id-card for Library, Capture folders, Preview, Clip, Share, Games and Game identity. Retain panel counts, actions and focus corners. Keep the integrated header free of a shaded band or bottom rule.
 
 Lite controls use soft fills, a subtly inset search field with a search icon, 5 px radii, quiet ghost actions and restrained destructive fills. Distinguish hover, press, keyboard focus, disabled and selected states.
 
 ### Left pane
 
-The Library strip shows the count of clips in the current list at the right. Below it, order search and filters, the compact heading/action row when required, the expanding clip list, then the page-specific footer. Home, Browse and Review Queue place Clips, Games and Projects menu buttons in one row beneath search, followed by availability and capture-time sort icon actions at the right. Review Queue adds the single-choice Captured menu after Projects. Browse uses independent dropdown selections and an independent saved availability preference while retaining the same filter button styling, spacing and states as Home and Review Queue. queue-based Editing uses a Review queue heading with Next pending action. Atomic single-clip Editing replaces that heading with **Single clip**, hides Next pending and the progress footer, and shows exactly one card. Position the Editing header title and count at a 14 px inset. Align its action to the card edge and footer text to the card title. Library search and filters sit on the panel surface above a 1 px `border.panel` divider. Use the shared 12 px panel inset and an 8 px gap between search and filters. Align their left edges. Metadata clip rows shift their title text right to make room for the standalone verdict dot. The list body retains an 8 px right and 4 px bottom margin. Home, Browse and Review Queue have no top gap between the divider and the clip list. Other clip-list panes retain a 4 px top margin. Keep these offsets local to the library components.
+The Library strip shows the count of clips in the current list at the right. Below it, order search and filters, the compact heading/action row when required, the expanding clip list, then the page-specific footer. Home, Browse and Review Queue place Clips, Games and Projects menu buttons in one row beneath search, followed by availability and capture-time sort icon actions at the right. Review Queue adds the single-choice Captured menu after Projects. Browse uses independent dropdown selections and an independent saved availability preference while retaining the same filter button styling, spacing and states as Home and Review Queue. queue-based Editing uses a Review queue heading with Next pending action. Atomic single-clip Editing replaces that heading with **Single clip**, hides Next pending and the progress footer, and shows exactly one card. Use the shared integrated header inset and icon gap. Align its action to the card edge and footer text to the card title. Library search and filters sit on the panel surface above a 1 px `border.panel` divider. Use the shared 12 px panel inset and an 8 px gap between search and filters. Align their left edges. Metadata clip rows shift their title text right to make room for the standalone verdict dot. The list body retains an 8 px right and 4 px bottom margin. Home, Browse and Review Queue have no top gap between the divider and the clip list. Other clip-list panes retain a 4 px top margin. Keep these offsets local to the library components.
 
 Keep lists tall and keep the command area in the center panel. Hide empty error rows. The Editing header uses the same toolbar surface across the pane width, with equal visible top and left insets for its title. Center the title, numeric position and right icon vertically. Lower the position text optically by about 1 px to align its writing line with the title. Review progress text sits at the bottom left with an 8 px inset. Filters and footer visibility follow page requirements.
 
@@ -424,15 +477,15 @@ read as a dense file/media browser row, not a stack of rounded cards. Hover rece
 neutral fill. Browse selection may use a 3 px radius because its pale accent surface is transient; Home, Review Queue, Editing and Export selection uses square corners.
 Grow only as required by font metrics.
 
-Home, Review Queue, Editing and Export line one uses 13 px regular muted game codes and structured metadata, with a 14 px semibold primary mainline or filename fallback. Their second line uses 11 px for the canonical game name (or Unassigned), optional rating and capture-folder name. Browse retains 13 px regular codes and metadata, 14 px bold mainline and fallback, and 12 px details. Export matches Editing card typography, including rich-text codes, metadata, mainlines and filename fallbacks. A quiet folder icon and In project / Outside project text occupy its third line, followed by any blocking reason; retain complete text in the tooltip and accessible description. Separate structured metadata and mainline with a muted ` | ` when both exist. Do not repeat Keep, Discard or Pending as text. Keep the two lines together with a 3 px gap on Home, Review Queue, Editing and Export, or 2 px on Browse, and center their actual rendered height in the row. On Home, Review Queue and Editing, position the text block 1 logical px below its former optical offset and the verdict dot 2 px lower to align it with the visible capture time; keep the Home and Review Queue time at its current offset. Export uses the same text and verdict-dot alignment as Editing. Put the 8 px verdict dot on its own at the left of the text block, with roughly 9 px between the dot edge and text; Home and Review Queue keep a compact relative capture time right-aligned in the row with no overflow control following it. Browse keeps the dot beside line two. Reserve metadata width for the folder and an amber Unavailable label before eliding the game name. Long titles elide based on their rendered rich-text spans; no horizontal scrollbar. Tooltips show the complete title, metadata and source path.
+Home, Review Queue, Editing and Export line one uses 13 px game codes and regular structured metadata, with a 14 px semibold primary mainline or filename fallback. Their second line uses 11 px for the canonical game name (or Unassigned), optional rating and capture-folder name. Browse retains 13 px codes and regular metadata, 14 px bold mainline and fallback, and 12 px details. Export matches Editing card typography, including rich-text codes, metadata, mainlines and filename fallbacks. A quiet folder icon and In project / Outside project text occupy its third line, followed by any blocking reason; retain complete text in the tooltip and accessible description. Separate structured metadata and mainline with a muted ` | ` when both exist. Do not repeat Keep, Discard or Pending as text. Keep the two lines together with a 3 px gap on Home, Review Queue, Editing and Export, or 2 px on Browse, and center their actual rendered height in the row. On Home, Review Queue and Editing, position the text block 1 logical px below its former optical offset and the verdict dot 2 px lower to align it with the visible capture time; keep the Home and Review Queue time at its current offset. Export uses the same text and verdict-dot alignment as Editing. Put the 8 px verdict dot on its own at the left of the text block, with roughly 9 px between the dot edge and text; Home and Review Queue keep a compact relative capture time right-aligned in the row with no overflow control following it. Browse keeps the dot beside line two. Reserve metadata width for the folder and an amber Unavailable label before eliding the game name. Long titles elide based on their rendered rich-text spans; no horizontal scrollbar. Tooltips show the complete title, metadata and source path.
 
-Hover uses `surface.hover` with rounded corners on every clip row. Selection uses `accent.selection` (`#192F36` Dark, `#C9E9ED` Light). Home, Review Queue, Editing and Export add a full-height 2 px `accent.default` left indicator. Browse uses a thin cyan outline on the thumbnail without an outer left indicator. Clip hover and selection fills begin on the library control guide on every page. Browse thumbnails sit 8 px inside that edge. Home, Review Queue, Editing and Export selection and focus boundaries have square corners. Browse keeps rounded right corners. In every clip view, hover and selection fills cover the row's top separator and reach the bottom row boundary. The next row omits its separator while the preceding row is active. Both Export membership views retain accent selection. Keyboard focus uses a distinct focus boundary. Use explicit data roles for presentation.
+Hover uses `surface.hover` with rounded corners on every clip row. Selection uses `accent.selection` (`#192F36` Dark, `#C9E9ED` Light). Every row for a ranked game has a 3 px left-edge tag in that game's color, inset 8 px from the top and bottom with 2 px right corners. Danger selection uses the full-height red indicator. Browse also uses a thin cyan outline on the selected thumbnail. The 13 px game-code prefix uses the same ranked color at weight 600 in rows and working titles, with regular muted text for unranked codes. Clip hover and selection fills begin on the library control guide on every page. Browse thumbnails sit 8 px inside that edge. Home, Review Queue, Editing and Export selection and focus boundaries have square corners. Browse keeps rounded right corners. In every clip view, hover and selection fills cover the row's top separator and reach the bottom row boundary. The next row omits its separator while the preceding row is active. Both Export membership views retain accent selection. Keyboard focus uses a distinct focus boundary. Use explicit data roles for presentation.
 
 When additional cards exist beyond a visible list edge, overlay a non-interactive 16 px vertical gradient at that edge, fading from `surface.sidebar` to transparent toward the content. The fade sits above card content without consuming layout space and disappears completely at the corresponding start or end of the list. Do not add chevrons or borders. On the first opening of each applicable navigation page, position a selected card that is not first with only the bottom third of the immediately preceding card visible above it. Preserve the viewport on later selection and navigation changes.
 
 Browse uses a 64 px row with an 84 × 48 px letterboxed thumbnail before the two text lines. It shows relative capture time and capture-folder name on line two instead of game/triage text and retains the shared verdict dot. Unavailable adds a separate amber warning icon beside its label. Neutral thumbnails appear while loading or when extraction fails. Content and selection behavior remain governed by main specs §§9.5, 10.1 and 12.2.
 
-Lite reuses the verdict-dot position for an 11 px star in `status.success` on Keep and an 11 px trash icon in `status.danger` on Delete later. Use muted title text for Delete later, including its code and filename fallback. Unsorted uses the existing gray verdict dot.
+Lite reuses the verdict-dot position for an 11 px star in `status.success` on Keep and an 11 px trash icon in `status.danger` on Delete later. Use muted title text and filename fallback for Delete later while retaining the ranked color on its game code. Unsorted uses the existing gray verdict dot.
 
 ### Project controls
 
@@ -498,7 +551,7 @@ with intentional widths so it does not appear accidentally stranded in the upper
 
 ## 5. Video and playback controls
 
-Reuse [Player](../src/dfsorter/playback.py) across Browse, Editing and Export. Do not build separate transport variants for equivalent actions. Browse adds a pencil **Edit clip…** action after Clear range and before its trailing fullscreen action. Both use shared icon-tool-button styling and accessible names. Fullscreen uses maximize to enter and minimize to exit. It retains the existing player widgets and moves timeline and controls into a bottom overlay anchored to the video edge. A compact top overlay shows the current working title near the top edge, with 8 px top and 24 px left padding. Its black background fades vertically to full transparency slightly below the title, including when the title wraps. Size its metadata and game code at 17 px, mainline at 21 px, and tag at 20 px; retain the same colors and weights as the corresponding Editing title roles. The bottom overlay is fully transparent, with no extra space above the timeline widget. Keep near-white text in both overlays. Fade both overlays in over 60 ms when revealed by playback, seeking, mouse movement or focus changes; fade them out after 1.7 seconds of inactivity, including while paused, and hide them while the application is inactive. Centered playback, seek and volume feedback uses a 112 px translucent dark circle and 52 px near-white icon, then fades out. The volume percentage uses a lightly translucent rectangle, 88 px wide and sized to the line height of the shared bold 26 px font plus 8 px of padding above and below, centered at one fifth of the video height and fading with the volume icon. Surrounding UI and outer padding remain hidden.
+Reuse [Player](../src/dfsorter/playback.py) across Browse, Editing and Export. Do not build separate transport variants for equivalent actions. Browse adds a pencil **Edit clip…** action after Clear range and before its trailing fullscreen action. Both use shared icon-tool-button styling and accessible names. Fullscreen uses maximize to enter and minimize to exit. It retains the existing player widgets and moves timeline and controls into a bottom overlay anchored to the video edge. A compact top overlay shows the current working title near the top edge, with 8 px top and 24 px left padding. Its black background fades vertically to full transparency slightly below the title, including when the title wraps. Size its metadata and game code at 17 px, mainline at 21 px, and tag at 20 px; use player-chrome text colors and retain the existing player-chrome game-code weight. The bottom overlay is fully transparent, with no extra space above the timeline widget. Keep near-white text in both overlays. Fade both overlays in over 60 ms when revealed by playback, seeking, mouse movement or focus changes; fade them out after 1.7 seconds of inactivity, including while paused, and hide them while the application is inactive. Centered playback, seek and volume feedback uses a 112 px translucent dark circle and 52 px near-white icon, then fades out. The volume percentage uses a lightly translucent rectangle, 88 px wide and sized to the line height of the shared bold 26 px font plus 8 px of padding above and below, centered at one fifth of the video height and fading with the volume icon. Surrounding UI and outer padding remain hidden.
 
 ```text
 Video surface                                     [expands]
@@ -559,7 +612,7 @@ language as the rest of the application, while the seek/progress role may retain
 In Lite, place a full-width **Clip** panel and separate full-width **Share** panel below
 Preview. Put the ellipsis ghost action in the integrated Clip heading. Use 12 px panel body
 padding on all sides and 8 px between rows in Clip and expanded Share. Clip's title
-row pairs the muted 13 px game code with a stretching, 15 px semibold inline title
+row pairs the shared 13 px game-code treatment with a stretching, 15 px semibold inline title
 in the primary text color, with 6 px between the code and the field. Keep the fill
 and 1 px border transparent at rest, with a muted **Add a title** placeholder.
 Place a muted 14 px pencil 6 px after the title or placeholder and pin it inside
