@@ -1,6 +1,6 @@
 # P20 — Full localization: Editing, Export, Session, tips, zh-CN README
 
-Status: review
+Status: done
 Base: 04019bf
 Created: 2026-12-15 · Updated: 2026-12-15 · Approved: 2026-12-15
 
