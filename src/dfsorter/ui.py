@@ -676,7 +676,13 @@ class Window(QMainWindow):
 
     def build_pages(self):
         self.page_strips = {}
-        strip_titles = {"Home": translate("ui", "Capture folders"), "Session": translate("ui", "No active session"), "Config": translate("ui", "Games")}
+        strip_titles = {
+            "Home": translate("ui", "Capture folders"),
+            "Session": translate("ui", "No active session"),
+            "Editing": translate("ui", "Editing"),
+            "Export": translate("ui", "Export"),
+            "Config": translate("ui", "Games"),
+        }
         for name in FULL_PAGES:
             if self.lite and name == "Session":
                 continue

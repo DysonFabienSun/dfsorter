@@ -57,7 +57,7 @@ from .game_identity import normalize_label
 from .game_identity_pane import GAME_SOURCES, GameIdentityPane, add_identity_rows
 from .history import EditHistory
 from .output import safe_stem
-from .theme import COLORS, SIZES, font, role, symbol_text, title_styles, widget_colors
+from .theme import COLORS, SIZES, font, role, symbol_text, title_styles, ui_font_size, widget_colors
 from .widgets import PanelHeader, add_search_icon, set_icon, success_check_icon, tool
 
 translate = QCoreApplication.translate
@@ -1180,7 +1180,7 @@ class ConfigEditor(QWidget):
             )
         )
         preview_font = self.review_preview.font()
-        preview_font.setPixelSize(self.window.editing_bottom_size())
+        preview_font.setPixelSize(ui_font_size(self.window.editing_bottom_size()))
         self.review_preview.setFont(preview_font)
 
     def message(self, value, error=False):

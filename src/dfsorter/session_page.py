@@ -14,7 +14,7 @@ from .overview import PERIOD_DAYS, capture_period_bounds, library_overview
 from .session_games import SessionGamesTable
 from .session_queue import GameSwatch, QueueCompositionBar, SessionQueueStack, date_span, game_name
 from .theme import font, game_palette, role
-from .widgets import FlowLayout, SessionProgressBar, button
+from .widgets import FlowLayout, SessionProgressBar, TextBaselineLayout, button
 
 translate = QCoreApplication.translate
 
@@ -284,7 +284,7 @@ class SessionPage:
         window.session_queue_stack = SessionQueueStack()
         window.session_queue_stack.firstCountRequested.connect(self.set_first_count)
         create_session.addWidget(window.session_queue_stack, 1)
-        scope_heading = QHBoxLayout()
+        scope_heading = TextBaselineLayout()
         window.session_scope_heading = QLabel(translate("session_page", "This session · {count} clips").format(count=0))
         window.session_scope_heading.setFont(font("base", "semibold"))
         scope_heading.addWidget(window.session_scope_heading)
@@ -292,6 +292,7 @@ class SessionPage:
         window.session_scope_dates = QLabel()
         role(window.session_scope_dates, "muted")
         scope_heading.addWidget(window.session_scope_dates)
+        scope_heading.align_to(window.session_scope_heading, text=(window.session_scope_dates,))
         create_session.addLayout(scope_heading)
         window.session_scope_composition = QueueCompositionBar()
         create_session.addWidget(window.session_scope_composition)

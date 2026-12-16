@@ -68,6 +68,7 @@ from .theme import (
     FONT_SIZES,
     RADII,
     SIZES,
+    cjk_ui,
     font,
     lite_heading_font,
     role,
@@ -108,9 +109,10 @@ def panel_heading(text, *, lite=False):
         label.setFont(lite_heading_font(QApplication.instance()))
         return label
     label.setProperty("panelHeaderLabel", True)
-    heading_font = font("panel_label", "semibold")
-    heading_font.setCapitalization(QFont.Capitalization.AllUppercase)
-    heading_font.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 109)
+    heading_font = font("md" if cjk_ui() else "panel_label", "semibold")
+    if not cjk_ui():
+        heading_font.setCapitalization(QFont.Capitalization.AllUppercase)
+        heading_font.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 109)
     label.setFont(heading_font)
     return label
 
@@ -134,6 +136,44 @@ def refresh_heading_icon(label):
                             size=size).pixmap(size, size))
 
 
+def centered_baseline(metrics, height):
+    return (height - metrics.height()) // 2 + metrics.ascent()
+
+
+class TextBaselineLayout(QHBoxLayout):
+    """Align single-line labels at the title baseline and controls at its visual center."""
+
+    def align_to(self, title, *, text=(), controls=()):
+        self.title = title
+        self.text = text
+        self.controls = list(controls)
+
+    def align_control(self, widget):
+        self.controls.append(widget)
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect)
+        title = getattr(self, "title", None)
+        if title is None or title.isHidden():
+            return
+        metrics = title.fontMetrics()
+        baseline = title.y() + centered_baseline(metrics, title.height())
+        if title.textFormat() == Qt.TextFormat.RichText or not title.text():
+            visual_center = baseline - round(metrics.capHeight() / 2)
+        else:
+            visual_center = baseline + metrics.tightBoundingRect(title.text()).center().y()
+        for label in self.text:
+            if not label.isHidden():
+                top = baseline - centered_baseline(label.fontMetrics(), label.height())
+                label.move(label.x(), top)
+        for control in self.controls:
+            if not control.isHidden():
+                top = visual_center - control.height() // 2
+                # Short rows can have controls that already fill their full height.
+                top = max(rect.top(), min(top, rect.bottom() + 1 - control.height()))
+                control.move(control.x(), top)
+
+
 class PanelHeader(QWidget):
     def __init__(self, text="", parent=None, *, glyph=None):
         super().__init__(parent)
@@ -141,12 +181,13 @@ class PanelHeader(QWidget):
         self.setProperty("panelHeader", True)
         self.setProperty("litePanelHeader", glyph is not None)
         self.setFixedHeight(SIZES["lite_panel_header" if glyph else "panel_header"])
-        layout = QHBoxLayout(self)
+        layout = TextBaselineLayout(self)
         inset = SIZES["lite_heading_inset" if glyph else "panel_header_inset"]
         layout.setContentsMargins(inset, 0, inset, 0 if glyph else 1)
         layout.setSpacing(SIZES["lite_heading_gap"] if glyph else 6)
-        if glyph:
-            layout.addWidget(panel_heading_icon(glyph))
+        heading_icon = panel_heading_icon(glyph) if glyph else None
+        if heading_icon is not None:
+            layout.addWidget(heading_icon)
         self.label = panel_heading(text, lite=bool(glyph))
         layout.addWidget(self.label, 1)
         self.summary = QLabel()
@@ -155,10 +196,13 @@ class PanelHeader(QWidget):
         self.actions = QHBoxLayout()
         self.actions.setSpacing(4)
         layout.addLayout(self.actions)
+        controls = (heading_icon,) if heading_icon is not None else ()
+        layout.align_to(self.label, text=(self.summary,), controls=controls)
 
     def add_action(self, action):
         action.setFixedSize(SIZES["panel_action"], SIZES["panel_action"])
         self.actions.addWidget(action)
+        self.layout().align_control(action)
 
 
 class PanelFrame(QWidget):

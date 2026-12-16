@@ -348,7 +348,7 @@ def test_share_bar_paints_folder_and_filename_on_one_baseline(browse, monkeypatc
     assert abs(text_baseline(header.heading) - baseline) <= 1
     assert abs(text_baseline(header.arrow) - baseline) <= 1
     assert all(abs(point.y() + summary.y() - baseline) <= 1 for point, _ in runs)
-    center = header.rect().center().y()
+    center = baseline + header.heading.fontMetrics().tightBoundingRect(header.heading.text()).center().y()
     for control in (header.heading_icon, header.share_button, header.chevron):
         assert abs(control.geometry().center().y() - center) <= 1
 

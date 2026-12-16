@@ -2,10 +2,13 @@ import shutil
 
 import pytest
 from PySide6.QtCore import QCoreApplication, QLocale
+from PySide6.QtGui import QFont, QFontDatabase, QTextDocument
 from PySide6.QtWidgets import QApplication, QDialogButtonBox
 
 from dfsorter.app_paths import ROOT
 from dfsorter.i18n import install_translators, resolve_language
+from dfsorter.theme import apply_theme, cjk_ui, font, help_text, mono_font
+from dfsorter.widgets import panel_heading
 
 
 @pytest.mark.parametrize(
@@ -25,14 +28,32 @@ def test_resolve_language(monkeypatch, preference, locale, expected):
     assert resolve_language(preference) == expected
 
 
-def test_real_zh_cn_catalog_loads_app_and_qt_strings(tmp_path):
+def test_real_zh_cn_catalog_loads_app_and_qt_strings(tmp_path, monkeypatch):
     source = tmp_path / "i18n/dfsorter_zh_CN.ts"
     source.parent.mkdir()
     shutil.copyfile(ROOT / "i18n/dfsorter_zh_CN.ts", source)
     application = QApplication.instance() or QApplication([])
-    install_translators(application, tmp_path, "zh_CN")
+    assert not cjk_ui()
+    monkeypatch.setattr(QLocale, "system", lambda: QLocale("zh_TW"))
+    install_translators(application, tmp_path, "system")
     translators = getattr(application, "dfsorter_translators", ())
     try:
+        assert cjk_ui()
+        apply_theme(application, "dark")
+        heading = panel_heading("片库")
+        lite_heading = panel_heading("片库", lite=True)
+        assert heading.font().pixelSize() == 13
+        assert heading.font().weight() == QFont.Weight.DemiBold
+        assert heading.font().capitalization() == QFont.Capitalization.MixedCase
+        assert heading.font().letterSpacing() == 0
+        assert font("xs").pixelSize() == 12
+        if "Microsoft YaHei UI" in QFontDatabase.families():
+            assert application.font().families()[0] == "Microsoft YaHei UI"
+            assert lite_heading.font().families()[0] == "Microsoft YaHei UI"
+            assert mono_font().families()[-1] == "Microsoft YaHei UI"
+        document = QTextDocument()
+        document.setHtml(help_text("第一行\n第二行"))
+        assert document.firstBlock().blockFormat().lineHeight() == 150
         assert (tmp_path / "cache/i18n/dfsorter_zh_CN.qm").is_file()
         assert len(translators) == 2
         assert QCoreApplication.translate("ui", "Home") == "主页"
@@ -49,3 +70,6 @@ def test_real_zh_cn_catalog_loads_app_and_qt_strings(tmp_path):
             application.removeTranslator(translator)
         if translators:
             del application.dfsorter_translators
+        apply_theme(application, "dark")
+    assert not cjk_ui()
+    assert font("xs").pixelSize() == 11

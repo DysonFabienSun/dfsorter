@@ -33,8 +33,16 @@ from .project_summary import (
     ready_source_bytes,
     size_explanation,
 )
-from .theme import SIZES, role
-from .widgets import CLIP_ROLE, MiddleElideComboBox, TrailingIconButton, set_icon, storage_gb, tool
+from .theme import SIZES, help_text, role
+from .widgets import (
+    CLIP_ROLE,
+    MiddleElideComboBox,
+    TextBaselineLayout,
+    TrailingIconButton,
+    set_icon,
+    storage_gb,
+    tool,
+)
 
 translate = QCoreApplication.translate
 
@@ -400,12 +408,13 @@ class ProjectWorkspace:
         self.export_button = QPushButton(translate("project_workspace", "Export…"))
         role(self.export_button, "primary")
         self.export_button.clicked.connect(window.run_export)
-        export_row = QHBoxLayout()
+        export_row = TextBaselineLayout()
         export_row.addStretch()
         self.export_size = QLabel()
         role(self.export_size, "secondary")
         export_row.addWidget(self.export_size, 0, Qt.AlignmentFlag.AlignVCenter)
         export_row.addWidget(self.export_button, 0, Qt.AlignmentFlag.AlignVCenter)
+        export_row.align_to(self.export_size, controls=(self.export_button,))
         layout.addLayout(export_row)
         self.views.currentIndexChanged.connect(
             lambda _: self.switch_view(self.views.currentData())
@@ -419,10 +428,9 @@ class ProjectWorkspace:
         window.library.itemSelectionChanged.connect(self.update_actions)
 
     def show_guide(self):
-        QMessageBox.information(
-            self.window,
-            translate("project_workspace", "Project assembly and export"),
-            translate("project_workspace", "1. Choose a project and collect clips\n"
+        message = translate(
+            "project_workspace",
+            "1. Choose a project and collect clips\n"
             "Select an existing project or use New project… at the end of the project list to create one. "
             "Collect through Editing’s Projects auto-add or bulk actions in Available. "
             "More contains Rename and Delete.\n\n"
@@ -464,7 +472,12 @@ class ProjectWorkspace:
             "or temporary candidate skips. "
             "Settings are remembered separately for each project after submission.\n\n"
             "Project assembly preserves verdicts, metadata and original files and does "
-            "not create a Session. Export copies whole files; In/Out points do not trim them."),
+            "not create a Session. Export copies whole files; In/Out points do not trim them.",
+        )
+        QMessageBox.information(
+            self.window,
+            translate("project_workspace", "Project assembly and export"),
+            help_text(message),
         )
 
     @property

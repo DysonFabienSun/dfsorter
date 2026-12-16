@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from .app_paths import resource_path
+from .i18n import active_language
 from .window_chrome import apply_caption_colors
 
 THEMES = {
@@ -255,6 +256,10 @@ def lite_heading_font(application):
     result = font("lite_heading", "semibold", base=application.font())
     family = register_heading_family(application)
     if family:
+        if cjk_ui() and "Microsoft YaHei UI" in result.families():
+            families = result.families()
+            result.setFamilies([families[0], family, *families[1:]])
+            return result
         result.setFamilies([family, *result.families()])
     return result
 
@@ -340,19 +345,34 @@ def paint_game_color(painter, rect, game, palette):
     painter.restore()
 
 
+def cjk_ui():
+    return active_language() == "zh_CN"
+
+
+def ui_font_size(pixels):
+    return max(12, pixels) if cjk_ui() else pixels
+
+
+def help_text(text):
+    if not cjk_ui():
+        return text
+    return '<p style="line-height:150%">' + html.escape(text).replace("\n", "<br>") + "</p>"
+
+
 def font(size="md", weight="regular", base=None):
     result = QFont(base) if base is not None else QFont()
-    result.setPixelSize(FONT_SIZES[size])
+    result.setPixelSize(ui_font_size(FONT_SIZES[size]))
     result.setWeight(QFont.Weight(WEIGHTS[weight]))
     return result
 
 
 def mono_font():
     result = font("sm")
-    if "JetBrains Mono" in QFontDatabase.families():
-        result.setFamilies(["JetBrains Mono", "Consolas"])
-    else:
-        result.setFamily("Consolas")
+    available = QFontDatabase.families()
+    families = ["JetBrains Mono", "Consolas"] if "JetBrains Mono" in available else ["Consolas"]
+    if "Microsoft YaHei UI" in available:
+        families.append("Microsoft YaHei UI")
+    result.setFamilies(families)
     result.setStyleHint(QFont.StyleHint.Monospace)
     return result
 
@@ -380,7 +400,7 @@ def stylesheet(colors=None, *, lite=False):
         **{f"radius_{key}": value for key, value in RADII.items()},
         "radius_control": RADII["md" if lite else "control"],
         "radius_standard_control": RADII["control"],
-        **{f"font_{key}": value for key, value in FONT_SIZES.items()},
+        **{f"font_{key}": ui_font_size(value) for key, value in FONT_SIZES.items()},
         "check_menu_label_inset": SIZES["menu_check_column"] + SIZES["menu_gap"],
         "project_menu_trailing_inset": SIZES["icon_md"] + 2 * SIZES["menu_gap"],
         "combo_chevron": (
@@ -828,14 +848,14 @@ def apply_theme(application, mode="light"):
         family,
     )
     chinese_families = ("Microsoft YaHei UI", "Microsoft JhengHei UI")
-    if QLocale.system().territory() in {
+    if not cjk_ui() and QLocale.system().territory() in {
         QLocale.Country.Taiwan,
         QLocale.Country.HongKong,
         QLocale.Country.Macau,
     }:
         chinese_families = tuple(reversed(chinese_families))
-    families = [family]
-    families.extend(name for name in chinese_families if name in available)
+    chinese_families = [name for name in chinese_families if name in available]
+    families = [*chinese_families, family] if cjk_ui() else [family, *chinese_families]
     application_font = QFont()
     application_font.setFamilies(families)
     application.setPalette(theme_palette(COLORS))

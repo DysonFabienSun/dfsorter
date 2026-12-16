@@ -5,10 +5,17 @@ from ntpath import basename
 
 from PySide6.QtCore import QCoreApplication, QEvent, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QPainter
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QToolTip, QWidget
+from PySide6.QtWidgets import QLabel, QToolTip, QWidget
 
 from .theme import SIZES, mono_font, role, widget_colors
-from .widgets import panel_heading, panel_heading_icon, set_icon, tool
+from .widgets import (
+    TextBaselineLayout,
+    centered_baseline,
+    panel_heading,
+    panel_heading_icon,
+    set_icon,
+    tool,
+)
 
 translate = QCoreApplication.translate
 
@@ -22,7 +29,7 @@ class ShareBarHeader(QWidget):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.share_button = share_button
         self.share_button.setCursor(Qt.CursorShape.ArrowCursor)
-        row = QHBoxLayout(self)
+        row = TextBaselineLayout(self)
         padding = SIZES["lite_heading_inset"]
         row.setContentsMargins(padding, 0, padding, 0)
         row.setSpacing(8)
@@ -43,19 +50,11 @@ class ShareBarHeader(QWidget):
         )
         self.chevron.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         row.addWidget(self.chevron, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.align_heading()
-
-    def align_heading(self):
-        reference = self.range_label.fontMetrics()
-        heading = self.heading.fontMetrics()
-        offset = ((reference.ascent() - reference.descent())
-                  - (heading.ascent() - heading.descent()))
-        self.heading.setContentsMargins(0, max(0, offset), 0, max(0, -offset))
-
-    def changeEvent(self, event):
-        super().changeEvent(event)
-        if event.type() == QEvent.Type.FontChange:
-            self.align_heading()
+        row.align_to(
+            self.heading,
+            text=(self.range_label, self.arrow, self.summary),
+            controls=(self.heading_icon, self.share_button, self.chevron),
+        )
 
     def set_expanded(self, expanded):
         label = (
@@ -101,19 +100,19 @@ class ShareBarSummary(QWidget):
         return f"{self.name}.mp4" if self.name else translate("browse_share", "No title")
 
     def sizeHint(self):
-        metrics = QFontMetrics(self.name_font)
+        metrics = QFontMetrics(self.name_font, self)
         return QSize(metrics.horizontalAdvance(self.filename()), self.minimumSizeHint().height())
 
     def minimumSizeHint(self):
         metrics = self.fontMetrics()
-        name_metrics = QFontMetrics(self.name_font)
+        name_metrics = QFontMetrics(self.name_font, self)
         ascent = max(metrics.ascent(), name_metrics.ascent())
         descent = max(metrics.descent(), name_metrics.descent())
         return QSize(0, ascent + descent)
 
     def visible_text(self):
         metrics = self.fontMetrics()
-        name_metrics = QFontMetrics(self.name_font)
+        name_metrics = QFontMetrics(self.name_font, self)
         separator = "  ·  "
         suffix = ".mp4" if self.name else ""
         name = self.name or translate("browse_share", "No title")
@@ -152,9 +151,7 @@ class ShareBarSummary(QWidget):
         primary = widget_colors(self)["text_primary"]
         muted = widget_colors(self)["text_muted"]
         painter = QPainter(self)
-        # Match the surrounding vertically centered labels using their font metrics.
-        metrics = self.fontMetrics()
-        baseline = (self.height() - metrics.height()) // 2 + metrics.ascent()
+        baseline = centered_baseline(QFontMetrics(normal, self), self.height())
         left = 0
         for value, text_font, color in (
             (folder, normal, primary),
@@ -165,7 +162,7 @@ class ShareBarSummary(QWidget):
             painter.setFont(text_font)
             painter.setPen(QColor(color))
             painter.drawText(QPoint(left, baseline), value)
-            left += QFontMetrics(text_font).horizontalAdvance(value)
+            left += QFontMetrics(text_font, self).horizontalAdvance(value)
 
     def event(self, event):
         if event.type() == QEvent.Type.ToolTip:
@@ -174,7 +171,7 @@ class ShareBarSummary(QWidget):
             metrics = self.fontMetrics()
             folder_width = metrics.horizontalAdvance(folder)
             name_start = folder_width + metrics.horizontalAdvance(separator)
-            name_width = QFontMetrics(self.name_font).horizontalAdvance(name + suffix)
+            name_width = QFontMetrics(self.name_font, self).horizontalAdvance(name + suffix)
             if offset < folder_width:
                 tip = self.folder
             elif name_start <= offset < name_start + name_width:

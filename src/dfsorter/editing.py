@@ -30,10 +30,10 @@ from .config_store import GameFile
 from .history import EditHistory
 from .parsing import parse_command_details, preview_command_details
 from .playback import Player
-from .theme import COLORS, SIZES, role, symbol_text, title_styles
+from .theme import COLORS, SIZES, help_text, role, symbol_text, title_styles, ui_font_size
 from .tips import TipWidget
 from .ui_menus import ProjectMembershipMenu
-from .widgets import PanelHeader, Rating, button, icon, page, tag_prefix, tool
+from .widgets import PanelHeader, Rating, TextBaselineLayout, button, icon, page, tag_prefix, tool
 
 translate = QCoreApplication.translate
 
@@ -814,7 +814,7 @@ class EditingPage:
                 f"{mark}&nbsp;{html.escape(key)}</a>"
             )
         window.field_reminder.setText(
-            f'<span style="font-size:{window.editing_bottom_size()}px">'
+            f'<span style="font-size:{ui_font_size(window.editing_bottom_size())}px">'
             + " &nbsp; ".join(entries) + "</span>"
         )
         window.field_reminder.setToolTip(
@@ -1114,7 +1114,7 @@ class EditingPage:
         window.player.previous.connect(lambda: window.navigate(-1))
         window.player.next.connect(lambda: window.navigate(1))
         editing.addWidget(window.player, 1)
-        title_row = QHBoxLayout()
+        title_row = TextBaselineLayout()
         window.working_title = QLabel()
         window.working_title.setWordWrap(True)
         window.working_title.setTextFormat(Qt.TextFormat.RichText)
@@ -1127,8 +1127,11 @@ class EditingPage:
         role(window.atomic_revert_button, "danger")
         window.atomic_save_button.hide()
         window.atomic_revert_button.hide()
-        title_row.addWidget(window.atomic_save_button, 0, Qt.AlignmentFlag.AlignTop)
-        title_row.addWidget(window.atomic_revert_button, 0, Qt.AlignmentFlag.AlignTop)
+        title_row.addWidget(window.atomic_save_button, 0, Qt.AlignmentFlag.AlignVCenter)
+        title_row.addWidget(window.atomic_revert_button, 0, Qt.AlignmentFlag.AlignVCenter)
+        title_row.align_to(
+            window.working_title, controls=(window.atomic_save_button, window.atomic_revert_button)
+        )
         editing.addLayout(title_row)
         window.filename = QLabel()
         role(window.filename, "secondary")
@@ -1678,7 +1681,7 @@ class EditingPage:
                 )
                 history_lines.append(
                     f"{html.escape(command_text)} "
-                    f'<span style="font-size:11px; color:{COLORS["text_muted"]}">'
+                    f'<span style="font-size:{ui_font_size(11)}px; color:{COLORS["text_muted"]}">'
                     + translate("editing", "(Inferred: {details})").format(details=html.escape(details))
                     + "</span>"
                 )
@@ -1690,35 +1693,62 @@ class EditingPage:
     def show_shortcuts(self):
         window = self.window
         if window.command.property("mainlineOnly"):
-            QMessageBox.information(
-                window, translate("editing", "MAINLINE ONLY"),
-                translate("editing", "The violet command bar accepts literal mainline text.\n"
-                "Enter applies the text. A leading -- is optional.\n"
-                "Descriptions require -- mainline -- description, with nothing before the first --.\n"
-                "Rating and tag commands are literal text in this mode; use the rating stars or Edit tag.\n"
-                "Shift+Enter saves and returns in single-clip Editing, or applies the verdict and advances "
-                "in session Editing. The command bar must be empty.\n"
-                "Keep + Next and Project Export require a configured game and metadata or mainline."),
+            title = translate("editing", "MAINLINE ONLY")
+            message = translate(
+                "editing",
+                'The violet command bar accepts literal mainline text.\n'
+                'Enter applies the text. A leading -- is optional.\n'
+                'Descriptions require -- mainline -- description, with nothing before the first --.\n'
+                'Rating and tag commands are literal text in this mode; use the rating stars or Edit tag.\n'
+                'Shift+Enter saves and returns in single-clip Editing, or applies the verdict and advances in '
+                'session Editing. The command bar must be empty.\n'
+                'Keep + Next and Project Export require a configured game and metadata or mainline.',
             )
-            return
-        if window.atomic_edit:
-            QMessageBox.information(
-                window,
-                translate("editing", "Single-clip Editing shortcuts"),
-                translate("editing", "SINGLE-CLIP EDITING\n"
-                "Shift+Enter: Save and return to the originating clip (command bar must be empty)\n"
-                "Save and return to clip: Save the staged changes\n"
-                "Both actions retain the selected Keep, Discard, or Pending verdict. "
-                "Use the verdict buttons to change it.\n\n"
-                "F in review mode maximizes the window.\n"
-                "Enter in the command bar submits metadata. Escape returns to review mode."),
+        elif window.atomic_edit:
+            title = translate("editing", "Single-clip Editing shortcuts")
+            message = translate(
+                "editing",
+                'SINGLE-CLIP EDITING\n'
+                'Shift+Enter: Save and return to the originating clip (command bar must be empty)\n'
+                'Save and return to clip: Save the staged changes\n'
+                'Both actions retain the selected Keep, Discard, or Pending verdict. Use the verdict buttons to'
+                ' change it.\n'
+                '\n'
+                'F in review mode maximizes the window.\n'
+                'Enter in the command bar submits metadata. Escape returns to review mode.',
             )
-            return
-        QMessageBox.information(
-            window,
-            translate("editing", "Review shortcuts"),
-            translate("editing", 'REVIEW MODE\nSpace: Play / Pause · Hold Space: 3×\n← / →: Seek ±5 s · Shift+←/→: ±1 s\n↑ / ↓: Previous / next session clip\nI / O: Set range · Backspace: Reject\nF: Maximize window · / or Enter: Metadata · ?: Help\nShift+Enter: Verdict + Next Pending (command bar must be empty)\nShift+Enter again after Session complete: End Session and open Session\nCtrl+Enter: Add to review destination + Next (requires a destination; preserves triage)\n\nINPUT MODE\nEnter: Submit command and stay in input\n=: Insert “-- ” at start, “ -- ” elsewhere\nShift+Enter: Verdict + Next Pending (command bar must be empty)\nCtrl+Enter: Unavailable\nEscape: Return to review, preserving the draft\n\nType while paused to enter input (Settings → General).\nBlue: valid command. Amber underline: incomplete. Red underline: invalid.\nBrief green underline: saved. The hint shows when Space resumes playback.\nExisting review shortcuts take priority over paused typing.\nUse [LOW_FPS], tag:LOW_FPS or tag:"audio issue"; tag:"" clears.\nSubmit metadata with Enter, then Shift+Enter for verdict.\nKeep requires a configured game and at least one metadata field or mainline.\nExplicit Discard advances without metadata.\nRatings never change verdicts. Drafts last for this run only.'),
-        )
+        else:
+            title = translate("editing", "Review shortcuts")
+            message = translate(
+                "editing",
+                'REVIEW MODE\n'
+                'Space: Play / Pause · Hold Space: 3×\n'
+                '← / →: Seek ±5 s · Shift+←/→: ±1 s\n'
+                '↑ / ↓: Previous / next session clip\n'
+                'I / O: Set range · Backspace: Reject\n'
+                'F: Maximize window · / or Enter: Metadata · ?: Help\n'
+                'Shift+Enter: Verdict + Next Pending (command bar must be empty)\n'
+                'Shift+Enter again after Session complete: End Session and open Session\n'
+                'Ctrl+Enter: Add to review destination + Next (requires a destination; preserves triage)\n'
+                '\n'
+                'INPUT MODE\n'
+                'Enter: Submit command and stay in input\n'
+                '=: Insert “-- ” at start, “ -- ” elsewhere\n'
+                'Shift+Enter: Verdict + Next Pending (command bar must be empty)\n'
+                'Ctrl+Enter: Unavailable\n'
+                'Escape: Return to review, preserving the draft\n'
+                '\n'
+                'Type while paused to enter input (Settings → General).\n'
+                'Blue: valid command. Amber underline: incomplete. Red underline: invalid.\n'
+                'Brief green underline: saved. The hint shows when Space resumes playback.\n'
+                'Existing review shortcuts take priority over paused typing.\n'
+                'Use [LOW_FPS], tag:LOW_FPS or tag:"audio issue"; tag:"" clears.\n'
+                'Submit metadata with Enter, then Shift+Enter for verdict.\n'
+                'Keep requires a configured game and at least one metadata field or mainline.\n'
+                'Explicit Discard advances without metadata.\n'
+                'Ratings never change verdicts. Drafts last for this run only.',
+            )
+        QMessageBox.information(window, title, help_text(message))
 
     def update_collection_controls(self, projects=None):
         window = self.window

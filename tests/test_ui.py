@@ -1849,8 +1849,15 @@ def test_editing_session_header_uses_panel_strip(window, application, tmp_path):
     assert position.text() == "1 / 1"
     assert heading.x() == 10
     assert heading.geometry().right() < position.x() < action.x()
-    assert abs(heading.geometry().center().y() - position.geometry().center().y()) <= 1
-    assert abs(heading.geometry().center().y() - action.geometry().center().y()) <= 1
+
+    def baseline(label):
+        metrics = label.fontMetrics()
+        return label.y() + (label.height() - metrics.height()) // 2 + metrics.ascent()
+
+    assert abs(baseline(heading) - baseline(position)) <= 1
+    ink = heading.fontMetrics().tightBoundingRect(heading.text())
+    visual_center = baseline(heading) + ink.center().y()
+    assert abs(visual_center - action.geometry().center().y()) <= 1
     assert action.size() == QSize(22, 22)
     assert strip.isAncestorOf(action)
 

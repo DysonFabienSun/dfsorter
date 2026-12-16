@@ -1,10 +1,10 @@
 from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtGui import QColor, QPainter
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 from .session_queue import GameSwatch, game_name
 from .theme import COLORS, font, role
-from .widgets import button, storage_gb
+from .widgets import TextBaselineLayout, button, storage_gb
 
 translate = QCoreApplication.translate
 
@@ -62,7 +62,7 @@ class GamesRow(QWidget):
         super().__init__()
         self.kind = kind
         self.setFixedHeight(self.HEIGHT)
-        layout = QHBoxLayout(self)
+        layout = TextBaselineLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(8)
 
@@ -84,6 +84,12 @@ class GamesRow(QWidget):
             self.percentage, self.size,
         ):
             layout.addWidget(widget)
+        counters = (self.in_session, self.pending, self.percentage, self.size)
+        if kind == "header":
+            layout.align_to(self.name, text=(*counters, self.bar_header))
+        else:
+            controls = (self.swatch, self.processed) if kind == "game" else (self.processed,)
+            layout.align_to(self.name, text=counters, controls=controls)
 
         if kind == "header":
             role(self.name, "muted")

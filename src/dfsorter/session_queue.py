@@ -3,11 +3,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from itertools import groupby
 
-from PySide6.QtCore import QCoreApplication, QEvent, QRect, Qt, Signal
+from PySide6.QtCore import QCoreApplication, QEvent, QPoint, QRect, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath
 from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
 from .theme import COLORS, font, paint_game_color
+from .widgets import centered_baseline
 
 translate = QCoreApplication.translate
 
@@ -295,8 +296,9 @@ class SessionQueueStack(QWidget):
             self._paint_scope(painter, chip)
 
     def _paint_label(self, painter, segment, top, bottom, chip):
-        vertical = Qt.AlignmentFlag.AlignVCenter
         dates = date_span(segment.first, segment.last, lambda date: date.strftime("%b %Y"), " – ")
+        title_font = font("md", "semibold", base=self.font())
+        baseline = top + centered_baseline(QFontMetrics(title_font, self), bottom - top)
         painter.setFont(font("sm", base=self.font()))
         painter.setPen(QColor(COLORS["text_muted"]))
         right = self.width() - 2
@@ -305,7 +307,7 @@ class SessionQueueStack(QWidget):
             right = chip.left() - 10
         if dates:
             date_width = painter.fontMetrics().horizontalAdvance(dates)
-            painter.drawText(QRect(right - date_width, top, date_width, bottom - top), vertical, dates)
+            painter.drawText(QPoint(right - date_width, baseline), dates)
             right -= date_width + 8
         left = self.BAR_WIDTH + 12
         extra = f" · {segment.count}"
@@ -315,16 +317,16 @@ class SessionQueueStack(QWidget):
             )
         painter.setFont(font("md", base=self.font()))
         extra_width = painter.fontMetrics().horizontalAdvance(extra)
-        painter.setFont(font("md", "semibold", base=self.font()))
+        painter.setFont(title_font)
         metrics = painter.fontMetrics()
         name = translate("session_queue", "Mixed") if segment.runs else game_name(segment.game)
         name = metrics.elidedText(name, Qt.TextElideMode.ElideRight, max(0, right - left - extra_width))
         name_width = metrics.horizontalAdvance(name)
         painter.setPen(QColor(COLORS["text_primary"]))
-        painter.drawText(QRect(left, top, name_width, bottom - top), vertical, name)
+        painter.drawText(QPoint(left, baseline), name)
         painter.setFont(font("md", base=self.font()))
         painter.setPen(QColor(COLORS["text_secondary"]))
-        painter.drawText(QRect(left + name_width, top, extra_width, bottom - top), vertical, extra)
+        painter.drawText(QPoint(left + name_width, baseline), extra)
 
     def _paint_scope(self, painter, chip):
         cyan = QColor(COLORS["session_scope_outline"])
