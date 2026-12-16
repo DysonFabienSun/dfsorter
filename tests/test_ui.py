@@ -3568,12 +3568,18 @@ def test_home_capture_folder_hierarchy_and_summary(window, application, tmp_path
         "summary": "Automatic · 6 clips · 3 without a game · 0.00 GB",
         "summary_new": "",
         "details": "VALORANT: 2 (2 new)   Escape from Tarkov: 1 (1 new)   No game: 3 (3 new)",
-        "game_details": [
-            {"text": "VALORANT: 2", "new": 2, "deleted": 0},
-            {"text": "Escape from Tarkov: 1", "new": 1, "deleted": 0},
-            {"text": "No game: 3", "new": 3, "deleted": 0},
-        ],
+        "game_details": first_data["game_details"],
     }
+    assert [
+        {key: detail[key] for key in ("text", "label", "count", "new", "deleted")}
+        for detail in first_data["game_details"]
+    ] == [
+        {"text": "VALORANT: 2", "label": "VALORANT", "count": 2, "new": 2, "deleted": 0},
+        {"text": "Escape from Tarkov: 1", "label": "Escape from Tarkov", "count": 1, "new": 1, "deleted": 0},
+        {"text": "No game: 3", "label": "No game", "count": 3, "new": 3, "deleted": 0},
+    ]
+    assert first_data["game_details"][0]["color"] and first_data["game_details"][2]["color"] is None
+    assert all(detail["size"].endswith(" GB") for detail in first_data["game_details"])
     assert second_data["status"] == "Paused"
     assert second_data["details"] == "No game: 1 (1 new)"
     assert (FONT_SIZES["md"], FONT_SIZES["sm"], FONT_SIZES["xs"]) == (13, 12, 11)
@@ -3617,7 +3623,9 @@ def test_home_folder_new_counts_use_opening_catalogue_baseline(window, applicati
     assert data["summary"].endswith("0.04 GB")
     assert data["summary_new"] == " (+0.01 GB new)"
     assert data["details"] == "VALORANT: 2 (1 new)"
-    assert data["game_details"] == [{"text": "VALORANT: 2", "new": 1, "deleted": 0}]
+    detail, = data["game_details"]
+    assert (detail["text"], detail["count"], detail["new"], detail["deleted"]) == ("VALORANT: 2", 2, 1, 0)
+    assert detail["size"] == "0.02 GB"
 
 
 def test_home_shows_deleted_and_new_counts_separately(window, application, tmp_path):
@@ -3634,9 +3642,8 @@ def test_home_shows_deleted_and_new_counts_separately(window, application, tmp_p
     assert wait_for(application, lambda: window.worker is None and len(window.catalogue.clips()) == 1)
     data = window.folders.item(0).data(FOLDER_ROLE)
     assert data["details"] == "VALORANT: 1 (1 new) (1 deleted)"
-    assert data["game_details"] == [
-        {"text": "VALORANT: 1", "new": 1, "deleted": 1},
-    ]
+    detail, = data["game_details"]
+    assert (detail["text"], detail["new"], detail["deleted"]) == ("VALORANT: 1", 1, 1)
 
 
 def test_home_removes_folder_entries_after_confirmation(window, application, tmp_path, monkeypatch):

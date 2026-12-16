@@ -2800,7 +2800,7 @@ Left-click: current clip membership
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="265"/>
-        <location filename="../src/dfsorter/folder_controller.py" line="673"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="684"/>
         <source>Unlinked catalog clips</source>
         <translation>未关联的片库片段</translation>
     </message>
@@ -2838,7 +2838,7 @@ Remove entries from the catalog, including their metadata and project and review
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="359"/>
-        <location filename="../src/dfsorter/folder_controller.py" line="752"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="763"/>
         <source>Pause scanning</source>
         <translation>暂停扫描</translation>
     </message>
@@ -2897,167 +2897,168 @@ Remove entries from the catalog, including their metadata and project and review
         <translation>正在查找文件…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="597"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="598"/>
         <source> (+{size} new)</source>
         <translation> +{size}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="604"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="610"/>
         <source>{game}: {count}</source>
         <translation>{game}: {count}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="605"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="611"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="615"/>
         <source>No game</source>
         <translation>未分类</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="619"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="630"/>
         <source> ({new} new)</source>
         <translation> +{new}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="624"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="635"/>
         <source> ({deleted} deleted)</source>
         <translation> −{deleted}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="634"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="645"/>
         <source>{value} · {count} clips</source>
         <translation>{value} · {count} 个片段</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="640"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="651"/>
         <source> · {unclassified} without a game</source>
         <translation> · {unclassified} 个未分类</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="647"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="658"/>
         <source>Enabled</source>
         <translation>已启用</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="649"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="660"/>
         <source>Paused</source>
         <translation>已暂停</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="664"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="675"/>
         <source>Unlinked catalog clips
 {count} clips from removed folders · Select More → Remove saved entries… to review</source>
         <translation>未关联的片库片段
 {count} 个片段来自已移除的文件夹 · 选择“更多 → 移除已保存条目…”进行检查</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="674"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="685"/>
         <source>{count} clips from removed folders</source>
         <translation>{count} 个片段来自已移除的文件夹</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="677"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="688"/>
         <source>Select More → Remove saved entries… to review</source>
         <translation>选择“更多 → 移除已保存条目…”进行检查</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="691"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="702"/>
         <source>{count} folder</source>
         <translation>{count} 个文件夹</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="693"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="704"/>
         <source>{count} folders</source>
         <translation>{count} 个文件夹</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="696"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="707"/>
         <source>{count} clip</source>
         <translation>{count} 个片段</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="698"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="709"/>
         <source>{count} clips</source>
         <translation>{count} 个片段</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="701"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="712"/>
         <source>{folders} · {clips}</source>
         <translation>{folders} · {clips}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="712"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="723"/>
         <source>Add folders containing recordings. Rescans discover new clips; source media is never modified.</source>
         <translation>添加存放录像的文件夹。重新扫描会发现新片段；源媒体文件不会被修改。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="723"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="734"/>
         <source>Add folder…</source>
         <translation>添加文件夹…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="730"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="741"/>
         <source>Games…</source>
         <translation>游戏…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="734"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="745"/>
         <source>Rescan</source>
         <translation>重新扫描</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="738"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="749"/>
         <source>Find new files in all enabled folders. Reuse cached media information for unchanged files.</source>
         <translation>在所有已启用的文件夹中查找新文件。未更改的文件复用已缓存的媒体信息。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="747"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="758"/>
         <source>More…</source>
         <translation>更多…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="748"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="759"/>
         <source>More capture folder actions</source>
         <translation>更多录制文件夹操作</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="755"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="766"/>
         <source>Edit capture folder…</source>
         <translation>编辑录制文件夹…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="758"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="769"/>
         <source>Pause scanning and exclude this folder from new reviews. Existing clips and reviews remain.</source>
         <translation>暂停扫描，并让此文件夹不参与新的审阅。已有片段和审阅保留。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="799"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="810"/>
         <source>Right-click a folder to edit its settings or pause or resume scanning.
 Paused folders remain in the library but are excluded from new reviews. Unlinked clips are saved entries from folders no longer tracked.</source>
         <translation>右键单击文件夹可编辑其设置，或暂停、恢复扫描。
 已暂停的文件夹仍保留在片库中，但不参与新的审阅。未关联的片段是来自不再跟踪的文件夹的已保存条目。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="764"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="775"/>
         <source>Remove saved entries…</source>
         <translation>移除已保存条目…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="768"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="779"/>
         <source>Rebuild media information…</source>
         <translation>重建媒体信息…</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="771"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="782"/>
         <source>Rescan all enabled folders and reread every file’s media information, ignoring the cache.</source>
         <translation>重新扫描所有已启用的文件夹，忽略缓存并重新读取每个文件的媒体信息。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="834"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="845"/>
         <source>Add</source>
         <translation>添加</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/folder_controller.py" line="839"/>
-        <location filename="../src/dfsorter/folder_controller.py" line="842"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="850"/>
+        <location filename="../src/dfsorter/folder_controller.py" line="853"/>
         <source>Dismiss NVIDIA recording folder</source>
         <translation>忽略 NVIDIA 录制文件夹</translation>
     </message>
@@ -6342,27 +6343,17 @@ Size mismatches:
         <translation>不在项目中</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1702"/>
+        <location filename="../src/dfsorter/widgets.py" line="1698"/>
         <source>Found automatically from NVIDIA App settings</source>
         <translation>已根据 NVIDIA App 设置自动找到</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1807"/>
-        <source> ({new} new)</source>
-        <translation> +{new}</translation>
-    </message>
-    <message>
-        <location filename="../src/dfsorter/widgets.py" line="1809"/>
-        <source> ({deleted} deleted)</source>
-        <translation> −{deleted}</translation>
-    </message>
-    <message>
-        <location filename="../src/dfsorter/widgets.py" line="1855"/>
+        <location filename="../src/dfsorter/widgets.py" line="1896"/>
         <source>Rating, one to five stars; right-click to clear</source>
         <translation>评分，一到五星；右键单击清除</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1856"/>
+        <location filename="../src/dfsorter/widgets.py" line="1897"/>
         <source>Click a star to rate · Right-click to clear</source>
         <translation>单击星星评分 · 右键单击清除</translation>
     </message>

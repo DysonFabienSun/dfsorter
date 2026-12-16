@@ -26,7 +26,7 @@ from .catalogue import folder_overlaps
 from .folder_assignment import assignment_summary, validate_assignment
 from .folder_preview_dialog import FolderPathLabel, FolderPreviewDialog
 from .scanning import ScanCoordinator, game_candidates
-from .theme import font, role
+from .theme import font, game_palette, role
 from .widgets import FOLDER_ROLE, CaptureFolderDelegate, button, set_icon, storage_gb
 
 translate = QCoreApplication.translate
@@ -568,6 +568,7 @@ class FolderController:
         folders = window.catalogue.folders()
         self.refresh_nvidia_detection(folders)
         window.request_folder_sizes(folders)
+        palette = game_palette(clips.values())
         linked_clip_count = 0
         for folder in sorted(folders, key=lambda folder: folder["kind"] != "nvidia"):
             ids = [
@@ -599,14 +600,24 @@ class FolderController:
                 else ""
             )
             linked_clip_count += len(ids)
+            game_bytes = Counter()
+            for clip_id in ids:
+                stamp = window.source_stat(clips[clip_id]["source_path"])
+                if stamp is not None:
+                    game_bytes[clips[clip_id]["game"] or None] += stamp.st_size
             game_details = [
                 {
                     "text": translate("folder_controller", "{game}: {count}").format(
                         game=translate("folder_controller", "No game") if name is None else name,
                         count=counts[name],
                     ),
+                    "name": name,
+                    "label": translate("folder_controller", "No game") if name is None else name,
+                    "count": counts[name],
                     "new": new_counts[name],
                     "deleted": deleted_counts[name],
+                    "size": storage_gb(game_bytes[name]) if counts[name] else "",
+                    "color": palette.get(name),
                 }
                 for name in sorted(
                     counts.keys() | deleted_counts.keys(),

@@ -1627,7 +1627,6 @@ class CaptureFolderDelegate(QStyledItemDelegate):
     _marker_text = "NVIDIA"
     _marker_icon_size = 12
     _marker_icon_gap = 4
-    _chip_padding = 6
 
     @property
     def _card_gap(self):
@@ -1647,16 +1646,13 @@ class CaptureFolderDelegate(QStyledItemDelegate):
     def sizeHint(self, option, index):
         path_height = QFontMetrics(font("md", "semibold", base=option.font)).height()
         summary_height = QFontMetrics(font("sm", base=option.font)).height()
-        metrics = QFontMetrics(font("xs", base=option.font))
-        detail_height = metrics.height()
         details = (index.data(FOLDER_ROLE) or {}).get("game_details")
-        if self.lite and details:
-            width = self.parent().viewport().width() - 23
-            chips = self.game_chips(details, metrics, 0, 0, width)
-            if chips:
-                detail_height = chips[-1][0].bottom()
-        extra = SIZES["folder_card_pad_top"] - 6 + 2 * (SIZES["folder_card_line_gap"] - 2)
-        return QSize(100, path_height + summary_height + detail_height + 26 + 2 * extra + self._card_gap)
+        if details:
+            detail_height = self.breakdown_height(details, QFontMetrics(font("sm", base=option.font)))
+        else:
+            detail_height = SIZES["folder_card_line_gap"] + QFontMetrics(font("xs", base=option.font)).height()
+        return QSize(100, SIZES["folder_card_pad_top"] + path_height + SIZES["folder_card_line_gap"]
+                     + summary_height + detail_height + SIZES["folder_card_pad_bottom"] + self._card_gap)
 
     def card_rect(self, option):
         return option.rect.adjusted(1, 1, -1, 1 - self._card_gap)
@@ -1780,12 +1776,15 @@ class CaptureFolderDelegate(QStyledItemDelegate):
                 Qt.AlignmentFlag.AlignVCenter,
                 summary_new,
             )
-        detail_top = summary_top + summary_metrics.height() + SIZES["folder_card_line_gap"]
-        painter.setFont(detail_font)
         game_details = data.get("game_details")
         if game_details:
-            self._paint_game_chips(painter, game_details, detail_metrics, left, detail_top, right)
+            painter.setFont(summary_font)
+            self._paint_breakdown(
+                painter, game_details, summary_metrics, left, summary_top + summary_metrics.height(), right
+            )
         else:
+            detail_top = summary_top + summary_metrics.height() + SIZES["folder_card_line_gap"]
+            painter.setFont(detail_font)
             painter.setPen(QColor(widget_colors(self.parent())["text_muted"]))
             painter.drawText(
                 QRect(left, detail_top, right - left, detail_metrics.height()),
@@ -1796,50 +1795,92 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             )
         painter.restore()
 
-    def game_chips(self, details, metrics, left, top, right):
-        padding = self._chip_padding
-        height = metrics.height() + 4
-        start = left
-        chips = []
-        for detail in details:
-            parts = [(detail["text"], "text_secondary")]
-            if detail["new"]:
-                parts.append((translate("widgets", " ({new} new)").format(new=detail['new']), "accent_default"))
-            if detail.get("deleted"):
-                parts.append((translate("widgets", " ({deleted} deleted)").format(deleted=detail['deleted']), "status_danger"))
-            text_width = sum(metrics.horizontalAdvance(text) for text, _ in parts)
-            if self.lite and left > start and right - left < text_width + 2 * padding:
-                left = start
-                top += height + SIZES["folder_chip_gap"]
-            available = right - left - 2 * padding
-            if available < metrics.horizontalAdvance("…"):
-                break
-            truncated = text_width > available
-            if truncated:
-                full = "".join(text for text, _ in parts)
-                label = metrics.elidedText(full, Qt.TextElideMode.ElideRight, available)
-                parts = [(label, "text_secondary")]
-                text_width = metrics.horizontalAdvance(label)
-            width = text_width + 2 * padding
-            chips.append((QRect(left, top, width, height), parts))
-            if truncated and not self.lite:
-                break
-            left += width + 4
-        return chips
+    def game_rows(self, details, metrics, left, top, right):
+        """Lay out the per-game breakdown: one row per game below the share bar."""
+        row_height = metrics.height() + SIZES["folder_row_gap"]
+        size_width = max((metrics.horizontalAdvance(detail.get("size", "")) for detail in details), default=0)
+        change_width = max((metrics.horizontalAdvance(self.change_text(detail)) for detail in details), default=0)
+        count_width = max((metrics.horizontalAdvance(str(detail.get("count", ""))) for detail in details), default=0)
+        size_rect_left = right - size_width
+        change_left = size_rect_left - (SIZES["folder_column_gap"] + change_width if change_width else 0)
+        count_left = change_left - SIZES["folder_column_gap"] - count_width
+        name_left = left + SIZES["folder_swatch"] + 8
+        rows = []
+        for index, detail in enumerate(details):
+            row_top = top + index * row_height
+            rows.append((detail, {
+                "row": QRect(left, row_top, right - left, metrics.height()),
+                "swatch": QRect(left, row_top + (metrics.height() - SIZES["folder_swatch"]) // 2,
+                                SIZES["folder_swatch"], SIZES["folder_swatch"]),
+                "name": QRect(name_left, row_top, max(0, count_left - 12 - name_left), metrics.height()),
+                "count": QRect(count_left, row_top, count_width, metrics.height()),
+                "change": QRect(change_left, row_top, change_width, metrics.height()),
+                "size": QRect(size_rect_left, row_top, size_width, metrics.height()),
+            }))
+        return rows
 
-    def _paint_game_chips(self, painter, details, metrics, left, top, right):
+    @staticmethod
+    def change_text(detail):
+        parts = []
+        if detail.get("new"):
+            parts.append(f"+{detail['new']}")
+        if detail.get("deleted"):
+            parts.append(f"−{detail['deleted']}")
+        return " ".join(parts)
+
+    def breakdown_height(self, details, metrics):
+        if not details:
+            return 0
+        row_height = metrics.height() + SIZES["folder_row_gap"]
+        return SIZES["folder_bar_gap"] + SIZES["folder_bar"] + SIZES["folder_bar_gap"] + len(details) * row_height
+
+    def _paint_breakdown(self, painter, details, metrics, left, top, right):
         colors = widget_colors(self.parent())
-        radius = RADII["structural"]
-        for chip, parts in self.game_chips(details, metrics, left, top, right):
-            painter.setPen(QColor(colors["border_panel"]))
-            painter.setBrush(QColor(colors["surface_raised"]))
-            painter.drawRoundedRect(QRectF(chip).adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
-            x = chip.left() + self._chip_padding
-            for text, color in parts:
-                painter.setPen(QColor(colors[color]))
-                painter.drawText(x, chip.top() + 2 + metrics.ascent(), text)
-                x += metrics.horizontalAdvance(text)
 
+        def swatch_color(detail):
+            key = detail.get("color")
+            if key and key in colors:
+                return QColor(colors[key])
+            color = QColor(colors["text_muted"])
+            color.setAlpha(110 if detail.get("name") is None else 200)
+            return color
+
+        bar = QRect(left, top + SIZES["folder_bar_gap"], right - left, SIZES["folder_bar"])
+        painter.fillRect(bar, QColor(colors["surface_pressed"]))
+        total = sum(detail.get("count", 0) for detail in details)
+        x = float(bar.left())
+        for detail in details:
+            if not total or not detail.get("count"):
+                continue
+            width = bar.width() * detail["count"] / total
+            painter.fillRect(QRectF(x, bar.top(), width, bar.height()), swatch_color(detail))
+            x += width
+        rows_top = bar.bottom() + 1 + SIZES["folder_bar_gap"]
+        painter.setFont(painter.font())
+        for detail, rects in self.game_rows(details, metrics, left, rows_top, right):
+            painter.fillRect(rects["swatch"], swatch_color(detail))
+            painter.setPen(QColor(colors["text_primary" if detail.get("name") is not None else "text_muted"]))
+            painter.drawText(
+                rects["name"], Qt.AlignmentFlag.AlignVCenter,
+                metrics.elidedText(detail.get("label", ""), Qt.TextElideMode.ElideRight, rects["name"].width()),
+            )
+            painter.setPen(QColor(colors["text_primary"]))
+            painter.drawText(rects["count"], Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                             str(detail.get("count", "")))
+            if detail.get("new") and detail.get("deleted"):
+                new_text = f"+{detail['new']}"
+                painter.setPen(QColor(colors["accent_default"]))
+                painter.drawText(rects["change"], Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, new_text)
+                painter.setPen(QColor(colors["status_danger"]))
+                painter.drawText(rects["change"], Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                                 f"−{detail['deleted']}")
+            elif detail.get("new") or detail.get("deleted"):
+                painter.setPen(QColor(colors["accent_default" if detail.get("new") else "status_danger"]))
+                painter.drawText(rects["change"], Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                                 self.change_text(detail))
+            painter.setPen(QColor(colors["text_muted"]))
+            painter.drawText(rects["size"], Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                             detail.get("size", ""))
 
 class Rating(QWidget):
     changed = Signal(object)

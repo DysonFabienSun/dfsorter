@@ -596,7 +596,9 @@ def test_lite_folder_card_reflow(open_window, application, monkeypatch):
         "summary": "72 clips",
         "enabled": False,
         "game_details": [
-            {"text": f"Example recording game {i} 12", "new": i, "deleted": i % 3} for i in range(12)
+            {"text": f"Example recording game {i}: 12", "label": f"Example recording game {i}",
+             "name": f"Example recording game {i}", "count": 12, "new": i, "deleted": i % 3,
+             "size": "1.25 GB", "color": None} for i in range(12)
         ],
     }
     item = QListWidgetItem(data["path"], view)
@@ -619,11 +621,13 @@ def test_lite_folder_card_reflow(open_window, application, monkeypatch):
         assert title.left() < marker.left() and not marker.isEmpty()
         assert item.toolTip() == data["path"]
         card = delegate.card_rect(option)
-        metrics = QFontMetrics(font("xs", base=option.font))
-        chips = delegate.game_chips(data["game_details"], metrics, card.left() + 10,
-                                    card.top() + 40, card.right() - 10)
-        assert len(chips) == len(data["game_details"])
-        assert all(card.contains(rect) for rect, _ in chips)
-        for i, (rect, _) in enumerate(chips):
-            assert all(not rect.intersects(other) for other, _ in chips[:i])
-    assert heights[0] == heights[2] > heights[1]
+        metrics = QFontMetrics(font("sm", base=option.font))
+        top = card.bottom() - len(data["game_details"]) * (metrics.height() + 3)
+        rows = delegate.game_rows(data["game_details"], metrics, card.left() + 10, top, card.right() - 10)
+        assert len(rows) == len(data["game_details"])
+        for _, rects in rows:
+            assert card.contains(rects["row"])
+            assert rects["name"].right() < rects["count"].left() < rects["change"].left() < rects["size"].left()
+        for i, (_, rects) in enumerate(rows):
+            assert all(not rects["row"].intersects(other["row"]) for _, other in rows[:i])
+    assert heights[0] == heights[1] == heights[2]
