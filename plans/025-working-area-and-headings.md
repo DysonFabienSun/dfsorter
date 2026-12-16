@@ -149,11 +149,20 @@ Baseline: `25d1aed`, 2026-12-16, clean tree. Only P25's plan and index changed a
 
 Evidence: `.scratch/2026-12-16-025-working-area/probe.log`, `.scratch/2026-12-16-025-working-area/acceptance-tests.log`, `.scratch/2026-12-16-025-working-area/timing-before.log`, `.scratch/2026-12-16-025-working-area/timing-after-s3.log`, and 14 PNGs in that folder. Compare `lite-dark-browse-colorful.png` and `lite-dark-browse-muted-cod.png` for the confined D17c glow, and `full-light-browse.png` and `lite-light-browse.png` for D18's flat working area and icon headings. `full-dark-editing.png` captures the matching game-code color in Editing.
 
-Follow-ups: Profile the theme-switch slowdown from the per-frame stylesheets (S3 Full +111%, Lite +89%). The plan records slowdowns over 20% as follow-ups.
+Follow-ups: R1-A resolves the S3 theme-switch slowdown. The R1-C DFDesign patterns note is with the coordinator.
 
 Blocked: None.
 
 Summary: The library remains neutral, with a violet working area that samples the current thumbnail in Dark and uses flat lavender in Light. Shared docked headings, ranked tags and game-code prefixes apply across both interfaces. Dark glass uses the owner's revised 0.5 saturation multiplier. The measured theme-switch slowdown remains open for profiling.
+
+### Response to R1 — 2026-12-17
+
+- R1-A [should] fixed in `d2f79f9` with owner approval. The shared application or Lite window stylesheet declares only the alternate backgrounds for descendants of `WorkAreaFrame`. It applies the scoped rules in the normal theme pass and keeps the integrated headings transparent. The S3 and S4 checks passed (7 cases), including verdict track and checked fills, working-area paint and input fills in both modes and themes, the thumbnail glow and its confinement, and Browse clip changes. The command is recorded below. Native capture and pixel verification passed for all 14 cases in `.scratch/2026-12-16-025-working-area/r1-captures/probe.log`.
+- Timing: `uv run python .scratch/2026-12-16-025-working-area/timing-r1.py` with offscreen Qt and the Windows font directory, six measured alternating switches after two warmups. The script uses the original timing scopes and deletes each temporary window before its catalog is removed. Before (`399a2a7` isolated source) → after (`4b919d1` working source): Full 2047.9 → 974.4 ms, Lite 191.6 → 93.5 ms. Direct frame stylesheet reapplication accounted for 142.0 ms in Full and 93.2 ms in Lite before the change. The fix also removes those copies from Qt's application/window stylesheet cascade, so the normal theme pass no longer recompiles their rules across the working panes. Both modes are below the pre-S3 baseline (2352.1 ms Full and 268.5 ms Lite) and meet the 20% slowdown threshold. Logs: `timing-r1-clean-before.log` and `timing-r1-clean-after.log` in the P25 scratch folder.
+- R1-B [note] fixed in `4b919d1` by owner decision. Browse danger selections keep the ranked game tag and use the danger fill. Compact danger selections use the same fill and retain the full-height red bar. `uv run pytest -q tests/test_ui.py::test_clip_game_tag_and_prefix_match_across_panels tests/test_lite_browse.py::test_lite_card_verdict_glyphs` → 2 passed.
+- R1-C [note] assigned to the coordinator with no repository change in this response.
+
+R1-A verification: `uv run pytest -q tests/test_interface_mode.py::test_working_area_styles_reapply_to_frames_and_inputs tests/test_lite_browse.py::test_working_area_glow_uses_current_thumbnail_and_stays_inside_frames tests/test_lite_browse.py::test_verdict_keys_and_buttons tests/test_lite_browse.py::test_verdict_history_keeps_selected_clip "tests/test_ui.py::test_browse_panel_headings_and_filtered_library_count[dark]" tests/test_ui.py::test_completed_share_clears_after_browse_clip_change` → 7 passed. `git diff --check 399a2a7..4b919d1` passed.
 
 ## Review
 
