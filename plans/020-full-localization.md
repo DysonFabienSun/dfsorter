@@ -111,7 +111,8 @@ Blocked: None for S6.
 ### Response to R1 — 2026-12-16
 
 - R1-A and R1-D fixed in `cf8dc20`. Session month and day labels use the active Chinese locale, and single-run groups use the game name and ordinary count. The queue and localized catalog checks passed five cases. The new singular source is empty for the coordinator.
-- R1-C partly fixed in `ebcc0c4`. The Export guide scrolls to its last paragraph in both languages with an 881 px frame under a 950 px work-area bound. The toolbar remains pending a decision. Native measurements show a 316 px minimum sidebar, 292 px inside its padding, and an English inline Dates row requiring over 370 px at the current font and control padding. The UI Layout Guide requires both the same sidebar width as Editing and a single inline Dates row. Evidence is in `.scratch/2026-12-15-020-l10n/r1-evidence/`.
+- R1-C fixed in `ebcc0c4` and `d96b8a2`. The Export guide scrolls to its last paragraph in both languages and opens with an 881 px frame in a 950 px work area. The coordinator approved a narrow-width exception to the UI Layout Guide's inline Dates row. The filter combos and open Dates fields move to extra rows when their captions and placeholders exceed the available width. The shared splitter retained the same 316 px minimum sidebar, the three closed captions and both date placeholders fit at that width in both languages, and the 1400×950 toolbar captures matched their respective baselines pixel for pixel. The focused Export smoke, splitter width, and disclosure cases passed. Native Dark captures are in `.scratch/2026-12-15-020-l10n/r1-evidence/`.
+- The refreshed Qt catalog compiled 1,172 finished entries and ignored the one new empty singular source. Scoped Ruff and `git diff --check` passed.
 - R1-B fixed by the coordinator in `c389860`. R1-E waived by the owner.
 
 ## Review
