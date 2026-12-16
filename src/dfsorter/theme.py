@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QMainWindow,
+    QMenu,
     QProxyStyle,
     QStyle,
 )
@@ -752,7 +753,7 @@ def stylesheet(colors=None, *, lite=False):
         QTableWidget { background: %(surface_control)s; color: %(text_primary)s; border: 1px solid %(border_default)s; gridline-color: %(border_subtle)s; selection-background-color: %(accent_selection)s; selection-color: %(text_primary)s; outline: none; }
         QTableWidget::item:hover { background: %(surface_hover)s; }
         QHeaderView::section { background: %(surface_subtle)s; color: %(text_secondary)s; border: none; border-bottom: 1px solid %(border_subtle)s; padding: 4px 8px; }
-        QComboBox QAbstractItemView { background: %(surface_panel)s; selection-background-color: %(accent_selection)s; }
+        QComboBox QAbstractItemView { selection-background-color: %(accent_selection)s; }
         QComboBox QAbstractItemView::item { padding: 4px 8px; }
         QMenuBar, QMenu { background: %(surface_panel)s; }
         QMenuBar::item { background: transparent; border: none; padding: 2px 4px; }
@@ -889,7 +890,6 @@ def _working_area_rules(source, values):
         if scoped:
             rules.append(f"{', '.join(scoped)} {{{declarations % overlays}}}")
     rules.append("""
-        WorkAreaFrame .QWidget,
         WorkAreaFrame QListWidget,
         WorkAreaFrame QWidget#pageLoading, WorkAreaFrame QWidget#commandCover,
         WorkAreaFrame QWidget[role="panel"], WorkAreaFrame QWidget[role="outlinedGroup"],
@@ -899,10 +899,7 @@ def _working_area_rules(source, values):
         WorkAreaFrame QListWidget[contentSurface="secondary"] { background: %(work_raised)s; }
         WorkAreaFrame QLineEdit[librarySearch="true"],
         WorkAreaFrame QWidget#liteVerdictSwitch { background: %(work_track)s; }
-        WorkAreaFrame QMenu, WorkAreaFrame QComboBox QAbstractItemView,
-        WorkAreaFrame QComboBox QAbstractItemView .QWidget {
-            background: %(surface_panel)s;
-        }
+        QMenu[slatePopup="true"], #slateComboPopup { background: %(surface_panel)s; }
         WorkAreaFrame QPushButton[role="undefined"]:checked,
         WorkAreaFrame #liteVerdictSwitch QPushButton[role="undefined"]:checked {
             background: %(work_active)s;
@@ -912,6 +909,17 @@ def _working_area_rules(source, values):
 
 
 class ApplicationStyle(QProxyStyle):
+    def polish(self, target):
+        if isinstance(target, QMenu) and not target.property("slatePopup"):
+            target.setProperty("slatePopup", True)
+        elif isinstance(target, QAbstractItemView):
+            # A combo owns its view through a private popup container.
+            popup = target.parentWidget()
+            if (popup is not None and isinstance(popup.parentWidget(), QComboBox)
+                    and target.objectName() != "slateComboPopup"):
+                target.setObjectName("slateComboPopup")
+        return super().polish(target)
+
     def drawPrimitive(self, element, option, painter, widget=None):
         if element == QStyle.PrimitiveElement.PE_FrameFocusRect:
             if isinstance(widget, QCheckBox):
