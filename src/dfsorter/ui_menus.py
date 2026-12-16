@@ -4,7 +4,7 @@ from PySide6.QtCore import QCoreApplication, QRect, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup, QColor, QPainter
 from PySide6.QtWidgets import QMenu, QPushButton, QStyleOptionMenuItem
 
-from .theme import COLORS, SIZES
+from .theme import COLORS, SIZES, widget_colors
 from .widgets import icon
 
 translate = QCoreApplication.translate
@@ -96,7 +96,7 @@ class ProjectMembershipMenu(CheckMenu):
         size = SIZES["icon_md"]
         gap = SIZES["menu_gap"]
         divider = rect.left() + SIZES["menu_check_column"]
-        painter.setPen(QColor(COLORS["border_subtle"]))
+        painter.setPen(QColor(widget_colors(self)["border_subtle"]))
         painter.drawLine(divider, rect.top(), divider, rect.bottom())
         if action.property("autoCollection"):
             color = COLORS["accent_default" if self.collection_changes_enabled else "text_disabled"]

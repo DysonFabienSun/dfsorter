@@ -682,7 +682,7 @@ class SessionProgressBar(QWidget):
         bar_top = 26
         bar_height = 20
         bar_width = self.width()
-        painter.fillRect(QRect(0, bar_top, bar_width, bar_height), QColor(COLORS["surface_pressed"]))
+        painter.fillRect(QRect(0, bar_top, bar_width, bar_height), QColor(widget_colors(self)["surface_pressed"]))
         if total:
             for index, state in enumerate(self.states):
                 left = round(index * bar_width / total)
@@ -745,12 +745,13 @@ class EdgeChevron(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        border = QColor(COLORS["border_default"])
+        border = QColor(widget_colors(self)["border_default"])
         muted = QColor(COLORS["text_muted"])
         color = QColor(
             round(border.red() * 0.6 + muted.red() * 0.4),
             round(border.green() * 0.6 + muted.green() * 0.4),
             round(border.blue() * 0.6 + muted.blue() * 0.4),
+            round(border.alpha() * 0.6 + muted.alpha() * 0.4),
         )
         pen = QPen(color, 1)
         pen.setCosmetic(True)

@@ -8,7 +8,7 @@ from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath
 from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
 from .i18n import active_language
-from .theme import COLORS, font, paint_game_color
+from .theme import COLORS, font, paint_game_color, widget_colors
 from .widgets import centered_baseline
 
 translate = QCoreApplication.translate
@@ -279,7 +279,7 @@ class SessionQueueStack(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        painter.fillRect(self._bar_rect(), QColor(COLORS["surface_pressed"]))
+        painter.fillRect(self._bar_rect(), QColor(widget_colors(self)["surface_pressed"]))
         if not self.pending_count:
             painter.setFont(font("md", base=self.font()))
             painter.setPen(QColor(COLORS["text_muted"]))

@@ -4,7 +4,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QLineEdit, QStyle, QStyleOptionFrame
 
-from .theme import COLORS
+from .theme import widget_colors
 
 
 @dataclass(frozen=True)
@@ -98,18 +98,16 @@ class GhostInput(QLineEdit):
         )
 
     def paintEvent(self, event):
-        super().paintEvent(event)
         if not self.visible_expansions():
+            super().paintEvent(event)
             return
         display, colors, _, raw_spans, _, positions, rect, display_cursor = self._geometry()
+        palette = widget_colors(self)
         painter = QPainter(self)
+        option = QStyleOptionFrame()
+        self.initStyleOption(option)
+        self.style().drawPrimitive(QStyle.PrimitiveElement.PE_PanelLineEdit, option, painter, self)
         painter.setClipRect(rect)
-        background = (
-            COLORS["component_command_valid"]
-            if self.property("validationState") == "valid"
-            else COLORS["surface_control"]
-        )
-        painter.fillRect(rect, QColor(background))
         baseline = self.cursorRect().top() + self.fontMetrics().ascent()
         selection_start = self.selectionStart()
         selection_end = selection_start + len(self.selectedText()) if selection_start >= 0 else -1
@@ -127,12 +125,12 @@ class GhostInput(QLineEdit):
                     rect.y(),
                     positions[index + 1] - positions[index],
                     rect.height(),
-                    QColor(COLORS["accent_selection"]),
+                    QColor(palette["accent_selection"]),
                 )
-            painter.setPen(QColor(COLORS["text_primary"] if selected else COLORS[colors[index]]))
+            painter.setPen(QColor(palette["text_primary" if selected else colors[index]]))
             painter.drawText(rect.x() + positions[index] - self._offset, baseline, character)
         if self.hasFocus():
-            painter.setPen(QColor(COLORS["text_primary"]))
+            painter.setPen(QColor(palette["text_primary"]))
             caret_x = rect.x() + positions[display_cursor] - self._offset
             painter.drawLine(caret_x, rect.y() + 2, caret_x, rect.bottom() - 2)
 

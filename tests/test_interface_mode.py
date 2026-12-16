@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 import yaml
 from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QPalette
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QImage, QPainter, QPalette
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
     QApplication,
@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMessageBox,
     QPushButton,
+    QStyle,
     QStyleOptionViewItem,
     QTabWidget,
     QToolButton,
@@ -676,6 +677,31 @@ def test_lite_workspace_layout(open_window, application, monkeypatch, width, hei
     application.processEvents()
     library, content = window.splitter.sizes()
     assert abs(library / (library + content) - 0.37) < 0.01
+
+
+def test_working_area_folder_card_painter(open_window, monkeypatch):
+    from dfsorter.widgets import FOLDER_ROLE
+
+    monkeypatch.setenv("DFSORTER_INTERFACE", "full")
+    window = open_window()
+    view = window.folders
+    item = QListWidgetItem("Recordings", view)
+    item.setData(FOLDER_ROLE, {"path": "Recordings", "enabled": True})
+    option = QStyleOptionViewItem()
+    view.initViewItemOption(option)
+    image = QImage(450, 180, QImage.Format.Format_RGB32)
+    option.rect = image.rect()
+    option.state = QStyle.StateFlag.State_Enabled
+    image.fill(QColor(widget_colors(window)["work_surface"]))
+    delegate = view.itemDelegate()
+    painter = QPainter(image)
+    delegate.paint(painter, option, view.indexFromItem(item))
+    painter.end()
+    card = delegate.card_rect(option)
+    fill = image.pixelColor(card.center().x(), card.top() + 5)
+    assert fill != QColor("#1A232D")
+    assert fill.lightness() > QColor(widget_colors(window)["work_surface"]).lightness()
+    assert image.pixelColor(card.center().x(), card.top()) != QColor("#27323D")
 
 
 def test_lite_folder_card_reflow(open_window, application, monkeypatch):
