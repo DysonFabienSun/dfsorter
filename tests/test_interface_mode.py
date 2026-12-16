@@ -469,7 +469,9 @@ def test_dark_ground_shared_by_full_and_lite(open_window, application, monkeypat
     full = open_window()
     monkeypatch.setenv("DFSORTER_INTERFACE", "lite")
     lite = open_window()
-    ground = QColor("#07080B")
+    assert widget_colors(full)["game_palette_2"] == "#E2A64E"
+    assert widget_colors(lite)["game_palette_7"] == "#9C82E6"
+    ground = QColor("#0E131A")
     assert full.panel_ground.grab().toImage().pixelColor(0, 0) == ground
     assert lite.panel_ground.grab().toImage().pixelColor(0, 0) == ground
     assert application.palette().color(QPalette.ColorRole.Window) == ground

@@ -329,13 +329,19 @@ class PanelFrame(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         bounds = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
         radius = RADII["structural"]
-        painter.setPen(QColor(widget_colors(self)["border_panel"]))
-        painter.setBrush(QColor(widget_colors(self)["surface_panel"]))
+        colors = widget_colors(self)
+        edge = QColor(colors["panel_edge"])
+        edge.setAlphaF(colors["panel_edge_opacity"])
+        painter.setPen(edge)
+        painter.setBrush(QColor(colors["surface_panel"]))
         painter.drawRoundedRect(bounds, radius, radius)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
-        painter.fillRect(2, 1, self.width() - 4, 1, QColor(widget_colors(self)["panel_highlight"]))
+        if colors["panel_highlight_opacity"]:
+            highlight = QColor(colors["panel_edge"])
+            highlight.setAlphaF(colors["panel_highlight_opacity"])
+            painter.fillRect(2, 1, self.width() - 4, 1, highlight)
         if self.active:
-            accent = QColor(widget_colors(self)["accent_default"])
+            accent = QColor(colors["accent_default"])
             width, height = self.width(), self.height()
             painter.fillRect(0, 0, 12, 2, accent)
             painter.fillRect(0, 0, 2, 12, accent)
@@ -363,11 +369,12 @@ class PanelGround(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        painter.fillRect(event.rect(), QColor(widget_colors(self)["surface_ground"]))
+        colors = widget_colors(self)
+        painter.fillRect(event.rect(), QColor(colors["surface_ground"]))
         if not self.show_drop:
             return
-        color = QColor(widget_colors(self)["panel_drop"])
-        extent = SIZES["panel_gap"]
+        color = QColor(colors["panel_drop"])
+        extent = colors["panel_drop_extent"]
         radius = RADII["structural"]
         for panel in self.panels:
             if not panel.framed or not panel.isVisible():
@@ -379,7 +386,7 @@ class PanelGround(QWidget):
                 ring.addRoundedRect(inner.adjusted(-1, -1, 1, 1), radius + distance + 1,
                                     radius + distance + 1)
                 ring.addRoundedRect(inner, radius + distance, radius + distance)
-                color.setAlphaF(widget_colors(self)["panel_drop_opacity"] * ((extent - distance) / extent) ** 2)
+                color.setAlphaF(colors["panel_drop_opacity"] * ((extent - distance) / extent) ** 2)
                 painter.fillPath(ring, color)
 
 
