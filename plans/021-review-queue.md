@@ -1,6 +1,6 @@
 # P21 — Review Queue: rename Session and link it to Editing in the Full nav
 
-Status: review
+Status: done
 Base: de19d59
 Created: 2026-12-16 · Updated: 2026-12-16 · Approved: 2026-12-16
 

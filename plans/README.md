@@ -24,7 +24,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P18 | [Queue-first Session pane](018-session-queue-pane.md) | done | 2026-12-15 | R3 pass, owner accepted; vertical queue stack, Games table, ranked palette, Captured filter; R3-A → F26 |
 | P19 | [Full / Lite switch on the main toolbar](019-toolbar-mode-switch.md) | done | 2026-12-15 | R2 pass, owner accepted; 28 px outlined FULL / LITE switch, caps and alignment fixes (013f9c7, 8949347); R1-B → F27 |
 | P20 | [Full localization: Editing, Export, Session, tips, zh-CN README](020-full-localization.md) | done | 2026-12-16 | R2 pass, owner accepted; 1,173 zh-CN strings, CJK typography, zh tips and README; R1-E waived |
-| P21 | [Review Queue: rename Session and link it to Editing](021-review-queue.md) | review | 2026-12-16 | R1 pass; awaiting owner acceptance |
+| P21 | [Review Queue: rename Session and link it to Editing](021-review-queue.md) | done | 2026-12-16 | R1 pass, owner accepted; Review Queue rename, linked nav with progress rail and count; R1-A–C → F31–F33 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -58,4 +58,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F28 Full-only localization on the P14 plumbing: Editing, Export, Session, projects, editing tips in `configs/tips/` and a zh-CN README (P14 Q28). Becomes P20.
 - F29 Delete-marked review table scrolls horizontally at the minimum width to reach Date and Size / status (P14 R1-C).
 - F30 The 52 px start-offset spin box may clip a three-digit value in zh-CN ("999 秒") (P14 R2-A).
+- F31 Review Queue Games table drops its game-name labels at the minimum width (P21 R1-A; likely with F26).
+- F32 Wrap `mpv_backend.py` "Playback failed (libmpv error {error})" for translation (P21 R1-B).
+- F33 Remove three pre-existing unused test imports (`test_ui.py` ×2, `test_interface_mode.py`) (P21 R1-C).
 - F24 Sector the inside of Full pages (Editing, Export, Session, Games) into docked panels like Browse (P15 Q1a).
