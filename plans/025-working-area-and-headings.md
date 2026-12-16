@@ -1,6 +1,6 @@
 # P25 — Violet working area, frosted glass, game colors and one heading style
 
-Status: review
+Status: done
 Base: c7a0a91
 Created: 2026-12-16 · Approved: 2026-12-16
 
