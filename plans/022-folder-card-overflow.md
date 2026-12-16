@@ -1,6 +1,6 @@
 # P22 — Folder cards: collapse the grey game tail
 
-Status: review
+Status: done
 Base: 5c12491
 Created: 2026-12-16 · Updated: 2026-12-16 · Approved: 2026-12-16
 
@@ -70,3 +70,5 @@ Checks run:
 - Coordinator translated the three captions in 5518082 (收起, 另有 1 个游戏, 另有 {count} 个游戏); `pyside6-lrelease` → 1176 finished, 0 unfinished; `uv run --no-sync pytest -q tests/test_ui.py::test_home_folder_game_overflow_dark tests/test_i18n.py` → 9 passed (run by the reviewer).
 Findings:
 - **R1-A** [note] `specs/dfsorter-specs-clean.md` still describes Home game counts as chips (worker follow-up); update the spec wording separately.
+
+Owner, 2026-12-16: P22 accepted.
