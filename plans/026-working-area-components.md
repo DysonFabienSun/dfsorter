@@ -1,6 +1,6 @@
 # P26 — Working-area components follow the violet, and a consistent dull glass
 
-Status: review
+Status: in progress
 Base: a5c5bc6
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -131,3 +131,17 @@ Blocked: none.
 Summary: Implemented violet component overlays, painter palettes and the cached Dark glass recipe. Full Home and Games show the overlays, the library stays slate, and Light uses white controls on lavender. The separate reviewer has the real-fixture comparison and reproducible timing breach to assess.
 
 ## Review
+
+### R1 — 2026-12-17
+Verdict: fix needed
+Reviewed: c49d9f1..05ef1e2
+Checks run:
+- `git log --oneline c49d9f1..HEAD` → one commit per step plus two S6 capture fixes (`1920783` Games containers, `bfba77a` popup slate); `05ef1e2` touches only the plan and the index (run by the reviewer).
+- Test diff: the removed P25 glass assertions (glow saturation 0.5, bluer pixel) are replaced by the D19f rules; gutter `#0E131A`, Light `#F8F6FF` and the `#1D1B28` fallback are still asserted in `tests/test_lite_browse.py:58-77` (run by the reviewer).
+- 18 acceptance nodes → 18 passed in 35.62 s at `bfba77a`, accepted from Execution notes (only plan files after).
+- Captures and probes (20 PNGs, `probe.log`, `popup-probe.log`) → accepted from Execution notes. The reviewer inspected Full Dark Home (with hover), Full and Lite Dark Games, Full Light Games and Home, and Lite Dark Browse (muted, colorful, empty) against the owner's capture and D19f option c. The components follow the violet; the glass matches the dull tone.
+- Timing → Full 2784 / 2906 ms, Lite 248 / 276 ms at `bfba77a` against a budget of 1170 / 113 ms; 1136 / 109 ms at `1920783` (before the popup rules), accepted from Execution notes.
+Findings:
+- **R1-A** [must] `src/dfsorter/theme.py` `_working_area_rules` (added in `bfba77a`): `WorkAreaFrame QMenu, WorkAreaFrame QComboBox QAbstractItemView, WorkAreaFrame QComboBox QAbstractItemView .QWidget { background: surface_panel }` takes the theme switch from 1136 to about 2850 ms in Full and from 109 to about 260 ms in Lite, more than double the P26 budget and slower than before P25 (2352 ms). Expected: popups stay opaque slate without deep descendant selectors. For example, mark popup menus and combo views with a dynamic property or object name where they are created, and style them with a flat selector, or give them an explicit palette. Then re-run the popup probe and `timing-r1.py` within the 1170 / 113 ms budget.
+- **R1-B** [should] Glass consistency on real fixtures: the Clip-region mean luma is 0.095 for MW4 and 0.123 for VALORANT, against the 0.02 synthetic point-sample target, which passes. It is visually close and matches the D19f board. Owner's call: accept, or tighten the normalization (for example, measure luma after the veil and the hue blend).
+- **R1-C** [note] Pre-existing import-order warning in `src/dfsorter/ui.py` (reproduces at baseline). Goes to Ideas.
