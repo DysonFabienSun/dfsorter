@@ -24,7 +24,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P18 | [Queue-first Session pane](018-session-queue-pane.md) | done | 2026-12-15 | R3 pass, owner accepted; vertical queue stack, Games table, ranked palette, Captured filter; R3-A → F26 |
 | P19 | [Full / Lite switch on the main toolbar](019-toolbar-mode-switch.md) | done | 2026-12-15 | R2 pass, owner accepted; 28 px outlined FULL / LITE switch, caps and alignment fixes (013f9c7, 8949347); R1-B → F27 |
 | P20 | [Full localization: Editing, Export, Session, tips, zh-CN README](020-full-localization.md) | done | 2026-12-16 | R2 pass, owner accepted; 1,173 zh-CN strings, CJK typography, zh tips and README; R1-E waived |
-| P21 | [Review Queue: rename Session and link it to Editing](021-review-queue.md) | in progress | 2026-12-16 | Codex S1–S2, S4; coordinator S3 |
+| P21 | [Review Queue: rename Session and link it to Editing](021-review-queue.md) | review | 2026-12-16 | R1 pass; awaiting owner acceptance |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

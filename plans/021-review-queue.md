@@ -1,6 +1,6 @@
 # P21 — Review Queue: rename Session and link it to Editing in the Full nav
 
-Status: in progress
+Status: review
 Base: de19d59
 Created: 2026-12-16 · Updated: 2026-12-16 · Approved: 2026-12-16
 
@@ -38,7 +38,7 @@ Verified at `276a468`; P20 R1 fixes landed since (re-check line numbers).
 - [x] S1 Rename visible text per Q58/Q60/Q68 across `src/dfsorter`, `README.md` and `specs/`; update the tests that assert the old text; regenerate `i18n/dfsorter_zh_CN.ts` with `pyside6-lupdate -no-obsolete` (changed sources become empty). List every old → new English string in Execution notes. — check: `rg -n "[Ss]ession" src/dfsorter --glob '*.py'` shows only identifiers, keys and non-UI text (list exceptions); touched tests pass (Dark, narrow selection).
 - [x] S2 Nav per Q61–Q63: separator, Review Queue underline states, count / N/A, tooltips, progress token in both themes. — check: a unit test that the underline state and count follow no queue / active / finished / Review Queue open; Dark captures of the nav in the six board states (no queue on Home and on Review Queue; reviewing 30% on Editing, on Review Queue, on Home; finished on Editing) in English, compared with the board. **Then report with `worker_done` and stop.**
 - [x] S3 *(coordinator)* Translate the new/changed sources; update `README.zh-CN.md`; replace 批次 with 审阅队列 / 审阅 in AGENTS.md's glossary. — check: `pyside6-lrelease` → 0 unfinished; `rg 批次 i18n README.zh-CN.md AGENTS.md` → none.
-- [ ] S4 zh-CN and Light check: the six nav states in zh-CN Dark and English Light; the Review Queue page and Editing headers in zh-CN at 1400×950 and minimum width. — check: captures under `.scratch/2026-12-16-021-review-nav/`; `uv run pytest tests/test_i18n.py tests/test_interface_mode.py` pass.
+- [x] S4 zh-CN and Light check: the six nav states in zh-CN Dark and English Light; the Review Queue page and Editing headers in zh-CN at 1400×950 and minimum width. — check: captures under `.scratch/2026-12-16-021-review-nav/`; `uv run pytest tests/test_i18n.py tests/test_interface_mode.py` pass.
 
 ## Acceptance checks
 - [x] Full nav, English Dark: "Home · Browse · Review Queue › Editing · Export · Games"; states match the round 3 board (Q61b) including N/A with no queue.
@@ -130,3 +130,21 @@ Long help entries show the changed lines.
 - `{count} filenames absent · {count_2} cached size mismatches. Matched clips keep their metadata and project/session references. Unmatched clips remain at their original paths.` → `{count} filenames absent · {count_2} cached size mismatches. Matched clips keep their metadata and project and review references. Unmatched clips remain at their original paths.`
 
 - S3 (coordinator): a17f772. Claude translated the 37 new or changed sources (`.scratch/2026-12-16-021-dispatch/p21_zh.py`: direct strings plus pre-P21 translations with 批次 → 审阅 / 审阅队列 swaps), updated `README.zh-CN.md` to match the English README, and replaced the Session glossary line in AGENTS.md. `pyside6-lrelease` → 1175 finished, 0 unfinished; no 批次 in the catalog, README.zh-CN, AGENTS.md or zh tips; `tests/test_i18n.py` 8 passed.
+- S4 (coordinator, after the Codex worker hit its usage limit before starting it; owner asked the coordinator to finish). Captures from `.scratch/2026-12-16-021-review-nav/capture_s4.py` (the S2 script with language and theme arguments; zh_CN installs the real translators): `s4-zh_CN-dark/` and `s4-en-light/` hold the six nav states plus the strip `nav-states.png`; `s4-zh_CN-dark/min-session.png` and `min-editing.png` are at the minimum width. All six states match round 3 option b in both: 审阅队列 › 编辑, grey rail with N/A, 30% teal rail with 12/40, full cyan when Review Queue is open, full rail with 40/40. Light shows the same states with the Light tokens. No primary button clips at 1400×950 or the minimum width. `uv run --no-sync pytest -q tests/test_i18n.py tests/test_interface_mode.py` → 34 passed.
+- S4 follow-ups: at the minimum width the Review Queue Games table drops the game-name column text (the VALORANT and 全部游戏 labels vanish; numbers stay). `mpv_backend.py:229` "Playback failed (libmpv error {error})" is not wrapped for translation (seen in the offscreen Editing capture).
+
+## Review
+
+### R1 — 2026-12-16
+Verdict: pass
+Reviewed: 0208917..HEAD
+Checks run:
+- Read the S1 string map and S2 description against the Decisions (run by the reviewer): every old → new English string follows Q58/Q60; panel keys, settings keys and catalog identifiers keep "session" (Q68).
+- Grep of `translate(` calls for Session/session text in `src/dfsorter` → only translation contexts (`session_page`, `session_queue`, `session_games`); `specs/` mentions remain only in `specs/legacy/` (archival) (run by the reviewer).
+- S1/S2 focused Dark tests (9 and 4) and the English Dark nav comparison, accepted from Execution notes at 643bf40 / 738153c.
+- `uv run --no-sync pytest -q tests/test_i18n.py tests/test_interface_mode.py` → 34 passed; `pyside6-lrelease` → 1175 finished, 0 unfinished (run by the reviewer at HEAD).
+- zh-CN Dark and English Light nav states and minimum-width captures (S4, run by the coordinator) compared with board round 3 option b.
+Findings:
+- **R1-A** [note] Minimum width: the Review Queue Games table loses its game-name labels (P18 layout; likely related to F26).
+- **R1-B** [note] `mpv_backend.py:229` playback error text is not wrapped for translation.
+- **R1-C** [note] The S1 worker reported three pre-existing test import lint findings (`test_ui.py` twice, `test_interface_mode.py` once).
