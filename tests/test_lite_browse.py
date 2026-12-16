@@ -60,6 +60,7 @@ def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse
         return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
     assert max(map(luma, samples)) - min(map(luma, samples)) <= 0.02
+    assert samples[1] != samples[2]
     assert samples[1].hslSaturationF() <= 0.35
     handle = window.splitter.handle(1)
     gutter_point = handle.mapTo(window, QPoint(1, 60))

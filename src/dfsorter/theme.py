@@ -867,6 +867,8 @@ def _working_area_rules(source, values):
     # The shared template contains plain rule blocks with comma-separated selectors.
     source = re.sub(r"/\*.*?\*/", "", source, flags=re.S)
     overlays = {**values, **{role: values[token] for role, token in WORK_AREA_ROLES.items()}}
+    # Subclass containers such as the Games stack also inherit QWidget's base fill.
+    overlays["surface_workspace"] = values["work_fill"]
     rules = []
     for selectors, declarations in re.findall(r"([^{}]+)\{([^{}]+)\}", source):
         # Repeat competing color declarations with the same scope so their original
