@@ -1,6 +1,6 @@
 # P26 — Working-area components follow the violet, and a consistent dull glass
 
-Status: in progress
+Status: done
 Base: a5c5bc6
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -151,3 +151,17 @@ Findings:
 - **R1-A** [must] `src/dfsorter/theme.py` `_working_area_rules` (added in `bfba77a`): `WorkAreaFrame QMenu, WorkAreaFrame QComboBox QAbstractItemView, WorkAreaFrame QComboBox QAbstractItemView .QWidget { background: surface_panel }` takes the theme switch from 1136 to about 2850 ms in Full and from 109 to about 260 ms in Lite, more than double the P26 budget and slower than before P25 (2352 ms). Expected: popups stay opaque slate without deep descendant selectors. For example, mark popup menus and combo views with a dynamic property or object name where they are created, and style them with a flat selector, or give them an explicit palette. Then re-run the popup probe and `timing-r1.py` within the 1170 / 113 ms budget.
 - **R1-B** [should] Glass consistency on real fixtures: the Clip-region mean luma is 0.095 for MW4 and 0.123 for VALORANT, against the 0.02 synthetic point-sample target, which passes. It is visually close and matches the D19f board. Owner's call: accept, or tighten the normalization (for example, measure luma after the veil and the hue blend).
 - **R1-C** [note] Pre-existing import-order warning in `src/dfsorter/ui.py` (reproduces at baseline). Goes to Ideas.
+
+### R2 — 2026-12-17
+Verdict: pass
+Reviewed: 18951cb..fcb81b5
+Checks run:
+- `git log --oneline 18951cb..HEAD` → `7599737` (R1-A, `theme.py` only), `fcb81b5` plan only (run by the reviewer).
+- Diff review: popups are marked at `ApplicationStyle.polish` (`slatePopup` property on `QMenu`, `slateComboPopup` object name on combo views) and styled with flat selectors. The deep `WorkAreaFrame QComboBox QAbstractItemView .QWidget` rule and the hand-written `WorkAreaFrame .QWidget` rule are gone (run by the reviewer).
+- `.scratch/2026-12-17-026-review-r2/capture.py full dark games` at `fcb81b5` → Full Dark Home, Home hover, Games and Review Queue recaptured. The Games working area stays violet after the `.QWidget` removal; probes show working `#1E1C29`, library `#131A21`, library input `#0E1318` (run by the reviewer).
+- Popup probe → opaque `#131A21` menus and combo views in Full and Lite; 18 acceptance nodes → 18 passed; timing → Full 1160.4 ms, Lite 108.7 ms within the 1170 / 113 ms budget; accepted from Response to R1 at `7599737`.
+Earlier findings:
+- R1-A [must] fixed (`7599737`), verified by the recorded timing, the popup probe and the reviewer's Games recapture.
+- R1-B [should] waived by owner (2026-12-17: "wave the other two").
+- R1-C [note] waived by owner; the pre-existing `ui.py` import-order warning stays as is.
+Findings: none.
