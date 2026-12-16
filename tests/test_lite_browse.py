@@ -56,7 +56,10 @@ def test_working_area_glow_uses_current_thumbnail_and_stays_inside_frames(browse
     handle = window.splitter.handle(1)
     gutter_point = handle.mapTo(window, QPoint(1, 60))
     pixels = window.grab().toImage()
-    assert pixels.pixelColor(clip_point).blue() > QColor("#1D1B28").blue()
+    glass = pixels.pixelColor(clip_point)
+    assert glass != QColor("#1D1B28")
+    assert glass.saturationF() < thumbnail.pixelColor(0, 0).saturationF()
+    assert window.panel_ground.work_glow().pixelColor(0, 0).saturationF() == pytest.approx(0.5, abs=0.01)
     assert pixels.pixelColor(gutter_point) == QColor("#0E131A")
 
     window.set_theme("light", persist=False)

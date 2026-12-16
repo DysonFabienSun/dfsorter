@@ -395,7 +395,7 @@ class PanelGround(QWidget):
                 for x in range(seed.width()):
                     hue, saturation, value, alpha = seed.pixelColor(x, y).getHsvF()
                     seed.setPixelColor(x, y, QColor.fromHsvF(
-                        hue, min(saturation * 1.8, 1.0), min(value * 1.25, 1.0), alpha
+                        hue, saturation * 0.5, min(value * 1.25, 1.0), alpha
                     ))
             self.glow_seed = seed
         for frame in self.work_frames:

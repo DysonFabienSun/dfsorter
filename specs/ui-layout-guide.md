@@ -374,7 +374,7 @@ The right column uses `work.surface` on every page. Browse applies the same trea
 Preview, Clip and Lite Share. Light always uses the flat surface. In Dark, paint the ground,
 then the selected library clip's thumbnail field at 60% opacity, then the violet tint at
 82% opacity, then the panel edge and content. Downsample the thumbnail smoothly to 32 px
-wide, multiply saturation by 1.8 and value by 1.25 with clamping, and scale smoothly to the
+wide, halve saturation and multiply value by 1.25 with clamping, and scale smoothly to the
 working column. Cache by clip, thumbnail and field size. In Browse each frame samples its
 position within this continuous field. Keep glow inside the working frames. The no-clip and
 no-thumbnail states use opaque `work.surface`.
