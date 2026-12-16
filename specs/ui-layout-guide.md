@@ -86,49 +86,52 @@ unambiguous form such as `surface_canvas`; do not maintain a second legacy vocab
 | `component.timelineProgress` | `#087F8C` | Elapsed timeline section |
 | `component.volumeTrack` | `#D5E7E9` | Quiet teal volume remainder |
 | `component.volumeProgress` | `#3D929B` | Current volume level |
-| `component.clipScrollbarTrack` | `#D5E7E9` | Left-pane clip-list scrollbar track |
-| `component.clipScrollbarThumb` | `#3D929B` | Left-pane clip-list scrollbar thumb |
+| `component.clipScrollbarTrack` | `#FFFFFF` | Left-pane clip-list scrollbar track |
+| `component.clipScrollbarThumb` | `#CDD5DC` | Left-pane clip-list scrollbar thumb |
+| `component.clipScrollbarThumbHover` | `#AEB8C1` | Hovered clip-list scrollbar thumb |
 | `component.scrollbar` | `#CDD5DC` | Neutral scrollbar thumb |
+| `component.scrollbarHover` | `#AEB8C1` | Hovered neutral scrollbar thumb |
 | `component.tooltip` | `#252B33` | Tooltip surface |
 
 #### Dark palette
 
 | Role | Value | Intended use |
 | --- | --- | --- |
-| `surface.ground` | `#0B0E13` | Window ground, gutters, splitter, navigation and caption |
-| `surface.canvas` | `#0B0E13` | Window canvas and video letterbox |
-| `surface.workspace` | `#11151B` | Primary page and working surface |
-| `surface.sidebar` | `#11151B` | Library panel |
-| `surface.panel` | `#11151B` | Docked panel bodies and dialogs |
-| `surface.panelHeader` | `#141920` | Panel header strips |
-| `surface.raised` | `#171C23` | Folder cards, chips and header action hover |
-| `surface.subtle` | `#1E242D` | Neutral button fill and secondary groups |
-| `surface.prominentNeutral` | `#232A34` | Brighter neutral fill for the leading Capture folders action |
-| `surface.control` | `#0E1217` | Sunken inputs |
-| `component.libraryToolbar` | `#11151B` | Library filter and search toolbar |
-| `component.librarySearch` | `#0E1217` | Library search input |
-| `surface.hover` | `#1A2029` | Ordinary hover state |
-| `surface.pressed` | `#222933` | Pressed and neutral checked state |
+| `surface.ground` | `#07080B` | Window ground, gutters, splitter, navigation and caption |
+| `surface.canvas` | `#07080B` | Window canvas and video letterbox |
+| `surface.workspace` | `#131A21` | Primary page and working surface |
+| `surface.sidebar` | `#131A21` | Library panel |
+| `surface.panel` | `#131A21` | Docked panel bodies and dialogs |
+| `surface.panelHeader` | `#172029` | Panel header strips |
+| `surface.raised` | `#1A232D` | Folder cards, chips and header action hover |
+| `surface.subtle` | `#1A232D` | Neutral button fill and secondary groups |
+| `surface.prominentNeutral` | `#2A3744` | Brighter neutral fill for the leading Capture folders action |
+| `surface.control` | `#0E1318` | Sunken inputs |
+| `component.libraryToolbar` | `#131A21` | Library filter and search toolbar |
+| `component.librarySearch` | `#0E1318` | Library search input |
+| `surface.hover` | `#222D39` | Ordinary hover state |
+| `surface.pressed` | `#283542` | Pressed and neutral checked state |
 | `surface.video` | `#000000` | Video surface only |
-| `text.primary` | `#EEF2F6` | Primary content and control labels |
-| `text.secondary` | `#C4CDD6` | Supporting information |
-| `text.muted` | `#8A96A3` | Tertiary hints and metadata |
+| `text.primary` | `#DCE5ED` | Primary content and control labels |
+| `text.secondary` | `#A1B1C0` | Supporting information |
+| `text.muted` | `#A1B1C0` | Tertiary hints and metadata |
+| `caption.text` | `#C5D1DC` | Native caption text in Dark |
 | `text.disabled` | `#626C76` | Disabled content |
 | `text.inverse` | `#111317` | Text on a strong accent fill |
-| `border.default` | `#3A4552` | Control boundaries |
-| `border.subtle` | `#2A323D` | Separators and quiet card boundaries |
-| `border.strong` | `#515C67` | Emphasized neutral boundaries |
-| `border.panel` | `#2A323D` | Panel outline, strip and toolbar dividers, card and chip outlines |
-| `panel.highlight` | `#1C222B` | Inner top highlight |
+| `border.default` | `#33414E` | Control boundaries |
+| `border.subtle` | `#1C252E` | Separators and quiet card boundaries |
+| `border.strong` | `#43525F` | Emphasized neutral boundaries |
+| `border.panel` | `#27323D` | Panel outline, strip and toolbar dividers, card and chip outlines |
+| `panel.highlight` | `#1B232C` | Inner top highlight |
 | `panel.drop` | `#000000` at 35% | Panel shadow at its inner edge |
-| `button.edgeLight` | `#46515F` | Top edge of neutral buttons |
-| `button.edgeDark` | `#2A323D` | Bottom edge of neutral buttons |
+| `button.edgeLight` | `#43525F` | Top edge of neutral buttons |
+| `button.edgeDark` | `#27323D` | Bottom edge of neutral buttons |
 | `accent.default` | `#43B6C3` | Primary action, active indicator and meaningful emphasis |
 | `accent.hover` | `#58C2CD` | Hover on strong accent controls |
 | `accent.pressed` | `#32A4B1` | Pressed strong accent controls |
 | `accent.soft` | `#173D43` | Quiet accent surface |
 | `accent.softHover` | `#1B4850` | Hover on a soft accent surface |
-| `accent.selection` | `#192F36` | Selected items and text selection |
+| `accent.selection` | `#1C343E` | Selected items and text selection |
 | `focus` | `#4CC1CE` | Keyboard focus ring |
 | `status.success` | `#62C98D` | Keep and success foreground |
 | `status.successSoft` | `#1C3A2A` | Keep and success surface |
@@ -147,13 +150,15 @@ unambiguous form such as `surface_canvas`; do not maintain a second legacy vocab
 | `component.timelineProgress` | `#43B6C3` | Elapsed timeline section |
 | `component.volumeTrack` | `#29434A` | Quiet teal volume remainder |
 | `component.volumeProgress` | `#3698A3` | Current volume level |
-| `component.clipScrollbarTrack` | `#29434A` | Left-pane clip-list scrollbar track |
-| `component.clipScrollbarThumb` | `#3698A3` | Left-pane clip-list scrollbar thumb |
-| `component.scrollbar` | `#3A424D` | Neutral scrollbar thumb |
-| `component.tooltip` | `#11151A` | Tooltip surface |
+| `component.clipScrollbarTrack` | `#131A21` | Left-pane clip-list scrollbar track |
+| `component.clipScrollbarThumb` | `#43525F` | Left-pane clip-list scrollbar thumb |
+| `component.clipScrollbarThumbHover` | `#5A6B7B` | Hovered clip-list scrollbar thumb |
+| `component.scrollbar` | `#43525F` | Neutral scrollbar thumb |
+| `component.scrollbarHover` | `#5A6B7B` | Hovered neutral scrollbar thumb |
+| `component.tooltip` | `#0E1318` | Tooltip surface |
 
-Both palettes additionally derive pending-rating values and a scrollbar-hover value
-from their adjacent semantic roles. Populated tags use the rating/gold family, not the main
+Both palettes additionally derive pending-rating values from their adjacent semantic roles.
+Populated tags use the rating/gold family, not the main
 accent. Working-title metadata uses `text.secondary`; it must not have a theme-specific hard-
 coded color.
 
@@ -164,9 +169,9 @@ missing metadata or unavailable sources. Gold rating tokens are reserved for sta
 Clip-list rating labels use their dedicated five-step scale. Pending triage uses muted gray.
 Always retain text or shape cues in addition to color.
 
-#### Lite Dark palette
+#### Full and Lite appearance
 
-Lite Dark and System resolved dark use Slate. Use ground `#111820`, panel `#19222C`, header surface where used `#1D2833`, control `#263341`, border `#303E4C`, primary text `#DCE5ED`, muted text `#A1B1C0`, selection `#233B46` and row rules `#24303B`. Use `#43B6C3` for position, selection edges and focused panel corners. Keep scrollbars neutral. Use the existing Light colors with the same Lite structure. See §3 for Lite headings and navigation.
+Full and Lite share the Slate-on-black palette in Dark and when System resolves to Dark. Lite uses filled controls (`#1E2832`), an inset search field (`#10161C`), its own hover and pressed values, quieter control borders and a soft primary fill. Scrollbars are neutral and the NVIDIA marker uses secondary text in both themes. See §3 for Lite headings and navigation.
 
 ### Theme selection and switching
 
@@ -390,7 +395,7 @@ Populated Output Jobs uses compact cards with a subtle surface and border. Each 
 
 The dropdown has a compact heading and a top-right Close icon. An automatic opening for Export submission or resume stays open until dismissed, and starting Export stops any existing auto-close timer. Share-only automatic openings close after four seconds unless the menu receives pointer or keyboard input; manual openings do not start this timer. Successful Share and Export completions mark the navigation icon outline with status.success until the icon is clicked or activated by keyboard. This outline takes precedence over active/attention borders, including hover and pressed states, while preserving existing icon and background colors. Keep the indicator across popup opening/dismissal and subsequent job activity; later successes mark it again. Failed/canceled jobs retain existing attention behavior and do not set this indicator. While the current clip has a queued, running, or canceling Share, its Browse button reads **Share in progress** with a spinning disabled icon, and icon-only Share controls show the same status in their tooltip and accessible name. After a visible Share completes successfully, the Browse button reads **Shared** with a checkmark on the right; Browse fullscreen and Editing icon controls show a green checkmark with a **Shared** tooltip. These controls use the shared success palette and stay disabled until the clip or pane changes.
 
-Lite uses the native caption as its only app title, with muted light Slate caption text `#C5D1DC` where supported in Dark. Align tabs with the outer workspace panel edge (10 px) in a 42 px target row. Give the active tab a soft selection fill and align utilities at the right. The first settled layout and explicit reset target a 37% library share of usable splitter width.
+Full and Lite use muted Slate caption text `#C5D1DC` where supported in Dark. Lite uses the native caption as its only app title. Align tabs with the outer workspace panel edge (10 px) in a 42 px target row. Give the active tab a soft selection fill and align utilities at the right. The first settled layout and explicit reset target a 37% library share of usable splitter width.
 
 Lite integrates panel headings into their panels with a 36 px target height, a 15 px inset and an 8 px gap after a muted 16 px icon. Set headings in natural title case, 15 px Geist semibold. Use library, folders, monitor-play, film, share-2, gamepad-2 and id-card for Library, Capture folders, Preview, Clip, Share, Games and Game identity. Retain panel counts, actions and focus corners. Keep the integrated header free of a shaded band or bottom rule.
 
