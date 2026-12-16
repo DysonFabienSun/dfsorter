@@ -371,7 +371,8 @@ On Home, Browse and Export the library list runs to the panel's bottom border, u
 delete-marked footer is shown; its bottom fade is the scroll cue. In Chinese, stacked card lines
 (title and detail, folder card lines, folder game rows) get 2 px more spacing than in English.
 Notifications sits between Redo and Output Jobs in Full and Lite. It uses an icon-only 26 px
-ghost navigation button with no menu arrow, 16 px after Redo and 8 px before Output Jobs.
+navigation button with no menu arrow, 16 px after Redo and 8 px before Output Jobs.
+The bell shares the Output Jobs outline and hover and pressed styling.
 A filled `status_warning` circle at the bell's top right shows the unseen problem count in 10 px
 semibold `text_inverse`. Display `9+` above nine, and hide the badge when the count is zero or
 the menu opens. The navigation tooltip and accessible name include the actual count when positive.

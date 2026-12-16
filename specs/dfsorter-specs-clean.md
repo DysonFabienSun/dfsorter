@@ -580,8 +580,9 @@ Capture folders are persisted across application runs.
 On each application startup, automatically rescan all enabled capture folders once, after the UI is initialized, using the existing cancellable background scan. Disabled folders remain excluded. Preserve existing clip identities, metadata, protected missing-source entries and surviving review membership/order. Report folder errors without preventing other folders from being scanned. With no enabled folders, do nothing. Manual Refresh/Rescan remains available. Additionally, request quiet incremental scans every 30 seconds and when the application regains focus. Coalesce requests and defer while another background operation or modal dialog is active; retry after it finishes. Quiet scans use the same inspection cache and enabled-folder rules without modal progress or error dialogs. Report failures in the bell’s Problems section. Preserve selection, viewport anchor, playback, temporary Browse fields and surviving review membership/order when refreshing results.
 
 Write scan statistics to the log. A scan refreshes the file problems for each scanned folder and
-replaces previous scan failures. File problems identify the recording and the first line of its
-inspection error. Missing ffprobe is a single problem. Reuse an unchanged failed inspection for
+replaces previous scan failures. File problems identify the recording and show the first
+inspection error line after removing ffprobe diagnostic prefixes and skipping lines that only
+repeat the file path. Missing ffprobe is a single problem. Reuse an unchanged failed inspection for
 24 hours, even if HDR metadata is unavailable, and continue to display its cached error. A clean
 configuration reload clears its configuration problem.
 

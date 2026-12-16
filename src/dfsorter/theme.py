@@ -651,10 +651,15 @@ def stylesheet(colors=None, *, lite=False):
         QPushButton[navUtilityStyle="ghost"]:pressed, QToolButton[navUtilityStyle="ghost"]:pressed { background: %(surface_pressed)s; border-color: transparent; }
         QPushButton[navUtilityStyle="ghost"]:disabled, QToolButton[navUtilityStyle="ghost"]:disabled { background: transparent; border-color: transparent; }
         QPushButton#sessionGamesToggle { text-align: left; padding-left: 0; border-left-width: 0; }
-        QToolButton#activitiesButton { background: transparent; border: 1px solid %(border_default)s; min-height: 20px; max-height: 20px; }
-        QToolButton#notificationsButton { min-height: 20px; max-height: 20px; }
-        QToolButton#activitiesButton:hover { background: %(surface_hover)s; border-color: %(border_strong)s; }
-        QToolButton#activitiesButton:pressed { background: %(surface_pressed)s; border-color: %(border_strong)s; }
+        QToolButton#activitiesButton, QToolButton#notificationsButton {
+            background: transparent; border: 1px solid %(border_default)s; min-height: 20px; max-height: 20px;
+        }
+        QToolButton#activitiesButton:hover, QToolButton#notificationsButton:hover {
+            background: %(surface_hover)s; border-color: %(border_strong)s;
+        }
+        QToolButton#activitiesButton:pressed, QToolButton#notificationsButton:pressed {
+            background: %(surface_pressed)s; border-color: %(border_strong)s;
+        }
         QToolButton#activitiesButton[activityBusy="true"] { background: %(accent_soft)s; color: %(accent_default)s; border: 1px solid %(accent_default)s; }
         QToolButton#activitiesButton[activityBusy="true"]:hover { background: %(accent_soft_hover)s; }
         QToolButton#activitiesButton[activityAttention="true"] { background: %(status_warning_soft)s; color: %(status_warning)s; border: 1px solid %(status_warning)s; }

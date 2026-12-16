@@ -1,5 +1,6 @@
 """Notifications collected during the current application run."""
 
+import re
 import subprocess
 import sys
 from collections import deque
@@ -29,6 +30,16 @@ from .widgets import icon, set_icon
 
 translate = QCoreApplication.translate
 MENU_WIDTH = 370
+FFPROBE_PREFIX = re.compile(r"^\[[^\[\]]+ @ (?:0x)?[0-9a-f]+\]\s*", re.IGNORECASE)
+
+
+def _file_problem_reason(error, path):
+    path_only = {path, f'"{path}"', f"'{path}'"}
+    for line in error.splitlines():
+        reason = FFPROBE_PREFIX.sub("", line.strip()).strip()
+        if reason and reason.removesuffix(":") not in path_only:
+            return reason
+    return ""
 
 
 @dataclass
@@ -82,7 +93,7 @@ class Notifications(QObject):
             path = problem["path"]
             key = f"file:{path}"
             replacements[problem["folder_id"]].add(key)
-            reason = problem["error"].strip().partition("\n")[0].strip()
+            reason = _file_problem_reason(problem["error"], path)
             changed |= self._report(
                 key, Path(path).name, reason, path, (problem["size"], problem["mtime_ns"])
             )

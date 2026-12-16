@@ -7475,7 +7475,13 @@ def test_scan_notifications_name_failed_file(window, tmp_path, monkeypatch, quie
 
     def probe(path, *args):
         probes.append(path)
-        return dict(duration=None, created=None, error="moov atom not found\nother detail", hdr=None)
+        return dict(
+            duration=None,
+            created=None,
+            error=f'"{path}":\n[mov,mp4,m4a,3gp,3g2,mj2 @ 000002310ac0da80] '
+                  'moov atom not found\nother detail',
+            hdr=None,
+        )
 
     def run(coordinator, folders):
         result = real_run(coordinator, folders)
