@@ -1,6 +1,6 @@
 # P23 — Replace the status bar with a notifications bell
 
-Status: ready
+Status: review
 Base: d218f11
 Created: 2026-12-16 · Approved: 2026-12-16
 
@@ -44,18 +44,18 @@ Verified at Base `d218f11`.
 - No persistence or schema change.
 
 ## Steps
-- [ ] S1 Scanning: apply the Q11 cache fix in `ScanCoordinator.inspect`. Expose per-file problems in the scan result: each errored item's `path`, `folder_id`, `error`, `size`, `mtime_ns`, plus the scanned folder ids. Keep the `run()` return shape backward-compatible for existing callers, or update every caller and test. — check: a focused test where an errored cache entry with `hdr=None` and a recent `inspected_at` is reused without calling `inspect_media`, and one older than 24 h is re-probed; the result lists the errored file; existing `tests/test_scanning.py` cases for inspection/cache pass.
-- [ ] S2 Notifications model and bell UI in a new `src/dfsorter/notifications.py` (Q3–Q6, Q8, Q10): `Notifications(QObject)` with `report(key, title, reason="", path=None, signature=None)`, `resolve(key)`, `replace_file_problems(folder_ids, problems)`, `message(text)`, `dismiss(key)`, `clear_messages()`, and a `changed` signal. Add the bell button and badge painting to the navigation bar (`ui.py`), the menu adapted from `Activities`, and the `bell.svg` icon. No callers yet. — check: focused tests (Dark) for badge count, `9+`, seen-on-open, repeat-is-seen, dismiss and reappear-on-signature-change, file-problem replacement, the 50-message cap and the empty state.
-- [ ] S3 Route every caller (Context list, Q2) to `window.notifications`. Feed scan results into `replace_file_problems` and folder errors into `scan:` problems after every scan (Q7). Raise `config` and resolve it on a clean reload (Q9). Remove `ScanStatusBar`, the status bar (`setStatusBar(None)` or equivalent so `statusBar()` is never shown), the fullscreen status-bar handling and the "Loading…" message. Update the affected tests to assert on notifications instead. — check: `grep -rn "statusBar()\|status_bar\|show_scan_summary" src/dfsorter` → no matches; the rewritten scan test shows a named file problem and no bottom message; the affected tests in `tests/test_ui.py`, `tests/test_project_workspace.py` and `tests/test_lite_browse.py` pass.
-- [ ] S4 Specs and strings: replace the status-bar paragraph in `specs/ui-layout-guide.md` with the bell (placement, badge, menu sections) and fix `specs/dfsorter-specs-clean.md:526` and `:580` ("Report failures in the bell's Problems section"). Run lupdate (Constraints). — check: diff review; `tests/test_i18n.py` passes.
-- [ ] S5 Captures, Dark, Full, 1400×950: (a) no problems, menu closed; (b) one damaged-file problem plus two messages, badge "1", menu closed; (c) the same with the menu open; (d) after opening, badge gone; (e) bottom of the window with no strip below the panels. Lite: (b) only. Register `msyh.ttc` if any capture uses zh-CN (see `.scratch/2026-12-16-zh-scale/capture.py`). — check: captures under `.scratch/2026-12-16-023-notifications/`; then report with `worker_done`.
+- [x] S1 Scanning: apply the Q11 cache fix in `ScanCoordinator.inspect`. Expose per-file problems in the scan result: each errored item's `path`, `folder_id`, `error`, `size`, `mtime_ns`, plus the scanned folder ids. Keep the `run()` return shape backward-compatible for existing callers, or update every caller and test. — check: a focused test where an errored cache entry with `hdr=None` and a recent `inspected_at` is reused without calling `inspect_media`, and one older than 24 h is re-probed; the result lists the errored file; existing `tests/test_scanning.py` cases for inspection/cache pass.
+- [x] S2 Notifications model and bell UI in a new `src/dfsorter/notifications.py` (Q3–Q6, Q8, Q10): `Notifications(QObject)` with `report(key, title, reason="", path=None, signature=None)`, `resolve(key)`, `replace_file_problems(folder_ids, problems)`, `message(text)`, `dismiss(key)`, `clear_messages()`, and a `changed` signal. Add the bell button and badge painting to the navigation bar (`ui.py`), the menu adapted from `Activities`, and the `bell.svg` icon. No callers yet. — check: focused tests (Dark) for badge count, `9+`, seen-on-open, repeat-is-seen, dismiss and reappear-on-signature-change, file-problem replacement, the 50-message cap and the empty state.
+- [x] S3 Route every caller (Context list, Q2) to `window.notifications`. Feed scan results into `replace_file_problems` and folder errors into `scan:` problems after every scan (Q7). Raise `config` and resolve it on a clean reload (Q9). Remove `ScanStatusBar`, the status bar (`setStatusBar(None)` or equivalent so `statusBar()` is never shown), the fullscreen status-bar handling and the "Loading…" message. Update the affected tests to assert on notifications instead. — check: `grep -rn "statusBar()\|status_bar\|show_scan_summary" src/dfsorter` → no matches; the rewritten scan test shows a named file problem and no bottom message; the affected tests in `tests/test_ui.py`, `tests/test_project_workspace.py` and `tests/test_lite_browse.py` pass.
+- [x] S4 Specs and strings: replace the status-bar paragraph in `specs/ui-layout-guide.md` with the bell (placement, badge, menu sections) and fix `specs/dfsorter-specs-clean.md:526` and `:580` ("Report failures in the bell's Problems section"). Run lupdate (Constraints). — check: diff review; `tests/test_i18n.py` passes.
+- [x] S5 Captures, Dark, Full, 1400×950: (a) no problems, menu closed; (b) one damaged-file problem plus two messages, badge "1", menu closed; (c) the same with the menu open; (d) after opening, badge gone; (e) bottom of the window with no strip below the panels. Lite: (b) only. Register `msyh.ttc` if any capture uses zh-CN (see `.scratch/2026-12-16-zh-scale/capture.py`). — check: captures under `.scratch/2026-12-16-023-notifications/`; then report with `worker_done`.
 
 ## Acceptance checks
-- [ ] S1 and S2 focused tests pass, plus the scanning, i18n and status-replacement tests named in S3/S4, all Dark (`uv run pytest -q <selected cases>`).
-- [ ] `grep -rn "statusBar()\|status_bar\|show_scan_summary\|ScanStatusBar" src/dfsorter` → nothing.
-- [ ] Re-probe fixed: with a damaged file in a folder, two consecutive scans inspect it at most once (`probes` 0 on the second), and it is listed once in Problems with its file name and the reason.
-- [ ] Captures (S5) show the bell between Redo and Output Jobs, matching Output Jobs' size and ghost style; the yellow numbered badge only while problems are unseen; nothing below the panels except the 8 px window ground; menu cards styled like Output Jobs (`specs/ui-layout-guide.md`, Output Jobs paragraph).
-- [ ] The Browse fullscreen desktop tests still pass (`uv run pytest --desktop -m desktop tests/test_ui.py -k browse_fullscreen_restores`).
+- [x] S1 and S2 focused tests pass, plus the scanning, i18n and status-replacement tests named in S3/S4, all Dark (`uv run pytest -q <selected cases>`).
+- [x] `grep -rn "statusBar()\|status_bar\|show_scan_summary\|ScanStatusBar" src/dfsorter` → nothing.
+- [x] Re-probe fixed: with a damaged file in a folder, two consecutive scans inspect it at most once (`probes` 0 on the second), and it is listed once in Problems with its file name and the reason.
+- [x] Captures (S5) show the bell between Redo and Output Jobs, matching Output Jobs' size and ghost style; the yellow numbered badge only while problems are unseen; nothing below the panels except the 8 px window ground; menu cards styled like Output Jobs (`specs/ui-layout-guide.md`, Output Jobs paragraph).
+- [x] The Browse fullscreen desktop tests still pass (`uv run pytest --desktop -m desktop tests/test_ui.py -k browse_fullscreen_restores`).
 
 ## Out of scope
 - Persisting notifications or dismissals across runs.
@@ -64,5 +64,28 @@ Verified at Base `d218f11`.
 - zh-CN translations (coordinator).
 
 ## Execution notes
+
+Baseline: `6e47539`, 2026-12-16. `uv run pytest -q tests/test_scanning.py tests/test_ui.py::test_status_bar_exists_before_deferred_startup_work` → 22 passed. Only the plan and index differ from Base. Status-bar search also found the range editor clearing temporary messages.
+
+- S1 `3171749`. `uv run pytest -q tests/test_scanning.py` → 21 passed. The strengthened cache regression failed on the baseline with 3 repeat probes instead of 0.
+- S2 `bbb1057`. `uv run pytest -q tests/test_ui.py -k 'notification_bell_badge or notification_replacement'` → 2 passed, 403 deselected.
+
+- S3 `590adb1`. Affected UI checks → 14 passed, then 4 Dark cases passed including the submission test. Project Workspace and Lite Browse → 7 passed. Source search → no matches.
+- S4 `26908c7`. Diff reviewed. `uv run pyside6-lupdate -no-obsolete` over the source glob → 13 new, 1168 existing, 8 obsolete removed. `uv run pytest -q tests/test_i18n.py` → 8 passed.
+- S5 `2eecfd5`, `9a1833c`, `b380fc3`. Native captures exposed a 28 px computed bell height and popup placement to the right of the bell. Matched the shared 26 px size, right-aligned the popup with the bell and moved card actions below the reason to retain filename width. Confirmed the badge stays cleared when a previously seen key returns. Refreshed TS locations with `-disable-heuristic sametext` to keep all 13 new entries empty and unfinished.
+
+Acceptance:
+- `9a1833c`: `uv run pytest -q tests/test_scanning.py tests/test_i18n.py tests/test_ui.py tests/test_project_workspace.py tests/test_lite_browse.py -k 'test_scanning or test_i18n or notification or shift_enter_twice_ends or review_advance_skips or review_advance_is_separate or next_undefined_navigation or auto_scan_discovers or navigation_waits or skip_status_reports or home_opens_clip_by_widening or lite_immediate_recycle'` → 51 passed, 545 deselected.
+- `b380fc3`: `uv run pytest -q tests/test_ui.py -k 'notification_bell_badge or notification_replacement'` → 2 passed, 403 deselected. `uv run pytest -q tests/test_i18n.py tests/test_ui.py -k 'test_i18n or scan_notifications_name_failed_file or config_notification_resolves'` → 11 passed, 402 deselected. The scan cases assert probe counts [1, 0] and one filename and reason in both scan modes.
+- `b380fc3`: `rg -n 'statusBar\(\)|status_bar|show_scan_summary|ScanStatusBar' src/dfsorter` → no matches. Ruff passed for changed Python files.
+- `2eecfd5`: `uv run pytest --desktop -m desktop tests/test_ui.py -k browse_fullscreen_restores` → 2 passed, 403 deselected.
+- `b380fc3`: `uv run python .scratch/2026-12-16-023-notifications/capture.py` → six native Dark captures with a 1400×950 window. Measured 16 px after Redo, 8 px before Output Jobs and 8 px of ground below the panels. Inspected the card, badge and menu states visually.
+
+Evidence: `.scratch/2026-12-16-023-notifications/` contains `full-a-no-problems.png`, `full-b-unseen-problem.png`, `full-c-problems-and-messages.png`, `full-d-problem-seen.png`, `full-e-bottom.png` (bottom crop), and `lite-b-unseen-problem.png`.
+
+Follow-ups: Coordinator supplies zh-CN translations.
+Blocked: None.
+
+Summary: Full and Lite now use the bell for problems and confirmations. Scan results maintain named file problems even when the inspection is cached. A failed single-clip deletion uses Problems, while a successful deletion uses Messages. A canceled scan leaves problems for unscanned folders in place. The command error label remains inline.
 
 ## Review
