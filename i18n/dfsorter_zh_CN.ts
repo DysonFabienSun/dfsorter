@@ -3039,7 +3039,7 @@ Paused folders remain in the library but are excluded from new reviews. Unlinked
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="499"/>
         <source>Automatic scan</source>
-        <translation type="unfinished"></translation>
+        <translation>自动扫描</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="784"/>
@@ -3502,59 +3502,59 @@ Paused folders remain in the library but are excluded from new reviews. Unlinked
     <message>
         <location filename="../src/dfsorter/notifications.py" line="149"/>
         <source>Notifications · 1 problem</source>
-        <translation type="unfinished"></translation>
+        <translation>通知 · 1 个问题</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/notifications.py" line="151"/>
         <source>Notifications · {count} problems</source>
-        <translation type="unfinished"></translation>
+        <translation>通知 · {count} 个问题</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/notifications.py" line="155"/>
         <location filename="../src/dfsorter/notifications.py" line="208"/>
         <source>Notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>通知</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/notifications.py" line="212"/>
         <source>Close Notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭通知</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/notifications.py" line="250"/>
         <source>Problems</source>
-        <translation type="unfinished"></translation>
+        <translation>问题</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/notifications.py" line="254"/>
         <source>Messages</source>
-        <translation type="unfinished"></translation>
+        <translation>消息</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/notifications.py" line="273"/>
         <source>No notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>暂无通知</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/notifications.py" line="297"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>清除</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/notifications.py" line="321"/>
         <location filename="../src/dfsorter/notifications.py" line="341"/>
         <source>Show in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>在资源管理器中显示</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/notifications.py" line="324"/>
         <source>Dismiss</source>
-        <translation type="unfinished"></translation>
+        <translation>忽略</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/notifications.py" line="336"/>
         <source>Could not open folder: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>无法打开文件夹：{path}</translation>
     </message>
 </context>
 <context>
@@ -4155,7 +4155,7 @@ Paused folders remain in the library but are excluded from new reviews. Unlinked
     <message>
         <location filename="../src/dfsorter/project_export_dialog.py" line="440"/>
         <source>Job queued; application preferences could not be saved</source>
-        <translation type="unfinished"></translation>
+        <translation>任务已加入队列；无法保存应用偏好设置</translation>
     </message>
 </context>
 <context>
