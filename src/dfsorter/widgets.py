@@ -1781,11 +1781,12 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         painter.drawText(title, Qt.AlignmentFlag.AlignVCenter, path)
         if not marker.isEmpty():
             size = self._marker_icon_size
-            icon("radar", widget_colors(self.parent())["accent_default"], size=size).paint(
+            marker_color = widget_colors(self.parent())["text_secondary"]
+            icon("radar", marker_color, size=size).paint(
                 painter, QRect(marker.left(), marker.top() + (marker.height() - size) // 2, size, size),
             )
             painter.setFont(summary_font)
-            painter.setPen(QColor(widget_colors(self.parent())["accent_default"]))
+            painter.setPen(QColor(marker_color))
             painter.drawText(
                 marker.adjusted(size + self._marker_icon_gap, 0, 0, 0),
                 Qt.AlignmentFlag.AlignVCenter, self._marker_text,

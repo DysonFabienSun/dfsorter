@@ -244,7 +244,7 @@ def test_nvidia_marker_dark(window, application, tmp_path, monkeypatch):
             delegate.paint(painter, option, index)
     finally:
         painter.end()
-    assert icons == [("radar", (COLORS["accent_default"],), {"size": 12})]
+    assert icons == [("radar", (COLORS["text_secondary"],), {"size": 12})]
     assert tooltips == ["Found automatically from NVIDIA App settings"]
 
 
