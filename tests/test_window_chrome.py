@@ -8,7 +8,7 @@ from dfsorter.theme import THEMES
 
 
 @pytest.mark.parametrize(("scheme", "ground", "text"), [
-    ("dark", 0x00130E0B, 0x00F6F2EE),
+    ("dark", 0x000B0807, 0x00DCD1C5),
     ("light", 0x00E6E1DC, 0x002B251F),
 ])
 def test_window_chrome_packs_dwm_attributes(monkeypatch, caplog, scheme, ground, text):
