@@ -180,3 +180,19 @@ Findings:
 - **R1-A** [should] `ui.py` `apply_work_area_theme` gives every working-area frame a full `stylesheet()` copy, which more than doubles the theme switch (Full +111%, Lite +89%). Expected per the plan: record and decide. Option: a small background-only working-area sheet (the overridden surface, track and pressed rules) instead of the full sheet. Owner's call.
 - **R1-B** [note] `ClipDelegate` now draws the red danger bar on Browse cards as well (previously non-Browse rows only), consistent with the Decision but a small visible change in Lite Browse delete-later selections.
 - **R1-C** [note] Suggest a DFDesign `standards/patterns.md` row: "Frosted glass in Qt widgets without backdrop blur": a downscaled, processed thumbnail field painted per frame under a translucent tint, with descendants made transparent through a frame-level stylesheet (dfsorter `widgets.PanelGround.set_glow_source` / `PanelFrame.paintEvent`, P25).
+
+### R2 — 2026-12-17
+Verdict: pass
+Reviewed: 399a2a7..8ccf752
+Checks run:
+- `git log --oneline 399a2a7..HEAD` → `d2f79f9` (R1-A), `4b919d1` (R1-B), `8ccf752` plan and index only (run by the reviewer).
+- Diff review of `theme.py`: working-area rules use the `WorkAreaFrame` type selector with `.QWidget` (exact class) and named containers, so inputs and specialized controls keep their own rules; `ui.py` drops `apply_work_area_theme` and per-frame `setStyleSheet` (run by the reviewer).
+- Test diff: the S3 test now also asserts no frame-level stylesheet and checks verdict fills; the R1-B test asserts the Browse tag and the compact red bar plus danger fill; nothing removed except the replaced single danger assertion (run by the reviewer).
+- R1-A verification, 7 named tests → 7 passed; R1-B, 2 named tests → 2 passed; `git diff --check` passed; 14 native captures and probes passed (`r1-captures/probe.log`); all accepted from Response to R1 at `4b919d1` (only plan files after).
+- Timing → Full 2047.9 → 974.4 ms, Lite 191.6 → 93.5 ms, below the pre-S3 baseline, accepted from Response to R1.
+Earlier findings:
+- R1-A [should] fixed (`d2f79f9`), verified by the recorded timing and the S3/S4 tests.
+- R1-B [note] fixed (`4b919d1`) by owner decision, verified by `test_clip_game_tag_and_prefix_match_across_panels`.
+- R1-C [note] done by the coordinator: DFDesign `standards/patterns.md` row, v1.24.2 (`db672a0`); the row is updated for the R1-A mechanism in v1.24.3.
+Findings:
+- **R2-A** [note] Owner, 2026-12-17, with a Full Dark Home capture: items inside the working area (folder cards, and the Games page's built-in items) keep slate raised and control colors, so they look out of place on the violet glass. Goes to a new plan (P26), not a P25 fix.
