@@ -1,6 +1,6 @@
 # P20 — Full localization: Editing, Export, Session, tips, zh-CN README
 
-Status: in progress
+Status: review
 Base: 04019bf
 Created: 2026-12-15 · Updated: 2026-12-15 · Approved: 2026-12-15
 
@@ -63,15 +63,15 @@ Verified at Base `04019bf`.
 - [x] S3 CJK typography per Q55–Q57 and T1–T7. — check: English Dark captures of Browse (Share open), Session, Editing and Export match the base apart from baseline alignment; zh-CN captures of the same surfaces match the board's intent (shared baselines, icon/button centred on the title, chips with same-size digits, Full headings without spacing); a unit test that `cjk_ui()` follows the resolved language and the zh font stack starts with Microsoft YaHei UI when installed. **Then report with `worker_done` and stop.**
 - [x] S4 *(coordinator)* Translate every new message from the drafts in `.scratch/2026-12-15-020-l10n/zh-full.tsv`, switch P14 clip-metadata strings to 标注 and P14 compact-control punctuation to half-width (Q51, Q56); add the Q51 terms to `AGENTS.md → ## Localization`; mark all finished; commit. — check: `pyside6-lrelease` reports 0 unfinished. Then the coordinator sends S6.
 - [x] S5 *(coordinator)* zh-CN tips and README per Q48/Q50. — check: diff review.
-- [ ] S6 Fit and smoke check in zh-CN: Session (queue stack, Games table, Captured filter open), Editing (session and single-clip, command bar with an error, field checklist, both shortcut dialogs), Export workspace (Available and Assigned, Dates open, readiness chips, guide), Export dialog, Games/Config editor with a validation error, in Dark at 1400×950 and the minimum window width. Fix clipped primary button text; list the rest as follow-ups. Extend `tests/test_i18n.py` with a few Full strings. — check: screenshots under `.scratch/2026-12-15-020-l10n/`; the i18n tests pass.
+- [x] S6 Fit and smoke check in zh-CN: Session (queue stack, Games table, Captured filter open), Editing (session and single-clip, command bar with an error, field checklist, both shortcut dialogs), Export workspace (Available and Assigned, Dates open, readiness chips, guide), Export dialog, Games/Config editor with a validation error, in Dark at 1400×950 and the minimum window width. Fix clipped primary button text; list the rest as follow-ups. Extend `tests/test_i18n.py` with a few Full strings. — check: screenshots under `.scratch/2026-12-15-020-l10n/`; the i18n tests pass.
 
 ## Acceptance checks
-- [ ] `uv run pytest tests/test_i18n.py tests/test_interface_mode.py` → pass; the S1-touched Full test cases pass (Dark, narrow selection).
-- [ ] `uv run pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/2026-12-15-020-l10n/check.qm` → 0 unfinished.
-- [ ] English Full run, Dark: Session, Editing and Export read and look as before; mixed-size rows (Share header and the Q55 list) share a baseline with the icon and button centred on the title.
-- [ ] Language 简体中文, Full mode, restart: Session, Editing (both modes), Export workspace and dialog, Config editor errors and editing tips show Chinese with glossary terms; command syntax stays ASCII; no primary button text clipped at the minimum width.
-- [ ] zh-CN typography: no letter spacing on Chinese headings; Full pane headings 13 px semibold; chip digits and brackets the same scale as the Chinese; no Chinese text below 12 px; help dialogs at 1.5 line height; a Chinese filename in the Share bar renders in YaHei UI, not SimSun.
-- [ ] zh-CN README exists and is linked from the English README.
+- [x] `uv run pytest tests/test_i18n.py tests/test_interface_mode.py` → pass; the S1-touched Full test cases pass (Dark, narrow selection).
+- [x] `uv run pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/2026-12-15-020-l10n/check.qm` → 0 unfinished.
+- [x] English Full run, Dark: Session, Editing and Export read and look as before; mixed-size rows (Share header and the Q55 list) share a baseline with the icon and button centred on the title.
+- [x] Language 简体中文, Full mode, restart: Session, Editing (both modes), Export workspace and dialog, Config editor errors and editing tips show Chinese with glossary terms; command syntax stays ASCII; no primary button text clipped at the minimum width.
+- [x] zh-CN typography: no letter spacing on Chinese headings; Full pane headings 13 px semibold; chip digits and brackets the same scale as the Chinese; no Chinese text below 12 px; help dialogs at 1.5 line height; a Chinese filename in the Share bar renders in YaHei UI, not SimSun.
+- [x] zh-CN README exists and is linked from the English README.
 
 ## Out of scope
 - Languages other than zh-CN; live retranslation; game config labels and values.
@@ -84,7 +84,7 @@ Baseline: `354887d`, 2026-12-15. Only the plan and index changed since `04019bf`
 
 - S1 (0a597f7): `pyside6-lupdate` across all app modules, with both merge heuristics disabled, found 371 new empty sources. `pyside6-lrelease` compiled the 801 existing translations and ignored the 371 empty sources. The fresh inventory has 479 candidates, 296 unique. The remaining in-scope candidates are stable view/pane and readiness identifiers, field keys and game values, key names and command syntax, HTML and CSS, date and number formatting, and diagnostic filename prefixes. Eleven focused English cases passed (Editing feedback/checklist, Session scope, Export hotkeys/dates/submission, config validation/report and tips). Scoped Ruff and `git diff --check` passed.
 - S2 (cc542f4): Two focused cases passed for Chinese tips with per-file English fallback and portable default seeding and updates. Scoped Ruff, PowerShell parsing and git diff validation passed.
-- S3: Sixteen focused cases passed across i18n, Lite headings and Share, Session scope, Editing headers, and Export readiness. The i18n check resolved a Chinese system locale, verified the Chinese headings and 12 px floor, and confirmed 150% line height through Qt's rich-text format. Native Qt shaped Chinese filename glyphs in Microsoft YaHei UI in both language modes. The Share text baselines coincided, and its icon, button, and chevron shared the title's visual center.
+- S3 (42f6b7a): Sixteen focused cases passed across i18n, Lite headings and Share, Session scope, Editing headers, and Export readiness. The i18n check resolved a Chinese system locale, verified the Chinese headings and 12 px floor, and confirmed 150% line height through Qt's rich-text format. Native Qt shaped Chinese filename glyphs in Microsoft YaHei UI in both language modes. The Share text baselines coincided, and its icon, button, and chevron shared the title's visual center.
 - S3 evidence: `.scratch/2026-12-15-020-l10n/s3-evidence/{base-en,patched-en,patched-zh_CN}/` contains 1400×950 native Dark captures of Browse with Share open, Session, Editing in both modes, and Export. Browse, single-clip Editing and Export matched the English base pixel for pixel. Session showed the expected alignment changes. Session-based Editing showed the expected header alignment changes and minor playback/status differences between captures. The Chinese captures used the coordinator's drafts in a scratch catalog. The tracked catalog still has 371 empty entries. `lupdate` confirmed the same 1,172 sources, and `lrelease` compiled the 801 existing translations.
 
 Follow-ups for S6: The single-clip notice elides in the Chinese capture. Confirm fit with the final catalog and tip defaults.
@@ -93,3 +93,17 @@ Blocked: None for S1–S3.
 
 - S4 (coordinator): ba5511b. Claude translated all 371 new messages from the drafts (`apply_src.py`, placeholder and newline checks); 36 existing translations revised: clip metadata 元数据 → 标注, compact parentheses and chip colons half-width (`revise_p14.py`). Q51 terms, the ASCII-syntax rule and the punctuation rule added to AGENTS.md. `pyside6-lupdate` normalised; `pyside6-lrelease` → 1172 finished, 0 unfinished. `tests/test_i18n.py` 8 passed.
 - S5 (coordinator): ad65962. `configs/tips/zh_CN/` (7 files; `TipLibrary` loads 19 tips, no errors under zh_CN), `README.zh-CN.md` and the language link on both READMEs.
+
+- S6 (2026-12-16, baseline 1d39c6d). Started Full mode in a fresh native Dark window using the saved zh-CN setting and finished catalog. Verified Session queue and Games table, Captured menu, both Editing modes, the field checklist and translated command error, a rotated Chinese tip, both shortcut dialogs, both Export views with Dates open, the readiness strip and guide, enabled and blocked Export submission in the setup dialog, and a translated Games YAML validation error. The 1400×950 run and the per-page minimums all passed the primary-button text check. Qt's minimums at 950 px height were 1033 for Session, 774 for session Editing, 695 for single-clip Editing and the Games repair screen, and 961 for Export with Dates open. The application fit required no primary-button changes.
+- S6 evidence. Native captures are in .scratch/2026-12-15-020-l10n/s6-evidence/wide/ and minimum/, alongside the check log. The translated command error retained the ASCII field prefix. A native glyph-run probe confirmed Microsoft YaHei UI for a mixed Chinese and digit chip label. Both README language links resolve to tracked files.
+- S6 checks. uv run --no-sync pytest -q tests/test_i18n.py tests/test_interface_mode.py passed 33 cases. The final focused catalog test passed after its assertion was reformatted. The catalog test now covers selected Full strings and the real parser's translated error. Qt lrelease compiled 1,172 finished translations with zero unfinished. Scoped Ruff and git diff validation passed.
+
+Follow-ups from S6:
+
+- The single-clip notice still elides at both widths. It has 220 px of text space at 1400 and 99 px at the minimum, versus 507 px needed. Source: “Single-clip edit: Save or Shift+Enter keeps the selected verdict. Use Keep, Discard, or Pending to change it.”
+- One rotated tip also elides at both widths. Source in configs/tips/default.yaml: “Submit multiple commands for one clip; later commands update only the fields they mention.” Both notices expose their full message on hover and to accessibility.
+- At the minimum with Dates open, the Export filter captions “All games”, “All verdicts”, and “Oldest first” clip in their closed combos. The date placeholders “YYYY-MM-DD” elide there as well. The full filter labels remain available in the popups.
+- The Chinese Export guide is fully visible on the test display, with a 1243 px native frame. A work area 950 px tall would require a shorter or scrollable guide. The source begins “1. Choose a project and collect clips”.
+- Session capture dates still render English month abbreviations. The Games repair view shows the raw YAML parser diagnostic in English alongside the localized validation error. Native captures preserve both for review.
+
+Blocked: None for S6.

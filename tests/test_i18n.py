@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QApplication, QDialogButtonBox
 
 from dfsorter.app_paths import ROOT
 from dfsorter.i18n import install_translators, resolve_language
+from dfsorter.parsing import preview_command
 from dfsorter.theme import apply_theme, cjk_ui, font, help_text, mono_font
 from dfsorter.widgets import panel_heading
 
@@ -28,7 +29,7 @@ def test_resolve_language(monkeypatch, preference, locale, expected):
     assert resolve_language(preference) == expected
 
 
-def test_real_zh_cn_catalog_loads_app_and_qt_strings(tmp_path, monkeypatch):
+def test_real_zh_cn_catalog_loads_app_and_qt_strings(tmp_path, monkeypatch, registry):
     source = tmp_path / "i18n/dfsorter_zh_CN.ts"
     source.parent.mkdir()
     shutil.copyfile(ROOT / "i18n/dfsorter_zh_CN.ts", source)
@@ -60,6 +61,14 @@ def test_real_zh_cn_catalog_loads_app_and_qt_strings(tmp_path, monkeypatch):
         assert QCoreApplication.translate("browse", "Share") == "分享"
         assert QCoreApplication.translate("activities", "Output Jobs") == "输出任务"
         assert QCoreApplication.translate("clip_library", "Delete marked…") == "删除已标记片段…"
+        create_session = QCoreApplication.translate("session_page", "Create session ({count})")
+        assert create_session.format(count=4) == "创建批次 (4)"
+        assert QCoreApplication.translate("editing", "Save and return to clip") == "保存并返回片段"
+        assert QCoreApplication.translate("project_summary", "Ready {count}").format(count=2) == "可导出 2"
+        assert QCoreApplication.translate("project_export_dialog", "Filename format") == "文件名格式"
+        _, state, message = preview_command("bogus:abc", "VALORANT", registry, submitted=True)
+        assert state == "invalid"
+        assert message == "未知的字段前缀：bogus"
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
