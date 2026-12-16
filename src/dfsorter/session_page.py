@@ -12,7 +12,14 @@ from PySide6.QtWidgets import (
 
 from .overview import PERIOD_DAYS, capture_period_bounds, library_overview
 from .session_games import SessionGamesTable
-from .session_queue import GameSwatch, QueueCompositionBar, SessionQueueStack, date_span, game_name
+from .session_queue import (
+    GameSwatch,
+    QueueCompositionBar,
+    SessionQueueStack,
+    capture_date_label,
+    date_span,
+    game_name,
+)
 from .theme import font, game_palette, role
 from .widgets import FlowLayout, SessionProgressBar, TextBaselineLayout, button
 
@@ -151,7 +158,10 @@ class SessionPage:
         ]
         window.session_scope_heading.setText(translate("session_page", "This session · {count} clips").format(count=count))
         window.session_scope_dates.setText(
-            date_span(min(dates), max(dates), lambda date: f"{date.day} {date:%b %Y}", " → ")
+            date_span(
+                min(dates), max(dates),
+                lambda value: capture_date_label(value, f"{value.day} %b %Y"), " → ",
+            )
             if dates else ""
         )
         window.session_create_button.setText(translate("session_page", 'Create session ({count})').format(count=count))

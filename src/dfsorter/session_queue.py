@@ -3,10 +3,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from itertools import groupby
 
-from PySide6.QtCore import QCoreApplication, QEvent, QPoint, QRect, Qt, Signal
+from PySide6.QtCore import QCoreApplication, QEvent, QLocale, QPoint, QRect, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath
 from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
+from .i18n import active_language
 from .theme import COLORS, font, paint_game_color
 from .widgets import centered_baseline
 
@@ -49,6 +50,10 @@ def _merge_runs(runs, minimum):
     for short, group in groupby(contiguous, key=lambda run: run.count < minimum):
         if short:
             parts = tuple(group)
+            if len(parts) == 1:
+                run = parts[0]
+                yield QueueSegment(run.start, run.count, run.first, run.last, game=run.game)
+                continue
             first, last = _dated_bounds(date for run in parts for date in (run.first, run.last))
             yield QueueSegment(
                 parts[0].start, sum(run.count for run in parts), first, last,
@@ -78,6 +83,13 @@ def game_name(game):
 def date_span(first, last, format_date, separator):
     labels = [format_date(value.astimezone()) for value in (first, last) if value is not None]
     return separator.join(dict.fromkeys(labels))
+
+
+def capture_date_label(value, english_format, *, month_only=False):
+    if active_language() == "zh_CN":
+        pattern = "yyyy年M月" if month_only else "yyyy年M月d日"
+        return QLocale("zh_CN").toString(value.date(), pattern)
+    return value.strftime(english_format)
 
 
 class GameSwatch(QWidget):
@@ -256,7 +268,10 @@ class SessionQueueStack(QWidget):
             name = translate("session_queue", "Mixed ({games})").format(games=games)
         else:
             name = game_name(segment.game)
-        dates = date_span(segment.first, segment.last, lambda date: date.strftime("%d %b %Y"), " – ")
+        dates = date_span(
+            segment.first, segment.last,
+            lambda value: capture_date_label(value, "%d %b %Y"), " – ",
+        )
         return translate("session_queue", "{name} · {count} clips\n{dates}").format(
             name=name, count=segment.count,
             dates=dates or translate("session_queue", "Capture dates unavailable"),
@@ -296,7 +311,10 @@ class SessionQueueStack(QWidget):
             self._paint_scope(painter, chip)
 
     def _paint_label(self, painter, segment, top, bottom, chip):
-        dates = date_span(segment.first, segment.last, lambda date: date.strftime("%b %Y"), " – ")
+        dates = date_span(
+            segment.first, segment.last,
+            lambda value: capture_date_label(value, "%b %Y", month_only=True), " – ",
+        )
         title_font = font("md", "semibold", base=self.font())
         baseline = top + centered_baseline(QFontMetrics(title_font, self), bottom - top)
         painter.setFont(font("sm", base=self.font()))
@@ -312,9 +330,13 @@ class SessionQueueStack(QWidget):
         left = self.BAR_WIDTH + 12
         extra = f" · {segment.count}"
         if segment.runs:
-            extra = translate("session_queue", " · {games} games · {count}").format(
-                games=len({run.game for run in segment.runs}), count=segment.count,
-            )
+            games = len({run.game for run in segment.runs})
+            if games == 1:
+                extra = translate("session_queue", " · 1 game · {count}").format(count=segment.count)
+            else:
+                extra = translate("session_queue", " · {games} games · {count}").format(
+                    games=games, count=segment.count,
+                )
         painter.setFont(font("md", base=self.font()))
         extra_width = painter.fontMetrics().horizontalAdvance(extra)
         painter.setFont(title_font)

@@ -33,13 +33,14 @@ def test_queue_segments_group_short_runs_in_library_order():
     clips += [("", None)] * 4 + [("Gamma", None)]
     alpha, mixed, uncategorized, trailing = queue_segments(clips)
     assert [(item.start, item.count, item.game) for item in (alpha, mixed, uncategorized, trailing)] == [
-        (0, 4, "Alpha"), (4, 4, None), (8, 4, ""), (12, 1, None),
+        (0, 4, "Alpha"), (4, 4, None), (8, 4, ""), (12, 1, "Gamma"),
     ]
     assert [(part.start, part.count, part.game) for part in mixed.runs] == [
         (4, 2, "Beta"), (6, 1, "Gamma"), (7, 1, "Beta"),
     ]
     assert (mixed.first, mixed.last) == (day, day + timedelta(days=2))
     assert (uncategorized.first, uncategorized.last) == (None, None)
+    assert trailing.runs == ()
     assert queue_segments([]) == ()
 
 
