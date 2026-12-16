@@ -1,6 +1,6 @@
 # P20 — Full localization: Editing, Export, Session, tips, zh-CN README
 
-Status: in progress
+Status: review
 Base: 04019bf
 Created: 2026-12-15 · Updated: 2026-12-15 · Approved: 2026-12-15
 
@@ -135,3 +135,20 @@ Findings:
 - **R1-E** [note] Raw YAML parser diagnostics in the Games repair view stay English (library text, outside Q49).
 
 Owner, 2026-12-16: fix R1-A, R1-C and R1-D (R1-C and R1-D promoted to fixes in this plan). R1-B fixed by the coordinator in c389860 (shorter zh notice and tip). R1-E waived: YAML diagnostics are a power-user feature and stay English.
+
+### R2 — 2026-12-16
+Verdict: pass
+Reviewed: 276a468..5b8c45b
+Checks run:
+- Read the diffs of cf8dc20, ebcc0c4 and d96b8a2 (run by the reviewer). Dates go through `capture_date_label`: zh-CN uses `QLocale` patterns 2026年12月 / 2026年12月16日, English keeps the same strftime output. A single short run is now its own segment, and "1 game" is a separate source. Export filters reflow only below their natural width.
+- `uv run --no-sync pytest -q tests/test_i18n.py tests/test_session_queue.py` → 12 passed (run by the reviewer, after the translation commit).
+- Focused Export, splitter and disclosure cases and the 1400×950 pixel comparisons, accepted from the Response to R1 at d96b8a2.
+- Coordinator translated the new singular source in 5b8c45b; `pyside6-lrelease` → 1173 finished, 0 unfinished (run by the reviewer).
+- Read the zh-CN minimum-width Export capture (run by the reviewer): captions and date placeholders whole, Dates fields on their own rows.
+Earlier findings:
+- R1-A [should, owner: fix] fixed (cf8dc20).
+- R1-B fixed by the coordinator (c389860).
+- R1-C [owner: fix] fixed (ebcc0c4, d96b8a2), with the approved narrow-width exception to the UI guide's inline Dates row.
+- R1-D [owner: fix] fixed (cf8dc20, translated in 5b8c45b).
+- R1-E waived by the owner.
+Findings: none.
