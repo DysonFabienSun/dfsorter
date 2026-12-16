@@ -26,7 +26,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P20 | [Full localization: Editing, Export, Session, tips, zh-CN README](020-full-localization.md) | done | 2026-12-16 | R2 pass, owner accepted; 1,173 zh-CN strings, CJK typography, zh tips and README; R1-E waived |
 | P21 | [Review Queue: rename Session and link it to Editing](021-review-queue.md) | done | 2026-12-16 | R1 pass, owner accepted; Review Queue rename, linked nav with progress rail and count; R1-A–C → F31–F33 |
 | P22 | [Folder cards: collapse the grey game tail](022-folder-card-overflow.md) | review | 2026-12-16 | R1 pass; awaiting owner acceptance |
-| P23 | [Replace the status bar with a notifications bell](023-notifications-bell.md) | review | 2026-12-16 | R2 pass; R1-A, R1-B fixed (2df1582); R1-C awaiting owner call |
+| P23 | [Replace the status bar with a notifications bell](023-notifications-bell.md) | done | 2026-12-16 | R2 pass, owner accepted; bell replaces the status bar, damaged files named and probed once a day; R1-C waived, R1-D → F34 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -62,5 +62,6 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F30 The 52 px start-offset spin box may clip a three-digit value in zh-CN ("999 秒") (P14 R2-A).
 - F31 Review Queue Games table drops its game-name labels at the minimum width (P21 R1-A; likely with F26).
 - F32 Wrap `mpv_backend.py` "Playback failed (libmpv error {error})" for translation (P21 R1-B).
+- F34 The Editing "Review complete — press Shift+Enter again" hint now appears only in the bell; add an inline hint if it gets missed (P23 R1-D).
 - F33 Remove three pre-existing unused test imports (`test_ui.py` ×2, `test_interface_mode.py`) (P21 R1-C).
 - F24 Sector the inside of Full pages (Editing, Export, Session, Games) into docked panels like Browse (P15 Q1a).

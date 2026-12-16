@@ -1,6 +1,6 @@
 # P23 — Replace the status bar with a notifications bell
 
-Status: review
+Status: done
 Base: d218f11
 Created: 2026-12-16 · Approved: 2026-12-16
 
@@ -125,3 +125,5 @@ Earlier findings:
 - R1-C [should] still open: the manual-scan progress counts are gone; awaiting the owner's call (restore or waive).
 - R1-D [note] open as a follow-up.
 Findings: none new.
+
+Owner, 2026-12-16: R1-C waived (scan counts stay log-only); P23 accepted.
