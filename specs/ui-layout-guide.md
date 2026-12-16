@@ -367,7 +367,10 @@ Place the **Full | Lite** switch immediately left of Undo in both modes, with a 
 
 The library occupies one panel. Home, Review Queue, Editing, Export and Games each use a single
 center panel. Browse stacks Preview and Clip panels in the center with a 6 px gutter.
-The status bar uses the window ground. Scan summaries show a green-dot chip with
+On Home, Browse and Export the library list runs to the panel's bottom border, unless Lite's
+delete-marked footer is shown; its bottom fade is the scroll cue. In Chinese, stacked card lines
+(title and detail, folder card lines, folder game rows) get 2 px more spacing than in English.
+The status bar uses the window ground and is shown only while it has a message or scan summary. Scan summaries show a green-dot chip with
 `Scan: N cached, M inspected` and an amber-dot chip for a positive warning count.
 Use `1 warning` or `N warnings` as appropriate and clear the chips after 12 seconds.
 
