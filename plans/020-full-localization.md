@@ -1,6 +1,6 @@
 # P20 — Full localization: Editing, Export, Session, tips, zh-CN README
 
-Status: review
+Status: in progress
 Base: 04019bf
 Created: 2026-12-15 · Updated: 2026-12-15 · Approved: 2026-12-15
 
@@ -126,3 +126,5 @@ Findings:
 - **R1-C** [note] At the minimum width with Dates open, Export filter combos clip their captions and the date placeholders elide; the Chinese Export guide needs about 1243 px of height.
 - **R1-D** [note] Pre-existing from P18: a Mixed queue segment with a single run reads "Mixed · 1 games · 1" / "混合 · 1 个游戏 · 1".
 - **R1-E** [note] Raw YAML parser diagnostics in the Games repair view stay English (library text, outside Q49).
+
+Owner, 2026-12-16: fix R1-A, R1-C and R1-D (R1-C and R1-D promoted to fixes in this plan). R1-B fixed by the coordinator in c389860 (shorter zh notice and tip). R1-E waived: YAML diagnostics are a power-user feature and stay English.
