@@ -5101,7 +5101,7 @@ Cached: {hits} · Inspected: {probes} · Warnings: {warnings} · Catalog updates
     <message>
         <location filename="../src/dfsorter/session_queue.py" line="335"/>
         <source> · 1 game · {count}</source>
-        <translation type="unfinished"></translation>
+        <translation> · 1 个游戏 · {count}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/session_queue.py" line="337"/>
