@@ -70,7 +70,7 @@ Verified at Base `d6af77c` (P25 R2 pass, not yet accepted).
 - [x] S1 Tokens and the working-area palette. Add the table's tokens to `THEMES` and `LITE_SLATE`, add a helper that builds the working-area palette from window colors, and make `widget_colors()` return it inside `WorkAreaFrame`. — check: a focused test asserts that for a widget inside `content_panel`, `widget_colors()` returns `work_raised`'s value for `surface_raised`, and that for a library-side widget it returns the slate value, in Dark and Light, Full and Lite.
 - [x] S2 QSS. Generate and append the prefixed working-area rules (QSS mechanism). Record the before and after timing. — check: a focused test grabs a neutral `QPushButton`, a `QLineEdit` and a `QComboBox` inside the Home working area. In Dark, each surface pixel differs from its slate counterpart and lies between the violet work surface and white for overlays (or darker, for sunken Full inputs). In Light, the input is `#FFFFFF`. The same controls on the library side keep slate values. Existing P25 working-area tests pass: `test_working_area_styles_reapply_to_frames_and_inputs`, `test_working_area_glow_uses_current_thumbnail_and_stays_inside_frames` and the Lite verdict tests.
 - [x] S3 Painters. Folder cards and the painters listed in Context use the working-area palette. — check: a focused test paints a folder card in Dark Full Home and asserts its fill is not `#1A232D`, and its border is not `#27323D`. Existing folder-card, Review Queue and command-input painter tests pass.
-- [ ] S4 Dull glass. Replace the P25 glow processing and painting with the D19f-Q1c recipe, keeping the cache per clip id, thumbnail key and field size. — check: focused tests with synthetic thumbnails:
+- [x] S4 Dull glass. Replace the P25 glow processing and painting with the D19f-Q1c recipe, keeping the cache per clip id, thumbnail key and field size. — check: focused tests with synthetic thumbnails:
   - **Consistency:** bright, colorful blue, muted gray and near-black thumbnails give Clip-frame center pixels whose Rec. 709 lumas are within 0.02 of each other (Dark).
   - **Violet ceiling:** the colorful thumbnail's Clip pixel has HSL saturation ≤ 0.35.
   - **Confinement:** a gutter pixel stays `#0E131A`.
@@ -107,5 +107,7 @@ Verified at Base `d6af77c` (P25 R2 pass, not yet accepted).
 - S2: 76ca65d, Home neutral controls, P25 style and glow, and Lite verdict tests → 8 passed. timing-r1.py → Full 1150.1 ms and Lite 112.3 ms median, within both limits.
 
 - S3: 97dad4d, folder-card, Review Queue and command-input checks → 8 passed. The strengthened card pixel assertion passed separately.
+
+- S4: 1d68f01, final glass and style probes → 5 passed. 875 × 868 field builds for one 168 × 96 clip: 88.9 ms cold, 74.2 and 73.2 ms warm.
 
 ## Review

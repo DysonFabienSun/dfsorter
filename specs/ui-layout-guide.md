@@ -129,10 +129,9 @@ unambiguous form such as `surface_canvas`; do not maintain a second legacy vocab
 | `panel.edge` | `#FFFFFF` at 6.5% | 1 px docked panel outline |
 | `panel.highlightOpacity` | 4.5% | White 1 px inner top highlight |
 | `panel.drop` / `panel.dropExtent` | `#000000` at 35% / 8 px | Panel shadow, strongest at its inner edge |
-| `work.surface` | `#1D1B28` | Working-area tint and opaque fallback |
+| `work.surface` | `#1D1B28` | Working-area base |
 | `work.track` | `#161520` | Working-area verdict track |
 | `work.active` | `#2E2C3B` | Checked Unsorted segment |
-| `work.glowOpacity` / `work.tintOpacity` | 60% / 82% | Thumbnail field and tint over the ground |
 | `button.edgeLight` | `#43525F` | Top edge of neutral buttons |
 | `button.edgeDark` | `#27323D` | Bottom edge of neutral buttons |
 | `accent.default` | `#43B6C3` | Primary action, active indicator and meaningful emphasis |
@@ -370,18 +369,44 @@ input, theme switching and navigation.
 
 ### Working area
 
-The right column uses `work.surface` on every page. Browse applies the same treatment to
-Preview, Clip and Lite Share. Light always uses the flat surface. In Dark, paint the ground,
-then the selected library clip's thumbnail field at 60% opacity, then the violet tint at
-82% opacity, then the panel edge and content. Downsample the thumbnail smoothly to 32 px
-wide, halve saturation and multiply value by 1.25 with clamping, and scale smoothly to the
-working column. Cache by clip, thumbnail and field size. In Browse each frame samples its
-position within this continuous field. Keep glow inside the working frames. The no-clip and
-no-thumbnail states use opaque `work.surface`.
+The right column uses `work.surface` on every page, including the Browse Preview, Clip and
+Lite Share frames. Light uses flat lavender. Dark uses one opaque glass field aligned to
+the working column. Each frame draws its portion of the field and paints its panel edge
+over it. The gutters and library keep their own surfaces. The video and letterbox stay opaque.
 
-Working-area containers inherit the panel treatment. Keep the video surface and letterbox
-opaque, and preserve input fills. The Lite verdict switch uses `work.track` and checked
-Unsorted uses `work.active`; checked Keep and Delete later use their status soft fills.
+Build Dark glass from the current library thumbnail and cache it by clip, thumbnail and field size.
+
+1. Center-crop to the column's aspect ratio and halve HSL saturation.
+2. Downscale to one eighth of field resolution. Run three separable 5 px box-blur passes with
+   clamped edges to approximate a 40 px Gaussian at field resolution.
+3. Sample Rec. 709 luma at every fourth pixel and target a mean of 0.10. Above target, add
+   black at opacity `min(0.92, 1 − 0.10 / mean)`. At or below target, Screen white at opacity
+   `min(0.5, (0.10 − mean) / (1 − mean))`.
+4. Mix in the W3C Color blend with `#3A3350` at 20%, preserving field luminosity with SetLum.
+5. Upscale smoothly, apply a `#1D1B28` veil at 60% and tile fixed-seed 128 × 128 grayscale
+   grain in Overlay mode at 3.5%. With no clip or thumbnail, tile the same grain over
+   opaque `#1D1B28`.
+
+Use the following component roles within the working area. Generate scoped rules from the
+shared stylesheet, keeping the original control states and cascade. Custom painters use
+the same role substitutions. Top-level menus, combo popups and tooltips use the slate palette.
+
+| Working-area token | Replaces | Dark | Light |
+|---|---|---|---|
+| `work.raised` | `surface.raised`, `surface.subtle` | White at 4% | `#FFFFFF` |
+| `work.hover` | `surface.hover` | White at 7% | `#4C3C8C` at 6% |
+| `work.pressed` | `surface.pressed` | White at 11% | `#4C3C8C` at 10% |
+| `work.prominent` | `surface.prominentNeutral` | White at 10% | `#FFFFFF` |
+| `work.control` | `surface.control` | Black at 22% in Full, white at 7% in Lite | `#FFFFFF` |
+| `work.border` | `border.default` | White at 10% | `#4C3C8C` at 18% |
+| `work.borderSubtle` | `border.subtle`, `border.panel` in custom painters | White at 6% | `#4C3C8C` at 10% |
+| `work.borderStrong` | `border.strong` | White at 18% | `#4C3C8C` at 30% |
+| `work.edgeLight` | `button.edgeLight` | White at 14% | `#4C3C8C` at 18% |
+| `work.edgeDark` | `button.edgeDark` | Black at 30% | `#4C3C8C` at 26% |
+
+The working-area library search and Lite verdict track use `work.track`. Checked Unsorted
+uses `work.active`. Primary actions, semantic fills, selection, focus, rating and game
+colors, and the timeline retain their shared roles.
 
 ### Controls and visual states
 
