@@ -25,7 +25,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P19 | [Full / Lite switch on the main toolbar](019-toolbar-mode-switch.md) | done | 2026-12-15 | R2 pass, owner accepted; 28 px outlined FULL / LITE switch, caps and alignment fixes (013f9c7, 8949347); R1-B → F27 |
 | P20 | [Full localization: Editing, Export, Session, tips, zh-CN README](020-full-localization.md) | done | 2026-12-16 | R2 pass, owner accepted; 1,173 zh-CN strings, CJK typography, zh tips and README; R1-E waived |
 | P21 | [Review Queue: rename Session and link it to Editing](021-review-queue.md) | done | 2026-12-16 | R1 pass, owner accepted; Review Queue rename, linked nav with progress rail and count; R1-A–C → F31–F33 |
-| P22 | [Folder cards: collapse the grey game tail](022-folder-card-overflow.md) | ready | 2026-12-16 | owner request; Codex S1–S2 |
+| P22 | [Folder cards: collapse the grey game tail](022-folder-card-overflow.md) | review | 2026-12-16 | owner request; Codex S1–S2 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
