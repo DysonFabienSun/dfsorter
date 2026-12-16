@@ -142,7 +142,10 @@ class NavigationTab(QPushButton):
                 QStyle.SubElement.SE_PushButtonContents, option, self
             )
             label_right = contents.center().x() + (self.fontMetrics().horizontalAdvance(self.text()) + 1) // 2
-            count_rect = QRect(label_right + self.count_gap, contents.y(), count_width, contents.height())
+            # Sit the smaller count on the label's baseline, not on the row's centre. The
+            # stylesheet centres the label in the whole tab, rounding half pixels down the page.
+            metrics = self.fontMetrics()
+            baseline = (self.height() - metrics.height() + 1) // 2 + metrics.ascent()
             colors = widget_colors(self)
             if not self.isEnabled():
                 count_color = "text_disabled"
@@ -152,7 +155,7 @@ class NavigationTab(QPushButton):
                 count_color = "text_muted"
             painter.setFont(font("xs"))
             painter.setPen(QColor(colors[count_color]))
-            painter.drawText(count_rect, Qt.AlignmentFlag.AlignCenter, self.count)
+            painter.drawText(label_right + self.count_gap, baseline, self.count)
             return
 
         super().paintEvent(event)
