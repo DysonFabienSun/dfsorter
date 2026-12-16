@@ -7796,6 +7796,9 @@ def test_settings_cog_preserves_actions_without_menu_bar(window, application, tm
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_panel_heading_uses_shared_typography_and_centerline(window, application, theme):
+    for strip in (window.library_strip, *window.page_strips.values()):
+        glyph = strip.layout().itemAt(0).widget()
+        assert not glyph.pixmap().isNull()
     window.set_theme(theme, persist=False)
     window.panel("Home")
     application.processEvents()
