@@ -533,7 +533,10 @@ def test_working_area_styles_reapply_to_frames_and_inputs(mode, open_window, mon
         colors = widget_colors(window)
         assert all(panel.property("workArea") for panel in window.work_area_frames)
         assert not window.library_panel.property("workArea")
-        assert frame.grab().toImage().pixelColor(30, 30) == QColor(colors["work_surface"])
+        background = frame.grab().toImage().pixelColor(30, 30)
+        assert background.getRgb()[:3] == pytest.approx(
+            QColor(colors["work_surface"]).getRgb()[:3], abs=3 if scheme == "dark" else 0,
+        )
         assert window.library_panel.grab().toImage().pixelColor(5, 5) == QColor(colors["surface_panel"])
         fill = entry.grab().toImage().pixelColor(8, 10)
         control = QColor(colors["work_control"])

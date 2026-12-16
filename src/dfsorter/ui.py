@@ -461,11 +461,11 @@ class Window(QMainWindow):
         if self.lite:
             self.work_area_frames += (self.browse.share_panel,)
         self.panel_ground.track_work_area(self.work_area_frames)
-        self.work_glow_timer = QTimer(self)
-        self.work_glow_timer.setSingleShot(True)
-        self.work_glow_timer.timeout.connect(self.refresh_work_glow)
-        self.library.selectionModel().currentChanged.connect(self.queue_work_glow)
-        self.refresh_work_glow()
+        self.work_glass_timer = QTimer(self)
+        self.work_glass_timer.setSingleShot(True)
+        self.work_glass_timer.timeout.connect(self.refresh_work_glass)
+        self.library.selectionModel().currentChanged.connect(self.queue_work_glass)
+        self.refresh_work_glass()
         self.panel_ground.track(self.library_panel, self.content_panel,
                                 self.browse.preview_panel, self.browse.clip_panel)
         if self.lite:
@@ -860,22 +860,22 @@ class Window(QMainWindow):
         scheme = resolved_scheme(QApplication.instance(), self.settings.get("theme", "light"))
         self.set_theme("dark" if scheme == "light" else "light")
 
-    def queue_work_glow(self, *_args):
-        if widget_colors(self)["work_glow_opacity"]:
-            self.work_glow_timer.start(0)
+    def queue_work_glass(self, *_args):
+        if "work_glass_luma" in widget_colors(self):
+            self.work_glass_timer.start(0)
 
-    def refresh_work_glow(self):
+    def refresh_work_glass(self):
         clip_id = self.selected_id(self.library)
-        clip = self.catalogue.clip(clip_id) if clip_id and widget_colors(self)["work_glow_opacity"] else None
+        clip = self.catalogue.clip(clip_id) if clip_id and "work_glass_luma" in widget_colors(self) else None
         if clip is None:
-            self.panel_ground.set_glow_source(None, None, None)
+            self.panel_ground.set_glass_source(None, None, None)
             return
         media = self.media_info.get(clip["source_path"], {})
         source = {**clip, "hdr": media.get("hdr"), "duration": media.get("duration") or clip.get("duration")}
         key, image = (
             self.thumbnails.get(source) if self.current_panel == "Browse" else self.thumbnails.request(source)
         )
-        self.panel_ground.set_glow_source(clip_id, key, image)
+        self.panel_ground.set_glass_source(clip_id, key, image)
 
     def set_theme(self, mode, *, persist=True):
         if mode not in {"system", "light", "dark"}:
@@ -887,7 +887,7 @@ class Window(QMainWindow):
             apply_lite_theme(self, QApplication.instance(), mode)
         else:
             apply_theme(QApplication.instance(), mode)
-        self.refresh_work_glow()
+        self.refresh_work_glass()
         refresh_icons(self)
         if self.share_spinner.isActive():
             self.advance_share_spinner()
@@ -1361,7 +1361,7 @@ class Window(QMainWindow):
 
     def thumbnail_ready(self, clip_id, key, image):
         if clip_id == self.selected_id(self.library):
-            self.queue_work_glow()
+            self.queue_work_glass()
         return self.clip_library.thumbnail_ready(clip_id, key, image)
 
     def refresh_browse_times(self):

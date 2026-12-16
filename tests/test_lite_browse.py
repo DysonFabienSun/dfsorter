@@ -40,36 +40,40 @@ def browse(request, app_root, open_window, application):
     return window
 
 
-def test_working_area_glow_uses_current_thumbnail_and_stays_inside_frames(browse, application):
+def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse, application):
     window = browse
     clip = window.catalogue.clip(window.browse_id)
     key = window.thumbnails.signature(clip)
     thumbnail = QImage(168, 96, QImage.Format.Format_RGB32)
-    thumbnail.fill(QColor("blue"))
     window.cancel_page_transition()
-    window.thumbnails.ready.emit(clip["clip_id"], key, thumbnail)
-    application.processEvents()
-
-    QTest.qWait(20)
     frame = window.browse.clip_panel
-    clip_point = frame.mapTo(window, QPoint(frame.width() - 20, 8))
+    clip_point = QPoint(frame.width() // 2, 8)
+    samples = []
+    for color in ("#F8F2DC", "#0000FF", "#777777", "#030405"):
+        thumbnail.fill(QColor(color))
+        window.thumbnails.ready.emit(clip["clip_id"], key, thumbnail)
+        QTest.qWait(20)
+        samples.append(frame.grab().toImage().pixelColor(clip_point))
+
+    def luma(color):
+        red, green, blue, _ = color.getRgbF()
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+    assert max(map(luma, samples)) - min(map(luma, samples)) <= 0.02
+    assert samples[1].hslSaturationF() <= 0.35
     handle = window.splitter.handle(1)
     gutter_point = handle.mapTo(window, QPoint(1, 60))
-    pixels = window.grab().toImage()
-    glass = pixels.pixelColor(clip_point)
-    assert glass != QColor("#1D1B28")
-    assert glass.saturationF() < thumbnail.pixelColor(0, 0).saturationF()
-    assert window.panel_ground.work_glow().pixelColor(0, 0).saturationF() == pytest.approx(0.5, abs=0.01)
-    assert pixels.pixelColor(gutter_point) == QColor("#0E131A")
+    assert window.grab().toImage().pixelColor(gutter_point) == QColor("#0E131A")
 
     window.set_theme("light", persist=False)
     application.processEvents()
-    assert frame.grab().toImage().pixelColor(frame.width() - 20, 8) == QColor("#F8F6FF")
+    assert frame.grab().toImage().pixelColor(clip_point) == QColor("#F8F6FF")
 
     window.set_theme("dark", persist=False)
     window.library.setCurrentRow(-1)
-    application.processEvents()
-    assert frame.grab().toImage().pixelColor(frame.width() - 20, 8) == QColor("#1D1B28")
+    QTest.qWait(20)
+    fallback = frame.grab().toImage().pixelColor(clip_point)
+    assert fallback.getRgb()[:3] == pytest.approx(QColor("#1D1B28").getRgb()[:3], abs=3)
 
 
 def test_title_undo_shortcut(browse):
