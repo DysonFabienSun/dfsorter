@@ -408,6 +408,7 @@ class ScanStatusBar(QStatusBar):
         self.scan_timer.setInterval(12_000)
         self.scan_timer.timeout.connect(self.clear_scan_summary)
         self.messageChanged.connect(self._message_changed)
+        self.hide()
 
     @staticmethod
     def _add_chip(row, *, warning=False):
@@ -438,14 +439,25 @@ class ScanStatusBar(QStatusBar):
         self.scan_details.setVisible(bool(details))
         self.scan_summary.show()
         self.scan_timer.start()
+        self.update_visibility()
 
     def clear_scan_summary(self):
         self.scan_timer.stop()
         self.scan_summary.hide()
+        self.update_visibility()
+
+    def update_visibility(self):
+        """Show the bar only while it has something to say; full-screen playback keeps it hidden."""
+        window = self.window()
+        if window is not self and window.isFullScreen():
+            return
+        self.setVisible(bool(self.currentMessage()) or not self.scan_summary.isHidden())
 
     def _message_changed(self, message):
         if message:
             self.clear_scan_summary()
+        else:
+            self.update_visibility()
 
 
 def storage_gb(size):

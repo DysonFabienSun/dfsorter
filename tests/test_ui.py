@@ -1170,8 +1170,12 @@ def test_editing_tips_rotate_on_pane_return_but_not_clip_change(window, applicat
 
 def test_status_bar_exists_before_deferred_startup_work(window):
     assert window.status_bar is window.statusBar()
-    assert not window.status_bar.isHidden()
+    assert window.status_bar.isHidden()
     assert window.status_bar.currentMessage() == ""
+    window.status_bar.showMessage("Scanning")
+    assert not window.status_bar.isHidden()
+    window.status_bar.clearMessage()
+    assert window.status_bar.isHidden()
 
 
 def test_startup_filters_never_show_as_standalone_windows(application, tmp_path, close_window):

@@ -520,6 +520,8 @@ class BrowsePage(QWidget):
             else:
                 window.restoreGeometry(geometry)
             window.splitter.setSizes(sizes)
+            # A message may have expired while the bar was hidden for full screen.
+            window.status_bar.update_visibility()
         set_icon(
             self.fullscreen_button,
             "minimize" if enabled else "maximize",

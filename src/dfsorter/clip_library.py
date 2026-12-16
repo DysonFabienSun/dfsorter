@@ -595,6 +595,18 @@ class ClipLibrary:
         window = self.window
         window.refresh_library(reset_selection=True)
 
+    def update_library_bottom_padding(self):
+        window = self.window
+        name = window.current_panel
+        padding = SIZES["panel_padding"]
+        footer = getattr(window, "browse_deletion_footer", None)
+        footer_shown = name == "Browse" and footer is not None and not footer.isHidden()
+        # A list that ends the panel runs to its border; the bottom fade marks more rows.
+        flush = name in {"Home", "Browse", "Export"} and not footer_shown
+        window.left_layout.setContentsMargins(
+            padding, padding if name == "Editing" else 0, padding, 0 if flush else padding,
+        )
+
     def update_browse_deletion_footer(self, clips):
         window = self.window
         deleted = window.catalogue.hidden_deleted_ids()
@@ -605,6 +617,7 @@ class ClipLibrary:
             translate("clip_library", "{count} marked for deletion").format(count=count)
         )
         window.browse_deletion_footer.setVisible(count > 0)
+        self.update_library_bottom_padding()
 
     def refresh_library(self, *, reset_selection=False):
         window = self.window

@@ -1239,11 +1239,7 @@ class Window(QMainWindow):
         self.workspace.controls.setVisible(name == "Export")
         self.workspace.list_footer.setVisible(name == "Export")
         self.update_collection_controls()
-        padding = SIZES["panel_padding"]
-        self.left_layout.setContentsMargins(
-            padding, padding if name == "Editing" else 0,
-            padding, 0 if name == "Export" else padding,
-        )
+        self.update_library_bottom_padding()
         self.library.setVisible(name != "Config")
         self.library_error.setVisible(name != "Config" and bool(self.library_error.text()))
         self.config_editor.sidebar_search.setVisible(name == "Config")
@@ -1403,6 +1399,9 @@ class Window(QMainWindow):
 
     def update_library_scroll_fades(self, *_args):
         return self.clip_library.update_library_scroll_fades(*_args)
+
+    def update_library_bottom_padding(self):
+        return self.clip_library.update_library_bottom_padding()
 
     def refresh_library_from_controls(self, *_args):
         return self.clip_library.refresh_library_from_controls(*_args)
