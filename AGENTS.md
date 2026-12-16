@@ -66,7 +66,13 @@
   - working title → 暂定标题; mainline → 主标题; game code → 游戏代号
   - no-game state (Uncategorized / Unassigned / No game) → 未分类; the folder option "No game" → 不指定游戏
   - In / Out → 入点 / 出点; range → 范围; unavailable → 不可用; Recycle Bin → 回收站
+  - verdict → 结论; review mode / input mode → 审阅模式 / 输入模式; command bar → 命令栏; description (after `--`) → 描述
+  - Export readiness Ready / Pending / Blocked / Skipped → 可导出 / 待定 / 无法导出 / 已跳过; Available / Assigned → 候选列表 / 已加入列表
+  - collection destination → 收集目标; Auto on / off → 自动收集: 开 / 关
+  - clip metadata (fields, mainline, tag, rating) → 标注; file/media metadata → 元数据
   - FULL / LITE mode names stay in English in both languages.
+  - Command syntax stays ASCII (`agent:`, `R1`–`R5`, `[TAG]`, `--`, `kill:>=4`, key names, `[A]`/`[S]`/`[R]`).
+  - Chips, buttons and counts use half-width `()` and `:` next to numbers and Latin; sentences keep full-width punctuation.
 - Translations are written by Claude in `i18n/dfsorter_zh_CN.ts`; Codex wraps strings and maintains the plumbing.
 
 ## Icon Assets
