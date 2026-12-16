@@ -1280,7 +1280,7 @@ class ClipDelegate(QStyledItemDelegate):
         height = (
             QFontMetrics(font(title_size, "semibold" if compact_card else "bold", base=option.font)).height()
             + QFontMetrics(font("xs" if compact_card else "sm", base=option.font)).height()
-            + 14
+            + 14 + 2 * (SIZES["card_line_gap"] - 2)
         )
         minimum = SIZES["browse_card"] if browse else SIZES["compact_card" if compact_card else "card"]
         project_height = (
@@ -1441,7 +1441,7 @@ class ClipDelegate(QStyledItemDelegate):
                     high = middle - 1
             text_layout, line = layout_for(low)
         line_height = max(title_metrics.height(), round(line.height()))
-        line_gap = 3 if compact_card else 2
+        line_gap = 3 if compact_card else SIZES["card_line_gap"]
         block_height = line_height + line_gap + detail_metrics.height()
         if data.get("project_workspace"):
             block_height += detail_metrics.height() + 4
@@ -1627,8 +1627,11 @@ class CaptureFolderDelegate(QStyledItemDelegate):
     _marker_text = "NVIDIA"
     _marker_icon_size = 12
     _marker_icon_gap = 4
-    _card_gap = 6
     _chip_padding = 6
+
+    @property
+    def _card_gap(self):
+        return SIZES["folder_card_gap"]
 
     def __init__(self, view, *, lite=False):
         super().__init__(view)
@@ -1652,7 +1655,8 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             chips = self.game_chips(details, metrics, 0, 0, width)
             if chips:
                 detail_height = chips[-1][0].bottom()
-        return QSize(100, path_height + summary_height + detail_height + 26 + self._card_gap)
+        extra = SIZES["folder_card_pad_top"] - 6 + 2 * (SIZES["folder_card_line_gap"] - 2)
+        return QSize(100, path_height + summary_height + detail_height + 26 + 2 * extra + self._card_gap)
 
     def card_rect(self, option):
         return option.rect.adjusted(1, 1, -1, 1 - self._card_gap)
@@ -1664,8 +1668,8 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         summary_metrics = QFontMetrics(font("sm", base=option.font))
         status = data.get("status", "")
         status_width = summary_metrics.horizontalAdvance(status) + (14 if status else 0)
-        left = row.left() + 10
-        right = row.right() - 10
+        left = row.left() + SIZES["folder_card_pad_x"]
+        right = row.right() - SIZES["folder_card_pad_x"]
         gap = 8
         width = max(0, right - left - status_width - gap)
         marker_width = (
@@ -1675,7 +1679,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         show_marker = data.get("nvidia") and width >= marker_width
         if show_marker:
             width = max(0, width - marker_width - gap)
-        title = QRect(left, row.top() + 6, width, path_metrics.height())
+        title = QRect(left, row.top() + SIZES["folder_card_pad_top"], width, path_metrics.height())
         source = data.get("path", str(index.data()))
         path = path_metrics.elidedText(source, Qt.TextElideMode.ElideMiddle, width)
         if self.lite and path != source:
@@ -1718,15 +1722,15 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         bounds = QRectF(row).adjusted(0.5, 0.5, -0.5, -0.5)
         painter.drawRoundedRect(bounds, RADII["structural"], RADII["structural"])
 
-        left = row.left() + 10
-        right = row.right() - 10
+        left = row.left() + SIZES["folder_card_pad_x"]
+        right = row.right() - SIZES["folder_card_pad_x"]
         path_font = font("md", "semibold", base=option.font)
         summary_font = font("sm", base=option.font)
         detail_font = font("xs", base=option.font)
         path_metrics = QFontMetrics(path_font)
         summary_metrics = QFontMetrics(summary_font)
         detail_metrics = QFontMetrics(detail_font)
-        top = row.top() + 6
+        top = row.top() + SIZES["folder_card_pad_top"]
 
         status = data.get("status", "")
         status_width = summary_metrics.horizontalAdvance(status)
@@ -1756,7 +1760,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
                 Qt.AlignmentFlag.AlignVCenter, self._marker_text,
             )
 
-        summary_top = top + path_metrics.height() + 2
+        summary_top = top + path_metrics.height() + SIZES["folder_card_line_gap"]
         painter.setFont(summary_font)
         painter.setPen(QColor(widget_colors(self.parent())["text_secondary"]))
         summary_new = data.get("summary_new", "")
@@ -1776,7 +1780,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
                 Qt.AlignmentFlag.AlignVCenter,
                 summary_new,
             )
-        detail_top = summary_top + summary_metrics.height() + 2
+        detail_top = summary_top + summary_metrics.height() + SIZES["folder_card_line_gap"]
         painter.setFont(detail_font)
         game_details = data.get("game_details")
         if game_details:
@@ -1806,7 +1810,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             text_width = sum(metrics.horizontalAdvance(text) for text, _ in parts)
             if self.lite and left > start and right - left < text_width + 2 * padding:
                 left = start
-                top += height + 4
+                top += height + SIZES["folder_chip_gap"]
             available = right - left - 2 * padding
             if available < metrics.horizontalAdvance("…"):
                 break

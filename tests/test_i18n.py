@@ -49,7 +49,7 @@ def test_real_zh_cn_catalog_loads_app_and_qt_strings(tmp_path, monkeypatch, regi
         assert heading.font().weight() == QFont.Weight.DemiBold
         assert heading.font().capitalization() == QFont.Capitalization.MixedCase
         assert heading.font().letterSpacing() == 0
-        assert font("xs").pixelSize() == 12
+        assert font("xs").pixelSize() == 11
         if "Microsoft YaHei UI" in QFontDatabase.families():
             assert application.font().families()[0] == "Microsoft YaHei UI"
             assert lite_heading.font().families()[0] == "Microsoft YaHei UI"

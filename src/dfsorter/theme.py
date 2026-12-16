@@ -303,6 +303,12 @@ SIZES = {
     "card_gap": 1,
     "card_padding": 7,
     "card_dot_space": 18,
+    "card_line_gap": 2,
+    "folder_card_pad_x": 10,
+    "folder_card_pad_top": 6,
+    "folder_card_line_gap": 2,
+    "folder_card_gap": 6,
+    "folder_chip_gap": 4,
     "panel_padding": 12,
     "panel_gap": 8,
     "panel_header": 28,
@@ -351,10 +357,6 @@ def cjk_ui():
     return active_language() == "zh_CN"
 
 
-def ui_font_size(pixels):
-    return max(12, pixels) if cjk_ui() else pixels
-
-
 def help_text(text):
     if not cjk_ui():
         return text
@@ -363,7 +365,7 @@ def help_text(text):
 
 def font(size="md", weight="regular", base=None):
     result = QFont(base) if base is not None else QFont()
-    result.setPixelSize(ui_font_size(FONT_SIZES[size]))
+    result.setPixelSize(FONT_SIZES[size])
     result.setWeight(QFont.Weight(WEIGHTS[weight]))
     return result
 
@@ -402,7 +404,7 @@ def stylesheet(colors=None, *, lite=False):
         **{f"radius_{key}": value for key, value in RADII.items()},
         "radius_control": RADII["md" if lite else "control"],
         "radius_standard_control": RADII["control"],
-        **{f"font_{key}": ui_font_size(value) for key, value in FONT_SIZES.items()},
+        **{f"font_{key}": value for key, value in FONT_SIZES.items()},
         "check_menu_label_inset": SIZES["menu_check_column"] + SIZES["menu_gap"],
         "project_menu_trailing_inset": SIZES["icon_md"] + 2 * SIZES["menu_gap"],
         "combo_chevron": (

@@ -2899,7 +2899,7 @@ Remove entries from the catalog, including their metadata and project and review
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="597"/>
         <source> (+{size} new)</source>
-        <translation> (新增 {size})</translation>
+        <translation> +{size}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="604"/>
@@ -2914,12 +2914,12 @@ Remove entries from the catalog, including their metadata and project and review
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="619"/>
         <source> ({new} new)</source>
-        <translation> (新增 {new} 个)</translation>
+        <translation> +{new}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="624"/>
         <source> ({deleted} deleted)</source>
-        <translation> (已删除 {deleted} 个)</translation>
+        <translation> −{deleted}</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="634"/>
@@ -6342,27 +6342,27 @@ Size mismatches:
         <translation>不在项目中</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1698"/>
+        <location filename="../src/dfsorter/widgets.py" line="1702"/>
         <source>Found automatically from NVIDIA App settings</source>
         <translation>已根据 NVIDIA App 设置自动找到</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1803"/>
+        <location filename="../src/dfsorter/widgets.py" line="1807"/>
         <source> ({new} new)</source>
-        <translation> (新增 {new} 个)</translation>
+        <translation> +{new}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1805"/>
+        <location filename="../src/dfsorter/widgets.py" line="1809"/>
         <source> ({deleted} deleted)</source>
-        <translation> (已删除 {deleted} 个)</translation>
+        <translation> −{deleted}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1851"/>
+        <location filename="../src/dfsorter/widgets.py" line="1855"/>
         <source>Rating, one to five stars; right-click to clear</source>
         <translation>评分，一到五星；右键单击清除</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1852"/>
+        <location filename="../src/dfsorter/widgets.py" line="1856"/>
         <source>Click a star to rate · Right-click to clear</source>
         <translation>单击星星评分 · 右键单击清除</translation>
     </message>

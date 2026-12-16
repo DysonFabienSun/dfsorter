@@ -30,7 +30,7 @@ from .config_store import GameFile
 from .history import EditHistory
 from .parsing import parse_command_details, preview_command_details
 from .playback import Player
-from .theme import COLORS, SIZES, help_text, role, symbol_text, title_styles, ui_font_size
+from .theme import COLORS, SIZES, help_text, role, symbol_text, title_styles
 from .tips import TipWidget
 from .ui_menus import ProjectMembershipMenu
 from .widgets import PanelHeader, Rating, TextBaselineLayout, button, icon, page, tag_prefix, tool
@@ -813,7 +813,7 @@ class EditingPage:
                 f"{mark}&nbsp;{html.escape(key)}</a>"
             )
         window.field_reminder.setText(
-            f'<span style="font-size:{ui_font_size(window.editing_bottom_size())}px">'
+            f'<span style="font-size:{window.editing_bottom_size()}px">'
             + " &nbsp; ".join(entries) + "</span>"
         )
         window.field_reminder.setToolTip(
@@ -1680,7 +1680,7 @@ class EditingPage:
                 )
                 history_lines.append(
                     f"{html.escape(command_text)} "
-                    f'<span style="font-size:{ui_font_size(11)}px; color:{COLORS["text_muted"]}">'
+                    f'<span style="font-size:11px; color:{COLORS["text_muted"]}">'
                     + translate("editing", "(Inferred: {details})").format(details=html.escape(details))
                     + "</span>"
                 )
