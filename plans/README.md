@@ -29,7 +29,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P23 | [Replace the status bar with a notifications bell](023-notifications-bell.md) | done | 2026-12-16 | R2 pass, owner accepted; bell replaces the status bar, damaged files named and probed once a day; R1-C waived, R1-D → F34 |
 | P24 | [One dark palette: Slate on black for Full and Lite](024-one-dark-palette.md) | done | 2026-12-16 | Owner accepted without review; shared Slate-on-black dark, neutral scrollbar and NVIDIA marker; ground depth revisited in D15 |
 | P25 | [Violet working area, frosted glass, game colors and one heading style](025-working-area-and-headings.md) | done | 2026-12-17 | R2 pass, owner accepted; R1-A fixed (theme switch 974 ms Full), R1-B fixed, R1-C in DFDesign; R2-A → P26 |
-| P26 | [Working-area components follow the violet](026-working-area-components.md) | draft | 2026-12-17 | P25 R2-A; owner Home/Games capture |
+| P26 | [Working-area components follow the violet, and a consistent dull glass](026-working-area-components.md) | ready | 2026-12-17 | P25 R2-A; owner Home/Games capture; D19f-Q1c glass |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

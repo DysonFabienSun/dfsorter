@@ -1,0 +1,105 @@
+# P26 — Working-area components follow the violet, and a consistent dull glass
+
+Status: ready
+Base: a5c5bc6
+Created: 2026-12-17 · Approved: 2026-12-17
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+Inside the working area (P25: the right column on every page), cards, buttons, inputs, lists, chips and their hover and pressed states look like part of the violet surface instead of slate patches on top of it. In Dark they let the frosted glass show through. The Dark glass itself is rebuilt as a dull, consistent acrylic in today's tone: every clip tints the working area by the same small amount, with a soft trace of the clip and a fine grain, instead of P25's stretched, clip-dependent glow.
+
+Glass: owner picked D19f-Q1c after boards D19–D19f ("Perfect. I take C."). Rubric: DFDesign `art/app-themes/dfsorter/passes/19f-dull-glass/board.html`, option c (MW4 and VALORANT).
+Owner, 2026-12-17, with a Full Dark Home capture (`.scratch/2026-12-17-work-area-items/owner-home-dark.png`): "On anything with in-built items, it doesn't follow the purple, so it looks very strange. Home and games in particular, for example."
+
+## Context
+Verified at Base `d6af77c` (P25 R2 pass, not yet accepted).
+- **Working area:** `WorkAreaFrame` (`src/dfsorter/widgets.py`) holds `content_panel` and the Browse preview, clip and Lite share frames (`ui.py`, `browse.py`).
+  - `stylesheet()` in `src/dfsorter/theme.py` has `WorkAreaFrame …` rules that override only the plain container backgrounds (`work_fill`), the library search, the verdict track (`work_track`) and pressed or checked fills (`work_active`).
+  - Everything else inside uses the slate component tokens: `surface_raised`, `surface_subtle`, `surface_control`, `surface_prominent_neutral`, `surface_hover`, `surface_pressed`, `border_default`, `border_subtle`, `border_strong` and `button_edge_light`/`_dark`. They appear about 105 times in `stylesheet()`, mostly `border_subtle` (23), `border_default` (17), `surface_hover` (17), `surface_pressed` (13) and `surface_subtle` (12).
+- **Painters:** custom painters read colors through `widget_colors(widget)` (`theme.py`, returns the window's `theme_colors`) or the global `COLORS`. Inside the working area these include:
+  - `CaptureFolderDelegate.paint` (`widgets.py:1833-1836`): folder card fill `surface_raised` / `surface_hover`, border `border_panel`.
+  - `widgets.py:685`, `:748`, `:1967`.
+  - `session_queue.py:282`, `ui_menus.py:99`, `ghost_input.py:110`.
+- **P25 glow today:** `PanelGround.set_glow_source` and `work_glow` (`widgets.py`) shrink the thumbnail to 32 px, multiply saturation by 0.5 and value by 1.25 (HSV), and stretch it over `content_panel`'s rectangle, ignoring aspect. `PanelFrame.paintEvent` paints it at `work_glow_opacity` 0.6 under `work_surface` at `work_tint_opacity` 0.82. The result: about 11% is visible, it varies strongly by clip, and it shows HUD shapes under the Clip and Share panels.- **Theme-switch time after P25 R1-A:** Full 974 ms, Lite 94 ms (`.scratch/2026-12-16-025-working-area/timing-r1.py`).
+
+## Decisions
+- **Translucent components.** Inside the working area, component surfaces and borders become overlays that take the violet (and, in Dark, the glass) from beneath. New tokens in `THEMES` and `LITE_SLATE`, used only for descendants of `WorkAreaFrame`:
+
+  | Role (replaces) | Dark | Light |
+  |---|---|---|
+  | `work_raised` (`surface_raised`, `surface_subtle`) | `rgba(255,255,255,0.04)` | `#FFFFFF` |
+  | `work_hover` (`surface_hover`) | `rgba(255,255,255,0.07)` | `rgba(76,60,140,0.06)` |
+  | `work_pressed` (`surface_pressed`) | `rgba(255,255,255,0.11)` | `rgba(76,60,140,0.10)` |
+  | `work_prominent` (`surface_prominent_neutral`) | `rgba(255,255,255,0.10)` | `#FFFFFF` |
+  | `work_control` (`surface_control`), Full | `rgba(0,0,0,0.22)` (sunken) | `#FFFFFF` |
+  | `work_control` (`surface_control`), Lite | `rgba(255,255,255,0.07)` (filled) | `#FFFFFF` |
+  | `work_border` (`border_default`) | `rgba(255,255,255,0.10)` | `rgba(76,60,140,0.18)` |
+  | `work_border_subtle` (`border_subtle`, `border_panel` inside painters) | `rgba(255,255,255,0.06)` | `rgba(76,60,140,0.10)` |
+  | `work_border_strong` (`border_strong`) | `rgba(255,255,255,0.18)` | `rgba(76,60,140,0.30)` |
+  | `work_edge_light` / `work_edge_dark` (`button_edge_light` / `_dark`) | `rgba(255,255,255,0.14)` / `rgba(0,0,0,0.30)` | `rgba(76,60,140,0.18)` / `rgba(76,60,140,0.26)` |
+
+  P25's `work_track` (verdict track and library search) and `work_active` (checked Unsorted segment) are unchanged. Text, accent, status, rating and game colors are unchanged.
+- **QSS mechanism.** Build the working-area rules from the same `stylesheet()` source. Render the rules that reference any replaced token with the working-area values, prefix every selector with `WorkAreaFrame `, and append them after the base rules in the one window or application sheet, as P25 R1-A did. Do not use per-frame `setStyleSheet`. Pseudo-states (`:hover`, `:pressed`, `:checked`, `:disabled`) keep their structure. Popups that are top-level windows (menus, combo popups, tooltips) are not descendants and stay slate.
+- **Painter mechanism.** `widget_colors(widget)` returns the window's working-area palette (window colors with the table's replacements applied) when `widget` is a `WorkAreaFrame` or has one among its ancestors; otherwise it behaves as today. Build that palette per theme apply. Painters listed in Context that read the global `COLORS` for these tokens switch to `widget_colors(self)` (or the delegate's parent) so they pick up the working-area values. Painters outside the working area are unaffected.
+- **D19f-Q1c dull glass (Dark only), replacing P25's glow** (owner: "Perfect. I take C."). Build one field image per clip and field size (`content_panel`'s rectangle in `panel_ground` coordinates) from the library's current clip thumbnail, as P25 does. In order:
+  1. **Crop:** center-crop the thumbnail to the field's aspect ratio (cover). Never stretch.
+  2. **Desaturate:** HSL saturation ×0.5.
+  3. **Blur:** the equivalent of a 40 px Gaussian at field resolution. Downscale to 1/8 of the field size, apply three passes of a 5 px separable box blur with edge clamping, then scale up smooth.
+  4. **Luminosity:** take the mean Rec. 709 luma of the blurred field (sRGB / 255, every 4th pixel). If it is above 0.10, paint black at alpha min(0.92, 1 − 0.10 / mean). Otherwise paint white in Screen mode at alpha min(0.5, (0.10 − mean) / (1 − mean)).
+  5. **Hue blend:** a W3C "color" blend (the hue and saturation of `#3A3350` with the field's luminosity, using SetLum from the W3C Compositing spec), mixed at 20%. Do this per pixel on the 1/8-scale image before upscaling. The luminosity step may also run there.
+  6. **Veil:** `#1D1B28` at 60% over the field.
+  7. **Grain:** a 128 × 128 grayscale noise tile (fixed seed), tiled with `QPainter.CompositionMode_Overlay` at 3.5%.
+
+  **Painting:** working-area frames paint their slice of the field at full opacity, replacing P25's glow and tint (retire `work_glow_opacity` and `work_tint_opacity` so the old path is unused), then the D15 edge on top.
+
+  **Fallback:** with no current clip or thumbnail, paint opaque `#1D1B28` plus the grain.
+
+  **Bounds:** the mpv video stays opaque and untouched. The glass never reaches the gutters, navigation or library side (D17c). Light keeps its flat lavender (D18-Q2a).
+
+  **Tokens (Dark only):** `work_glass_luma` 0.10, `work_glass_saturation` 0.5, `work_glass_blur` 40, `work_glass_hue` `#3A3350`, `work_glass_hue_mix` 0.2, `work_glass_veil` `#1D1B28`, `work_glass_veil_opacity` 0.6, `work_glass_grain` 0.035.
+- **Components on glass:** the translucent component overlays above sit on the glass field as they do on the flat surface.- **Primary and semantic controls stay solid.** Primary buttons (accent fill, Lite commit fill), danger, success and warning soft fills, selection (`accent_selection`), focus rings and the timeline keep their current colors.
+- **Performance.** Theme-switch time stays within 20% of P25 R1 (Full ≤ 1170 ms, Lite ≤ 113 ms) with the same timing script. A breach is recorded and reported, not worked around by dropping coverage.
+
+## Constraints
+- No layout, size or text changes. Library side unchanged.
+- Reuse `stylesheet()` and `widget_colors()`. No hard-coded colors in widgets.
+- Run only the tests named per step (Dark cases, plus Light where a step names it), per AGENTS.md.
+
+## Steps
+- [ ] S1 Tokens and the working-area palette. Add the table's tokens to `THEMES` and `LITE_SLATE`, add a helper that builds the working-area palette from window colors, and make `widget_colors()` return it inside `WorkAreaFrame`. — check: a focused test asserts that for a widget inside `content_panel`, `widget_colors()` returns `work_raised`'s value for `surface_raised`, and that for a library-side widget it returns the slate value, in Dark and Light, Full and Lite.
+- [ ] S2 QSS. Generate and append the prefixed working-area rules (QSS mechanism). Record the before and after timing. — check: a focused test grabs a neutral `QPushButton`, a `QLineEdit` and a `QComboBox` inside the Home working area. In Dark, each surface pixel differs from its slate counterpart and lies between the violet work surface and white for overlays (or darker, for sunken Full inputs). In Light, the input is `#FFFFFF`. The same controls on the library side keep slate values. Existing P25 working-area tests pass: `test_working_area_styles_reapply_to_frames_and_inputs`, `test_working_area_glow_uses_current_thumbnail_and_stays_inside_frames` and the Lite verdict tests.
+- [ ] S3 Painters. Folder cards and the painters listed in Context use the working-area palette. — check: a focused test paints a folder card in Dark Full Home and asserts its fill is not `#1A232D`, and its border is not `#27323D`. Existing folder-card, Review Queue and command-input painter tests pass.
+- [ ] S4 Dull glass. Replace the P25 glow processing and painting with the D19f-Q1c recipe, keeping the cache per clip id, thumbnail key and field size. — check: focused tests with synthetic thumbnails:
+  - **Consistency:** bright, colorful blue, muted gray and near-black thumbnails give Clip-frame center pixels whose Rec. 709 lumas are within 0.02 of each other (Dark).
+  - **Violet ceiling:** the colorful thumbnail's Clip pixel has HSL saturation ≤ 0.35.
+  - **Confinement:** a gutter pixel stays `#0E131A`.
+  - **Fallback:** with no current clip, the Clip pixel is within ±3 per channel of `#1D1B28`.
+  - **Light:** the Clip pixel stays `#F8F6FF`.
+
+  Update P25's glass test to these rules, keeping its confinement and Light coverage. Record the field-build time for one clip.
+- [ ] S5 Specs. Update `specs/ui-layout-guide.md`: the working area's component overlay table and mechanism, popups staying slate, and the dull glass recipe replacing the P25 glow. — check: diff review.
+- [ ] S6 Evidence. Adapt `.scratch/2026-12-16-025-working-area/capture.py` into `.scratch/2026-12-17-026-work-components/`. Capture at 1400 × 950, English:
+  - Dark and Light, Full: Home, Games, Export, Review Queue, Browse.
+  - Dark and Light, Lite: Home, Games, Browse.
+  - Dark Full Home with a hovered folder card.
+  - Dark Lite Browse with the muted MW4-style fixture, the colorful VALORANT-style fixture and no clip (glass rubric: D19f option c).
+
+  Probe a folder card, a neutral button and an input in the working area against the library side. Report with `worker_done`. — check: captures and `probe.log` in that folder.
+
+## Acceptance checks
+- [ ] S1–S4 tests pass.
+- [ ] Dark Lite Browse glass matches D19f option c: today's dull violet tone, a soft blurred trace of the clip, fine grain, similar strength for muted and colorful clips, and no glass in the video, gutters or library side.
+- [ ] Dark Full Home matches the owner's complaint resolved: folder cards, Add folder / Games / Rescan buttons and the card borders read as violet glass, not slate. Compare with `.scratch/2026-12-17-work-area-items/owner-home-dark.png`.
+- [ ] Games (Full and Lite) inputs, tables and buttons inside the working area follow the violet; the library side and popups stay slate.
+- [ ] Light working area: white cards and inputs on lavender with violet-ink borders.
+- [ ] Browse unchanged apart from neutral controls (verdict switch, Share bar button) following the overlays.
+- [ ] Theme-switch timing recorded and within the Performance decision, or the breach is reported.
+
+## Out of scope
+- Library-side styling, popups and menus, accent and semantic colors, layout.
+- DFDesign art record updates (the coordinator does them).
+
+## Execution notes
+
+## Review
