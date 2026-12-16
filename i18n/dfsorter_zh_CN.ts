@@ -6345,17 +6345,17 @@ Size mismatches:
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1708"/>
         <source>Show fewer</source>
-        <translation type="unfinished"></translation>
+        <translation>收起</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1710"/>
         <source>+1 more game</source>
-        <translation type="unfinished"></translation>
+        <translation>另有 1 个游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1711"/>
         <source>+{count} more games</source>
-        <translation type="unfinished"></translation>
+        <translation>另有 {count} 个游戏</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/widgets.py" line="1795"/>
