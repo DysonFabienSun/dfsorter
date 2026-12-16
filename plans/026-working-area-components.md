@@ -130,6 +130,12 @@ Blocked: none.
 
 Summary: Implemented violet component overlays, painter palettes and the cached Dark glass recipe. Full Home and Games show the overlays, the library stays slate, and Light uses white controls on lavender. The separate reviewer has the real-fixture comparison and reproducible timing breach to assess.
 
+### Response to R1 — 2026-12-17
+
+- R1-A [must] fixed in 7599737. Qt polish marks menus with a property and combo views with an object name. Flat QSS selectors restore their slate fills, and the generated QWidget rule covers plain working-area containers. The existing popup probe measured opaque `#FF131A21` for menus and combo views in Full and Lite. The unchanged P25 `timing-r1.py` measured medians of 1160.4 ms Full and 108.7 ms Lite against limits of 1170 ms and 113 ms. The 18 focused acceptance cases passed in 19.46 s, and scoped Ruff and `git diff --check` passed. Logs are in `.scratch/2026-12-17-026-r1-a/`.
+- R1-B [should] awaits the owner’s decision on consistency across the real fixtures.
+- R1-C [note] remains a follow-up in Execution notes.
+
 ## Review
 
 ### R1 — 2026-12-17
