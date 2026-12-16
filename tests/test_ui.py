@@ -3600,6 +3600,89 @@ def test_home_capture_folder_hierarchy_and_summary(window, application, tmp_path
     assert items[first_id].toolTip().endswith(first_data["details"])
 
 
+def test_home_folder_game_overflow_dark(window, application, tmp_path):
+    window.set_theme("dark", persist=False)
+    captures = tmp_path / "Captures"
+    other = tmp_path / "Other"
+    captures.mkdir()
+    other.mkdir()
+    target_id = window.catalogue.add_folder(captures)
+    other_id = window.catalogue.add_folder(other)
+    colored = ["Color A", "Color B", "Color C"]
+    grey = [f"Grey {i}" for i in range(6)]
+    window.catalogue.ingest(
+        target_id,
+        [{"path": str(captures / f"clip-{i}-{j}.mp4"), "game": game}
+         for i, game in enumerate([*colored, *grey, None]) for j in range(2 if game in colored else 1)],
+    )
+    window.catalogue.ingest(
+        other_id,
+        [{"path": str(other / f"clip-{i}-{j}.mp4"), "game": game}
+         for i, game in enumerate(["A", "B", "C", "D", *grey[:3]])
+         for j in range(3 if i < 4 else 1)],
+    )
+    window.folder_controller.refresh_folders()
+    window.panel("Home")
+    view = window.folders
+    delegate = view.itemDelegate()
+    view.setCurrentRow(1)
+    application.processEvents()
+
+    def option_for(index):
+        option = QStyleOptionViewItem()
+        view.initViewItemOption(option)
+        option.rect = view.visualRect(index)
+        return option
+
+    def toggle(index):
+        rect = delegate.toggle_rect(option_for(index), index)
+        assert not rect.isEmpty()
+        QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())
+        application.processEvents()
+
+    def visible(index):
+        rows, caption = delegate.visible_games(index)
+        return [row["name"] for row in rows], caption
+
+    target = view.model().index(0, 0)
+    other_index = view.model().index(1, 0)
+    assert target.data(Qt.ItemDataRole.UserRole) == target_id
+    assert visible(target) == ([*colored, *grey[:3], None], "+3 more games")
+    assert delegate.toggle_rect(option_for(other_index), other_index).isEmpty()
+    viewport = view.viewport()
+    QTest.mouseMove(viewport, delegate.toggle_rect(option_for(target), target).center())
+    assert viewport.cursor().shape() == Qt.CursorShape.PointingHandCursor
+    QTest.mouseMove(viewport, view.visualRect(target).topLeft() + QPoint(20, 10))
+    assert viewport.cursor().shape() == Qt.CursorShape.ArrowCursor
+    collapsed = view.visualRect(target).height()
+    bar_y = view.visualRect(target).top() + SIZES["folder_card_pad_top"] + 1 + SIZES["folder_card_line_gap"] + (
+        QFontMetrics(font("md", "semibold", base=view.font())).height()
+        + QFontMetrics(font("sm", base=view.font())).height()
+        + SIZES["folder_bar_gap"]
+    )
+    bar = QRect(11, bar_y, view.visualRect(target).width() - 22, SIZES["folder_bar"])
+    collapsed_bar = view.viewport().grab(bar).toImage()
+    toggle(target)
+    assert visible(target) == ([*colored, *grey, None], "Show fewer")
+    assert view.visualRect(target).height() > collapsed
+    assert view.viewport().grab(bar).toImage() == collapsed_bar
+    assert view.currentIndex() == other_index
+    assert view.selectedIndexes() == [other_index]
+    window.folder_controller.refresh_folders()
+    application.processEvents()
+    target = view.model().index(0, 0)
+    other_index = view.model().index(1, 0)
+    assert visible(target) == ([*colored, *grey, None], "Show fewer")
+    assert delegate.toggle_rect(option_for(other_index), other_index).isEmpty()
+    toggle(target)
+    assert visible(target) == ([*colored, *grey[:3], None], "+3 more games")
+    assert view.visualRect(target).height() == collapsed
+    assert view.currentIndex() == other_index
+    assert view.selectedIndexes() == [other_index]
+    QTest.mouseClick(viewport, Qt.MouseButton.LeftButton, pos=view.visualRect(target).topLeft() + QPoint(20, 10))
+    assert view.currentIndex() == target
+
+
 def test_home_folder_new_counts_use_opening_catalogue_baseline(window, application, tmp_path):
     folder = tmp_path / "captures"
     folder.mkdir()

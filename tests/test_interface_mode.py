@@ -606,6 +606,13 @@ def test_lite_folder_card_reflow(open_window, application, monkeypatch):
     item.setToolTip(data["path"])
     index = view.indexFromItem(item)
     delegate = view.itemDelegate()
+    option = QStyleOptionViewItem()
+    view.initViewItemOption(option)
+    option.rect = view.visualRect(index)
+    assert len(delegate.visible_games(index)[0]) == 3
+    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=delegate.toggle_rect(option, index).center())
+    application.processEvents()
+    assert len(delegate.visible_games(index)[0]) == 12
     heights = []
     for width, height in ((1100, 760), (1402, 950), (1100, 760)):
         window.reset_layout()
@@ -622,7 +629,7 @@ def test_lite_folder_card_reflow(open_window, application, monkeypatch):
         assert item.toolTip() == data["path"]
         card = delegate.card_rect(option)
         metrics = QFontMetrics(font("sm", base=option.font))
-        top = card.bottom() - len(data["game_details"]) * (metrics.height() + 3)
+        top = delegate.toggle_rect(option, index).top() - len(data["game_details"]) * (metrics.height() + 3)
         rows = delegate.game_rows(data["game_details"], metrics, card.left() + 10, top, card.right() - 10)
         assert len(rows) == len(data["game_details"])
         for _, rects in rows:

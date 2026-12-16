@@ -6273,87 +6273,102 @@ Size mismatches:
 <context>
     <name>widgets</name>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="426"/>
+        <location filename="../src/dfsorter/widgets.py" line="430"/>
         <source>Scan: {cached} cached, {inspected} inspected</source>
         <translation>扫描：已缓存 {cached} 个，已检查 {inspected} 个</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="427"/>
+        <location filename="../src/dfsorter/widgets.py" line="431"/>
         <source>{count} warning</source>
         <translation>{count} 条警告</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="427"/>
+        <location filename="../src/dfsorter/widgets.py" line="431"/>
         <source>{count} warnings</source>
         <translation>{count} 条警告</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="597"/>
+        <location filename="../src/dfsorter/widgets.py" line="601"/>
         <source>Shortcut {shortcut_hint}</source>
         <translation>快捷键 {shortcut_hint}</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="657"/>
+        <location filename="../src/dfsorter/widgets.py" line="661"/>
         <source>{processed} of {total} clips processed</source>
         <translation>已处理 {processed}/{total} 个片段</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="659"/>
+        <location filename="../src/dfsorter/widgets.py" line="663"/>
         <source>{processed} of {total} clips processed; cursor after clip {last_processed}</source>
         <translation>已处理 {processed}/{total} 个片段；光标位于第 {last_processed} 个片段之后</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="693"/>
+        <location filename="../src/dfsorter/widgets.py" line="697"/>
         <source>{processed} processed ({value:.0%})</source>
         <translation>已处理 {processed} 个 ({value:.0%})</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="693"/>
+        <location filename="../src/dfsorter/widgets.py" line="697"/>
         <source>0 processed (0%)</source>
         <translation>已处理 0 个 (0%)</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1199"/>
+        <location filename="../src/dfsorter/widgets.py" line="1203"/>
         <source>Live filename preview</source>
         <translation>实时文件名预览</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1474"/>
+        <location filename="../src/dfsorter/widgets.py" line="1478"/>
         <source>  Unavailable</source>
         <translation>  不可用</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1475"/>
+        <location filename="../src/dfsorter/widgets.py" line="1479"/>
         <source>Unlinked</source>
         <translation>未关联</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1516"/>
+        <location filename="../src/dfsorter/widgets.py" line="1520"/>
         <source>Unassigned</source>
         <translation>未分类</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1616"/>
+        <location filename="../src/dfsorter/widgets.py" line="1620"/>
         <source>In project</source>
         <translation>在项目中</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1616"/>
+        <location filename="../src/dfsorter/widgets.py" line="1620"/>
         <source>Outside project</source>
         <translation>不在项目中</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1698"/>
+        <location filename="../src/dfsorter/widgets.py" line="1708"/>
+        <source>Show fewer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/widgets.py" line="1710"/>
+        <source>+1 more game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/widgets.py" line="1711"/>
+        <source>+{count} more games</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/widgets.py" line="1795"/>
         <source>Found automatically from NVIDIA App settings</source>
         <translation>已根据 NVIDIA App 设置自动找到</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1896"/>
+        <location filename="../src/dfsorter/widgets.py" line="2001"/>
         <source>Rating, one to five stars; right-click to clear</source>
         <translation>评分，一到五星；右键单击清除</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/widgets.py" line="1897"/>
+        <location filename="../src/dfsorter/widgets.py" line="2002"/>
         <source>Click a star to rate · Right-click to clear</source>
         <translation>单击星星评分 · 右键单击清除</translation>
     </message>

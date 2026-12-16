@@ -10,6 +10,7 @@ from PySide6.QtCore import (
     QEvent,
     QItemSelection,
     QItemSelectionModel,
+    QPersistentModelIndex,
     QPoint,
     QPointF,
     QRect,
@@ -1638,20 +1639,113 @@ class CaptureFolderDelegate(QStyledItemDelegate):
     def __init__(self, view, *, lite=False):
         super().__init__(view)
         self.lite = lite
-        if lite:
-            view.viewport().installEventFilter(self)
+        self._expanded_folders = set()
+        self._pressed_toggle = None
+        view.setMouseTracking(True)
+        view.viewport().installEventFilter(self)
 
     def eventFilter(self, watched, event):
-        if event.type() == QEvent.Type.Resize and watched is self.parent().viewport():
-            self.parent().scheduleDelayedItemsLayout()
+        view = self.parent()
+        event_type = event.type()
+        if event_type == QEvent.Type.Resize and self.lite:
+            view.scheduleDelayedItemsLayout()
+        elif event_type == QEvent.Type.Leave:
+            watched.unsetCursor()
+        elif event_type in (
+            QEvent.Type.MouseMove, QEvent.Type.MouseButtonPress,
+            QEvent.Type.MouseButtonDblClick, QEvent.Type.MouseButtonRelease,
+        ):
+            point = event.position().toPoint()
+            index = view.indexAt(point)
+            option = QStyleOptionViewItem()
+            view.initViewItemOption(option)
+            option.rect = view.visualRect(index)
+            over_toggle = index.isValid() and self.toggle_rect(option, index).contains(point)
+            if event_type == QEvent.Type.MouseMove:
+                if over_toggle:
+                    watched.setCursor(Qt.CursorShape.PointingHandCursor)
+                else:
+                    watched.unsetCursor()
+            elif event.button() == Qt.MouseButton.LeftButton:
+                # Forward before QListWidget can change the current item on press.
+                if event_type == QEvent.Type.MouseButtonRelease:
+                    if self._pressed_toggle is not None:
+                        if over_toggle:
+                            self.editorEvent(event, view.model(), option, index)
+                        self._pressed_toggle = None
+                        return True
+                elif over_toggle:
+                    self._pressed_toggle = QPersistentModelIndex(index)
+                    return True
         return super().eventFilter(watched, event)
+
+    def editorEvent(self, event, model, option, index):
+        if (self._pressed_toggle == index
+                and event.type() == QEvent.Type.MouseButtonRelease
+                and event.button() == Qt.MouseButton.LeftButton
+                and self.toggle_rect(option, index).contains(event.position().toPoint())):
+            folder_id = index.data(Qt.ItemDataRole.UserRole)
+            self._expanded_folders.symmetric_difference_update({folder_id})
+            self.parent().viewport().unsetCursor()
+            self.sizeHintChanged.emit(index)
+            return True
+        return super().editorEvent(event, model, option, index)
+
+    def visible_games(self, index):
+        details = (index.data(FOLDER_ROLE) or {}).get("game_details") or []
+        visible = []
+        grey_count = 0
+        for detail in details:
+            if detail.get("name") is not None and detail.get("color") is None:
+                grey_count += 1
+                if grey_count > 3:
+                    continue
+            visible.append(detail)
+        hidden_count = grey_count - 3
+        if hidden_count <= 0:
+            return details, ""
+        if index.data(Qt.ItemDataRole.UserRole) in self._expanded_folders:
+            return details, translate("widgets", "Show fewer")
+        if hidden_count == 1:
+            return visible, translate("widgets", "+1 more game")
+        return visible, translate("widgets", "+{count} more games").format(count=hidden_count)
+
+    @staticmethod
+    def _rows_top(breakdown_top):
+        return breakdown_top + 2 * SIZES["folder_bar_gap"] + SIZES["folder_bar"]
+
+    @staticmethod
+    def _game_name_left(left):
+        return left + SIZES["folder_swatch"] + 8
+
+    def _toggle_row(self, metrics, left, rows_top, right, visible_count):
+        name_left = self._game_name_left(left)
+        top = rows_top + visible_count * (metrics.height() + SIZES["folder_row_gap"])
+        return QRect(name_left, top, max(0, right - name_left), metrics.height())
+
+    def toggle_rect(self, option, index):
+        visible, caption = self.visible_games(index)
+        if not caption:
+            return QRect()
+        card = self.card_rect(option)
+        metrics = QFontMetrics(font("sm", base=option.font))
+        path_height = QFontMetrics(font("md", "semibold", base=option.font)).height()
+        breakdown_top = (card.top() + SIZES["folder_card_pad_top"] + path_height
+                         + SIZES["folder_card_line_gap"] + metrics.height())
+        text_rect = self._toggle_row(
+            metrics, card.left() + SIZES["folder_card_pad_x"], self._rows_top(breakdown_top),
+            card.right() - SIZES["folder_card_pad_x"], len(visible),
+        )
+        return QRect(card.left(), text_rect.top(), card.width(), text_rect.height())
 
     def sizeHint(self, option, index):
         path_height = QFontMetrics(font("md", "semibold", base=option.font)).height()
         summary_height = QFontMetrics(font("sm", base=option.font)).height()
-        details = (index.data(FOLDER_ROLE) or {}).get("game_details")
+        details, caption = self.visible_games(index)
         if details:
-            detail_height = self.breakdown_height(details, QFontMetrics(font("sm", base=option.font)))
+            detail_height = self._rows_top(0) + (len(details) + bool(caption)) * (
+                summary_height + SIZES["folder_row_gap"]
+            )
         else:
             detail_height = SIZES["folder_card_line_gap"] + QFontMetrics(font("xs", base=option.font)).height()
         return QSize(100, SIZES["folder_card_pad_top"] + path_height + SIZES["folder_card_line_gap"]
@@ -1783,7 +1877,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         if game_details:
             painter.setFont(summary_font)
             self._paint_breakdown(
-                painter, game_details, summary_metrics, left, summary_top + summary_metrics.height(), right
+                painter, index, game_details, summary_metrics, left, summary_top + summary_metrics.height(), right
             )
         else:
             detail_top = summary_top + summary_metrics.height() + SIZES["folder_card_line_gap"]
@@ -1807,7 +1901,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         size_rect_left = right - size_width
         change_left = size_rect_left - (SIZES["folder_column_gap"] + change_width if change_width else 0)
         count_left = change_left - SIZES["folder_column_gap"] - count_width
-        name_left = left + SIZES["folder_swatch"] + 8
+        name_left = self._game_name_left(left)
         rows = []
         for index, detail in enumerate(details):
             row_top = top + index * row_height
@@ -1831,13 +1925,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             parts.append(f"−{detail['deleted']}")
         return " ".join(parts)
 
-    def breakdown_height(self, details, metrics):
-        if not details:
-            return 0
-        row_height = metrics.height() + SIZES["folder_row_gap"]
-        return SIZES["folder_bar_gap"] + SIZES["folder_bar"] + SIZES["folder_bar_gap"] + len(details) * row_height
-
-    def _paint_breakdown(self, painter, details, metrics, left, top, right):
+    def _paint_breakdown(self, painter, index, details, metrics, left, top, right):
         colors = widget_colors(self.parent())
 
         def swatch_color(detail):
@@ -1858,9 +1946,9 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             width = bar.width() * detail["count"] / total
             painter.fillRect(QRectF(x, bar.top(), width, bar.height()), swatch_color(detail))
             x += width
-        rows_top = bar.bottom() + 1 + SIZES["folder_bar_gap"]
-        painter.setFont(painter.font())
-        for detail, rects in self.game_rows(details, metrics, left, rows_top, right):
+        rows_top = self._rows_top(top)
+        visible, caption = self.visible_games(index)
+        for detail, rects in self.game_rows(visible, metrics, left, rows_top, right):
             painter.fillRect(rects["swatch"], swatch_color(detail))
             painter.setPen(QColor(colors["text_primary" if detail.get("name") is not None else "text_muted"]))
             painter.drawText(
@@ -1884,6 +1972,20 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             painter.setPen(QColor(colors["text_muted"]))
             painter.drawText(rects["size"], Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
                              detail.get("size", ""))
+        if caption:
+            rect = self._toggle_row(metrics, left, rows_top, right, len(visible))
+            size = SIZES["icon_xs"]
+            gap = SIZES["folder_row_gap"]
+            text = metrics.elidedText(caption, Qt.TextElideMode.ElideRight, max(0, rect.width() - size - gap))
+            accent = colors["accent_default"]
+            painter.setPen(QColor(accent))
+            painter.drawText(rect, Qt.AlignmentFlag.AlignVCenter, text)
+            if text:
+                x = rect.left() + metrics.horizontalAdvance(text) + gap
+                chevron = "chevron-up" if index.data(Qt.ItemDataRole.UserRole) in self._expanded_folders else "chevron-down"
+                icon(chevron, accent, size=size).paint(
+                    painter, QRect(x, rect.top() + (rect.height() - size) // 2, size, size),
+                )
 
 class Rating(QWidget):
     changed = Signal(object)
