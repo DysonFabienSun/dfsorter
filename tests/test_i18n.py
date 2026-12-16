@@ -94,3 +94,34 @@ def test_real_zh_cn_catalog_loads_app_and_qt_strings(tmp_path, monkeypatch, regi
     assert font("xs").pixelSize() == 11
     assert capture_date_label(captured, "%b %Y", month_only=True) == captured.strftime("%b %Y")
     assert SessionQueueStack._tooltip(segment) == f"VALORANT · 1 clips\n{captured:%d %b %Y}"
+
+
+@pytest.mark.parametrize("compiler", ["base_interpreter", "missing"])
+def test_source_run_loads_zh_cn_without_venv_scripts(tmp_path, monkeypatch, compiler):
+    import os
+    import sys
+
+    from dfsorter import i18n
+
+    source = tmp_path / "i18n/dfsorter_zh_CN.ts"
+    source.parent.mkdir()
+    shutil.copyfile(ROOT / "i18n/dfsorter_zh_CN.ts", source)
+    # The Dev shortcut starts uv's base pythonw.exe, which has no pyside6-lrelease beside it.
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "base/pythonw.exe"))
+    if compiler == "missing":
+        compiled = tmp_path / "cache/i18n/dfsorter_zh_CN.qm"
+        compiled.parent.mkdir(parents=True)
+        i18n._compile_translation(source, compiled)
+        os.utime(source, ns=(compiled.stat().st_mtime_ns + 10**9,) * 2)
+        monkeypatch.setattr(i18n, "lrelease_executable", lambda: tmp_path / "missing.exe")
+    application = QApplication.instance() or QApplication([])
+    install_translators(application, tmp_path, "zh_CN")
+    translators = getattr(application, "dfsorter_translators", ())
+    try:
+        assert len(translators) == 2
+        assert QCoreApplication.translate("ui", "Home") == "主页"
+    finally:
+        for translator in translators:
+            application.removeTranslator(translator)
+        if translators:
+            del application.dfsorter_translators

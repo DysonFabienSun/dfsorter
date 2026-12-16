@@ -48,15 +48,24 @@ def active_language():
     return "zh_CN" if getattr(application, "dfsorter_translators", ()) else "en"
 
 
+def lrelease_executable():
+    # The Dev shortcut runs the base interpreter, so sys.executable has no venv Scripts folder.
+    name = "lrelease.exe" if sys.platform == "win32" else "lrelease"
+    bundled = Path(PySide6.__file__).parent / name
+    if bundled.is_file():
+        return bundled
+    return Path(sys.executable).with_name(
+        "pyside6-lrelease.exe" if sys.platform == "win32" else "pyside6-lrelease"
+    )
+
+
 def _compile_translation(source, target):
     source_mtime = source.stat().st_mtime_ns
     if target.is_file() and target.stat().st_mtime_ns >= source_mtime:
         return
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_suffix(".tmp.qm")
-    executable = Path(sys.executable).with_name(
-        "pyside6-lrelease.exe" if sys.platform == "win32" else "pyside6-lrelease"
-    )
+    executable = lrelease_executable()
     try:
         subprocess.run(
             [str(executable), str(source), "-qm", str(temporary)],
@@ -88,7 +97,9 @@ def install_translators(application, root, preference, *, bundle_root=None):
             _compile_translation(root / "i18n/dfsorter_zh_CN.ts", app_path)
         except (OSError, subprocess.SubprocessError) as error:
             logging.warning("Could not compile DFSorter translations: %s", error)
-            return
+            if not app_path.is_file():
+                return
+            logging.warning("Using the previously compiled translations: %s", app_path)
 
     if language == "en":
         return
