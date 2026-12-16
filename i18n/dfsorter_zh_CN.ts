@@ -3500,59 +3500,59 @@ Paused folders remain in the library but are excluded from new reviews. Unlinked
 <context>
     <name>notifications</name>
     <message>
-        <location filename="../src/dfsorter/notifications.py" line="150"/>
+        <location filename="../src/dfsorter/notifications.py" line="149"/>
         <source>Notifications · 1 problem</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/notifications.py" line="152"/>
+        <location filename="../src/dfsorter/notifications.py" line="151"/>
         <source>Notifications · {count} problems</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/notifications.py" line="156"/>
-        <location filename="../src/dfsorter/notifications.py" line="209"/>
+        <location filename="../src/dfsorter/notifications.py" line="155"/>
+        <location filename="../src/dfsorter/notifications.py" line="208"/>
         <source>Notifications</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/notifications.py" line="213"/>
+        <location filename="../src/dfsorter/notifications.py" line="212"/>
         <source>Close Notifications</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/notifications.py" line="251"/>
+        <location filename="../src/dfsorter/notifications.py" line="250"/>
         <source>Problems</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/notifications.py" line="255"/>
+        <location filename="../src/dfsorter/notifications.py" line="254"/>
         <source>Messages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/notifications.py" line="274"/>
+        <location filename="../src/dfsorter/notifications.py" line="273"/>
         <source>No notifications</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/notifications.py" line="298"/>
+        <location filename="../src/dfsorter/notifications.py" line="297"/>
         <source>Clear</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/notifications.py" line="322"/>
-        <location filename="../src/dfsorter/notifications.py" line="342"/>
+        <location filename="../src/dfsorter/notifications.py" line="321"/>
+        <location filename="../src/dfsorter/notifications.py" line="341"/>
         <source>Show in folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/notifications.py" line="325"/>
+        <location filename="../src/dfsorter/notifications.py" line="324"/>
         <source>Dismiss</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/notifications.py" line="337"/>
+        <location filename="../src/dfsorter/notifications.py" line="336"/>
         <source>Could not open folder: {path}</source>
         <translation type="unfinished"></translation>
     </message>

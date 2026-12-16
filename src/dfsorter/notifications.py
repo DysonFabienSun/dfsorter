@@ -62,7 +62,6 @@ class Notifications(QObject):
             if self._dismissed[key] == signature:
                 return False
             del self._dismissed[key]
-            self._seen.discard(key)
         self.problems[key] = Problem(
             title, reason, path, signature, datetime.now(), key in self._seen
         )

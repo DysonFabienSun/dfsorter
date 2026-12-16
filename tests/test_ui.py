@@ -9209,6 +9209,10 @@ def test_notification_replacement_and_message_limit(window):
     assert key not in model.problems
     model.replace_file_problems([1], [dict(issue, size=11)])
     assert model.unseen_count == 1
+    model.mark_seen()
+    model.dismiss(key)
+    model.replace_file_problems([1], [dict(issue, size=12)])
+    assert model.problems[key].seen
     model.replace_file_problems([2], [])
     assert key in model.problems
     model.replace_file_problems([1], [])
