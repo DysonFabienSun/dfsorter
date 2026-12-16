@@ -156,3 +156,18 @@ Blocked: None.
 Summary: The library remains neutral, with a violet working area that samples the current thumbnail in Dark and uses flat lavender in Light. Shared docked headings, ranked tags and game-code prefixes apply across both interfaces. Dark glass uses the owner's revised 0.5 saturation multiplier. The measured theme-switch slowdown remains open for profiling.
 
 ## Review
+
+### R1 — 2026-12-17
+Verdict: pass
+Reviewed: c7a0a91..69ebffb
+Checks run:
+- `git log --oneline c7a0a91..HEAD` → 9 commits, one per step plus the S2 icon fix, the owner-directed S4 change and the evidence record; `69ebffb` touches only the plan and the index (run by the reviewer).
+- Search for `#07080B|#0B0E13|#111820` in `src`, `tests`, `specs` (excluding legacy) → no matches (run by the reviewer).
+- Removed test assertions reviewed: 23 removed lines, all pinning the superseded strip (28 px, uppercase, 11/15 px, muted VAL prefix, strip fill and border), each replaced by assertions for the new style; the Games sidebar inset change is the pre-existing stale 8 px assertion approved during S2 (run by the reviewer).
+- `uv run pytest -q @nodes` (29 acceptance nodes) → 29 passed in 120.28 s, accepted from Execution notes at `afd1d97` (only plan files changed after).
+- Native captures and pixel probes (14 PNGs, `probe.log`) → gutter/caption `#0E131A`, library `#131A21`, Lite Clip `#222030` colorful / `#272632` muted / `#1D1B28` no clip, Light working area `#F8F6FF`, accepted from Execution notes at `afd1d97`; reviewer inspected Lite Dark Browse (colorful, muted, empty), Full Dark Browse, Export, Editing, Full Light Home and Lite Light Browse against D17c and D18.
+- Theme-switch timing → Full 2352 → 4965 ms, Lite 269 → 507 ms (offscreen median), accepted from Execution notes.
+Findings:
+- **R1-A** [should] `ui.py` `apply_work_area_theme` gives every working-area frame a full `stylesheet()` copy, which more than doubles the theme switch (Full +111%, Lite +89%). Expected per the plan: record and decide. Option: a small background-only working-area sheet (the overridden surface, track and pressed rules) instead of the full sheet. Owner's call.
+- **R1-B** [note] `ClipDelegate` now draws the red danger bar on Browse cards as well (previously non-Browse rows only), consistent with the Decision but a small visible change in Lite Browse delete-later selections.
+- **R1-C** [note] Suggest a DFDesign `standards/patterns.md` row: "Frosted glass in Qt widgets without backdrop blur": a downscaled, processed thumbnail field painted per frame under a translucent tint, with descendants made transparent through a frame-level stylesheet (dfsorter `widgets.PanelGround.set_glow_source` / `PanelFrame.paintEvent`, P25).
