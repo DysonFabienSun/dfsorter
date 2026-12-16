@@ -3549,7 +3549,7 @@ Paused folders remain in the library but are excluded from new reviews. Unlinked
     <message>
         <location filename="../src/dfsorter/notifications.py" line="325"/>
         <source>Dismiss</source>
-        <translation type="unfinished">关闭</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/dfsorter/notifications.py" line="337"/>
