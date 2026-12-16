@@ -2445,7 +2445,7 @@ Permanent deletion bypasses the Recycle Bin and cannot be undone.</source>
     <message>
         <location filename="../src/dfsorter/editing.py" line="1286"/>
         <source>Single-clip edit: Save or Shift+Enter keeps the selected verdict. Use Keep, Discard, or Pending to change it.</source>
-        <translation>单片段编辑：保存或按 Shift+Enter 会保留所选结论。如需更改，请使用“保留”“舍弃”或“待定”。</translation>
+        <translation>保存时保留结论；用结论按钮更改。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/editing.py" line="1298"/>
