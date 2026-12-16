@@ -1794,8 +1794,8 @@ def test_config_heading_matches_workspace_sections_in_dark_mode(window, applicat
     window.panel("Config")
     application.processEvents()
     config_heading = window.page_strips["Config"].label
-    assert config_heading.property("panelHeaderLabel") is True
-    assert config_heading.font().pixelSize() == home_heading.font().pixelSize() == 11
+    assert config_heading.property("litePanelHeading") is True
+    assert config_heading.font().pixelSize() == home_heading.font().pixelSize() == 14
     assert not any(label.text() == "Games" for label in window.config_editor.findChildren(QLabel))
     assert config_heading.mapTo(window, QPoint()).y() == home_top
     assert config_heading.mapTo(window, QPoint()).x() == home_left
@@ -1815,10 +1815,8 @@ def test_config_sidebar_uses_continuous_surfaces(window, application, scheme):
     panel_image = window.library_panel.grab().toImage()
     strip = header.geometry()
     strip_x = strip.left() + 2
-    assert panel_image.pixelColor(strip_x, strip.bottom() - 1) == QColor(
-        COLORS["surface_panel_header"]
-    )
-    assert panel_image.pixelColor(strip_x, strip.bottom()) == QColor(COLORS["border_panel"])
+    assert panel_image.pixelColor(strip_x, strip.bottom() - 1) == QColor(COLORS["surface_panel"])
+    assert panel_image.pixelColor(strip_x, strip.bottom()) == QColor(COLORS["surface_panel"])
     assert not window.library_strip.isVisible()
     image = window.left.grab().toImage()
     sidebar_top = sidebar.mapTo(window.left, QPoint()).y()
@@ -1845,12 +1843,15 @@ def test_editing_session_header_uses_panel_strip(window, application, tmp_path):
     assert not window.library_strip.isVisible()
     assert strip.geometry().left() == strip.geometry().top() == 2
     assert strip.width() == window.left.width()
-    assert strip.grab().toImage().pixelColor(2, 2) == QColor(COLORS["surface_panel_header"])
+    top = strip.mapTo(window.library_panel, QPoint(2, 2))
+    assert window.library_panel.grab().toImage().pixelColor(top) == QColor(COLORS["surface_panel"])
     heading, position = strip.label, strip.summary
     action = window.next_undefined_button
     assert heading.text() == "Review queue"
     assert position.text() == "1 / 1"
-    assert heading.x() == 10
+    glyph = strip.layout().itemAt(0).widget()
+    assert glyph.property("headingIcon") == "list-todo"
+    assert glyph.x() == 15 and heading.x() - glyph.geometry().right() - 1 == 8
     assert heading.geometry().right() < position.x() < action.x()
 
     def baseline(label):
@@ -7748,12 +7749,15 @@ def test_panel_heading_uses_shared_typography_and_centerline(window, application
     window.panel("Home")
     application.processEvents()
     for strip in (window.library_strip, window.page_strips["Home"]):
-        assert strip.height() == 28
-        assert strip.label.x() == 10
-        assert strip.label.font().pixelSize() == 11
+        glyph = strip.layout().itemAt(0).widget()
+        assert strip.height() == 36
+        assert glyph.property("headingIcon") in {"library", "folders"}
+        assert glyph.x() == 15 and strip.label.x() - glyph.geometry().right() - 1 == 8
+        assert strip.label.font().family() == "Geist"
+        assert strip.label.font().pixelSize() == 14
         assert strip.label.font().weight() == 600
-        assert strip.label.font().capitalization().name == "AllUppercase"
-        assert strip.label.font().letterSpacing() == 109
+        assert strip.label.font().capitalization().name == "MixedCase"
+        assert strip.label.font().letterSpacing() == 0
         assert strip.summary.font().pixelSize() == 12
         assert abs(strip.label.geometry().center().y() - strip.summary.geometry().center().y()) <= 1
 

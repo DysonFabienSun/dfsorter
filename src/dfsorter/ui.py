@@ -437,7 +437,7 @@ class Window(QMainWindow):
         workspace_layout.addWidget(self.splitter)
         outer.addWidget(self.panel_ground, 1)
         self.clip_library.build()
-        self.library_strip = PanelHeader(translate("ui", "Library"), glyph="library" if self.lite else None)
+        self.library_strip = PanelHeader(translate("ui", "Library"), glyph="library")
         self.library_panel = PanelFrame(self.left, header=self.library_strip)
         self.editing_page.build_header()
         self.splitter.addWidget(self.library_panel)
@@ -696,6 +696,13 @@ class Window(QMainWindow):
             "Export": translate("ui", "Export"),
             "Config": translate("ui", "Games"),
         }
+        strip_glyphs = {
+            "Home": "folders",
+            "Session": "list-todo",
+            "Editing": "pencil",
+            "Export": "package",
+            "Config": "id-card" if self.lite else "gamepad-2",
+        }
         for name in FULL_PAGES:
             if self.lite and name == "Session":
                 continue
@@ -707,7 +714,7 @@ class Window(QMainWindow):
                     self.page_strips[name] = PanelHeader(
                         translate("ui", "Game identity") if self.lite and name == "Config" else strip_titles.get(name, name),
                         self.content_panel,
-                        glyph={"Home": "folders", "Config": "id-card"}.get(name) if self.lite else None,
+                        glyph=strip_glyphs[name],
                     )
                     self.page_strips[name].hide()
             else:

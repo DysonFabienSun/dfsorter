@@ -719,15 +719,17 @@ def test_config_sidebar_header_search_and_rows_have_nonoverlapping_vertical_spac
     search = editor_window.config_editor.game_search
     assert first.height() >= games.fontMetrics().height() + 6
     assert second.top() >= first.bottom() + 1
-    assert header.height() == 26
-    assert header.label.text() == "Games" and header.label.property("panelHeaderLabel") is True
-    assert header.label.x() == 8
+    assert header.height() == 36
+    assert header.label.text() == "Games" and header.label.property("litePanelHeading") is True
+    glyph = header.layout().itemAt(0).widget()
+    assert glyph.property("headingIcon") == "gamepad-2"
+    assert glyph.x() == 15 and header.label.x() - glyph.geometry().right() - 1 == 8
     assert editor_window.config_editor.new_game_button.size() == QSize(22, 22)
     assert editor_window.config_editor.reload_button.size() == QSize(22, 22)
-    assert search.geometry().left() == 8
-    assert search.geometry().right() == header.width() - 9
+    assert search.geometry().left() == 12
+    assert search.geometry().right() == header.width() - 13
     assert search.mapTo(editor_window.left, QPoint()).y() >= 8
-    assert games.mapTo(editor_window.left, games.rect().topRight()).x() == editor_window.left.width() - 1
+    assert games.mapTo(editor_window.left, games.rect().topRight()).x() == search.mapTo(editor_window.left, search.rect().topRight()).x()
     assert games.mapTo(editor_window.left, games.rect().topLeft()).y() == (
         editor_window.config_editor.sidebar_search.geometry().bottom() + 1
     )

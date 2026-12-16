@@ -1082,7 +1082,9 @@ class EditingPage:
 
     def build_header(self):
         window = self.window
-        window.session_header = PanelHeader(translate("editing", "Review queue"), window.library_panel)
+        window.session_header = PanelHeader(
+            translate("editing", "Review queue"), window.library_panel, glyph="list-todo"
+        )
         window.session_heading = window.session_header.label
         window.session_position = window.session_header.summary
         window.next_undefined_button = tool(

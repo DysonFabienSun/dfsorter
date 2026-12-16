@@ -517,7 +517,7 @@ def test_lite_heading_font_registers_bundled_font_once(application, monkeypatch)
         assert heading.family() == "Geist"
         assert font_ids[0] >= 0
         assert paths == [str(theme.resource_path(GEIST_FONT))]
-        assert heading.pixelSize() == 15
+        assert heading.pixelSize() == 14
         assert heading.weight() == QFont.Weight.DemiBold
         assert lite_heading_font(application) == heading
         assert len(font_ids) == 1
@@ -535,7 +535,7 @@ def test_lite_heading_font_falls_back_when_asset_is_missing(application, tmp_pat
     try:
         heading = lite_heading_font(application)
         assert heading.families() == application.font().families()
-        assert heading.pixelSize() == 15
+        assert heading.pixelSize() == 14
         assert heading.weight() == QFont.Weight.DemiBold
     finally:
         application.setProperty("liteHeadingFamily", None)
@@ -556,7 +556,7 @@ def test_lite_workspace_layout(open_window, application, monkeypatch, width, hei
     assert window.library_panel.mapTo(window, QPoint()).x() == 10
     header = window.library_strip
     assert header.height() == 36
-    assert header.label.font().pixelSize() == 15
+    assert header.label.font().pixelSize() == 14
     assert header.label.font().capitalization() == QFont.Capitalization.MixedCase
     glyph = header.findChild(QLabel)
     assert glyph.property("headingIcon") == "library"

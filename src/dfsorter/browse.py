@@ -131,7 +131,7 @@ class BrowsePage(QWidget):
         self.preview_panel = PanelFrame(
             self.player,
             header=PanelHeader(
-                translate("browse", "Preview"), glyph="monitor-play" if window.lite else None
+                translate("browse", "Preview"), glyph="monitor-play"
             ),
         )
         layout.addWidget(self.preview_panel, 1)
@@ -140,7 +140,7 @@ class BrowsePage(QWidget):
             self.details.setObjectName("browseClipDetails")
         self.clip_panel = PanelFrame(
             self.details,
-            header=PanelHeader(translate("browse", "Clip"), glyph="film" if window.lite else None),
+            header=PanelHeader(translate("browse", "Clip"), glyph="film"),
         )
         layout.addWidget(self.clip_panel)
         layout = QVBoxLayout(self.details)

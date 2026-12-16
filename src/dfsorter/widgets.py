@@ -249,20 +249,19 @@ class TextBaselineLayout(QHBoxLayout):
 
 
 class PanelHeader(QWidget):
-    def __init__(self, text="", parent=None, *, glyph=None):
+    def __init__(self, text, parent=None, *, glyph):
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setProperty("panelHeader", True)
-        self.setProperty("litePanelHeader", glyph is not None)
-        self.setFixedHeight(SIZES["lite_panel_header" if glyph else "panel_header"])
+        self.setProperty("litePanelHeader", True)
+        self.setFixedHeight(SIZES["lite_panel_header"])
         layout = TextBaselineLayout(self)
-        inset = SIZES["lite_heading_inset" if glyph else "panel_header_inset"]
-        layout.setContentsMargins(inset, 0, inset, 0 if glyph else 1)
-        layout.setSpacing(SIZES["lite_heading_gap"] if glyph else 6)
-        heading_icon = panel_heading_icon(glyph) if glyph else None
-        if heading_icon is not None:
-            layout.addWidget(heading_icon)
-        self.label = panel_heading(text, lite=bool(glyph))
+        inset = SIZES["lite_heading_inset"]
+        layout.setContentsMargins(inset, 0, inset, 0)
+        layout.setSpacing(SIZES["lite_heading_gap"])
+        heading_icon = panel_heading_icon(glyph)
+        layout.addWidget(heading_icon)
+        self.label = panel_heading(text, lite=True)
         layout.addWidget(self.label, 1)
         self.summary = QLabel()
         self.summary.setProperty("panelHeaderSummary", True)
@@ -270,8 +269,7 @@ class PanelHeader(QWidget):
         self.actions = QHBoxLayout()
         self.actions.setSpacing(4)
         layout.addLayout(self.actions)
-        controls = (heading_icon,) if heading_icon is not None else ()
-        layout.align_to(self.label, text=(self.summary,), controls=controls)
+        layout.align_to(self.label, text=(self.summary,), controls=(heading_icon,))
 
     def add_action(self, action):
         action.setFixedSize(SIZES["panel_action"], SIZES["panel_action"])

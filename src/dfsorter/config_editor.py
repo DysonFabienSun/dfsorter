@@ -802,7 +802,7 @@ class ConfigEditor(QWidget):
         self.files_loaded = False
         self.promoting_game_id = None
         self.sidebar_header = PanelHeader(
-            translate("config_editor", "Games"), glyph="gamepad-2" if window.lite else None
+            translate("config_editor", "Games"), glyph="gamepad-2"
         )
         self.sidebar_header.setObjectName("configSidebarHeader")
         if not window.lite:
