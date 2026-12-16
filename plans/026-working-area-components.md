@@ -1,6 +1,6 @@
 # P26 — Working-area components follow the violet, and a consistent dull glass
 
-Status: in progress
+Status: review
 Base: a5c5bc6
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -78,8 +78,8 @@ Verified at Base `d6af77c` (P25 R2 pass, not yet accepted).
   - **Light:** the Clip pixel stays `#F8F6FF`.
 
   Update P25's glass test to these rules, keeping its confinement and Light coverage. Record the field-build time for one clip.
-- [ ] S5 Specs. Update `specs/ui-layout-guide.md`: the working area's component overlay table and mechanism, popups staying slate, and the dull glass recipe replacing the P25 glow. — check: diff review.
-- [ ] S6 Evidence. Adapt `.scratch/2026-12-16-025-working-area/capture.py` into `.scratch/2026-12-17-026-work-components/`. Capture at 1400 × 950, English:
+- [x] S5 Specs. Update `specs/ui-layout-guide.md`: the working area's component overlay table and mechanism, popups staying slate, and the dull glass recipe replacing the P25 glow. — check: diff review.
+- [x] S6 Evidence. Adapt `.scratch/2026-12-16-025-working-area/capture.py` into `.scratch/2026-12-17-026-work-components/`. Capture at 1400 × 950, English:
   - Dark and Light, Full: Home, Games, Export, Review Queue, Browse.
   - Dark and Light, Lite: Home, Games, Browse.
   - Dark Full Home with a hovered folder card.
@@ -90,17 +90,19 @@ Verified at Base `d6af77c` (P25 R2 pass, not yet accepted).
 ## Acceptance checks
 - [x] S1–S4 tests pass.
 - [ ] Dark Lite Browse glass matches D19f option c: today's dull violet tone, a soft blurred trace of the clip, fine grain, similar strength for muted and colorful clips, and no glass in the video, gutters or library side.
-- [ ] Dark Full Home matches the owner's complaint resolved: folder cards, Add folder / Games / Rescan buttons and the card borders read as violet glass, not slate. Compare with `.scratch/2026-12-17-work-area-items/owner-home-dark.png`.
-- [ ] Games (Full and Lite) inputs, tables and buttons inside the working area follow the violet; the library side and popups stay slate.
-- [ ] Light working area: white cards and inputs on lavender with violet-ink borders.
-- [ ] Browse unchanged apart from neutral controls (verdict switch, Share bar button) following the overlays.
-- [ ] Theme-switch timing recorded and within the Performance decision, or the breach is reported.
+- [x] Dark Full Home matches the owner's complaint resolved: folder cards, Add folder / Games / Rescan buttons and the card borders read as violet glass, not slate. Compare with `.scratch/2026-12-17-work-area-items/owner-home-dark.png`.
+- [x] Games (Full and Lite) inputs, tables and buttons inside the working area follow the violet; the library side and popups stay slate.
+- [x] Light working area: white cards and inputs on lavender with violet-ink borders.
+- [x] Browse unchanged apart from neutral controls (verdict switch, Share bar button) following the overlays.
+- [x] Theme-switch timing recorded and within the Performance decision, or the breach is reported.
 
 ## Out of scope
 - Library-side styling, popups and menus, accent and semantic colors, layout.
 - DFDesign art record updates (the coordinator does them).
 
 ## Execution notes
+
+Baseline c49d9f1, 2026-12-17. P25 working-area style and glow tests passed (3 cases). The P25 timing script measured 1065.5 ms Full and 96.1 ms Lite. The working tree was clean, and the drift from Context commit d6af77c was confined to plan records.
 
 - S1: e6e4eec, test_working_area_painter_palette → 2 passed across Full, Lite, Dark and Light.
 
@@ -109,5 +111,23 @@ Verified at Base `d6af77c` (P25 R2 pass, not yet accepted).
 - S3: 97dad4d, folder-card, Review Queue and command-input checks → 8 passed. The strengthened card pixel assertion passed separately.
 
 - S4: 1d68f01, final glass and style probes → 5 passed. 875 × 868 field builds for one 168 × 96 clip: 88.9 ms cold, 74.2 and 73.2 ms warm.
+
+- S5: 355b4b3. Reviewed the UI Layout Guide diff and ran `git diff --check`.
+- S6: 1920783 and bfba77a. The captures exposed inherited slate in the Games editor stack. The scoped stylesheet now carries the working-area fill into subclass containers. Qt also follows the QObject parent of some popups during QSS matching, so menus and combo popup viewports explicitly use the slate surface.
+
+At final code commit bfba77a, `uv run --no-sync pytest -q "@.scratch/2026-12-17-026-work-components/acceptance-nodes.txt"` reported 18 passed in 35.62 s. The list includes Full and Lite palette, Home control and style cases, Lite verdict and glass cases, folder-card cases, Review Queue and command ghost cases. Scoped Ruff passed for the changed painter and theme modules and Lite Browse test. The pre-existing `ui.py` import-order warning also reproduces at baseline.
+
+The P25 `timing-r1.py` script at bfba77a measured Full 2784.4 ms and Lite 248.3 ms. A separate rerun measured Full 2906.1 ms and Lite 275.6 ms. Both exceed the respective 1170 ms and 113 ms thresholds. Before the popup rules, 1920783 measured 1136.0 ms Full and 108.6 ms Lite. The final popup probe verified opaque `#131A21` samples in both menus and combo lists in both modes.
+
+Evidence is in `.scratch/2026-12-17-026-work-components/`. The 20 English captures are 1400 × 950. See `probe.log`, `popup-probe.log`, `acceptance-tests.log`, `timing-final.log` and `timing-recheck.log`. Full Dark Home card fill and border are `#2A2C36` and `#33353E`, and hover raises them to `#31333D` and `#373841`. Games' Full input is `#171620` in Dark and `#FFFFFF` in Light. The Dark library and gutter probes remain `#131A21` and `#0E131A`. The empty Browse capture explicitly clears the loaded player after clearing the library selection. Native video pixels in the captures come from the fixture frame composited into the opaque video rectangle, following the P25 capture script.
+
+Follow-ups:
+- Profile the popup QSS during theme switches. Timing went over both budgets after the opaque slate popup rules were added.
+- Review the D19f option c degree of consistency with the real fixtures. The MW4 and VALORANT Clip-region means were 0.0949 and 0.1229 Rec. 709 luma. The synthetic point-sample range passed the planned 0.02 threshold. The visual acceptance item remains open for the fixture difference.
+- Existing P25-era import-order warning in `ui.py`.
+
+Blocked: none.
+
+Summary: Implemented violet component overlays, painter palettes and the cached Dark glass recipe. Full Home and Games show the overlays, the library stays slate, and Light uses white controls on lavender. The separate reviewer has the real-fixture comparison and reproducible timing breach to assess.
 
 ## Review
