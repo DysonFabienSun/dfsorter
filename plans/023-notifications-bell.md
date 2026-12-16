@@ -111,3 +111,17 @@ Findings:
 - **R1-B** [should] `theme.py:655` — the bell is a borderless ghost button, while Output Jobs beside it has a 1 px `border_default` outline (`QToolButton#activitiesButton`). The plan asked for Output Jobs' styling; either give the bell the same outline/hover/pressed rules, or confirm the borderless look (it matches Theme and Settings).
 - **R1-C** [should] `scanning.py:70` — the manual-scan progress dialog no longer shows "Cached · Inspected · Warnings · Catalog updates" (outside Q1, which covered only the bottom bar). Restore the counts there, or keep them log-only.
 - **R1-D** [note] "Review complete — press Shift+Enter again to end the review." is an instruction that now appears only in the bell's Messages (owner Q2). If it is missed in practice, consider an inline hint in the Editing command area.
+
+### R2 — 2026-12-16
+Verdict: pass
+Reviewed: 6dbcf7b..ad8225a
+Checks run:
+- Read the `2df1582` diff: `_file_problem_reason` strips the `[demuxer @ 0x…]` tag and skips path-only lines; the bell shares Output Jobs' outline, hover and pressed rules (run by the reviewer).
+- Native Dark capture `.scratch/2026-12-16-023-r1-ab/full-c-problems-and-messages.png`: the card reads "moov atom not found"; the bell has the same 1 px outline as Output Jobs (run by the reviewer).
+- `uv run pytest -q tests/test_ui.py -k 'notification_bell_badge or notification_replacement or scan_notifications_name_failed_file'` → 4 passed, Ruff and `git diff --check` clean, accepted from the Response at 2df1582; only a plan commit follows.
+Earlier findings:
+- R1-A [should] fixed (2df1582), verified in the capture and the scan tests.
+- R1-B [should] fixed (2df1582), verified in the capture.
+- R1-C [should] still open: the manual-scan progress counts are gone; awaiting the owner's call (restore or waive).
+- R1-D [note] open as a follow-up.
+Findings: none new.
