@@ -199,7 +199,7 @@ class FolderController:
                     if not window.confirm(
                         translate(
                             "folder_controller",
-                            "Relink {count} catalog clips to:\n{new}\n\n{found} files found; {count_2} will be unavailable.\nKeep clip metadata, projects and session references. No files will be moved.",
+                            "Relink {count} catalog clips to:\n{new}\n\n{found} files found; {count_2} will be unavailable.\nKeep clip metadata, projects and review references. No files will be moved.",
                         ).format(count=len(rows), new=new, found=found, count_2=len(rows) - found)
                     ):
                         return False
@@ -267,7 +267,7 @@ class FolderController:
         dialog.setInformativeText(
             translate(
                 "folder_controller",
-                "{count} saved clips · {in_session} in the current session · {in_projects} in projects.\n\nRemove entries from the catalog, including their metadata and project/session references? A database backup will be saved first. Original files will stay untouched.",
+                "{count} saved clips · {in_session} in the current review · {in_projects} in projects.\n\nRemove entries from the catalog, including their metadata and project and review references? A database backup will be saved first. Original files will stay untouched.",
             ).format(count=len(clips), in_session=in_session, in_projects=in_projects)
         )
         dialog.setDetailedText("\n".join(clip["source_path"] for clip in clips))
@@ -757,7 +757,7 @@ class FolderController:
         window.folder_toggle_action.setToolTip(
             translate(
                 "folder_controller",
-                "Pause scanning and exclude this folder from new sessions. Existing clips and sessions remain.",
+                "Pause scanning and exclude this folder from new reviews. Existing clips and reviews remain.",
             )
         )
         window.folder_unlinked_remove_action = window.folder_menu.addAction(
@@ -799,7 +799,7 @@ class FolderController:
             translate(
                 "folder_controller",
                 "Right-click a folder to edit its settings or pause or resume scanning.\n"
-                "Paused folders remain in the library but are excluded from new sessions. "
+                "Paused folders remain in the library but are excluded from new reviews. "
                 "Unlinked clips are saved entries from folders no longer tracked.",
             )
         )

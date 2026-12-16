@@ -45,7 +45,7 @@ class DeletionDialog(QDialog):
                 "deletion_dialog",
                 "All discarded clips known to the library, including disabled or removed capture "
                 "folders. Current filters do not apply. Only original video files are deleted; "
-                "catalog records, project/session references and sidecars remain.\n"
+                "catalog records, project and review references and sidecars remain.\n"
                 "Permanent deletion bypasses the Recycle Bin and cannot be undone.",
             )
         )

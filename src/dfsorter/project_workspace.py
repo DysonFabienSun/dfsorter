@@ -540,7 +540,7 @@ class ProjectWorkspace:
             "or temporary candidate skips. "
             "Settings are remembered separately for each project after submission.\n\n"
             "Project assembly preserves verdicts, metadata and original files and does "
-            "not create a Session. Export copies whole files; In/Out points do not trim them.",
+            "not start a review. Export copies whole files; In/Out points do not trim them.",
         )
         title = translate("project_workspace", "Project assembly and export")
         dialog = QDialog(self.window)

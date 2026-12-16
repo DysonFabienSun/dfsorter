@@ -194,7 +194,7 @@ class UnavailableClipsDialog(QDialog):
         box.setWindowTitle(translate("unavailable_dialog", "Delete unavailable catalog entries"))
         box.setText(path)
         box.setInformativeText(
-            translate("unavailable_dialog", "Remove {count} unavailable catalog entries, including metadata? {in_session} are in the current session and {in_projects} are in projects. A database backup will be saved first. No video files will be deleted.").format(count=len(clips), in_session=in_session, in_projects=in_projects)
+            translate("unavailable_dialog", "Remove {count} unavailable catalog entries, including metadata? {in_session} are in the current review and {in_projects} are in projects. A database backup will be saved first. No video files will be deleted.").format(count=len(clips), in_session=in_session, in_projects=in_projects)
         )
         box.setDetailedText("\n".join(clip["source_path"] for clip in clips))
         remove = box.addButton(translate("unavailable_dialog", "Remove from catalog"), QMessageBox.ButtonRole.DestructiveRole)
@@ -238,7 +238,7 @@ class UnavailableClipsDialog(QDialog):
         preview.setWindowTitle(translate("unavailable_dialog", "Review reassociation"))
         preview.setText(translate("unavailable_dialog", "{count} of {count_2} clips match in {destination}").format(count=len(matches), count_2=len(clips), destination=destination))
         preview.setInformativeText(
-            translate("unavailable_dialog", "{count} filenames absent · {count_2} cached size mismatches. Matched clips keep their metadata and project/session references. Unmatched clips remain at their original paths.").format(count=len(missing), count_2=len(mismatched))
+            translate("unavailable_dialog", "{count} filenames absent · {count_2} cached size mismatches. Matched clips keep their metadata and project and review references. Unmatched clips remain at their original paths.").format(count=len(missing), count_2=len(mismatched))
         )
         preview.setDetailedText(
             translate("unavailable_dialog", "Matched:\n")

@@ -63,8 +63,7 @@ def test_real_zh_cn_catalog_loads_app_and_qt_strings(tmp_path, monkeypatch, regi
         assert QCoreApplication.translate("browse", "Share") == "分享"
         assert QCoreApplication.translate("activities", "Output Jobs") == "输出任务"
         assert QCoreApplication.translate("clip_library", "Delete marked…") == "删除已标记片段…"
-        create_session = QCoreApplication.translate("session_page", "Create session ({count})")
-        assert create_session.format(count=4) == "创建批次 (4)"
+        assert QCoreApplication.translate("session_page", "No pending clips in this scope.") == "此范围内没有待定片段。"
         assert QCoreApplication.translate("editing", "Save and return to clip") == "保存并返回片段"
         assert QCoreApplication.translate("project_summary", "Ready {count}").format(count=2) == "可导出 2"
         assert QCoreApplication.translate("project_export_dialog", "Filename format") == "文件名格式"

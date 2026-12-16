@@ -260,7 +260,7 @@ def test_navigation_and_settings(open_window, application, app_root, mode):
     window = open_window()
     lite = mode == "lite"
     tabs = ["Home", "Browse", "Games"] if lite else [
-        "Home", "Browse", "Session", "Editing", "Export", "Games",
+        "Home", "Browse", "Review Queue", "Editing", "Export", "Games",
     ]
     assert [button.text() for button in window.nav.values() if button.isVisible()] == tabs
     assert window.center.count() == len(tabs)

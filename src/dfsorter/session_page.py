@@ -156,7 +156,7 @@ class SessionPage:
             self.pending_captures[index] for index in self.scoped_indices
             if self.pending_captures[index] is not None
         ]
-        window.session_scope_heading.setText(translate("session_page", "This session · {count} clips").format(count=count))
+        window.session_scope_heading.setText(translate("session_page", "This review · {count} clips").format(count=count))
         window.session_scope_dates.setText(
             date_span(
                 min(dates), max(dates),
@@ -164,7 +164,7 @@ class SessionPage:
             )
             if dates else ""
         )
-        window.session_create_button.setText(translate("session_page", 'Create session ({count})').format(count=count))
+        window.session_create_button.setText(translate("session_page", 'Start review ({count})').format(count=count))
         window.session_scope_empty.setVisible(not count)
         window.session_scope_composition.setVisible(bool(count))
         window.session_scope_chips.setVisible(bool(count))
@@ -232,7 +232,7 @@ class SessionPage:
             ids = ids[: window.session_count.value()]
         replace = bool(window.catalogue.state("session"))
         if replace and not window.confirm(
-            translate("session_page", "End the existing session and replace its queue? Clip metadata stays unchanged.")
+            translate("session_page", "End the existing review and replace its queue? Clip metadata stays unchanged.")
         ):
             return
         try:
@@ -254,7 +254,7 @@ class SessionPage:
             return
         clips = {clip["clip_id"]: clip for clip in window.catalogue.clips()}
         complete = all(clips[clip_id]["triage"] is not None for clip_id in session["ids"])
-        if complete or window.confirm(translate("session_page", "End this session? Clip metadata stays unchanged.")):
+        if complete or window.confirm(translate("session_page", "End this review? Clip metadata stays unchanged.")):
             window.catalogue.set_state("session", None)
             window.return_to_session_setup()
 
@@ -283,7 +283,7 @@ class SessionPage:
         active_session.addWidget(window.session_verdicts)
         existing_actions = QHBoxLayout()
         existing_actions.setSpacing(8)
-        existing_actions.addWidget(button(translate("session_page", "End session"), window.end_session))
+        existing_actions.addWidget(button(translate("session_page", "End review"), window.end_session))
         existing_actions.addStretch()
         active_session.addLayout(existing_actions)
         session.addWidget(self.active_page)
@@ -295,7 +295,7 @@ class SessionPage:
         window.session_queue_stack.firstCountRequested.connect(self.set_first_count)
         create_session.addWidget(window.session_queue_stack, 1)
         scope_heading = TextBaselineLayout()
-        window.session_scope_heading = QLabel(translate("session_page", "This session · {count} clips").format(count=0))
+        window.session_scope_heading = QLabel(translate("session_page", "This review · {count} clips").format(count=0))
         window.session_scope_heading.setFont(font("base", "semibold"))
         scope_heading.addWidget(window.session_scope_heading)
         scope_heading.addStretch()
@@ -334,7 +334,7 @@ class SessionPage:
         session_choices.addWidget(window.session_count)
         session_choices.addStretch()
         window.session_create_button = button(
-            translate("session_page", "Create session ({count})").format(count=0), lambda: window.create_session(window.session_mode),
+            translate("session_page", "Start review ({count})").format(count=0), lambda: window.create_session(window.session_mode),
         )
         role(window.session_create_button, "primary")
         session_choices.addWidget(window.session_create_button)

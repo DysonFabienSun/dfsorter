@@ -1227,28 +1227,28 @@ class Catalogue:
     def create_session(self, ids, replace=False):
         if self.state("session") and not replace:
             raise ValueError(
-                translate("catalogue", "End or explicitly replace the existing session")
+                translate("catalogue", "End or explicitly replace the existing review")
             )
         existing = {clip["clip_id"] for clip in self.clips()}
         if not ids or len(ids) != len(set(ids)) or any(clip_id not in existing for clip_id in ids):
             raise ValueError(
-                translate("catalogue", "Session needs a nonempty unique list of existing clips")
+                translate("catalogue", "A review requires at least one existing clip and no duplicates")
             )
         if self.session_excluded_ids().intersection(ids):
             raise ValueError(
                 translate(
-                    "catalogue", "Clips from disabled capture folders cannot be added to a Session"
+                    "catalogue", "Clips from disabled capture folders cannot be added to a review"
                 )
             )
         clips = {clip["clip_id"]: clip for clip in self.clips()}
         if any(clips[clip_id]["triage"] is not None for clip_id in ids):
-            raise ValueError(translate("catalogue", "Only pending clips can be added to a Session"))
+            raise ValueError(translate("catalogue", "Only pending clips can be added to a review"))
         self.set_state("session", {"ids": ids, "index": 0})
 
     def remove_from_session(self, clip_id):
         session = self.state("session")
         if not session or clip_id not in session["ids"]:
-            raise ValueError(translate("catalogue", "Clip is not in the active Session"))
+            raise ValueError(translate("catalogue", "Clip is not in the current review"))
         previous = session["ids"]
         ids = [candidate for candidate in previous if candidate != clip_id]
         current = next(

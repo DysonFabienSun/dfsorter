@@ -96,7 +96,7 @@ class GamesRow(QWidget):
             self.name.set_name(translate("session_games", "Game"))
             for label, title in zip(
                 (self.in_session, self.pending, self.percentage, self.size),
-                (translate("session_games", "In session"), translate("session_games", "Pending"), "%", "GB"),
+                (translate("session_games", "In review"), translate("session_games", "Pending"), "%", "GB"),
             ):
                 role(label, "muted")
                 label.setText(title)

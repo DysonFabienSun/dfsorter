@@ -577,7 +577,7 @@ class EditingPage:
         session = window.catalogue.state("session")
         window.nav["Editing"].setEnabled(bool(session))
         window.remove_session_button.setEnabled(bool(session) and not window.atomic_edit)
-        window.session_setup_heading.setText(translate("editing", "Active session") if session else translate("editing", "No active session"))
+        window.session_setup_heading.setText(translate("editing", "Review Queue") if session else translate("editing", "No review in progress"))
         window.session_page.set_active(bool(session))
         window.session_counts.setVisible(
             bool(session) and window.current_panel == "Editing" and not window.atomic_edit
@@ -902,7 +902,7 @@ class EditingPage:
                 window.switch_editing_clip(session["ids"][session["index"] + 1])
             else:
                 window.render_clip()
-                window.statusBar().showMessage(translate("editing", "Added to review destination — end of session."), 12000)
+                window.statusBar().showMessage(translate("editing", "Added to review destination — end of review."), 12000)
             window.review_mode()
         except (ValueError, OSError) as error:
             window.error(error)
@@ -976,7 +976,7 @@ class EditingPage:
                 window.completed_session_armed = finish_completed and not unfinished
                 if unfinished:
                     window.statusBar().showMessage(
-                        translate("editing", "No pending clips ahead — earlier Session clips remain pending."), 12000
+                        translate("editing", "No pending clips ahead — earlier clips in this review remain pending."), 12000
                     )
                 else:
                     window.show_session_complete()
@@ -987,7 +987,7 @@ class EditingPage:
     def show_session_complete(self):
         window = self.window
         window.statusBar().showMessage(
-            translate("editing", "Session complete — press Shift+Enter again to end the Session."), 12000
+            translate("editing", "Review complete — press Shift+Enter again to end the review."), 12000
         )
 
     def remove_from_session(self):
@@ -1030,7 +1030,7 @@ class EditingPage:
         if next_id is not None:
             window.switch_editing_clip(next_id)
         else:
-            window.statusBar().showMessage(translate("editing", "No pending clips ahead in this session."), 12000)
+            window.statusBar().showMessage(translate("editing", "No pending clips ahead in this review."), 12000)
 
     def review_mode(self):
         window = self.window
@@ -1083,7 +1083,7 @@ class EditingPage:
 
     def build_header(self):
         window = self.window
-        window.session_header = PanelHeader(translate("editing", "Session clips"), window.library_panel)
+        window.session_header = PanelHeader(translate("editing", "Review queue"), window.library_panel)
         window.session_heading = window.session_header.label
         window.session_position = window.session_header.summary
         window.next_undefined_button = tool(
@@ -1100,7 +1100,7 @@ class EditingPage:
         window = self.window
         window.session_counts = QLabel()
         window.session_counts.setWordWrap(True)
-        window.session_counts.setAccessibleName(translate("editing", "Session clip counts"))
+        window.session_counts.setAccessibleName(translate("editing", "Review clip counts"))
         window.session_counts.setContentsMargins(8, 0, 5, 0)
         role(window.session_counts, "secondary")
         window.session_counts.hide()
@@ -1164,8 +1164,8 @@ class EditingPage:
             triage.addWidget(control)
         triage.addWidget(button(translate("editing", "Change game"), window.change_game))
         triage.addWidget(window.membership_button)
-        window.remove_session_button = button(translate("editing", "Remove from Session"), window.remove_from_session)
-        window.remove_session_button.setToolTip(translate("editing", "Remove the current clip from the Session"))
+        window.remove_session_button = button(translate("editing", "Remove from review"), window.remove_from_session)
+        window.remove_session_button.setToolTip(translate("editing", "Remove the current clip from the review"))
         triage.addWidget(window.remove_session_button)
         triage.addStretch()
         editing.addLayout(triage)
@@ -1329,7 +1329,7 @@ class EditingPage:
             and not window.atomic_edit
         )
         window.atomic_edit_notice.setVisible(visible and bool(window.atomic_edit))
-        window.session_heading.setText(translate("editing", "Single clip") if window.atomic_edit else translate("editing", "Session clips"))
+        window.session_heading.setText(translate("editing", "Single clip") if window.atomic_edit else translate("editing", "Review queue"))
         window.next_undefined_button.setVisible(not window.atomic_edit)
         window.atomic_save_button.setVisible(bool(window.atomic_edit))
         window.atomic_revert_button.setVisible(bool(window.atomic_edit))
@@ -1700,8 +1700,8 @@ class EditingPage:
                 'Enter applies the text. A leading -- is optional.\n'
                 'Descriptions require -- mainline -- description, with nothing before the first --.\n'
                 'Rating and tag commands are literal text in this mode; use the rating stars or Edit tag.\n'
-                'Shift+Enter saves and returns in single-clip Editing, or applies the verdict and advances in '
-                'session Editing. The command bar must be empty.\n'
+                'Shift+Enter saves and returns in single-clip Editing, or applies the verdict and advances '
+                'within the review. The command bar must be empty.\n'
                 'Keep + Next and Project Export require a configured game and metadata or mainline.',
             )
         elif window.atomic_edit:
@@ -1724,11 +1724,11 @@ class EditingPage:
                 'REVIEW MODE\n'
                 'Space: Play / Pause · Hold Space: 3×\n'
                 '← / →: Seek ±5 s · Shift+←/→: ±1 s\n'
-                '↑ / ↓: Previous / next session clip\n'
+                '↑ / ↓: Previous / next clip in the review\n'
                 'I / O: Set range · Backspace: Reject\n'
                 'F: Maximize window · / or Enter: Metadata · ?: Help\n'
                 'Shift+Enter: Verdict + Next Pending (command bar must be empty)\n'
-                'Shift+Enter again after Session complete: End Session and open Session\n'
+                'Shift+Enter again after review completion: End the review and open Review Queue\n'
                 'Ctrl+Enter: Add to review destination + Next (requires a destination; preserves triage)\n'
                 '\n'
                 'INPUT MODE\n'

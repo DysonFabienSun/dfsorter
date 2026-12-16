@@ -342,7 +342,7 @@ class Window(QMainWindow):
             nav_labels = {
                 "Home": translate("ui", "Home"),
                 "Browse": translate("ui", "Browse"),
-                "Session": translate("ui", "Session"),
+                "Session": translate("ui", "Review Queue"),
                 "Editing": translate("ui", "Editing"),
                 "Export": translate("ui", "Export"),
                 "Config": translate("ui", "Games"),
@@ -678,7 +678,7 @@ class Window(QMainWindow):
         self.page_strips = {}
         strip_titles = {
             "Home": translate("ui", "Capture folders"),
-            "Session": translate("ui", "No active session"),
+            "Session": translate("ui", "No review in progress"),
             "Editing": translate("ui", "Editing"),
             "Export": translate("ui", "Export"),
             "Config": translate("ui", "Games"),
@@ -1131,7 +1131,7 @@ class Window(QMainWindow):
             self.workspace.prepare_entry_view()
         self.submit_resume = False
         if name == "Editing" and not self.atomic_edit and not self.catalogue.state("session"):
-            self.error(translate("ui", "Create a session before entering Editing"))
+            self.error(translate("ui", "Start a review before entering Editing"))
             return
         self._navigating = True
         if stamp != self.reference_stamp:

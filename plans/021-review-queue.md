@@ -1,6 +1,6 @@
 # P21 — Review Queue: rename Session and link it to Editing in the Full nav
 
-Status: ready
+Status: in progress
 Base: de19d59
 Created: 2026-12-16 · Updated: 2026-12-16 · Approved: 2026-12-16
 
@@ -35,7 +35,7 @@ Verified at `276a468`; P20 R1 fixes landed since (re-check line numbers).
 - New/changed English sources get empty zh translations; the coordinator fills them in S3.
 
 ## Steps
-- [ ] S1 Rename visible text per Q58/Q60/Q68 across `src/dfsorter`, `README.md` and `specs/`; update the tests that assert the old text; regenerate `i18n/dfsorter_zh_CN.ts` with `pyside6-lupdate -no-obsolete` (changed sources become empty). List every old → new English string in Execution notes. — check: `rg -n "[Ss]ession" src/dfsorter --glob '*.py'` shows only identifiers, keys and non-UI text (list exceptions); touched tests pass (Dark, narrow selection).
+- [x] S1 Rename visible text per Q58/Q60/Q68 across `src/dfsorter`, `README.md` and `specs/`; update the tests that assert the old text; regenerate `i18n/dfsorter_zh_CN.ts` with `pyside6-lupdate -no-obsolete` (changed sources become empty). List every old → new English string in Execution notes. — check: `rg -n "[Ss]ession" src/dfsorter --glob '*.py'` shows only identifiers, keys and non-UI text (list exceptions); touched tests pass (Dark, narrow selection).
 - [ ] S2 Nav per Q61–Q63: separator, Review Queue underline states, count / N/A, tooltips, progress token in both themes. — check: a unit test that the underline state and count follow no queue / active / finished / Review Queue open; Dark captures of the nav in the six board states (no queue on Home and on Review Queue; reviewing 30% on Editing, on Review Queue, on Home; finished on Editing) in English, compared with the board. **Then report with `worker_done` and stop.**
 - [ ] S3 *(coordinator)* Translate the new/changed sources; update `README.zh-CN.md`; replace 批次 with 审阅队列 / 审阅 in AGENTS.md's glossary. — check: `pyside6-lrelease` → 0 unfinished; `rg 批次 i18n README.zh-CN.md AGENTS.md` → none.
 - [ ] S4 zh-CN and Light check: the six nav states in zh-CN Dark and English Light; the Review Queue page and Editing headers in zh-CN at 1400×950 and minimum width. — check: captures under `.scratch/2026-12-16-021-review-nav/`; `uv run pytest tests/test_i18n.py tests/test_interface_mode.py` pass.
@@ -52,3 +52,74 @@ Verified at `276a468`; P20 R1 fixes landed since (re-check line numbers).
 - Internal renames (code, keys, database).
 
 ## Execution notes
+Baseline: `0208917`, 2026-12-16. Worktree clean; one commit after plan Base (`de19d59`) added P21 and accepted P20. The existing Full navigation and setup-scope tests passed (2 Dark cases), with the old Session label and no nav progress rail, count or separator.
+
+- S1. Nine targeted Dark cases passed: setup-scope summary, setup and active headings, Editing header, both review-advance assertions, Full and Lite navigation/settings, and the zh catalog smoke test. The toast and mainline help use review wording. Running lupdate with both merge heuristics disabled produced 35 empty replacements among 1,173 sources. The app-source inventory leaves only identifiers, Qt translation contexts, keys/SQL, panel or data-role names, and three non-UI docstrings (activities, overview and project workspace). Scoped diff check passed. Ruff reported three pre-existing test import findings (test_ui twice and test_interface_mode once); touched app source and test_i18n lint clean.
+
+#### S1 changed English sources
+
+Long help entries show the changed lines.
+`browse`
+
+- `Permanently delete this video?\n{path}\n\nBypasses the Recycle Bin and cannot be undone. Catalog records and project/session references remain as unavailable.` → `Permanently delete this video?\n{path}\n\nBypasses the Recycle Bin and cannot be undone. Catalog records and references from projects and reviews remain as unavailable.`
+
+`catalogue`
+
+- `Clip is not in the active Session` → `Clip is not in the current review`
+- `Clips from disabled capture folders cannot be added to a Session` → `Clips from disabled capture folders cannot be added to a review`
+- `End or explicitly replace the existing session` → `End or explicitly replace the existing review`
+- `Only pending clips can be added to a Session` → `Only pending clips can be added to a review`
+- `Session needs a nonempty unique list of existing clips` → `A review requires at least one existing clip and no duplicates`
+
+`deletion_dialog`
+
+- `All discarded clips known to the library, including disabled or removed capture folders. Current filters do not apply. Only original video files are deleted; catalog records, project/session references and sidecars remain.\nPermanent deletion bypasses the Recycle Bin and cannot be undone.` → `All discarded clips known to the library, including disabled or removed capture folders. Current filters do not apply. Only original video files are deleted; catalog records, project and review references and sidecars remain.\nPermanent deletion bypasses the Recycle Bin and cannot be undone.`
+
+`editing`
+
+- `Active session` → `Review Queue`
+- `Added to review destination — end of session.` → `Added to review destination — end of review.`
+- `No active session` → `No review in progress`
+- `No pending clips ahead in this session.` → `No pending clips ahead in this review.`
+- `No pending clips ahead — earlier Session clips remain pending.` → `No pending clips ahead — earlier clips in this review remain pending.`
+- `↑ / ↓: Previous / next session clip\nShift+Enter again after Session complete: End Session and open Session` → `↑ / ↓: Previous / next clip in the review\nShift+Enter again after review completion: End the review and open Review Queue`
+- `Remove from Session` → `Remove from review`
+- `Remove the current clip from the Session` → `Remove the current clip from the review`
+- `Session clip counts` → `Review clip counts`
+- `Session clips` → `Review queue`
+- `Session complete — press Shift+Enter again to end the Session.` → `Review complete — press Shift+Enter again to end the review.`
+- `Shift+Enter saves and returns in single-clip Editing, or applies the verdict and advances in session Editing. The command bar must be empty.` → `Shift+Enter saves and returns in single-clip Editing, or applies the verdict and advances within the review. The command bar must be empty.`
+
+`folder_controller`
+
+- `Pause scanning and exclude this folder from new sessions. Existing clips and sessions remain.` → `Pause scanning and exclude this folder from new reviews. Existing clips and reviews remain.`
+- `Relink {count} catalog clips to:\n{new}\n\n{found} files found; {count_2} will be unavailable.\nKeep clip metadata, projects and session references. No files will be moved.` → `Relink {count} catalog clips to:\n{new}\n\n{found} files found; {count_2} will be unavailable.\nKeep clip metadata, projects and review references. No files will be moved.`
+- `Right-click a folder to edit its settings or pause or resume scanning.\nPaused folders remain in the library but are excluded from new sessions. Unlinked clips are saved entries from folders no longer tracked.` → `Right-click a folder to edit its settings or pause or resume scanning.\nPaused folders remain in the library but are excluded from new reviews. Unlinked clips are saved entries from folders no longer tracked.`
+- `{count} saved clips · {in_session} in the current session · {in_projects} in projects.\n\nRemove entries from the catalog, including their metadata and project/session references? A database backup will be saved first. Original files will stay untouched.` → `{count} saved clips · {in_session} in the current review · {in_projects} in projects.\n\nRemove entries from the catalog, including their metadata and project and review references? A database backup will be saved first. Original files will stay untouched.`
+
+`project_workspace`
+
+- `Project assembly preserves verdicts, metadata and original files and does not create a Session. Export copies whole files; In/Out points do not trim them.` → `Project assembly preserves verdicts, metadata and original files and does not start a review. Export copies whole files; In/Out points do not trim them.`
+
+`session_games`
+
+- `In session` → `In review`
+
+`session_page`
+
+- `Create session ({count})` → `Start review ({count})`
+- `End session` → `End review`
+- `End the existing session and replace its queue? Clip metadata stays unchanged.` → `End the existing review and replace its queue? Clip metadata stays unchanged.`
+- `End this session? Clip metadata stays unchanged.` → `End this review? Clip metadata stays unchanged.`
+- `This session · {count} clips` → `This review · {count} clips`
+
+`ui`
+
+- `Create a session before entering Editing` → `Start a review before entering Editing`
+- `No active session` → `No review in progress`
+- `Session` → `Review Queue`
+
+`unavailable_dialog`
+
+- `Remove {count} unavailable catalog entries, including metadata? {in_session} are in the current session and {in_projects} are in projects. A database backup will be saved first. No video files will be deleted.` → `Remove {count} unavailable catalog entries, including metadata? {in_session} are in the current review and {in_projects} are in projects. A database backup will be saved first. No video files will be deleted.`
+- `{count} filenames absent · {count_2} cached size mismatches. Matched clips keep their metadata and project/session references. Unmatched clips remain at their original paths.` → `{count} filenames absent · {count_2} cached size mismatches. Matched clips keep their metadata and project and review references. Unmatched clips remain at their original paths.`

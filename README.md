@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-DFSorter is a portable Windows app for browsing gameplay recordings and triaging clips for montage editing. It tracks ShadowPlay, Medal, OBS, and other capture folders as new clips arrive, with searchable playback, mixed audio tracks, and sharing of whole clips or selected ranges. For montage work, Sessions provide a review queue for Keep/Discard decisions, descriptions, tags, and project organization. DFSorter catalogs original recordings by reference rather than duplicating them; Share and Export create output files only when requested.
+DFSorter is a portable Windows app for browsing gameplay recordings and triaging clips for montage editing. It tracks ShadowPlay, Medal, OBS, and other capture folders as new clips arrive, with searchable playback, mixed audio tracks, and sharing of whole clips or selected ranges. For montage work, Review Queue organizes clips for Keep/Discard decisions, descriptions, tags, and project organization. DFSorter catalogs original recordings by reference rather than duplicating them; Share and Export create output files only when requested.
 
 Functionalities:
 
@@ -30,8 +30,8 @@ The catalog, settings, and editable game definitions remain in that folder under
 ## Quick Start
 
 1. Open DFSorter and, on **Home**, choose **Add folder…**. Select a recorder folder containing game-named subfolders. Review the scan preview and add the folder; clips will appear in the library without being copied.
-2. Open **Browse** to play recordings and find clips with search and filters. Select a clip to watch it, or double-click a clip on Home or Session to open it in Browse. Use **Edit clip…** to work on that clip directly.
-3. Open **Session** to create a review queue from selected clips, the first N results, or all current results. **Editing** then opens the queue: add a working title or other metadata, and mark clips Keep or Discard as the review progresses.
+2. Open **Browse** to play recordings and find clips with search and filters. Select a clip to watch it, or double-click a clip on Home or Review Queue to open it in Browse. Use **Edit clip…** to work on that clip directly.
+3. Open **Review Queue** to create a review queue from selected clips, the first N results, or all current results. **Editing** then opens the queue: add a working title or other metadata, and mark clips Keep or Discard as the review progresses.
 4. Open **Export**, use **More → New project…**, filter **Available**, and use **Bulk actions → Add all matching** or **Add selected** below the list. Preview and remove exceptions in **Assigned**, then open **Export…** to configure and queue whole-file copies. Use **Share** for an individual clip or marked range.
 
 The sections below give a little more context for each part of the app. The top navigation switches between pages; the theme toggle and settings menu are at the upper right.
@@ -40,19 +40,19 @@ The sections below give a little more context for each part of the app. The top 
 
 ### Home
 
-Home manages capture folders and shows the clip library. Use **Rescan** to check for new recordings. Right-click a capture folder to pause or resume scanning, relink a moved folder, or remove it from the catalog. **More…** also offers pause or resume scanning and **Rebuild media information…**. Pausing scanning keeps existing clip information but excludes that folder from new Sessions. Removing a folder from the catalog does not delete its video files.
+Home manages capture folders and shows the clip library. Use **Rescan** to check for new recordings. Right-click a capture folder to pause or resume scanning, relink a moved folder, or remove it from the catalog. **More…** also offers pause or resume scanning and **Rebuild media information…**. Pausing scanning keeps existing clip information but excludes that folder from new reviews. Removing a folder from the catalog does not delete its video files.
 
 ### Browse
 
-Browse is for watching and finding clips without starting a Session. Search and filter the library, select a clip to play it, and use the player controls to mark a range. **Share** creates a separate MP4 of the whole clip or a chosen range. **Edit clip…** opens the selected clip in Editing without changing an existing Session.
+Browse is for watching and finding clips without starting a review. Search and filter the library, select a clip to play it, and use the player controls to mark a range. **Share** creates a separate MP4 of the whole clip or a chosen range. **Edit clip…** opens the selected clip in Editing without changing an existing review.
 
-### Session
+### Review Queue
 
-Session shows an overview of the library and sets up a review queue. Search, filter, and sort the library first, then create a Session from selected pending clips, the first N pending results, or all pending results. A Session keeps that list and its order while review progress is saved, so it can be resumed later.
+Review Queue shows an overview of the library and sets up a review queue. Search, filter, and sort the library first, then start a review from selected pending clips, the first N pending results, or all pending results. A review keeps that list and its order while review progress is saved, so it can be resumed later.
 
 ### Editing
 
-Editing is where clips in a Session are reviewed. Play the selected clip, enter metadata in the command bar, and decide whether to Keep or Discard it. The field checklist previews the command before it is saved. Ratings, tags, descriptions, and In/Out points can add context; the Projects checkbox menu changes current-clip memberships. Right-click a project in the same menu to collect newly kept clips automatically; cycling arrows mark the destination, and Projects has a cyan outline while collection is enabled. Right-click the active project again to turn collection off; auto-add starts off each launch. **Edit clip…** from Browse provides the same workspace for a single clip.
+Editing is where clips in a review are reviewed. Play the selected clip, enter metadata in the command bar, and decide whether to Keep or Discard it. The field checklist previews the command before it is saved. Ratings, tags, descriptions, and In/Out points can add context; the Projects checkbox menu changes current-clip memberships. Right-click a project in the same menu to collect newly kept clips automatically; cycling arrows mark the destination, and Projects has a cyan outline while collection is enabled. Right-click the active project again to turn collection off; auto-add starts off each launch. **Edit clip…** from Browse provides the same workspace for a single clip.
 
 ### Projects
 
@@ -62,7 +62,7 @@ Selected-clip actions appear below the list; all-matching operations live in **B
 
 Readiness counters describe the whole project: **Ready** can export, **Pending** needs a verdict, **Blocked** needs repair, and **Skipped** means Discard members. Click a counter to inspect that category in Assigned. Resolve or remove Pending and Blocked members before export; temporary candidate skips do not affect readiness.
 
-**Export…** opens Destination, Filename format with a live preview, and independent **By rating / Flat** folder organization. Filename Rating and By rating folders default on for new choices; filename ratings and folder grouping can be changed independently. The footer shows Ready count and original-file size. Settings are remembered per project only after successful submission. Saved membership determines export scope regardless of selection, filters or temporary skips. Assembly preserves verdicts and never creates a Session. Project Export copies whole original video files; In/Out points affect preview and Share only.
+**Export…** opens Destination, Filename format with a live preview, and independent **By rating / Flat** folder organization. Filename Rating and By rating folders default on for new choices; filename ratings and folder grouping can be changed independently. The footer shows Ready count and original-file size. Settings are remembered per project only after successful submission. Saved membership determines export scope regardless of selection, filters or temporary skips. Assembly preserves verdicts and never starts a review. Project Export copies whole original video files; In/Out points affect preview and Share only.
 
 ### Configs
 

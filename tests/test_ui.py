@@ -1531,9 +1531,9 @@ def test_session_scope_summary_reflects_each_mode(window, application, tmp_path)
         window.media_info[clip["source_path"]] = {"created": f"2026-01-0{index + 1}T12:00:00+08:00"}
     window.panel("Session")
     window.session_count.setValue(2)
-    assert window.session_scope_heading.text() == "This session · 2 clips"
+    assert window.session_scope_heading.text() == "This review · 2 clips"
     assert window.session_scope_dates.text() == "1 Jan 2026 → 2 Jan 2026"
-    assert window.session_create_button.text() == "Create session (2)"
+    assert window.session_create_button.text() == "Start review (2)"
     assert window.page_strips["Session"].summary.text() == "6 pending · oldest first"
 
     window.choose_session_mode("all")
@@ -1547,16 +1547,16 @@ def test_session_scope_summary_reflects_each_mode(window, application, tmp_path)
         assert count.palette().color(QPalette.ColorRole.WindowText) == QColor(COLORS["text_primary"])
         assert count.font().weight() == font("sm", "semibold").weight()
     assert "Uncategorized: 1" in more.toolTip()
-    assert window.session_create_button.text() == "Create session (6)"
+    assert window.session_create_button.text() == "Start review (6)"
     assert window.session_scope_dates.text() == "1 Jan 2026 → 6 Jan 2026"
 
     window.library.clearSelection()
     window.choose_session_mode("selected")
     assert window.session_scope_empty.isVisible()
-    assert window.session_create_button.text() == "Create session (0)"
+    assert window.session_create_button.text() == "Start review (0)"
     window.library.item(3).setSelected(True)
-    assert window.session_scope_heading.text() == "This session · 1 clips"
-    assert window.session_create_button.text() == "Create session (1)"
+    assert window.session_scope_heading.text() == "This review · 1 clips"
+    assert window.session_create_button.text() == "Start review (1)"
     assert window.session_scope_dates.text() == "4 Jan 2026"
 
 
@@ -1653,7 +1653,7 @@ def test_session_and_home_panel_headings_align(window, application):
         application.processEvents()
         session_strip = window.page_strips["Session"]
         assert session_strip.mapTo(window, QPoint()).y() == window.library_strip.mapTo(window, QPoint()).y()
-        assert session_strip.label.text() == "No active session"
+        assert session_strip.label.text() == "No review in progress"
         games = window.session_games.heading
         assert games.mapTo(window, QPoint()).y() > session_strip.mapTo(window, QPoint()).y()
         assert games.font().pixelSize() == 14
@@ -1845,7 +1845,7 @@ def test_editing_session_header_uses_panel_strip(window, application, tmp_path):
     assert strip.grab().toImage().pixelColor(2, 2) == QColor(COLORS["surface_panel_header"])
     heading, position = strip.label, strip.summary
     action = window.next_undefined_button
-    assert heading.text() == "Session clips"
+    assert heading.text() == "Review queue"
     assert position.text() == "1 / 1"
     assert heading.x() == 10
     assert heading.geometry().right() < position.x() < action.x()
@@ -1881,7 +1881,7 @@ def test_session_games_scroll_below_setup_and_active_progress(
     assert stack.height() >= 160
     assert table.scroll.verticalScrollBar().maximum() > 0
     assert table.mapTo(window, QPoint()).y() > stack.mapTo(window, QPoint(0, stack.height())).y()
-    assert window.session_setup_heading.text() == "No active session"
+    assert window.session_setup_heading.text() == "No review in progress"
     assert window.session_create_button.isVisible()
     assert window.splitter.count() == 2
 
@@ -1889,7 +1889,7 @@ def test_session_games_scroll_below_setup_and_active_progress(
     window.catalogue.create_session([first])
     window.refresh_references()
     application.processEvents()
-    assert window.session_setup_heading.text() == "Active session"
+    assert window.session_setup_heading.text() == "Review Queue"
     assert window.session_progress.states == ("pending",)
     assert window.session_progress.processed == window.session_progress.last_processed == 0
     assert window.session_verdicts.text() == "0 Keep · 0 Discard · 1 Pending"
@@ -1899,10 +1899,10 @@ def test_session_games_scroll_below_setup_and_active_progress(
 
     monkeypatch.setattr(window, "confirm", lambda *_args: True)
     end = next(button for button in window.session_page.active_page.findChildren(QPushButton)
-               if button.text() == "End session")
+               if button.text() == "End review")
     end.click()
     assert window.catalogue.state("session") is None
-    assert window.session_setup_heading.text() == "No active session"
+    assert window.session_setup_heading.text() == "No review in progress"
     assert window.session_create_button.isVisible()
     assert not end.isVisible()
 
@@ -4250,6 +4250,7 @@ def test_session_scopes_filter_decided_clips_before_selection_and_first_n(
 
 
 def test_review_advance_is_separate_from_submission(window, application, tmp_path):
+    window.set_theme("dark", persist=False)
     ids = add_clips(window, tmp_path)
     captures = tmp_path / "captures"
     second = captures / "second.mp4"
@@ -4301,7 +4302,7 @@ def test_review_advance_is_separate_from_submission(window, application, tmp_pat
     assert window.catalogue.clip(next_id)["triage"] is None
     QTest.keyClick(window.command, Qt.Key.Key_Return, Qt.KeyboardModifier.ShiftModifier)
     assert window.catalogue.clip(next_id)["triage"] == "keep"
-    assert "Session complete" in window.statusBar().currentMessage()
+    assert "Review complete" in window.statusBar().currentMessage()
 
 
 @pytest.mark.parametrize("atomic", [False, True])
@@ -4892,6 +4893,7 @@ def test_editing_session_counts_and_list_height(window, application, tmp_path):
 
 
 def test_review_advance_skips_verdicts_without_wrapping(window, application, tmp_path):
+    window.set_theme("dark", persist=False)
     add_clips(window, tmp_path)
     folder = window.catalogue.folders()[0]
     window.catalogue.ingest(
@@ -4918,7 +4920,7 @@ def test_review_advance_skips_verdicts_without_wrapping(window, application, tmp
     window.catalogue.patch(ids[1], {"triage": "keep"})
     window.advance_review()
     assert window.current_id == ids[3]
-    assert "Session complete" in window.statusBar().currentMessage()
+    assert "Review complete" in window.statusBar().currentMessage()
     assert window.catalogue.state("session")["ids"] == ids
 
 

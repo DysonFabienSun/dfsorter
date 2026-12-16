@@ -87,7 +87,7 @@ def button(text, callback):
     result = QPushButton(text)
     result.clicked.connect(callback)
     result.setMaximumWidth(260)
-    if text in {"Create Session", "Export project"}:
+    if text == "Export project":
         role(result, "primary")
     elif text in {"Purge folder catalog entries", "Delete project"}:
         role(result, "danger")

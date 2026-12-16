@@ -905,7 +905,7 @@ class BrowsePage(QWidget):
                 translate("browse", "Delete source permanently?"),
                 translate(
                     "browse",
-                    "Permanently delete this video?\n{path}\n\nBypasses the Recycle Bin and cannot be undone. Catalog records and project/session references remain as unavailable.",
+                    "Permanently delete this video?\n{path}\n\nBypasses the Recycle Bin and cannot be undone. Catalog records and references from projects and reviews remain as unavailable.",
                 ).format(path=path),
             )
         )
