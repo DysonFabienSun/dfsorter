@@ -1352,7 +1352,7 @@ class ClipDelegate(QStyledItemDelegate):
             else:
                 painter.drawRoundedRect(active_card if selected or hovered else card, 3, 3)
         game_color = QColor(data.get("game_color") or "")
-        if selected and danger_selection:
+        if selected and danger_selection and not browse:
             painter.fillRect(
                 QRect(active_card.left(), active_card.top(), 2, active_card.height()),
                 QColor(widget_colors(self.parent())["status_danger"]),

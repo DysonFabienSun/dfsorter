@@ -4668,7 +4668,10 @@ def test_clip_game_tag_and_prefix_match_across_panels(window, application, tmp_p
         data = colored.data(CLIP_ROLE)
         assert prefix in data["rich_title"]
         colored.setData(CLIP_ROLE, {**data, "danger_selection": True})
-        assert paint(colored, selected=True).pixelColor(1, 40) == QColor(COLORS["status_danger"])
+        danger_pixels = paint(colored, selected=True)
+        indicator = expected if panel == "Browse" else COLORS["status_danger"]
+        assert danger_pixels.pixelColor(1, 40) == QColor(indicator)
+        assert danger_pixels.pixelColor(490, 40) == QColor(COLORS["status_danger_soft"])
         colored.setData(CLIP_ROLE, data)
 
     view.setCurrentItem(colored)
