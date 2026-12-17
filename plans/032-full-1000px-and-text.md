@@ -1,7 +1,7 @@
 # P32 — Full fits a 1000 px window; guide and Games Fields text
 <!-- File plans/032-full-1000px-and-text.md; ID P32. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: in progress
 Base: 0719404
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -60,7 +60,7 @@ Owner, 2026-12-18: "do F36-38".
   Mark any other new string `unfinished` and list it under Follow-ups.
 
 ## Steps
-- [ ] S1 Library filter wrapping (Q2). — check: a Dark offscreen test that, at a library width below the one-line width, all filter rows are on two lines on Home, Browse and Review Queue, the list's top y is the same on all three, and the divider x is unchanged across those tabs. At a wide window the rows stay on one line. Also run the existing splitter and filter-width tests (`library_splitter_stays_in_place_across_pages`, `library_minimum_tracks_hidden_captured_filter`, filter label tests) in Dark only.
+- [x] S1 Library filter wrapping (Q2). — check: a Dark offscreen test that, at a library width below the one-line width, all filter rows are on two lines on Home, Browse and Review Queue, the list's top y is the same on all three, and the divider x is unchanged across those tabs. At a wide window the rows stay on one line. Also run the existing splitter and filter-width tests (`library_splitter_stays_in_place_across_pages`, `library_minimum_tracks_hidden_captured_filter`, filter label tests) in Dark only.
 - [ ] S2 Content and window minimum (Q1, Q3). — check: a test asserting the Full window minimum width ≤ 1000 in en and zh_CN, and `test_player_controls_at_minimum_window` in both languages, now at the new minimum.
 - [ ] S3 Games Fields strings (Q5). — check: a Dark offscreen zh_CN check of the Fields tab headers and hints, by test or `widget.grab()` probe, and the `.ts` diff.
 - [ ] S4 Guide (Q4). — check: diff review.
@@ -74,5 +74,7 @@ Owner, 2026-12-18: "do F36-38".
 - Light captures, Lite layout, F5, F26, F29, F30, F31, and any other wording.
 
 ## Execution notes
+
+Baseline: `8ff96bf`, 2026-12-18. The only commit since `0719404` adds P32. The tree was clean. The planner's offscreen `measure.py` reported window/library/content widths `1215/595/596` (en) and `1143/533/586` (zh_CN) on this machine. The existing splitter, hidden Captured width and minimum-window player checks passed (7 cases). The player fixture reported Full widths `1189` and `1127`; unlike the audit probe, it does not call `style_application`.
 
 ## Review

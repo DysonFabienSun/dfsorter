@@ -2,7 +2,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QPoint, QSignalBlocker, Qt, QUrl
+from PySide6.QtCore import QCoreApplication, QPoint, QRect, QSignalBlocker, QSize, Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -41,6 +41,59 @@ from .widgets import (
 )
 
 translate = QCoreApplication.translate
+
+
+class LibraryFilterLayout(FlowLayout):
+    """Use the same wrap point and row heights for every library filter set."""
+
+    def __init__(self, shared, browse, captured, actions):
+        super().__init__()
+        self.page_buttons = (shared + (captured,), browse)
+        self.actions = actions
+        self.first_row = shared[:2] + browse[:2]
+        self.second_row = shared[2:] + browse[2:] + (captured,) + actions
+        self.all_buttons = shared + browse + (captured,) + actions
+        for button in self.all_buttons:
+            self.addWidget(button)
+
+    @staticmethod
+    def button_size(button):
+        return button.sizeHint().expandedTo(button.minimumSizeHint()).expandedTo(button.minimumSize())
+
+    def row_width(self, buttons):
+        return sum(self.button_size(button).width() for button in buttons) + self.spacing() * (len(buttons) - 1)
+
+    def single_line_width(self):
+        return max(self.row_width(buttons + self.actions) for buttons in self.page_buttons)
+
+    def minimumSize(self):
+        width = max(self.row_width(row) for buttons in self.page_buttons
+                    for row in (buttons[:2], buttons[2:] + self.actions))
+        return QSize(width, self.heightForWidth(width))
+
+    def _arrange(self, rect, *, measure=False):
+        wrapped = rect.width() < self.single_line_width()
+        rows = (self.first_row, self.second_row) if wrapped else (self.all_buttons,)
+        y = rect.y()
+        for row in rows:
+            height = max(self.button_size(button).height() for button in row)
+            if not measure:
+                self.place_row(row, rect, y, height)
+            y += height + self.spacing()
+        return y - rect.y() - self.spacing()
+
+    def place_row(self, buttons, rect, y, height):
+        x = rect.x()
+        for index in range(self.count()):
+            item = self.itemAt(index)
+            button = item.widget()
+            if item.isEmpty() or button not in buttons:
+                continue
+            if button is self.actions[0]:
+                x = rect.right() + 1 - self.row_width(self.actions)
+            size = self.button_size(button)
+            item.setGeometry(QRect(x, y + (height - size.height()) // 2, size.width(), size.height()))
+            x += size.width() + self.spacing()
 
 
 class ClipLibrary:
@@ -93,20 +146,22 @@ class ClipLibrary:
     def update_minimum_width(self):
         window = self.window
         common = (window.unavailable_toggle, window.time_sort)
-        shared = window.shared_filter_buttons
-        if not window.lite:
-            shared += (window.captured_filter,)
-        rows = (shared + common, window.browse_filter_buttons + common)
-        minimum = 0
-        for row in rows:
-            widths = [max(button.minimumWidth(), button.minimumSizeHint().width()) for button in row]
-            width = max(widths) if window.lite else sum(widths) + self.filter_row.spacing() * (len(row) - 1)
-            minimum = max(minimum, width)
+        if window.lite:
+            minimum = max(
+                max(button.minimumWidth(), button.minimumSizeHint().width())
+                for button in window.shared_filter_buttons + window.browse_filter_buttons + common
+            )
+        else:
+            minimum = self.filter_row.minimumSize().width()
+            self.filter_row.invalidate()
+        inset = 0
         for layout in (window.library_panel.layout(), window.left.layout(), window.library_toolbar.layout(),
                        window.filters.layout(), self.filter_row):
             margins = layout.contentsMargins()
-            minimum += margins.left() + margins.right()
-        window.library_panel.setMinimumWidth(minimum)
+            inset += margins.left() + margins.right()
+        window.library_panel.setMinimumWidth(minimum + inset)
+        if not window.lite:
+            self.single_line_width = self.filter_row.single_line_width() + inset
 
     def show_clip_context_menu(self, position):
         window = self.window
@@ -902,10 +957,6 @@ class ClipLibrary:
         filter_layout.setContentsMargins(0, 0, 0, 0)
         filter_layout.setSpacing(4)
         role(window.filters, "transparent")
-        filter_row = FlowLayout() if window.lite else QHBoxLayout()
-        self.filter_row = filter_row
-        filter_row.setContentsMargins(0, 0, 0, 0)
-        filter_row.setSpacing(4)
         window.shared_filter_buttons = window.make_library_filter_buttons()
         window.browse_filter_buttons = window.make_library_filter_buttons()
         window.clip_filter, window.game_filter = window.shared_filter_buttons[:2]
@@ -914,7 +965,6 @@ class ClipLibrary:
             for control in controls:
                 control.labelChanged.connect(self.update_minimum_width)
                 control.selectionChanged.connect(window.refresh_library_from_controls)
-                filter_row.addWidget(control)
         if not window.lite:
             window.captured_filter = ChoiceFilterButton(
                 translate("clip_library", "Captured"),
@@ -928,8 +978,6 @@ class ClipLibrary:
             window.captured_filter.hide()
             window.captured_filter.labelChanged.connect(self.update_minimum_width)
             window.captured_filter.selectionChanged.connect(window.session_page.change_capture_period)
-            filter_row.addWidget(window.captured_filter)
-            filter_row.addStretch()
         window.unavailable_toggle = tool(
             "eye-off",
             translate("clip_library", "Unavailable clips hidden · Show unavailable clips"),
@@ -937,13 +985,22 @@ class ClipLibrary:
         )
         window.unavailable_toggle.setCheckable(True)
         window.update_unavailable_control()
-        filter_row.addWidget(window.unavailable_toggle)
         window.time_sort = tool(
             "arrow-down-up",
             translate("clip_library", "Oldest first · Switch to newest first"),
             window.toggle_time_sort,
         )
-        filter_row.addWidget(window.time_sort)
+        actions = (window.unavailable_toggle, window.time_sort)
+        if window.lite:
+            filter_row = FlowLayout()
+            for button in window.shared_filter_buttons + window.browse_filter_buttons + actions:
+                filter_row.addWidget(button)
+        else:
+            filter_row = LibraryFilterLayout(
+                window.shared_filter_buttons, window.browse_filter_buttons, window.captured_filter, actions,
+            )
+        self.filter_row = filter_row
+        filter_row.setSpacing(4)
         filter_layout.addLayout(filter_row)
         toolbar_layout.addWidget(window.filters)
         window.browse_filters, browse_filters_layout = page()

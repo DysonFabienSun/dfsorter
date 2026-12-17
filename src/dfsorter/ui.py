@@ -2133,7 +2133,11 @@ class Window(QMainWindow):
             self._lite_layout_pending = True
             QTimer.singleShot(0, self.apply_lite_splitter_default)
         else:
-            self.splitter.setSizes([420, 980])
+            self.central.layout().activate()
+            self.panel_ground.layout().activate()
+            width = self.splitter.contentsRect().width() - self.splitter.handleWidth()
+            library = max(420, self.clip_library.single_line_width)
+            self.splitter.setSizes([library, width - library])
 
     def apply_lite_splitter_default(self):
         if not self._lite_layout_pending or not self.isVisible():
