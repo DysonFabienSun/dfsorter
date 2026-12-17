@@ -1,7 +1,7 @@
 # P36 — Space the player time readout from the volume slider
 <!-- File plans/036-player-time-gap.md; ID P36. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: review
 Base: c522d4a
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -19,16 +19,31 @@ Owner, 2026-12-18: "in the video player, the 01:20 / 02:00 looks ugly and very c
 - Q2 The Full window minimum must stay ≤ 1000 px in en and zh_CN. If it does not, stop and ask with the numbers.
 
 ## Steps
-- [ ] S1 Gap (Q1, Q2). — check: a Dark offscreen test asserting the horizontal gap between `volume.geometry().right()` and `time.geometry().left()` is at least 12 px in a Browse, an Editing and an Export player. Also run `test_player_controls_at_minimum_window` (en, zh_CN) and the P32 window-minimum test.
-- [ ] S2 Evidence: Dark captures of Lite Browse and Full Editing controls, cropped to the player row, in en and zh_CN, in `.scratch/2026-12-18-036-time-gap/`. — check: the readout is clearly separated.
+- [x] S1 Gap (Q1, Q2). — check: a Dark offscreen test asserting the horizontal gap between `volume.geometry().right()` and `time.geometry().left()` is at least 12 px in a Browse, an Editing and an Export player. Also run `test_player_controls_at_minimum_window` (en, zh_CN) and the P32 window-minimum test.
+- [x] S2 Evidence: Dark captures of Lite Browse and Full Editing controls, cropped to the player row, in en and zh_CN, in `.scratch/2026-12-18-036-time-gap/`. — check: the readout is clearly separated.
 
 ## Acceptance checks
-- [ ] S1–S2 checks pass.
+- [x] S1–S2 checks pass.
 - [ ] Owner: the player row looks right in DFSorter Dev.
 
 ## Out of scope
 - Any other player control change, including the time label's font.
 
 ## Execution notes
+
+Baseline: `c0ecb4c`, 2026-12-18. Clean tree. The only commit after `c522d4a` adds P36. `uv run --no-sync pytest -q -s tests/test_interface_mode.py::test_player_controls_at_minimum_window` passed both languages at Full widths of 937 px (en) and 909 px (zh_CN). With the new gap assertion and unchanged production code, both cases failed on the first player (Full Browse, 0 px gap). The offscreen P32 `measure.py` probe reported styled Full minima of 955 px (en) and 923 px (zh_CN).
+
+- S1: `47be6ef`. `uv run --no-sync pytest -q -s tests/test_interface_mode.py::test_player_controls_at_minimum_window` → 2 passed, including all four player rows per language. Fixture Full minima were 937 px (en) and 925 px (zh_CN). `uv run --no-sync python .scratch/2026-12-18-f36-width/measure.py` with `QT_QPA_PLATFORM=offscreen` and `AUDIT_LANG=en` / `zh_CN` → styled Full minima of 955 px (en) and 939 px (zh_CN). `uv run --no-sync ruff check src/dfsorter/playback.py src/dfsorter/project_workspace.py tests/test_interface_mode.py` → all checks passed.
+- S2: at `47be6ef`, `uv run --no-sync python .scratch/2026-12-18-036-time-gap/capture.py en` and the same command with `zh_CN`, using `QT_QPA_PLATFORM=offscreen` and `QT_QPA_FONTDIR` set to Windows Fonts → four Dark row crops. All measured a 12 px gap and visually showed the complete `01:20 / 02:00` clearly separated from the maximum-volume handle. The capture probe supplied an illustrative position and duration on a temporary catalogue fixture.
+
+Approved deviation: With the spacer alone, zh_CN Export at the fixture's 921 px Full minimum had 535 px for a 539 px controls row and gave the time label 72 of the 75 px it needed. The coordinator approved adjusting the minimum using the controls' size hints. Export now initializes its existing hidden I/O warning glyph before the window measures the pages. Like Editing, its row includes the retained warning slot in its minimum size hint from startup.
+
+Evidence: `.scratch/2026-12-18-036-time-gap/` contains `lite-browse-dark-en.png`, `lite-browse-dark-zh_CN.png`, `full-editing-dark-en.png`, and `full-editing-dark-zh_CN.png`.
+
+Follow-ups: None.
+
+Blocked: None. Owner acceptance in DFSorter Dev remains pending.
+
+Summary: The shared player adds a fixed 12 px space before the time readout. Export's warning slot is measured at construction, keeping the row within the Full window minimum in both languages.
 
 ## Review
