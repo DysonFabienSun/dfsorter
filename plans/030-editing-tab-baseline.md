@@ -1,0 +1,37 @@
+# P30 — Align the Editing tab label with the other navigation tabs
+<!-- File plans/030-editing-tab-baseline.md; ID P30. IDs: DFDesign standards/ids.md. -->
+
+Status: ready
+Base: 577a3ee
+Created: 2026-12-17 · Approved: 2026-12-17
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+In the Full navigation strip, the "Editing" label (with its `0/50` count) sits on the same text line as Home, Browse, Review Queue, Export and Games, whether checked or not.
+
+## Context
+- Owner, 2026-12-17: "the editing export games row is a few pixels below the left three." Screenshot (live app, display scaling above 100%): `.scratch/2026-12-17-tab-row/owner-tab-row.png`, zoomed in `owner-zoom.png`. In the zoom, "Editing 0/50" is clearly lower. Export and Games look level with Home, so the owner's "export games" most likely reads the row from Editing onward. S1 confirms this by measurement.
+- Measured by the planner offscreen at 100% (`.scratch/2026-12-17-tab-row/test_probe2.py`): the text ink of Home starts at y = 12, and Editing at y = 13, both checked and unchecked. Every tab is 34 px high. `SE_PushButtonContents` is y 0, height 32, because `QPushButton#navigation` has `border-bottom: 2px` (`theme.py` line ~739).
+- Cause: `NavigationTab.paintEvent` in `widgets.py` (line ~129) paints the count variant itself. It draws `CE_PushButtonLabel` with `option.rect` equal to the whole 34 px widget rect, while plain stylesheet buttons centre the label in the 32 px contents rect. The label therefore lands 1 px lower at 100%, and further at higher scaling. The count baseline (line ~150) repeats the same whole-height centring.
+- Review Queue is also a `NavigationTab`, but it has no count, so it takes the `super().paintEvent` path and is level.
+
+## Decisions
+- Q1 Fix the custom paint path, not the stylesheet: centre the label and the count baseline in the vertical span of `SE_PushButtonContents` (computed from the unadjusted option), keeping the existing horizontal handling of the count. No hard-coded pixel offsets.
+- Q2 Lite is unaffected (no counts on Lite tabs); do not change Lite rules.
+
+## Steps
+- [ ] S1 Measure. Promote the probe into `tests/test_interface_mode.py` (or the nearest navigation test file) as a test that sets `update_review_navigation(0, 50)` and compares the first text-ink row of every Full nav tab, in Dark, with Editing unchecked and checked. It must fail before the fix (Editing is 1 px low) and show whether Export and Games are level. Record the numbers. — check: the new test fails on the base commit for Editing only.
+- [ ] S2 Fix (Q1). — check: the S1 test passes. Also run the existing `NavigationTab` count and progress tests (grep `set_count`, `nav_review_progress`) and `-k dark` only.
+- [ ] S3 Captures: a 2× zoom of the Dark navigation strip before and after, with Editing checked and `0/50`, using `widget.grab()` only, saved in `.scratch/2026-12-17-tab-row/`. — check: Editing's label and count sit on the same line as the other tabs.
+
+## Acceptance checks
+- [ ] The S1–S2 commands pass.
+- [ ] Owner: the tab row reads as one line in DFSorter Dev after a restart.
+
+## Out of scope
+- Any other navigation styling, spacing or Lite changes.
+
+## Execution notes
+
+## Review
