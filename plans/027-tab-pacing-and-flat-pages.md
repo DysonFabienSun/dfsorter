@@ -1,7 +1,7 @@
 # P27 — Clean tab pacing again, and flat violet on non-clip pages
 <!-- File plans/027-tab-pacing-and-flat-pages.md; ID P27. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: bab37b4
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -53,7 +53,7 @@ Verified at Base:
 - [x] S4 Covers match what they hide. Clip-scope `transition_cover` and `command_cover` paint the working area's surface: the glass slice aligned with `work_origin()` on glass pages, `work_surface` otherwise (Q4). Page-scope covers keep the outgoing-page grab. — check: in Dark with a blue thumbnail, during a clip-scope transition on Editing, a pixel of `transition_cover` equals the same position in a `content_panel` grab taken before the transition, and a `command_cover` pixel is not transparent and equals the frame pixel beneath. In Light, both equal `#F8F6FF`.
 - [x] S5 Specs. Update `specs/ui-layout-guide.md` § Working area: glass pages (Q1), the fixed seed and size LRU (Q7) replacing "one eighth of field resolution", and covers matching the surface (Q4). — check: diff review.
 - [x] S6 One library position across tabs (Q8). Make the content side's minimum width the maximum over all pages in the stack, including pages not yet shown (force their layout once if their hint is not ready), so `splitter.sizes()` is identical before and after every page switch. Clamp the existing sizes once if the new minimum exceeds them. — check: a test at 1600×1000 Full Dark that visits Home→Browse→Review Queue→Games→Export→Home→Browse→Home, checks `splitter.sizes()` both synchronously after `navigate_panel` and after `processEvents()`, and finds them identical across every visit. The same test in Lite covers Home↔Browse.
-- [ ] S7 One library minimum across tabs (Q10). Set the library panel's minimum width to the maximum library minimum over all pages, measuring each page's filter row including buttons hidden on the current page (Captured, and the Browse filter set). Recompute it when those labels change. Reset Layout and the Lite 37% default still clamp to both minimums. — check: extend `test_library_splitter_stays_in_place_across_pages` so that, after setting the library to its narrowest allowed width on Home, visiting Home→Review Queue→Home→Browse→Export→Games→Review Queue leaves `splitter.sizes()` identical synchronously and after `processEvents()`, in Full and Lite (Lite covers Home↔Browse). Record the new window minimum and update `test_full_browse_share_folder_allows_narrow_window`'s ceiling to the measured value plus 10 px.
+- [x] S7 One library minimum across tabs (Q10). Set the library panel's minimum width to the maximum library minimum over all pages, measuring each page's filter row including buttons hidden on the current page (Captured, and the Browse filter set). Recompute it when those labels change. Reset Layout and the Lite 37% default still clamp to both minimums. — check: extend `test_library_splitter_stays_in_place_across_pages` so that, after setting the library to its narrowest allowed width on Home, visiting Home→Review Queue→Home→Browse→Export→Games→Review Queue leaves `splitter.sizes()` identical synchronously and after `processEvents()`, in Full and Lite (Lite covers Home↔Browse). Record the new window minimum and update `test_full_browse_share_folder_allows_narrow_window`'s ceiling to the measured value plus 10 px.
 
 ## Acceptance checks
 - [x] The promoted probe test (S2) reports Home switch times within 10 ms of the pre-P25 figures on the same machine (62–77 ms) and zero seed builds during switches. Record the numbers in Execution notes.
@@ -116,6 +116,15 @@ Summary: The Home selection owns the Dark glass seed across tabs. Flat pages ski
 - R3-A [must] fixed in `06cc842`. The Full Browse Output folder field has a 240 px minimum and expands in the existing Share row. S6's shared splitter minimum remains in effect. Fresh startup and Reset Layout restore 1400 × 918. The measured window minimum is 1051 px, within the approved 1060 px ceiling. The reviewer probe reproduced 1051 px before and after Browse navigation.
 - `uv run pytest -q tests/test_interface_mode.py::test_full_browse_share_folder_allows_narrow_window tests/test_interface_mode.py::test_library_splitter_stays_in_place_across_pages tests/test_interface_mode.py::test_lite_workspace_layout tests/test_ui.py::test_browse_form_alignment_and_title_style` → 6 passed in 6.38 s. Scoped Ruff and `git diff --check` passed.
 - Evidence: `.scratch/2026-12-17-027-tab-pacing/r3/full-dark-browse-1051.png` and `full-dark-browse-1400.png`. Offscreen Qt widget grabs measured 244 px and 593 px for the field. The capture and reviewer probes passed (2 tests). The native capture attempt reported different geometry after Browse navigation, so the captures use the same offscreen environment as the width regression test. The separate owner Dark playback check remains pending.
+
+### S7 execution — 2026-12-17
+
+- Baseline at `07562f2`: the original library-width probe moved the Full splitter from [450, 926] to [577, 799] after Review Queue settled and back to [450, 926] on Home.
+- S7: `33312e4`. Reserve the widest filter layout by measuring the real controls, including hidden buttons. Full adds the row widths and spacing. Lite keeps its wrapping layout and reserves its widest control. Filter label changes refresh the reserve, including programmatic Browse changes that block selection signals.
+- `uv run pytest -q` with the nodes `test_library_splitter_stays_in_place_across_pages`, `test_library_minimum_tracks_hidden_captured_filter`, `test_full_browse_share_folder_allows_narrow_window`, `test_lite_workspace_layout` in `tests/test_interface_mode.py` and `tests/test_ui.py::test_browse_form_alignment_and_title_style` → 9 passed in 5.06 s. Both splitter bounds stayed stable synchronously and after events. Scoped Ruff and `git diff --check` passed.
+- The original library and minimum-width probes passed (2 tests). The Full minimum measured 1189 px, so the regression ceiling is 1199 px. Fresh Full startup still measured 1400 px wide.
+- With `PYTHONPATH=tests`, `uv run pytest --desktop -m desktop -p conftest -q -s .scratch/2026-12-17-027-tab-pacing/s7/test_native_edge.py` → 2 passed in 3.30 s. Native tab clicks held the handle at x=573 in Full and x=178 in Lite at the library minimum. Reset Layout clamped Full to [573, 803] and restored Lite to [508, 864]. Full and Lite Dark grabs are saved in the same directory.
+- Follow-ups: The combined S6/S7 acceptance box includes the owner's live confirmation and remains open along with the owner's Dark playback check. R1-C theme timing remains a separate follow-up. No S7 blockers.
 
 ## Review
 
