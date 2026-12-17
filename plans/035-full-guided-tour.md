@@ -108,6 +108,15 @@ Blocked: None.
 
 Summary: Full now opens its own tour on the first eligible startup and offers replay through Settings. The approved startup deviation stores explicit false flags on a fresh Lite run. A no-review tour highlights the Editing tab and skips verdicts. The shared overlay composites paused frames at their native surface positions. An unrelated uncommitted root README edit appeared during execution and was left untouched.
 
+### Response to R2 — 2026-12-18
+
+- R2-A [must] fixed in `cd93308`. The Editing tour starts once after a clip loads outside another tour, skips the review queue in single-clip Editing, stays on Editing when dismissed, and replays from Settings while Editing is open. The startup migration initializes an absent `tour_editing_seen` flag to true on existing installs and false on first run.
+- R2 deviation approved by the coordinator. Full step 4 and the review Editing tour now explain that Shift+Enter retains Discard or keeps an eligible clip and moves to the next pending clip. Single-clip Editing uses the approved verdict copy for saving and returning and Projects copy for saving membership changes with the clip.
+- R2-B [must] fixed in `cd93308`. All three tours end with a Settings cog callout on their destination page.
+- R2-C [must] fixed in `cd93308`. Full steps 3 and 4 and the disabled-Editing fallback show the muted Editing-tour hint.
+- Checks at `cd93308`: `uv run pytest tests/test_onboarding.py tests/test_interface_mode.py -k 'full_tour or lite_tour or editing_tour or guided_tour_settings or (first_run_defaults and None) or (existing_startup_migrates_tour_flags and valid_mode)' -q` → 15 passed, 65 deselected. `uv run pytest --desktop -m desktop tests/test_ui.py -k 'tour_composites_rendered' -q` → 2 passed, 407 deselected. Ruff passed for all four changed Python files. `git diff --check` and the spec diff review passed.
+- `uv run pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/2026-12-18-035-full-tour/r2/dfsorter_zh_CN.qm` → 1,245 finished, 0 unfinished. Both `uv run python .scratch/2026-12-18-035-full-tour/r2/capture.py en` and the same command with `zh_CN` passed. The 38 native Dark captures and `notes.txt` are in `.scratch/2026-12-18-035-full-tour/r2/`.
+
 ## Review
 
 ### R1 — 2026-12-18
