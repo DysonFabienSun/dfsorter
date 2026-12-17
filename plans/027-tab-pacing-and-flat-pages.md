@@ -1,7 +1,7 @@
 # P27 — Clean tab pacing again, and flat violet on non-clip pages
 <!-- File plans/027-tab-pacing-and-flat-pages.md; ID P27. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: bab37b4
 Created: 2026-12-17 · Approved: 2026-12-17
 
