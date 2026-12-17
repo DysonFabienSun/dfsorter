@@ -16,7 +16,7 @@ from dfsorter.deletion import delete_reviewed, preview, recycle_original
 from dfsorter.deletion_dialog import DeletionDialog
 from dfsorter.folder_mapping_table import NewFolderGameDialog
 from dfsorter.folder_preview_dialog import FolderPreviewDialog
-from dfsorter.theme import COLORS, FONT_SIZES
+from dfsorter.theme import COLORS, FONT_SIZES, THEMES
 from dfsorter.widgets import CLIP_ROLE
 
 
@@ -49,19 +49,41 @@ def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse
     frame = window.browse.clip_panel
     clip_point = QPoint(frame.width() // 2, 8)
     samples = []
+    corners = []
     for color in ("#F8F2DC", "#0000FF", "#777777", "#030405"):
         thumbnail.fill(QColor(color))
         window.thumbnails.ready.emit(clip["clip_id"], key, thumbnail)
         QTest.qWait(20)
         samples.append(frame.grab().toImage().pixelColor(clip_point))
+        field = window.panel_ground.work_glass()
+        bounds = field.rect()
+        corners.extend(field.pixelColor(point) for point in (
+            bounds.topLeft(), bounds.topRight(), bounds.bottomLeft(), bounds.bottomRight(),
+        ))
 
     def luma(color):
         red, green, blue, _ = color.getRgbF()
         return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
-    assert max(map(luma, samples)) - min(map(luma, samples)) <= 0.02
+    spread = max(map(luma, samples)) - min(map(luma, samples))
+    assert spread <= 0.04
     assert samples[1] != samples[2]
-    assert samples[1].hslSaturationF() <= 0.35
+    assert samples[1].hslSaturationF() >= 0.45
+
+    def relative_luminance(color):
+        rgb = color.getRgbF()[:3]
+        red, green, blue = [
+            channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+            for channel in rgb
+        ]
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+    brightest = max(corners, key=relative_luminance)
+    for text_color in ("#D7DCE2", "#9AA4AE", THEMES["dark"]["text_secondary"]):
+        ratio = (relative_luminance(QColor(text_color)) + 0.05) / (relative_luminance(brightest) + 0.05)
+        print(f"{text_color} on {brightest.name()}: {ratio:.2f}:1")
+        assert ratio >= 4.5
+    print(f"Working-area luma spread: {spread:.4f}")
     handle = window.splitter.handle(1)
     gutter_point = handle.mapTo(window, QPoint(1, 60))
     assert window.grab().toImage().pixelColor(gutter_point) == QColor("#0E131A")

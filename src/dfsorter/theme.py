@@ -163,7 +163,7 @@ THEMES = {
         "work_border_strong": "#2EFFFFFF",
         "work_edge_light": "#24FFFFFF",
         "work_edge_dark": "#4C000000",
-        "work_glass_luma": 0.24,
+        "work_glass_luma": 0.06,
         "work_glass_saturation": 1.8,
         "work_glass_hue": "#3A3350",
         "work_glass_hue_mix": 0.0,
