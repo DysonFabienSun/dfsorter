@@ -1,7 +1,7 @@
 # P29 — Replace the blocky glass with a vibrant four-corner gradient
 <!-- File plans/029-vibrant-corner-gradient.md; ID P29. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: in progress
 Base: 5cbb14a
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -24,7 +24,7 @@ The Dark working area on clip pages (Browse, Editing, Export) shows a smooth, cl
 - Q3 Seed: toning runs on a 16×18 seed (the four quarters need no more), once per source, as now.
 - Q4 Rendering: build the field by drawing the gradient for the frame size, for example a 2×2 image scaled with `SmoothTransformation`, or per-row `QLinearGradient` as in the reference. Any method is fine within the budgets. No visible blocks or seams at real tones.
 - Q5 Unchanged: which pages show glass, the source per page, the caching and LRU, covers, Light (no glass), the no-thumbnail fallback (flat `work_surface`) and the P27 pacing results.
-- Q6 Text: primary text `#D7DCE2` and secondary text keep at least 4.5:1 contrast on the brightest corner a test thumbnail produces. Verify it; if it fails, lower `work_glass_luma` until it passes and record the value.
+- Q6 Text (amended in R1-A: clamp each corner's luminance, keep the 0.24 target): primary text `#D7DCE2` and secondary text keep at least 4.5:1 contrast on the brightest corner a test thumbnail produces. Verify it; if it fails, lower `work_glass_luma` until it passes and record the value.
 
 ## Constraints
 - New-source build (seed + corners) ≤ 10 ms median, and a warm field ≤ 15 ms at 1600×1000 (P27 budgets).
@@ -65,3 +65,15 @@ Blocked: None.
 Summary: Dark clip pages now blend four colors extracted from a 16 × 18 thumbnail seed. Tests cover smoothness, saturation, same-clip caching, field boundaries, fallback, Light, and contrast. The implementation uses the v3 corner treatment with the lower Q6 luma target. The unrelated P28 acceptance commit `1b6e42e` landed during P29 execution.
 
 ## Review
+
+### R1 — 2026-12-17
+Verdict: fix needed
+Reviewed: 37e05bc..3244d3a (P29 commits; 1b6e42e is the unrelated P28 acceptance)
+Checks run:
+- `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → 11 passed; seed 1.31 ms, field 7.21 ms. Accepted from Execution notes at 3e1483a (3244d3a changes only the plan files).
+- Diff review of `work_glass.py` and `theme.py`: four quarter averages, an HSL boost clamped to 1, a per-row bilinear `QLinearGradient`, and the v3 tokens except `work_glass_luma` 0.06 (reviewer).
+- `.scratch/2026-12-17-029-gradient/full-dark-editing-t2.png` and `comparison.txt`: runtime corners are `#0b0a0c`–`#1b1209`, against v3's `#261f25`–`#683d17`; the working area reads near-black, darker than the P26/P27 glass (reviewer).
+- Contrast computed by the reviewer (WCAG relative luminance) against the theme secondary token `#A1B1C0` (L = 0.428, so a background must stay at or below L = 0.0563 for 4.5:1): the v3 corners from the three board thumbnails give 3.86–6.44:1 for secondary text and 6.1–10.2:1 for primary `#D7DCE2`.
+Findings:
+- **R1-A** [must] `theme.py` `work_glass_luma` 0.06 — meeting Q6 by lowering the global luma target makes every clip near-black, the opposite of the owner's "far more vibrant". The cause is the planner's Q6, which measured contrast on the brightest corner any test thumbnail produces (a pure-blue image) and allowed only a global fix. Q6 is amended: restore `work_glass_luma` 0.24 (v3), then clamp each corner color's WCAG relative luminance to at most the value that gives 4.5:1 for the theme's secondary text token (`text_secondary`, currently `#A1B1C0`, giving 0.0563), computed from the token at runtime rather than hard-coded. Lower the corner's HSL lightness while keeping hue and saturation. Ordinary clips then stay at or very near v3 and only the bright corners dim. Check: the Q6 test asserts ≥ 4.5:1 for secondary and ≥ 7:1 for primary text on every corner, for the pure-blue thumbnail and the three board thumbnails. A new assertion checks that board thumbnail t1's top-left corner is within 12 RGB levels of v3's `#683d17` after the clamp. Recapture the nine pages.
+- **R1-B** [note] The contrast in Execution notes was measured against `#9AA4AE`, a color the planner's render script used. The app's secondary token is `#A1B1C0`; R1-A uses the token.
