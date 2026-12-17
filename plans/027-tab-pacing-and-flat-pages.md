@@ -1,7 +1,7 @@
 # P27 — Clean tab pacing again, and flat violet on non-clip pages
 <!-- File plans/027-tab-pacing-and-flat-pages.md; ID P27. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: in progress
 Base: bab37b4
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -89,3 +89,19 @@ Blocked: Absolute Full theme-switch timing cannot be signed off because the curr
 Summary: The Home selection owns the Dark glass seed across tabs. Flat pages skip glass painting, and clip loading covers use the same field coordinates as the frames. Transition delays and video visibility sequencing remain as before. Review the standalone timing and Dark captures first.
 
 ## Review
+
+### R1 — 2026-12-17
+Verdict: fix needed
+Reviewed: bab37b4..5ec592f
+Checks run:
+- `uv run pytest -q -s tests/test_work_glass.py::test_switching_pages_keeps_home_glass_seed` → 1 passed, Home returns 62/80/61/63 ms, zero seed builds; accepted from Execution notes at 77bd962 (5ec592f changes only the plan).
+- `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → 6 passed; warm 1600×1000 field 5.75 ms; accepted from Execution notes at 77bd962.
+- `uv run pytest -q tests/test_ui.py -k 'transition_cover or page_cover_keeps'` → 2 passed; accepted from Execution notes at 77bd962.
+- Reviewer probe `.scratch/2026-12-17-027-review/test_review_probe.py::test_seed_cost` → `build_glass_seed` on a 320×180 thumbnail averages 138 ms over 5 runs (run by the reviewer).
+- Reviewer probe `.scratch/2026-12-17-027-review/test_review_probe.py::test_browse_follows_clip` → after going to Browse and selecting a different clip, `browse_id` = the new clip but `work_glass_clip_id` = an earlier clip (run by the reviewer).
+- Reviewer probe `.scratch/2026-12-17-027-review/test_review_probe2.py` → on Home, `work_glass_clip_id` follows each selection change (run by the reviewer).
+- Review sheet deferred to R2: R1-B changes how the glass is built, so the current captures will be stale.
+Findings:
+- **R1-A** [must] `ui.py` `update_work_glass_selection` / `refresh_work_glass` — the glass on clip pages shows the last clip selected on Home, not the clip on screen. In Browse, selecting another clip leaves the glass on the Home clip, and Editing and Export likewise ignore their own clip. Q1's reason ("glass sampled from a clip only makes sense where that clip is on screen") requires the opposite. The cause is the planner's Context and Q6, which wrongly described `self.library` as Home-only (it is the shared list), not the executor. Expected: on Browse, Editing and Export the source is the clip on screen (Browse: `browse_id`; Editing: the loaded Editing clip; Export: the current library clip, as before P27). Selection changes fired by the list rebuild during navigation stay ignored (the S2 finding). An unchanged clip keeps its seed, so a tab switch with no clip change still builds nothing. Q6 is amended to this.
+- **R1-B** [must] `widgets.py` `PanelGround.set_glass_source` → `work_glass.build_glass_seed` — each source change runs per-pixel Python loops at 135×160 on the GUI thread: 138 ms, slower than P26's lazy 1/8 field (~80 ms at 800×950). It also runs eagerly on every Home selection, where the glass is never shown, so stepping through the Home list now stalls about 138 ms per step. After R1-A, Browse clip-to-clip navigation would pay the same cost. Expected: seed processing under 10 ms per source on the reference thumbnail, measured by a test like `test_glass_field_scales_warm_seed_within_frame_budget`. For example, use the `patterns.md` approach of processing a 32 px thumbnail, or Qt-only operations (smooth down/up scaling for blur, a QPainter blend for desaturation and toning). Q7's 160 px seed size is amended accordingly. Whether a seed is built while the current page is flat is left to the executor, as long as entering a clip page does not stall.
+- **R1-C** [note] The absolute theme-switch budget (Constraint, 1160 ms) cannot be verified because P26 also measures about 2.8 s in this environment. Not attributable to P27; re-baseline separately if wanted.
