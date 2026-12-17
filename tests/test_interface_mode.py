@@ -809,8 +809,9 @@ def test_player_controls_at_minimum_window(language, open_window, application, a
                 f"theme: dark\ninterface_mode: {mode}\nlanguage: {language}\n", encoding="utf-8"
             )
             window = open_window()
-            window.resize(1000, 700)
-            expected_width = max(1000, window.minimumSizeHint().width()) if mode == "full" else 1000
+            expected_width = window.minimumSizeHint().width() if mode == "full" else 1000
+            assert expected_width <= 1000, (language, mode)
+            window.resize(expected_width, 700)
             print(f"{language} {mode}: {expected_width}×700")
             panels = [("Browse", window.browse.player)]
             if mode == "full":

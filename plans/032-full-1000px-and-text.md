@@ -61,7 +61,7 @@ Owner, 2026-12-18: "do F36-38".
 
 ## Steps
 - [x] S1 Library filter wrapping (Q2). — check: a Dark offscreen test that, at a library width below the one-line width, all filter rows are on two lines on Home, Browse and Review Queue, the list's top y is the same on all three, and the divider x is unchanged across those tabs. At a wide window the rows stay on one line. Also run the existing splitter and filter-width tests (`library_splitter_stays_in_place_across_pages`, `library_minimum_tracks_hidden_captured_filter`, filter label tests) in Dark only.
-- [ ] S2 Content and window minimum (Q1, Q3). — check: a test asserting the Full window minimum width ≤ 1000 in en and zh_CN, and `test_player_controls_at_minimum_window` in both languages, now at the new minimum.
+- [x] S2 Content and window minimum (Q1, Q3). — check: a test asserting the Full window minimum width ≤ 1000 in en and zh_CN, and `test_player_controls_at_minimum_window` in both languages, now at the new minimum.
 - [ ] S3 Games Fields strings (Q5). — check: a Dark offscreen zh_CN check of the Fields tab headers and hints, by test or `widget.grab()` probe, and the `.ts` diff.
 - [ ] S4 Guide (Q4). — check: diff review.
 - [ ] S5 Captures: rerun `.scratch/2026-12-17-app-audit/capture.py`, changing only the output path to `.scratch/2026-12-17-app-audit/p32/`, with the narrow size at the new Full minimum (expected 1000×700) for en and zh_CN. Write `p32/notes.txt`. — check: the narrow Full captures are 1000 px wide, and every Full page shows no clipping.
@@ -76,5 +76,8 @@ Owner, 2026-12-18: "do F36-38".
 ## Execution notes
 
 Baseline: `8ff96bf`, 2026-12-18. The only commit since `0719404` adds P32. The tree was clean. The planner's offscreen `measure.py` reported window/library/content widths `1215/595/596` (en) and `1143/533/586` (zh_CN) on this machine. The existing splitter, hidden Captured width and minimum-window player checks passed (7 cases). The player fixture reported Full widths `1189` and `1127`; unlike the audit probe, it does not call `style_application`.
+
+- S1: `5a7d844`, narrow/wide filter layout, splitter positions, hidden Captured width and filter labels → 9 passed.
+- S2: `test_player_controls_at_minimum_window` → 2 passed at fixture Full minima of 937 px (en) and 909 px (zh_CN). The styled, YaHei-registered planner probe reported 955 px (en) and 923 px (zh_CN), with 335 px and 313 px library minima respectively. Q1 was met after S1, so Q3 required zero reduction to the Browse folder field.
 
 ## Review
