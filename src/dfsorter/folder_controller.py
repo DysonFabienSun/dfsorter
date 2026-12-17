@@ -311,7 +311,8 @@ class FolderController:
         try:
             backup = window.catalogue.backup()
             if folder:
-                window.catalogue.remove_folder(folder_id)
+                dismissed = window.catalogue.remove_folder(folder_id)
+                window.notifications.clear_dismissals(dismissed)
             else:
                 window.catalogue.remove_unlinked([clip["clip_id"] for clip in clips])
             window.media_info = window.catalogue.media_cache()

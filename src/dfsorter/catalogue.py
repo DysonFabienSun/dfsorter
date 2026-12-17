@@ -4,7 +4,7 @@ import os
 import re
 import sqlite3
 from collections import defaultdict
-from contextlib import contextmanager, nullcontext
+from contextlib import contextmanager, nullcontext, suppress
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
@@ -516,11 +516,13 @@ class Catalogue:
             except (FileNotFoundError, NotADirectoryError):
                 missing.add(key)
         if missing:
-            with self.connection() as database:
-                database.executemany(
-                    "DELETE FROM dismissed_problems WHERE folder_id=? AND key=?",
-                    ((folder_id, key) for key in missing),
-                )
+            # Return vanished keys for in-memory cleanup even if the catalog cannot be written.
+            with suppress(sqlite3.Error, OSError):
+                with self.connection() as database:
+                    database.executemany(
+                        "DELETE FROM dismissed_problems WHERE folder_id=? AND key=?",
+                        ((folder_id, key) for key in missing),
+                    )
         return missing
 
     def folders(self):

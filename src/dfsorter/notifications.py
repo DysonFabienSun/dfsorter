@@ -1,9 +1,11 @@
 """Notifications collected during the current application run."""
 
 import re
+import sqlite3
 import subprocess
 import sys
 from collections import deque
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -50,31 +52,36 @@ class Problem:
     signature: object
     time: datetime
     seen: bool
+    folder_id: str | None = None
 
 
 class Notifications(QObject):
     changed = Signal()
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, store=None):
         super().__init__(parent)
         self.problems = {}
         self.messages = deque(maxlen=50)
         self._seen = set()
-        self._dismissed = {}
+        self._store = store
+        self._dismissed = store.dismissed_problems() if store is not None else {}
         self._folder_keys = {}
 
     @property
     def unseen_count(self):
         return sum(not problem.seen for problem in self.problems.values())
 
-    def _report(self, key, title, reason, path, signature):
+    def _report(self, key, title, reason, path, signature, folder_id=None):
         signature = (title, reason) if signature is None else signature
         if key in self._dismissed:
             if self._dismissed[key] == signature:
                 return False
             del self._dismissed[key]
+            if self._store is not None:
+                with suppress(sqlite3.Error, OSError):
+                    self._store.forget_dismissed_problems((key,))
         self.problems[key] = Problem(
-            title, reason, path, signature, datetime.now(), key in self._seen
+            title, reason, path, signature, datetime.now(), key in self._seen, folder_id
         )
         return True
 
@@ -95,14 +102,23 @@ class Notifications(QObject):
             replacements[problem["folder_id"]].add(key)
             reason = _file_problem_reason(problem["error"], path)
             changed |= self._report(
-                key, Path(path).name, reason, path, (problem["size"], problem["mtime_ns"])
+                key, Path(path).name, reason, path, (problem["size"], problem["mtime_ns"]),
+                problem["folder_id"],
             )
         stale = set().union(*(self._folder_keys.get(i, ()) for i in replacements))
         self._folder_keys.update(replacements)
         for key in stale.difference(*self._folder_keys.values()):
             changed |= self.problems.pop(key, None) is not None
+        if self._store is not None:
+            for folder_id in replacements:
+                with suppress(sqlite3.Error, OSError):
+                    self.clear_dismissals(self._store.prune_dismissed_files(folder_id))
         if changed:
             self.changed.emit()
+
+    def clear_dismissals(self, keys):
+        for key in keys:
+            self._dismissed.pop(key, None)
 
     def mark_seen(self):
         if self.unseen_count:
@@ -114,6 +130,9 @@ class Notifications(QObject):
     def dismiss(self, key):
         if (problem := self.problems.pop(key, None)) is not None:
             self._dismissed[key] = problem.signature
+            if self._store is not None:
+                with suppress(sqlite3.Error, OSError):
+                    self._store.save_dismissed_problem(key, problem.signature, problem.folder_id)
             self.changed.emit()
 
     def message(self, text):

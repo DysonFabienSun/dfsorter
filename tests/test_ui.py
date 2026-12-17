@@ -3734,8 +3734,14 @@ def test_home_shows_deleted_and_new_counts_separately(window, application, tmp_p
 
 
 def test_home_removes_folder_entries_after_confirmation(window, application, tmp_path, monkeypatch):
+    window.set_theme("dark", persist=False)
     ids = add_clips(window, tmp_path)
     source = Path(window.catalogue.clip(ids[0])["source_path"])
+    folder_id = window.catalogue.folders()[0]["folder_id"]
+    issue = dict(path=str(source), folder_id=folder_id, size=4, mtime_ns=1, error="Broken")
+    key = f"file:{source}"
+    window.notifications.replace_file_problems([folder_id], [issue])
+    window.notifications.dismiss(key)
     window.panel("Home")
     window.folders.setCurrentRow(0)
     window.update_folder_actions()
@@ -3743,9 +3749,15 @@ def test_home_removes_folder_entries_after_confirmation(window, application, tmp
     monkeypatch.setattr(window, "confirm_folder_removal", lambda folder, clips: False)
     window.remove_folder()
     assert len(window.catalogue.clips()) == 1
+    assert window.catalogue.dismissed_problems() == {key: (4, 1)}
     monkeypatch.setattr(window, "confirm_folder_removal", lambda folder, clips: True)
     window.remove_folder()
     assert not window.catalogue.clips() and not window.catalogue.folders()
+    assert window.catalogue.dismissed_problems() == {}
+    folder_id = window.catalogue.add_folder(source.parent)
+    window.notifications.replace_file_problems([folder_id], [dict(issue, folder_id=folder_id)])
+    assert key in window.notifications.problems
+    window.catalogue.remove_folder(folder_id)
     assert window.catalogue.state("session") is None
     assert not window.nav["Editing"].isEnabled()
     assert source.read_bytes() == b"test"
