@@ -1,0 +1,78 @@
+# P32 — Full fits a 1000 px window; guide and Games Fields text
+<!-- File plans/032-full-1000px-and-text.md; ID P32. IDs: DFDesign standards/ids.md. -->
+
+Status: ready
+Base: 0719404
+Created: 2026-12-18 · Approved: 2026-12-18
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+Owner, 2026-12-18: "do F36-38".
+- F36: in Full, the window can be narrowed to 1000 px in English and Chinese. Wide windows look unchanged, and the library divider still stays in one place on every tab.
+- F37: the UI layout guide matches what P31 shipped.
+- F38: the Games Fields tab shows no English in Chinese.
+
+## Context
+- Planner measurement, 2026-12-18 (`.scratch/2026-12-18-f36-width/measure.py`, offscreen, YaHei registered, `AUDIT_LANG=en|zh_CN`):
+
+  | | en | zh_CN |
+  |---|---|---|
+  | Full window minimum | 1189 | 1127 |
+  | library minimum | 577 | 530 |
+  | content minimum | 588 | 573 |
+  | margins and splitter handle | 24 | 24 |
+
+  Per-page content minimums are listed in this table:
+
+  | Page | en | zh_CN |
+  |---|---|---|
+  | Home | 378 | 371 |
+  | Browse | 584 | 563 |
+  | Session | 475 | 442 |
+  | Editing | 553 | 569 |
+  | Export | 535 | 568 |
+  | Config | 446 | 338 |
+
+  Browse is driven by `browseClipDetails` (the Output folder row, with the P27 Q9a 240 px folder field). Editing and Export are driven by `playerControlBar`.
+- The library minimum comes from P27 Q10a: `clip_library.py` `update_minimum_width()` sums the filter row widths and reserves the widest page so the divider never moves. In en the row is Clips 148 + Games 96 + Projects 95 + Captured (Review Queue) 134, plus the two icon buttons and spacing. `CurrentPageStack.minimumSizeHint` takes the content minimum across all pages.
+- At 1000 px the budget is 1000 − 24 = 976 px for library plus content.
+- F37: P31 R1-C. The guide is `specs/ui-layout-guide.md`. P31 changed four things: the Editing count shows "—" with no review, the Editing tip moves to its own line above the chips at narrow widths, the volume slider is 56–100 px, and Lite libraries have no Projects filter.
+- F38: `config_editor.py:1078–1089` has these unwrapped strings, all in the Fields tab:
+  - "Input prefix"
+  - "The field name already works as a prefix. Add shorter prefixes, such as wpn."
+  - "Source value", "Target field" and "Target value"
+  - "A source value fills another field when it is empty; explicit values take priority."
+
+## Decisions
+- Q1 F36 target: in Full, `Window.minimumSizeHint().width()` ≤ 1000 in en and zh_CN, measured like the planner's script.
+- Q2 Library: all library filter rows (shared, Browse, and Review Queue with Captured) wrap onto a second line together whenever the library is narrower than the widest single-line row of any page. Because they wrap together, the list's top edge stays at the same height on every tab. The library minimum stays one value for all pages (P27 Q10a), but it now comes from the wrapped layout. Its target is ≤ 400 px, and the search field shrinks with it. At widths where one line fits, nothing changes. Use a flow layout or a two-row grid; don't elide or shorten button labels.
+- Q3 Content: reduce the Browse folder field minimum (P27 Q9a, 240 px) only as far as Q1 needs, and not below 160 px. Leave the player control bar and the other pages alone. If Q1 still cannot be met after Q2 and Q3, stop and ask with the measured numbers.
+- Q4 F37: document the P31 behaviors and the Q2 wrapping in `specs/ui-layout-guide.md`.
+- Q5 F38: wrap the six strings with `translate("config_editor", …)`. zh:
+  - "Input prefix" → "输入前缀"
+  - "The field name already works as a prefix. Add shorter prefixes, such as wpn." → "字段名本身即可作为前缀。可添加更短的前缀，例如 wpn。"
+  - "Source value" → "源值"
+  - "Target field" → "目标字段"
+  - "Target value" → "目标值"
+  - "A source value fills another field when it is empty; explicit values take priority." → "目标字段为空时，由源值填入；明确填写的值优先。"
+
+  Mark any other new string `unfinished` and list it under Follow-ups.
+
+## Steps
+- [ ] S1 Library filter wrapping (Q2). — check: a Dark offscreen test that, at a library width below the one-line width, all filter rows are on two lines on Home, Browse and Review Queue, the list's top y is the same on all three, and the divider x is unchanged across those tabs. At a wide window the rows stay on one line. Also run the existing splitter and filter-width tests (`library_splitter_stays_in_place_across_pages`, `library_minimum_tracks_hidden_captured_filter`, filter label tests) in Dark only.
+- [ ] S2 Content and window minimum (Q1, Q3). — check: a test asserting the Full window minimum width ≤ 1000 in en and zh_CN, and `test_player_controls_at_minimum_window` in both languages, now at the new minimum.
+- [ ] S3 Games Fields strings (Q5). — check: a Dark offscreen zh_CN check of the Fields tab headers and hints, by test or `widget.grab()` probe, and the `.ts` diff.
+- [ ] S4 Guide (Q4). — check: diff review.
+- [ ] S5 Captures: rerun `.scratch/2026-12-17-app-audit/capture.py`, changing only the output path to `.scratch/2026-12-17-app-audit/p32/`, with the narrow size at the new Full minimum (expected 1000×700) for en and zh_CN. Write `p32/notes.txt`. — check: the narrow Full captures are 1000 px wide, and every Full page shows no clipping.
+
+## Acceptance checks
+- [ ] S1–S5 checks pass; record the final minimum widths per language.
+- [ ] Owner: DFSorter Dev narrowed to 1000 px in Full, in English and Chinese.
+
+## Out of scope
+- Light captures, Lite layout, F5, F26, F29, F30, F31, and any other wording.
+
+## Execution notes
+
+## Review
