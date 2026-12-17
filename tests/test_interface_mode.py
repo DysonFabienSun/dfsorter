@@ -706,6 +706,34 @@ def test_library_splitter_stays_in_place_across_pages(open_window, application, 
         assert splitter.sizes() == sizes
 
 
+def test_full_browse_share_folder_allows_narrow_window(open_window, application, monkeypatch):
+    monkeypatch.setenv("DFSORTER_INTERFACE", "full")
+    window = open_window()
+    assert (window.width(), window.height()) == (1400, 918)
+    minimum = window.minimumSizeHint().width()
+    assert minimum <= 1060
+    window.navigate_panel("Browse")
+    application.processEvents()
+    destination = window.browse.destination
+
+    window.resize(minimum, 800)
+    application.processEvents()
+    assert window.width() == minimum
+    assert destination.minimumWidth() == 240
+    assert 240 <= destination.width() < 480
+    assert window.browse.custom_title.geometry().right() == window.browse.mode.geometry().right()
+
+    window.resize(1400, 918)
+    window.splitter.setSizes([420, 980])
+    application.processEvents()
+    assert destination.width() > 480
+    assert window.browse.custom_title.geometry().right() == window.browse.mode.geometry().right()
+
+    window.reset_layout()
+    application.processEvents()
+    assert (window.width(), window.height()) == (1400, 918)
+
+
 def test_working_area_folder_card_painter(open_window, monkeypatch):
     from dfsorter.widgets import FOLDER_ROLE
 

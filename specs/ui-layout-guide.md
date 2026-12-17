@@ -625,15 +625,15 @@ Working title, wrapping                                          [Delete source]
 Source filename
 -------------------------------------------------------------------------------
 Custom title   [spans output folder + picker + Share label + selector          ]
-Output folder  [480 px input                       ] [picker] Share [140 px   ]
+Output folder  [expanding input                    ] [picker] Share [140 px   ]
                [10 px explicit gap before I/O summary]
 Range summary
 Encoding hint                                                        [Share]
 ```
 
-Diagram describes relationships, not character-width dimensions. In [BrowsePage](../src/dfsorter/browse.py), title action aligns top with wrapping title and uses 12 px row gap. Form uses shared `QGridLayout` columns, 6 px horizontal / 10 px vertical spacing. Custom title spans columns 1–4; folder occupies column 1, picker 2, Share label 3, selector 4. Trailing column stretches. Share label has 12 px left inset. Title input right edge equals selector right edge; never derive it from early `sizeHint()` calculations.
+Diagram describes relationships, not character-width dimensions. In [BrowsePage](../src/dfsorter/browse.py), title action aligns top with wrapping title and uses 12 px row gap. Form uses shared `QGridLayout` columns, 6 px horizontal / 10 px vertical spacing. Custom title spans columns 1–4. The folder occupies expanding column 1, picker 2, Share label 3, selector 4. Share label has 12 px left inset. The title input right edge aligns with the selector right edge through the grid.
 
-The 480 px folder width and 140 px selector width apply to Full Browse (§10.1). Preserve the 10 px explicit gap before the range summary in addition to layout-managed spacing.
+Full Browse uses a 240 px folder minimum and a 140 px selector width (§10.1). Preserve the 10 px explicit gap before the range summary in addition to layout-managed spacing.
 
 Video remains the dominant visual element. Below it, the working title is primary; source/file
 information and Share controls are secondary; codec and explanatory text are tertiary. The
