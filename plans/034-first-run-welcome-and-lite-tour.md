@@ -245,3 +245,22 @@ Findings:
 
   Check: a Dark Lite test of the three strings, the Full source still reading "Config file", and a zh_CN capture of Lite Games.
 - **R5-C** [must] Thumbnails on a fresh library generate one at a time, so during the tour the library and preview look unfinished. Owner: either show a frozen stand-in or put a note in the area. Decision: a note. While thumbnail generation is still pending (the thumbnail cache has queued or running work) on a tour step that targets the library or Browse, the callout body gets one more muted line: "Thumbnails are still being generated and appear one by one." (zh "缩略图仍在生成，会逐个显示。"). The line disappears on later steps once nothing is pending. No fake content. Check: tests with the cache pending and idle, and a zh_CN capture of step 1 with the line.
+
+### R6 — 2026-12-18
+Verdict: pass
+Reviewed: 984b0b8..6b938bd
+Checks run:
+- The desktop pixel test for the composited frame, the two wording tests and the 23 tour and thumbnail checks: accepted from Execution notes.
+- Diff review of `onboarding.py`: the overlay covers the native mpv window, so step 2 now waits for the selected clip's load and paints mpv's real paused frame (`media.frame_image()`) at the video surface before dimming. An empty library keeps the empty preview. Playback errors and load timeouts clear `awaiting_frame` and emit `loading_finished` (`playback.py:876–883`), so the step cannot hang. The thumbnail note follows `thumbnails.pending` on library and Browse steps (reviewer).
+- Captures:
+  - `r5-zh_CN-step-2-frame.png`: the video frame shows inside the ring, and the note is in the callout;
+  - `r5-zh_CN-step-1-thumbnails.png`: the note is on step 1;
+  - `r5-zh_CN-lite-games.png`: the list tags and the Source row read 内置, with the new note.
+  (reviewer)
+Earlier findings:
+- R5-A and its addendum [must] fixed (eef14b0).
+- R5-B [must] fixed (9a5e02f).
+- R5-C [must] fixed (eef14b0).
+Findings:
+- **R6-A** [note] The scratch capture probe exited with code 1 during shutdown, after saving and checking its images. It is a scratch-only script and has no effect on the app.
+Owner check left: rerun `.scratch/2026-12-18-first-run/first_run.py` (en, zh_CN) and the Guided tour.
