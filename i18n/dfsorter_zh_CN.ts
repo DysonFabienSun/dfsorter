@@ -6548,9 +6548,9 @@ Size mismatches:
         <translation>结论</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/onboarding.py" line="394"/>
-        <source>Keep, Discard or Pending sets the verdict. Shift+Enter applies it and moves to the next clip.</source>
-        <translation>保留、舍弃或待定用于设置结论。按 Shift+Enter 应用结论并进入下一个片段。</translation>
+        <location filename="../src/dfsorter/onboarding.py" line="294"/>
+        <source>Keep, Discard or Pending sets the verdict. With the command bar empty, Shift+Enter keeps an eligible clip or retains Discard, then moves to the next pending clip.</source>
+        <translation>保留、舍弃或待定用于设置结论。命令栏为空时，按 Shift+Enter 保留符合条件的片段或维持舍弃结论，然后前往下一个待定片段。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/onboarding.py" line="402"/>
@@ -6566,6 +6566,71 @@ Size mismatches:
         <location filename="../src/dfsorter/onboarding.py" line="410"/>
         <source>Each game&apos;s fields set what the command bar accepts, such as agent or map, with their values and short prefixes. They are edited here and saved in configs/games.</source>
         <translation>每个游戏的字段决定命令栏接受的内容，例如 agent 或 map，以及对应的值和简短前缀。可在此编辑，并保存在 configs/games 中。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="308"/>
+        <source>Revisit any time</source>
+        <translation>随时回顾</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="301"/>
+        <source>Settings → Guided tour replays this tour at any time.</source>
+        <translation>可随时通过“设置 → 功能导览”再次查看本导览。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="304"/>
+        <source>Settings → Guided tour replays this tour at any time. While Editing is open, it opens the Editing tour.</source>
+        <translation>可随时通过“设置 → 功能导览”再次查看本导览。在编辑页中，它会打开编辑导览。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="378"/>
+        <source>A detailed Editing tour opens the first time Editing is used.</source>
+        <translation>首次使用编辑页时会打开更详细的编辑导览。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="448"/>
+        <source>Keep, Discard or Pending sets the verdict. Shift+Enter saves the selected verdict and returns to the original page.</source>
+        <translation>保留、舍弃或待定用于设置结论。按 Shift+Enter 保存所选结论并返回原页面。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="453"/>
+        <source>Projects adds the clip to projects for Export. Membership changes are saved with the clip.</source>
+        <translation>“项目”可将片段加入用于导出的项目。项目归属的更改会随片段一并保存。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="456"/>
+        <source>Projects adds the clip to projects for Export. Right-click a project to collect newly kept clips into it automatically.</source>
+        <translation>“项目”可将片段加入用于导出的项目。右键单击项目，可自动收集之后保留的片段。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="462"/>
+        <source>Player</source>
+        <translation>播放器</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="463"/>
+        <source>Space plays and pauses. I and O set the In and Out points of the clip.</source>
+        <translation>按空格键播放或暂停。按 I 和 O 设置片段的入点和出点。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="469"/>
+        <source>Type fields first, such as 3k jett vandal, then -- and the working title, and optionally another -- and a description. Enter saves the command; the chips show which fields are still missing.</source>
+        <translation>先输入字段，例如 3k jett vandal，然后输入 -- 和暂定标题，还可以再输入 -- 和描述。按 Enter 保存命令；标签显示仍缺少的字段。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="477"/>
+        <source>Rating</source>
+        <translation>评分</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="480"/>
+        <source>Click a star to rate the clip from 1 to 5, or type R1 to R5 in the command bar. Right-click or x clears the rating.</source>
+        <translation>单击星形为片段评 1 到 5 分，或在命令栏中输入 R1 到 R5。右键单击或点击 x 可清除评分。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="488"/>
+        <source>The queue lists the clips in this review and the current position.</source>
+        <translation>队列列出本次审阅中的片段及当前位置。</translation>
     </message>
 </context>
 <context>

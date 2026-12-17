@@ -279,6 +279,34 @@ class TourStep:
     target: Callable[[], QWidget | list[QWidget] | QRect | None]
     title: str
     body: str
+    note: str = ""
+
+
+def command_widgets(window):
+    if window.field_reminder.isVisible():
+        return [window.command, window.field_reminder]
+    return window.command
+
+
+def review_verdict_body():
+    return translate(
+        "onboarding",
+        "Keep, Discard or Pending sets the verdict. With the command bar empty, "
+        "Shift+Enter keeps an eligible clip or retains Discard, then moves to the next pending clip.",
+    )
+
+
+def closing_step(window, page):
+    body = (
+        translate("onboarding", "Settings → Guided tour replays this tour at any time.")
+        if window.lite else translate(
+            "onboarding",
+            "Settings → Guided tour replays this tour at any time. While Editing is open, it opens the Editing tour.",
+        )
+    )
+    return TourStep(
+        page, lambda: window.settings_button, translate("onboarding", "Revisit any time"), body
+    )
 
 
 def lite_tour_steps(window):
@@ -327,6 +355,7 @@ def lite_tour_steps(window):
                 "Full adds the Review Queue, the Editing command bar and Export projects. Switch here at any time.",
             ),
         ),
+        closing_step(window, "Home"),
     )
 
 
@@ -335,11 +364,6 @@ def full_tour_steps(window):
         if window.session_page.end_button.isVisible():
             return window.session_page.end_button
         return window.session_create_button
-
-    def command_widgets():
-        if window.field_reminder.isVisible():
-            return [window.command, window.field_reminder]
-        return window.command
 
     def fields_tab():
         editor = window.config_editor
@@ -351,20 +375,23 @@ def full_tour_steps(window):
 
     reviewing = bool(window.catalogue.state("session"))
     command_title = translate("onboarding", "Command bar")
+    editing_note = translate("onboarding", "A detailed Editing tour opens the first time Editing is used.")
     command = (
         TourStep(
-            "Editing", command_widgets, command_title,
+            "Editing", lambda: command_widgets(window), command_title,
             translate(
                 "onboarding",
                 "Type fields and a title in one line, for example 1v4 3k jett vandal -- mainline. "
                 "The chips below show which fields are still missing.",
             ),
+            note=editing_note,
         ) if reviewing else TourStep(
             "Session", lambda: window.nav["Editing"], command_title,
             translate(
                 "onboarding",
                 "Editing opens once a review starts. Its command bar takes fields and a title in one line.",
             ),
+            note=editing_note,
         )
     )
     return (
@@ -389,10 +416,8 @@ def full_tour_steps(window):
             "Editing" if reviewing else "Session",
             lambda: list(window.triage_buttons.values()) if reviewing else None,
             translate("onboarding", "Verdicts"),
-            translate(
-                "onboarding",
-                "Keep, Discard or Pending sets the verdict. Shift+Enter applies it and moves to the next clip.",
-            ),
+            review_verdict_body(),
+            note=editing_note,
         ),
         TourStep(
             "Export", lambda: [window.workspace.selector, window.workspace.export_button],
@@ -411,7 +436,59 @@ def full_tour_steps(window):
                 "They are edited here and saved in configs/games.",
             ),
         ),
+        closing_step(window, "Home"),
     )
+
+
+def editing_tour_steps(window):
+    single_clip = bool(window.atomic_edit)
+    verdict_body = (
+        translate(
+            "onboarding",
+            "Keep, Discard or Pending sets the verdict. Shift+Enter saves the selected verdict "
+            "and returns to the original page.",
+        ) if single_clip else review_verdict_body()
+    )
+    projects_body = (
+        translate("onboarding", "Projects adds the clip to projects for Export. Membership changes are saved with the clip.")
+        if single_clip else translate(
+            "onboarding",
+            "Projects adds the clip to projects for Export. "
+            "Right-click a project to collect newly kept clips into it automatically.",
+        )
+    )
+    steps = [
+        TourStep(
+            "Editing", lambda: window.player, translate("onboarding", "Player"),
+            translate("onboarding", "Space plays and pauses. I and O set the In and Out points of the clip."),
+        ),
+        TourStep(
+            "Editing", lambda: command_widgets(window), translate("onboarding", "Command bar"),
+            translate(
+                "onboarding",
+                "Type fields first, such as 3k jett vandal, then -- and the working title, and optionally another -- "
+                "and a description. Enter saves the command; the chips show which fields are still missing.",
+            ),
+        ),
+        TourStep(
+            "Editing", lambda: list(window.triage_buttons.values()), translate("onboarding", "Verdicts"), verdict_body,
+        ),
+        TourStep(
+            "Editing", lambda: window.rating, translate("onboarding", "Rating"),
+            translate(
+                "onboarding",
+                "Click a star to rate the clip from 1 to 5, or type R1 to R5 in the command bar. Right-click or x clears the rating.",
+            ),
+        ),
+        TourStep("Editing", lambda: window.membership_button, translate("editing", "Projects"), projects_body),
+    ]
+    if not single_clip:
+        steps.append(TourStep(
+            "Editing", lambda: window.library_panel, translate("editing", "Review queue"),
+            translate("onboarding", "The queue lists the clips in this review and the current position."),
+        ))
+    steps.append(closing_step(window, "Editing"))
+    return steps
 
 
 TOUR_MARGIN = 12
@@ -506,6 +583,9 @@ class TourOverlay(QWidget):
         content.setSpacing(12)
         self.body = card_label("", style="onboardingBody", wrap=True)
         content.addWidget(self.body)
+        self.step_note = card_label("", "sm", style="muted", wrap=True)
+        self.step_note.hide()
+        content.addWidget(self.step_note)
         self.thumbnail_note = card_label(
             translate("onboarding", "Thumbnails are still being generated and appear one by one."),
             "sm", style="muted", wrap=True,
@@ -592,6 +672,8 @@ class TourOverlay(QWidget):
             self.target = target
             self.title.setText(step.title)
             self.body.setText(step.body)
+            self.step_note.setText(step.note)
+            self.step_note.setVisible(bool(step.note))
             self.count.setText(f"{self.index + 1} / {len(self.steps)}")
             self.back.setEnabled(self.index > 0)
             self.next.setText(

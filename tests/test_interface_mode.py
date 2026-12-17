@@ -242,7 +242,7 @@ def test_first_run_defaults(application, app_root, close_window, saved_theme):
         assert welcome.isVisible()
         assert yaml.safe_load(settings_path.read_text(encoding="utf-8")) == {
             "interface_mode": "lite", "theme": saved_theme or "dark",
-            "tour_lite_seen": False, "tour_full_seen": False,
+            "tour_lite_seen": False, "tour_full_seen": False, "tour_editing_seen": False,
         }
         welcome.skip.click()
         window.hide()
@@ -277,6 +277,7 @@ def test_existing_startup_migrates_tour_flags(
         assert window.lite == (reason != "populated")
         saved = yaml.safe_load(settings_path.read_text(encoding="utf-8"))
         assert saved["tour_lite_seen"] is saved["tour_full_seen"] is True
+        assert saved["tour_editing_seen"] is True
         assert saved.get("interface_mode") == ("lite" if reason == "valid_mode" else None)
     finally:
         close_window(window, application)

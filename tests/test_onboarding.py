@@ -6,6 +6,7 @@ import pytest
 import yaml
 from PySide6.QtCore import QPoint, QRect, QSize, Qt
 from PySide6.QtGui import QColor
+from PySide6.QtMultimedia import QMediaPlayer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QPushButton, QWidget
 
@@ -327,6 +328,7 @@ def test_lite_tour_walks_real_pages(open_app, application, populated):
         ("Browse", window.browse.share_panel),
         ("Config", window.nav["Config"]),
         ("Home", window.interface_mode_switch),
+        ("Home", window.settings_button),
     ]
     for index, (page, target) in enumerate(expected):
         for _ in range(150):
@@ -362,7 +364,7 @@ def test_guided_tour_settings_action(open_app, application, mode):
 
 @pytest.mark.parametrize("review", [True, False], ids=["active", "no-review"])
 def test_full_tour_walks_real_pages(open_app, review):
-    window = open_app("full", populated=review, review=review)
+    window = open_app("full", populated=review, review=review, settings={"tour_editing_seen": False})
     tour = window.start_full_tour()
     expected = [
         (0, "Session", window.content_panel),
@@ -375,6 +377,7 @@ def test_full_tour_walks_real_pages(open_app, review):
     expected += [
         (4, "Export", [window.workspace.selector, window.workspace.export_button]),
         (5, "Config", None),
+        (6, "Home", window.settings_button),
     ]
     for index, page, target in expected:
         for _ in range(150):
@@ -396,10 +399,15 @@ def test_full_tour_walks_real_pages(open_app, review):
         if index == 2 and not review:
             assert tour.body.text().startswith("Editing opens once a review starts.")
             assert not target.isEnabled()
+        assert tour.step_note.isVisible() == (index in {2, 3})
+        if index in {2, 3}:
+            assert tour.step_note.text() == "A detailed Editing tour opens the first time Editing is used."
+        assert not window._editing_tour_pending
         assert tour.hole == rect.adjusted(-4, -4, 4, 4)
         assert tour.rect().contains(tour.card.geometry())
         tour.next.click()
     assert not tour.isVisible() and window.current_panel == "Home"
+    assert window.settings["tour_editing_seen"] is False
     assert yaml.safe_load(window.settings_path.read_text(encoding="utf-8"))["tour_full_seen"] is True
 
 
@@ -440,3 +448,82 @@ def test_full_tour_starts_once_after_first_run_switch(open_app, application, mon
     assert not any(overlay.isVisible() for overlay in full.findChildren(TourOverlay))
     full.close()
     assert open_app().findChild(TourOverlay) is None
+
+
+@pytest.mark.parametrize("single_clip", [False, True], ids=["review", "single-clip"])
+def test_editing_tour_waits_for_clip_then_runs_once(open_app, application, monkeypatch, single_clip):
+    window = open_app(
+        "full", populated=True, review=not single_clip, settings={"tour_editing_seen": False}
+    )
+    if not single_clip:
+        # A Full tour visit leaves the flag available for the next user visit.
+        full = window.start_full_tour()
+        full.advance(1)
+        full.advance(1)
+        QTest.qWait(100)
+        assert window.current_panel == "Editing"
+        assert window.findChildren(TourOverlay) == [full]
+        assert window.settings["tour_editing_seen"] is False
+        full.finish()
+
+    player = window.player
+    monkeypatch.setattr(player.media, "mediaStatus", lambda: QMediaPlayer.MediaStatus.LoadingMedia)
+    if single_clip:
+        window.context_clip_id = window.catalogue.clips()[0]["clip_id"]
+        window.edit_clip_action.trigger()
+        assert window.atomic_edit
+    else:
+        window.nav["Editing"].click()
+    application.processEvents()
+    assert window.current_panel == "Editing"
+    assert not any(tour.isVisible() for tour in window.findChildren(TourOverlay))
+
+    monkeypatch.setattr(player.media, "mediaStatus", lambda: QMediaPlayer.MediaStatus.LoadedMedia)
+    player.loading_finished.emit()
+    for _ in range(100):
+        QTest.qWait(10)
+        if any(overlay.target is player for overlay in window.findChildren(TourOverlay)):
+            break
+    tour, = [overlay for overlay in window.findChildren(TourOverlay) if overlay.isVisible()]
+    assert tour.mode == "editing" and tour.index == 0 and tour.target is player
+    assert len(tour.steps) == (6 if single_clip else 7)
+    assert tour.steps[2].body.endswith(
+        "returns to the original page." if single_clip else "moves to the next pending clip."
+    )
+    assert tour.steps[4].body.endswith(
+        "Membership changes are saved with the clip." if single_clip else "into it automatically."
+    )
+    expected_titles = ["Player", "Command bar", "Verdicts", "Rating", "Projects"]
+    if not single_clip:
+        expected_titles.append("Review queue")
+    assert [step.title for step in tour.steps] == [*expected_titles, "Revisit any time"]
+    for _ in tour.steps[1:]:
+        tour.next.click()
+        QTest.qWait(25)
+    assert tour.target is window.settings_button and tour.next.text() == "Done"
+    (tour.skip if single_clip else tour.next).click()
+    assert window.current_panel == "Editing"
+    assert yaml.safe_load(window.settings_path.read_text(encoding="utf-8"))["tour_editing_seen"] is True
+    if single_clip:
+        window.revert_atomic_edit()
+        window.context_clip_id = window.catalogue.clips()[0]["clip_id"]
+        window.edit_clip_action.trigger()
+    else:
+        window.panel("Home")
+        window.panel("Editing")
+    application.processEvents()
+    assert not any(overlay.isVisible() for overlay in window.findChildren(TourOverlay))
+
+
+def test_guided_tour_settings_replays_editing_when_open(open_app):
+    window = open_app("full", populated=True, review=True, settings={"tour_editing_seen": True})
+    window.panel("Editing")
+    QTest.qWait(50)
+    assert window.findChild(TourOverlay) is None
+    action = next(action for action in window.settings_menu.actions() if action.text() == "Guided tour")
+    action.trigger()
+    QTest.qWait(50)
+    tour = window.findChild(TourOverlay)
+    assert tour.mode == "editing" and tour.target is window.player
+    tour.skip.click()
+    assert window.current_panel == "Editing"

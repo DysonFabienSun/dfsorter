@@ -30,6 +30,7 @@ from PySide6.QtGui import (
 from PySide6.QtGui import (
     QDesktopServices as QDesktopServices,
 )
+from PySide6.QtMultimedia import QMediaPlayer
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QApplication,
@@ -81,7 +82,13 @@ from .i18n import active_language, install_translators, read_settings
 from .interface_mode import LITE_PAGES, is_lite, source_override, valid_mode
 from .notifications import NotificationButton, Notifications
 from .nvidia import detect_root as detect_nvidia_root
-from .onboarding import TourOverlay, WelcomeOverlay, full_tour_steps, lite_tour_steps
+from .onboarding import (
+    TourOverlay,
+    WelcomeOverlay,
+    editing_tour_steps,
+    full_tour_steps,
+    lite_tour_steps,
+)
 from .output import share_clip as share_clip
 from .overview import (
     capture_datetime,
@@ -268,7 +275,7 @@ class Window(QMainWindow):
             and not source_override()
             and not valid_mode(self.settings.get("interface_mode"))
         )
-        tour_keys = ("tour_lite_seen", "tour_full_seen")
+        tour_keys = ("tour_lite_seen", "tour_full_seen", "tour_editing_seen")
         if self._welcome_pending:
             self.settings["interface_mode"] = "lite"
             self.settings.setdefault("theme", "dark")
@@ -286,6 +293,7 @@ class Window(QMainWindow):
             not self.lite and not self._welcome_pending and not source_override()
             and self.settings.get("tour_full_seen") is False
         )
+        self._editing_tour_pending = False
         if not self.lite or application.property("appearanceMode") is None:
             apply_theme(application, self.settings["theme"])
         if self.lite:
@@ -569,6 +577,7 @@ class Window(QMainWindow):
         QApplication.instance().focusChanged.connect(self.command_focus_changed)
         self.player.media.playbackStateChanged.connect(self.command_playback_changed)
         self.player.loading_finished.connect(self.update_command_state)
+        self.player.loading_finished.connect(self.schedule_editing_tour)
         self.preload_timer = QTimer(self)
         self.preload_timer.setSingleShot(True)
         self.preload_timer.setInterval(150)
@@ -605,15 +614,46 @@ class Window(QMainWindow):
         tour.start()
         return tour
 
+    def onboarding_open(self):
+        return any(widget.isVisible() for overlay in (WelcomeOverlay, TourOverlay)
+                   for widget in self.findChildren(overlay))
+
+    def start_guided_tour(self):
+        if self.lite:
+            return self.start_lite_tour()
+        if self.current_panel == "Editing":
+            return self.start_editing_tour()
+        return self.start_full_tour()
+
     def start_full_tour(self):
-        if self.lite or self.close_requested or not self.isVisible():
+        return self.start_full_mode_tour(full_tour_steps, "full", "Home")
+
+    def start_editing_tour(self):
+        return self.start_full_mode_tour(editing_tour_steps, "editing", "Editing")
+
+    def start_full_mode_tour(self, steps, mode, end_page):
+        if self.lite or self.close_requested or not self.isVisible() or self.onboarding_open():
             return None
-        if any(widget.isVisible() for overlay in (WelcomeOverlay, TourOverlay)
-               for widget in self.findChildren(overlay)):
-            return None
-        tour = TourOverlay(self, full_tour_steps(self), mode="full", end_page="Home")
+        tour = TourOverlay(self, steps(self), mode=mode, end_page=end_page)
         tour.start()
         return tour
+
+    def schedule_editing_tour(self):
+        if self._editing_tour_pending:
+            QTimer.singleShot(0, self, self.maybe_start_editing_tour)
+
+    def maybe_start_editing_tour(self):
+        if not self._editing_tour_pending or self.current_panel != "Editing":
+            return
+        clip = self.player.loaded_clip
+        if (
+            clip is None or clip["clip_id"] != self.current_id or self.player.awaiting_frame
+            or self.player.media.mediaStatus() != QMediaPlayer.MediaStatus.LoadedMedia
+        ):
+            return
+        self._editing_tour_pending = False
+        if self.settings.get("tour_editing_seen") is False:
+            self.start_editing_tour()
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -834,7 +874,7 @@ class Window(QMainWindow):
             None,
             (translate("ui", "Delete marked clips…") if self.lite else translate("ui", "Delete discarded originals…"), self.delete_rejected, None),
             (translate("ui", "Manage unavailable clips…"), self.manage_unavailable_clips, None),
-            (translate("ui", "Guided tour"), self.start_lite_tour if self.lite else self.start_full_tour, None),
+            (translate("ui", "Guided tour"), self.start_guided_tour, None),
             (translate("ui", "Reset window and panes"), self.reset_layout, None),
             None,
             (translate("ui", "Exit"), self.close, "Ctrl+Q"),
@@ -1366,6 +1406,11 @@ class Window(QMainWindow):
         self._navigating = False
         self._panel_initialized = True
         if changing_panel:
+            self._editing_tour_pending = (
+                name == "Editing" and self.settings.get("tour_editing_seen") is False
+                and not self.onboarding_open()
+            )
+            self.schedule_editing_tour()
             self.panel_changed.emit()
 
     def refresh_references(self):

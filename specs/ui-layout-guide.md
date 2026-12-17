@@ -792,6 +792,8 @@ The tour uses the same card styling, with a 380–420 px width and a 32 px `surf
 
 For a step that highlights multiple controls, draw one spotlight around the bounding rectangle of the controls with the same 4 px inset from its edges to the ring.
 
+Use the same wrapping 12 px muted style as the thumbnail note for a secondary line in a tour step.
+
 ## 7. Qt implementation patterns
 
 ### Shared styling and text
