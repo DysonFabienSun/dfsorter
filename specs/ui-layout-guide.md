@@ -370,15 +370,20 @@ input, theme switching and navigation.
 ### Working area
 
 The right column uses `work.surface` on every page, including the Browse Preview, Clip and
-Lite Share frames. Light uses flat lavender. Dark uses one opaque glass field aligned to
-the working column. Each frame draws its portion of the field and paints its panel edge
-over it. The gutters and library keep their own surfaces. The video and letterbox stay opaque.
+Lite Share frames. Light uses flat lavender `#F8F6FF`. In both interfaces, Dark Home,
+Review Queue and Games use flat violet `#1D1B28` wherever those pages are available. Dark
+Browse, Editing and Export use one opaque glass field aligned to the working column. Each
+frame draws its portion of the field and paints its panel edge over it. The gutters and
+library keep their own surfaces. The video and letterbox stay opaque.
 
-Build Dark glass from the current library thumbnail and cache it by clip, thumbnail and field size.
+Build the Dark glass seed from the Home library's current clip thumbnail. Cache the seed
+until the clip, thumbnail or theme changes. Keep the four most recently used field sizes,
+including across page switches.
 
-1. Center-crop to the column's aspect ratio and halve HSL saturation.
-2. Downscale to one eighth of field resolution. Run three separable 5 px box-blur passes with
-   clamped edges to approximate a 40 px Gaussian at field resolution.
+1. Center-crop to the reference working column's aspect ratio, scale to a fixed 135 × 160 px
+   seed and halve HSL saturation.
+2. Run three separable box-blur passes with clamped edges. Use a three-pixel radius in the
+   seed to approximate the original softness at a 1000 px field height.
 3. Sample Rec. 709 luma at every fourth pixel and target a mean of 0.10. Above target, add
    black at opacity `min(0.92, 1 − 0.10 / mean)`. At or below target, Screen white at opacity
    `min(0.5, (0.10 − mean) / (1 − mean))`.
@@ -386,6 +391,9 @@ Build Dark glass from the current library thumbnail and cache it by clip, thumbn
 5. Upscale smoothly, apply a `#1D1B28` veil at 60% and tile fixed-seed 128 × 128 grayscale
    grain in Overlay mode at 3.5%. With no clip or thumbnail, tile the same grain over
    opaque `#1D1B28`.
+
+Clip-loading covers, including the Editing command cover, paint the aligned glass slice or
+the flat working-area color. Page-transition covers use the outgoing page grab when available.
 
 Use the following component roles within the working area. Generate scoped rules from the
 shared stylesheet, keeping the original control states and cascade. Custom painters use

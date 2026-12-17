@@ -48,7 +48,7 @@ Verified at Base:
 - [x] S2 Stable source. Find why Games and Export reset the glass source on switch (start at `refresh_library` in `panel()` and the `currentChanged` → `queue_work_glass` path). Make page switches leave the source unchanged (Q6). — check: the probe from `.scratch/2026-12-17-tab-pacing/test_probe.py`, promoted to a test, shows no seed builds across Home→Review Queue→Games→Home→Browse→Home→Export→Home with one selected clip.
 - [x] S3 Glass only on clip pages. `PanelGround` gains a page flag set by `Window.panel()`, so frames paint glass only when `current_panel` is Browse, Editing or Export. Other pages paint flat `work_surface` (Q1). — check: in a Dark pixel test with a blue thumbnail, the Home, Review Queue and Games `content_panel` pixel equals `#1D1B28` within 3 per channel, and the Editing pixel is bluer than `#1D1B28`.
 - [x] S4 Covers match what they hide. Clip-scope `transition_cover` and `command_cover` paint the working area's surface: the glass slice aligned with `work_origin()` on glass pages, `work_surface` otherwise (Q4). Page-scope covers keep the outgoing-page grab. — check: in Dark with a blue thumbnail, during a clip-scope transition on Editing, a pixel of `transition_cover` equals the same position in a `content_panel` grab taken before the transition, and a `command_cover` pixel is not transparent and equals the frame pixel beneath. In Light, both equal `#F8F6FF`.
-- [ ] S5 Specs. Update `specs/ui-layout-guide.md` § Working area: glass pages (Q1), the fixed seed and size LRU (Q7) replacing "one eighth of field resolution", and covers matching the surface (Q4). — check: diff review.
+- [x] S5 Specs. Update `specs/ui-layout-guide.md` § Working area: glass pages (Q1), the fixed seed and size LRU (Q7) replacing "one eighth of field resolution", and covers matching the surface (Q4). — check: diff review.
 
 ## Acceptance checks
 - [ ] The promoted probe test (S2) reports Home switch times within 10 ms of the pre-P25 figures on the same machine (62–77 ms) and zero seed builds during switches. Record the numbers in Execution notes.
@@ -69,5 +69,6 @@ Baseline: `d9fbaa1`, 2026-12-17. The only commit after Base adds this plan. The 
 - S1: `40d7235`. Warm 1600×1000 field median 6.20 ms, existing glass check passed (2 tests total). The fixed crop uses 135×160 to match the reference 800×950 working area.
 - S2: `7d6732a`. The shared library's selection model emits `currentChanged` as rows are removed even when the list widget's signals are blocked. Track the actual Home selection and ignore navigation-time changes. The promoted probe passed with zero builds and Home returns at 62/77/63/63 ms. The existing Lite glass test now selects its source on Home and retains all of its visual assertions.
 - S3: `46d9b87`. The Full Dark page pixel and promoted probe checks passed (2 tests). The timing samples in this run varied with the test run, so the acceptance probe will run separately.
+- S4: `2b2e457`. Both Editing covers matched the underlying frame pixel and were opaque in Dark and Light (2 tests).
 
 ## Review

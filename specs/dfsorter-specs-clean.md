@@ -370,8 +370,9 @@ DFSorter provides System, Light and Dark appearance modes. Light is the default 
 preference has been saved. System follows the operating-system color scheme while retaining
 DFSorter's own semantic palette.
 
-Both interfaces use a neutral library and violet working area. Dark working panels take a
-frosted tint from the current library clip thumbnail when available. Light panels use flat
+Both interfaces use a neutral library and violet working area. Dark Browse, Editing and Export
+working panels take a frosted tint from the current Home library clip thumbnail when available.
+Other Dark working panels use flat violet. Light panels use flat
 lavender. The catalog's seven most common games share consistent row tags, game-code prefixes
 and game indicators across views. See the UI Layout Guide for palettes and headings.
 
