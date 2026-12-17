@@ -1,7 +1,7 @@
 # P28 — Dismissed notifications stay dismissed across restarts
 <!-- File plans/028-persistent-dismissed-problems.md; ID P28. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: review
 Base: 075f9a1
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -58,7 +58,7 @@ Verified at Base:
 - No new user-facing strings.
 
 ## Steps
-- [ ] S1 Catalog storage (Q3, Q4). Add the `dismissed_problems` table to the creation script and add these methods:
+- [x] S1 Catalog storage (Q3, Q4). Add the `dismissed_problems` table to the creation script and add these methods:
   - `dismissed_problems()` → `{key: signature tuple}`
   - `save_dismissed_problem(key, signature, folder_id=None)`
   - `forget_dismissed_problems(keys)`
@@ -66,17 +66,17 @@ Verified at Base:
   - `remove_folder` also deletes the folder's rows.
 
   — check: focused tests in `tests/test_core.py`. A save/load round trip returns tuples. `forget` removes rows. Prune keeps an existing path and drops a missing one. `remove_folder` (both `purge` values) clears its rows. A catalog at version 12 created before this change opens, gains the table, and still reports `user_version == 12`.
-- [ ] S2 Notifications persistence (Q1, Q2, Q5–Q8). `Notifications(parent=None, store=None)` loads dismissals from the store. `dismiss` saves (with `folder_id` for file problems; add it to `Problem`). `_report` forgets the row when the signature changed. `replace_file_problems` prunes the scanned folders. Writes follow Q7. `ui.py:240` passes the catalogue. — check: focused tests:
+- [x] S2 Notifications persistence (Q1, Q2, Q5–Q8). `Notifications(parent=None, store=None)` loads dismissals from the store. `dismiss` saves (with `folder_id` for file problems; add it to `Problem`). `_report` forgets the row when the signature changed. `replace_file_problems` prunes the scanned folders. Writes follow Q7. `ui.py:240` passes the catalogue. — check: focused tests:
   - A dismissed file problem stays hidden for a new `Notifications` on the same catalogue with the same `(size, mtime_ns)`.
   - It reappears and its row is gone when `mtime_ns` changes.
   - A dismissed `scan:` problem stays hidden after a restart and reappears when its reason text changes.
   - A store whose save raises still hides the problem for the run.
   - Existing `test_notification_*` and `test_scan_notifications_name_failed_file` still pass.
-- [ ] S3 Spec. Update `specs/dfsorter-specs-clean.md:595–599`: problems and confirmations last for the current run, while dismissals are kept in the catalog across restarts until the problem's signature changes, its file disappears from a scanned folder, or its folder is removed. — check: diff review.
+- [x] S3 Spec. Update `specs/dfsorter-specs-clean.md:595–599`: problems and confirmations last for the current run, while dismissals are kept in the catalog across restarts until the problem's signature changes, its file disappears from a scanned folder, or its folder is removed. — check: diff review.
 
 ## Acceptance checks
-- [ ] `uv run pytest -q tests/test_core.py -k dismissed` and the new S2 tests → pass, plus `uv run pytest -q tests/test_ui.py -k "notification"` → pass.
-- [ ] `uv run pytest -q tests/test_core.py -k migrat` → pass, with `user_version` still 12.
+- [x] `uv run pytest -q tests/test_core.py -k dismissed` and the new S2 tests → pass, plus `uv run pytest -q tests/test_ui.py -k "notification"` → pass.
+- [x] `uv run pytest -q tests/test_core.py -k migrat` → pass, with `user_version` still 12.
 - [ ] Manual (owner, DFSorter Dev): dismiss a damaged-file problem, restart, rescan, and it stays dismissed. Touch or replace the file, rescan, and it shows again.
 
 ## Out of scope
@@ -85,5 +85,28 @@ Verified at Base:
 - Changing which conditions raise problems.
 
 ## Execution notes
+
+Baseline: `5cbb14a`, 2026-12-17. The only commit since `075f9a1` added this plan and its index entry. The working tree was clean. `uv run pytest -q tests/test_core.py -k migrat` → 7 passed, 131 deselected. `uv run pytest -q tests/test_ui.py -k notification` → 6 passed, 400 deselected. `uv run pytest -q tests/test_core.py -k dismissed` → 138 deselected (no dismissal tests yet).
+
+- S1: `cdabe27`. `uv run pytest -q tests/test_core.py -k 'dismissed or migrat or test_remove_folder_purges_catalogue_without_deleting_sources'` → 13 passed, 130 deselected. `uv run ruff check src/dfsorter/catalogue.py tests/test_core.py` → passed.
+- S2: `6100865`. `uv run pytest -q tests/test_notifications.py tests/test_ui.py -k notification` → 13 passed, 400 deselected. `uv run pytest -q tests/test_ui.py::test_home_removes_folder_entries_after_confirmation` → 1 passed in Dark mode. Ruff and whitespace checks passed.
+- S3: `7598d30`. Reviewed `git diff -- specs/dfsorter-specs-clean.md` against Q1, Q2 and Q5. `git diff --check` passed.
+
+Automated acceptance at `7598d30`
+
+- `uv run pytest -q tests/test_core.py -k dismissed` → 5 passed, 138 deselected.
+- `uv run pytest -q tests/test_notifications.py` → 7 passed.
+- `uv run pytest -q tests/test_ui.py -k notification` → 6 passed, 400 deselected.
+- `uv run pytest -q tests/test_core.py -k migrat` → 8 passed, 135 deselected. The version 12 migration case verified the version remained 12 and existing clips were preserved.
+- `uv run ruff check src/dfsorter/catalogue.py src/dfsorter/notifications.py src/dfsorter/ui.py src/dfsorter/folder_controller.py tests/test_core.py tests/test_notifications.py tests/test_ui.py` and `git diff --check 5cbb14a..HEAD` passed.
+
+Follow-ups:
+
+- Owner manual acceptance in DFSorter Dev is pending.
+- The existing `scan:<message>` and `error:<message>` producers use message text in the key. Changed text is shown under a new key, so the earlier dismissal row survives under its old key. Clearing those rows when the same source reports different text would require stable producer keys and was outside P28's key-preservation decision.
+
+Blocked: None.
+
+Summary: Dismissals load once per launch from the catalog. Signature changes, vanished files in scanned folders and folder removal clear matching suppressions. Folder removal returns the deleted keys so the running application can clear its in-memory copy without reloading. Catalog write errors preserve in-memory dismiss and reappearance behavior. All three implementation steps and automated acceptance passed.
 
 ## Review
