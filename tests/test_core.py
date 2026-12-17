@@ -424,6 +424,62 @@ def test_v12_adds_folder_rules_to_v11_catalogue(catalogue, clips):
     assert migrated.games() == [learned]
 
 
+def test_dismissed_problem_round_trip_and_forget(catalogue):
+    catalogue.save_dismissed_problem("file:recording.mp4", (10, 1_700_000_000_000_000_001), "folder")
+    catalogue.save_dismissed_problem("scan:failed", ("Automatic scan", "First reason"))
+    catalogue.save_dismissed_problem("scan:failed", ("Automatic scan", "New reason"))
+
+    reopened = Catalogue(catalogue.path)
+    assert reopened.dismissed_problems() == {
+        "file:recording.mp4": (10, 1_700_000_000_000_000_001),
+        "scan:failed": ("Automatic scan", "New reason"),
+    }
+    reopened.forget_dismissed_problems(["scan:failed", "unknown"])
+    assert set(catalogue.dismissed_problems()) == {"file:recording.mp4"}
+
+
+def test_prune_dismissed_files_only_removes_missing_paths_in_scanned_folder(catalogue, tmp_path):
+    existing = tmp_path / "existing.mp4"
+    existing.touch()
+    existing_key = f"file:{existing}"
+    missing_key = f"file:{tmp_path / 'missing.mp4'}"
+    other_key = f"file:{tmp_path / 'other.mp4'}"
+    catalogue.save_dismissed_problem(existing_key, (10, 1), "scanned")
+    catalogue.save_dismissed_problem(missing_key, (10, 1), "scanned")
+    catalogue.save_dismissed_problem(other_key, (10, 1), "unscanned")
+    catalogue.save_dismissed_problem("scan:failed", ("Automatic scan", "Failed"))
+
+    assert catalogue.prune_dismissed_files("scanned") == {missing_key}
+    assert set(catalogue.dismissed_problems()) == {existing_key, other_key, "scan:failed"}
+
+
+@pytest.mark.parametrize("purge", [False, True])
+def test_remove_folder_clears_only_its_dismissed_problems(catalogue, tmp_path, purge):
+    recordings = tmp_path / "recordings"
+    unrelated = tmp_path / "other"
+    recordings.mkdir()
+    unrelated.mkdir()
+    folder = catalogue.add_folder(recordings)
+    other = catalogue.add_folder(unrelated)
+    catalogue.save_dismissed_problem("file:recording.mp4", (10, 1), folder)
+    catalogue.save_dismissed_problem("file:other.mp4", (10, 1), other)
+    catalogue.save_dismissed_problem("scan:failed", ("Automatic scan", "Failed"))
+
+    assert catalogue.remove_folder(folder, purge=purge) == {"file:recording.mp4"}
+    assert set(catalogue.dismissed_problems()) == {"file:other.mp4", "scan:failed"}
+
+
+def test_v12_migration_adds_dismissed_problems_without_version_bump(catalogue, clips):
+    with catalogue.connection() as database:
+        database.execute("DROP TABLE dismissed_problems")
+    assert catalogue.rows("PRAGMA user_version") == [{"user_version": 12}]
+
+    reopened = Catalogue(catalogue.path)
+    assert reopened.rows("PRAGMA user_version") == [{"user_version": 12}]
+    assert reopened.clips() == clips
+    assert reopened.dismissed_problems() == {}
+
+
 def test_folder_rules_survive_relink_and_game_rewrites_and_cascade(catalogue, clips, tmp_path):
     folder_id = catalogue.folders()[0]["folder_id"]
     catalogue.save_folder_mapping(folder_id, {".": "First game", "Clips/Temp": None}, [], [

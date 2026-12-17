@@ -86,6 +86,10 @@ class Catalogue:
                     PRIMARY KEY(project_id, clip_id)
                 );
                 CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS dismissed_problems (
+                    key TEXT PRIMARY KEY, signature TEXT NOT NULL,
+                    folder_id TEXT, dismissed_at TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS games (
                     game_id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, code TEXT NOT NULL UNIQUE,
                     aliases TEXT NOT NULL DEFAULT '[]', nvidia_cms_id TEXT,
@@ -483,6 +487,42 @@ class Catalogue:
         with self.connection() as database:
             database.execute("INSERT OR REPLACE INTO state VALUES (?,?)", (key, json.dumps(value)))
 
+    def dismissed_problems(self):
+        return {
+            row["key"]: tuple(json.loads(row["signature"]))
+            for row in self.rows("SELECT key, signature FROM dismissed_problems")
+        }
+
+    def save_dismissed_problem(self, key, signature, folder_id=None):
+        with self.connection() as database:
+            database.execute(
+                "INSERT OR REPLACE INTO dismissed_problems (key, signature, folder_id, dismissed_at) "
+                "VALUES (?,?,?,?)",
+                (key, json.dumps(signature), folder_id, datetime.now().astimezone().isoformat()),
+            )
+
+    def forget_dismissed_problems(self, keys):
+        with self.connection() as database:
+            database.executemany("DELETE FROM dismissed_problems WHERE key=?", ((key,) for key in keys))
+
+    def prune_dismissed_files(self, folder_id):
+        missing = set()
+        for row in self.rows(
+            "SELECT key FROM dismissed_problems WHERE folder_id=? AND key GLOB 'file:*'", (folder_id,)
+        ):
+            key = row["key"]
+            try:
+                Path(key.removeprefix("file:")).stat()
+            except (FileNotFoundError, NotADirectoryError):
+                missing.add(key)
+        if missing:
+            with self.connection() as database:
+                database.executemany(
+                    "DELETE FROM dismissed_problems WHERE folder_id=? AND key=?",
+                    ((folder_id, key) for key in missing),
+                )
+        return missing
+
     def folders(self):
         return self.rows("SELECT * FROM folders ORDER BY path COLLATE NOCASE")
 
@@ -828,10 +868,14 @@ class Catalogue:
                 ]
                 self._purge_clips(database, ids)
             database.execute("DELETE FROM folders WHERE folder_id=?", (folder_id,))
+            dismissed = {row[0] for row in database.execute(
+                "DELETE FROM dismissed_problems WHERE folder_id=? RETURNING key", (folder_id,)
+            )}
         if purge:
             self._invalidate_removed_clips(ids)
             self.undo_stack.clear()
             self.redo_stack.clear()
+        return dismissed
 
     def migration_plan(self, folder_id, destination, *, database=None):
         if database is None:
