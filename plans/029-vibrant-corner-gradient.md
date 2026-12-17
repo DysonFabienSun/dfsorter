@@ -57,7 +57,7 @@ Original goal: the Dark working area on clip pages (Browse, Editing, Export) sho
   - a blue `#3050E0` (hue ≈ 229°) gives the clip hue within ±1° (the turn is under the cap);
   - a near-gray warm `#84837F` (chroma ≈ 0.02, so w ≈ 0.16) moves the hue less than 10°;
   - with grain at 0, the field is one color at every pixel.
-- [ ] S5 Update the old-look tests. In `tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames`, replace the luma-spread and `saturation ≥ 0.45` checks. Every test thumbnail must give a field hue within 45° of the base hue and HSL lightness in [0.11, 0.16]. Contrast must be ≥ 4.5:1 for `text_secondary` and ≥ 7:1 for `text_primary`. Keep the fallback and Light checks. Drop the `_toned_seed` import. — check: `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py -k "not light"` → pass, plus one run of the Lite Browse case, which covers Light.
+- [x] S5 Update the old-look tests. In `tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames`, replace the luma-spread and `saturation ≥ 0.45` checks. Every test thumbnail must give a field hue within 45° of the base hue and HSL lightness in [0.11, 0.16]. Contrast must be ≥ 4.5:1 for `text_secondary` and ≥ 7:1 for `text_primary`. Keep the fallback and Light checks. Drop the `_toned_seed` import. — check: `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py -k "not light"` → pass, plus one run of the Lite Browse case, which covers Light.
 - [ ] S6 Spec. Rewrite `specs/ui-layout-guide.md` § Working area for the violet tint (Q7): base token, sampling, weight, caps, tokens and flat fill with grain. Replace the four-corner gradient text. — check: diff review.
 - [ ] S7 Board parity and captures. Running the reference picks in `.scratch/2026-12-17-violet-tint/render.py` (indices `3, len//2, -4, len//4, 3*len//4` of the sorted `cache/thumbnails/*.png`) through the new code with grain 0 gives the board colors within 2 RGB levels, listed in `.scratch/2026-12-17-violet-tint/assets/colors.json` under `t{n}-b` (for example `t1-b` `#2c162e`, `t0-b` `#1a1926`). Then make nine 1600×1000 Dark `widget.grab()` captures (Browse, Editing and Export × t0–t2) in `.scratch/2026-12-17-029-gradient/r3/`, with a short `comparison.txt`. — check: a parity script in that folder exits 0.
 
@@ -102,6 +102,8 @@ Follow-ups: Owner visual acceptance in DFSorter Dev after restart. Blocked: None
 ### R3 execution — 2026-12-17
 
 Baseline: `d23f79e`. Worktree clean. The R2 implementation still uses the four-corner gradient and the original sentinel. `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → 11 passed in 9.77 s. Seed median 1.34 ms and warm 1600 × 1000 field median 7.66 ms.
+
+- S4: `4d9395c`. `uv run pytest -q -s tests/test_work_glass.py -k 'not light'` → 13 passed, 1 deselected. Seed median 0.24 ms, warm field median 3.11 ms. The same-clip page switches reused the seed. Scoped Ruff passed.
 
 ## Review
 

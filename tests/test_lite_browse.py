@@ -18,7 +18,6 @@ from dfsorter.folder_mapping_table import NewFolderGameDialog
 from dfsorter.folder_preview_dialog import FolderPreviewDialog
 from dfsorter.theme import COLORS, FONT_SIZES, THEMES
 from dfsorter.widgets import CLIP_ROLE
-from dfsorter.work_glass import _toned_seed
 
 
 @pytest.fixture(params=["lite"])
@@ -49,29 +48,26 @@ def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse
     window.cancel_page_transition()
     frame = window.browse.clip_panel
     clip_point = QPoint(frame.width() // 2, 8)
+    dark = THEMES["dark"]
+    base = QColor(dark["work_surface"])
     samples = []
-    seed_samples = []
-    corners = []
+    field_samples = []
     for color in ("#F8F2DC", "#0000FF", "#777777", "#030405"):
         thumbnail.fill(QColor(color))
-        seed_samples.append(_toned_seed(thumbnail, THEMES["dark"]).pixelColor(0, 0))
         window.thumbnails.ready.emit(clip["clip_id"], key, thumbnail)
         QTest.qWait(20)
         samples.append(frame.grab().toImage().pixelColor(clip_point))
         field = window.panel_ground.work_glass()
         bounds = field.rect()
-        corners.extend(field.pixelColor(point) for point in (
+        field_samples.extend(field.pixelColor(point) for point in (
             bounds.topLeft(), bounds.topRight(), bounds.bottomLeft(), bounds.bottomRight(),
         ))
 
-    def luma(color):
-        red, green, blue, _ = color.getRgbF()
-        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-
-    spread = max(map(luma, seed_samples)) - min(map(luma, seed_samples))
-    assert spread <= 0.04
     assert samples[1] != samples[2]
-    assert samples[1].hslSaturationF() >= 0.45
+    for sample in field_samples:
+        hue_distance = abs((sample.hslHueF() - base.hslHueF() + 0.5) % 1 - 0.5) * 360
+        assert hue_distance <= dark["work_glass_hue_cap"]
+        assert 0.11 <= sample.lightnessF() <= 0.16
 
     def relative_luminance(color):
         rgb = color.getRgbF()[:3]
@@ -81,13 +77,12 @@ def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse
         ]
         return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
-    for text_color, threshold in (("#D7DCE2", 7), (THEMES["dark"]["text_secondary"], 4.5)):
+    for text_role, threshold in (("text_primary", 7), ("text_secondary", 4.5)):
+        text_color = dark[text_role]
         text_luminance = relative_luminance(QColor(text_color))
-        ratios = [(text_luminance + 0.05) / (relative_luminance(corner) + 0.05) for corner in corners]
-        print(f"{text_color} minimum corner contrast: {min(ratios):.2f}:1")
+        ratios = [(text_luminance + 0.05) / (relative_luminance(sample) + 0.05) for sample in field_samples]
+        print(f"{text_color} minimum field contrast: {min(ratios):.2f}:1")
         assert min(ratios) >= threshold
-    rendered_spread = max(map(luma, samples)) - min(map(luma, samples))
-    print(f"Toned seed luma spread: {spread:.4f}; rendered spread: {rendered_spread:.4f}")
     handle = window.splitter.handle(1)
     gutter_point = handle.mapTo(window, QPoint(1, 60))
     assert window.grab().toImage().pixelColor(gutter_point) == QColor("#0E131A")
