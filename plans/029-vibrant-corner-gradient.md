@@ -86,3 +86,17 @@ Checks run:
 Findings:
 - **R1-A** [must] `theme.py` `work_glass_luma` 0.06 — meeting Q6 by lowering the global luma target makes every clip near-black, the opposite of the owner's "far more vibrant". The cause is the planner's Q6, which measured contrast on the brightest corner any test thumbnail produces (a pure-blue image) and allowed only a global fix. Q6 is amended: restore `work_glass_luma` 0.24 (v3), then clamp each corner color's WCAG relative luminance to at most the value that gives 4.5:1 for the theme's secondary text token (`text_secondary`, currently `#A1B1C0`, giving 0.0563), computed from the token at runtime rather than hard-coded. Lower the corner's HSL lightness while keeping hue and saturation. Ordinary clips then stay at or very near v3 and only the bright corners dim. Check: the Q6 test asserts ≥ 4.5:1 for secondary and ≥ 7:1 for primary text on every corner, for the pure-blue thumbnail and the three board thumbnails. A new assertion checks that board thumbnail t1's top-left corner is within 12 RGB levels of v3's `#683d17` after the clamp. Recapture the nine pages.
 - **R1-B** [note] The contrast in Execution notes was measured against `#9AA4AE`, a color the planner's render script used. The app's secondary token is `#A1B1C0`; R1-A uses the token.
+
+### R2 — 2026-12-17
+Verdict: pass
+Reviewed: 933bfad..ee1f4eb
+Checks run:
+- The targeted tests (10 passed, the Light cover case deselected), scoped Ruff and `git diff --check`: accepted from Execution notes at bce421e (ee1f4eb changes only the plan files).
+- `.scratch/2026-12-17-029-gradient/r2_probe.py` at ee1f4eb → corners for the three board thumbnails: `#3b4448 #3d4240 #3a3b3a #353534`, `#633814 #5a2f0d #5c350f #57350a`, `#4e403c #3f4254 #332a2a #271f25`. These are within a few levels of v3 (`#683d17` vs `#633814`) (run by the reviewer).
+- Pixel samples of `.scratch/2026-12-17-029-gradient/r1/full-dark-editing-t{0,1,2}.png` → `#394045…`, `#5d3616…`, `#483c3b…`, matching the probe once the 10% veil and grain are applied. The top-level captures in that folder are the stale R0 set; the `r1/` set is current (reviewer).
+- Diff review of bce421e: the luma target is back to 0.24, and `_clamp_corner` binary-searches HSL lightness to the WCAG luminance limit derived from `text_secondary` at runtime. The S2 spread assertion moved to the toned seed before the clamp, as agreed with the executor; the rendered spread is 0.1693 (reviewer).
+- Review sheet `.scratch/2026-12-17-029-review/sheet.html`: Editing, Browse and Export for the three thumbnails (reviewer).
+Earlier findings:
+- R1-A [must] fixed (bce421e), verified by the probe and captures above.
+- R1-B [note] addressed: contrast is now measured against `text_secondary`.
+Findings: none new. Owner check left: the live look in DFSorter Dev after a restart.
