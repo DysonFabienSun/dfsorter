@@ -335,15 +335,13 @@ class PanelFrame(QWidget):
         edge.setAlphaF(colors["panel_edge_opacity"])
         is_work_area = self.property("workArea")
         fill = QColor(colors["work_surface" if is_work_area else "surface_panel"])
-        glass = self.work_ground.work_glass() if self.work_ground else None
         shape = QPainterPath()
         shape.addRoundedRect(bounds, radius, radius)
         painter.fillPath(shape, fill)
-        if glass is not None:
+        if self.work_ground:
             painter.save()
             painter.setClipPath(shape)
-            origin = self.mapTo(self.work_ground, QPoint()) - self.work_ground.work_origin()
-            painter.drawImage(-origin, glass)
+            self.work_ground.paint_glass_slice(painter, self)
             painter.restore()
         painter.strokePath(shape, QPen(edge))
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
@@ -364,6 +362,21 @@ class WorkAreaFrame(PanelFrame):
     def __init__(self, content, *, header=None):
         super().__init__(content, header=header)
         self.setProperty("workArea", True)
+
+
+class WorkAreaCover(QWidget):
+    def __init__(self, parent, ground):
+        super().__init__(parent)
+        self.ground = ground
+        self.covers_work_area = True
+        self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        fill = "work_surface" if self.covers_work_area else "surface_workspace"
+        painter.fillRect(event.rect(), QColor(widget_colors(self)[fill]))
+        if self.covers_work_area:
+            self.ground.paint_glass_slice(painter, self)
 
 
 class PanelGround(QWidget):
@@ -398,6 +411,12 @@ class PanelGround(QWidget):
 
     def work_origin(self):
         return self.work_frames[0].mapTo(self, QPoint())
+
+    def paint_glass_slice(self, painter, widget):
+        glass = self.work_glass()
+        if glass is not None:
+            origin = self.mapFromGlobal(widget.mapToGlobal(QPoint())) - self.work_origin()
+            painter.drawImage(-origin, glass)
 
     def work_glass(self):
         colors = widget_colors(self)

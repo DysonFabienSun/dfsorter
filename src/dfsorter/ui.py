@@ -113,6 +113,7 @@ from .update_ui import UpdateController
 from .widgets import (
     NavigationTab,
     PanelFrame,
+    WorkAreaCover,
     WorkAreaFrame,
     PanelGround,
     PanelHeader,
@@ -495,7 +496,7 @@ class Window(QMainWindow):
         self.prepared_reveal_attempt = 0
         self.transition_pending = False
         self.transition_scope = "page"
-        self.transition_cover = QWidget(central)
+        self.transition_cover = WorkAreaCover(central, self.panel_ground)
         self.transition_cover.setObjectName("pageLoading")
         cover_layout = QVBoxLayout(self.transition_cover)
         cover_layout.addStretch()
@@ -513,7 +514,7 @@ class Window(QMainWindow):
         self.loading_indicator_timer.setSingleShot(True)
         self.loading_indicator_timer.setInterval(1000)
         self.loading_indicator_timer.timeout.connect(self.loading_label.show)
-        self.command_cover = QWidget(self.command_area)
+        self.command_cover = WorkAreaCover(self.command_area, self.panel_ground)
         self.command_cover.setObjectName("commandCover")
         self.command_cover.hide()
         for player in (self.player, self.export_player, self.browse.player):
@@ -873,12 +874,14 @@ class Window(QMainWindow):
         clip_id = self.work_glass_clip_id
         clip = self.catalogue.clip(clip_id) if clip_id and "work_glass_luma" in widget_colors(self) else None
         if clip is None:
-            self.panel_ground.set_glass_source(None, None, None)
-            return
-        media = self.media_info.get(clip["source_path"], {})
-        source = {**clip, "hdr": media.get("hdr"), "duration": media.get("duration") or clip.get("duration")}
-        key, image = self.thumbnails.request(source)
+            key, image = None, None
+        else:
+            media = self.media_info.get(clip["source_path"], {})
+            source = {**clip, "hdr": media.get("hdr"), "duration": media.get("duration") or clip.get("duration")}
+            key, image = self.thumbnails.request(source)
         self.panel_ground.set_glass_source(clip_id, key, image)
+        self.transition_cover.update()
+        self.command_cover.update()
 
     def set_theme(self, mode, *, persist=True):
         if mode not in {"system", "light", "dark"}:

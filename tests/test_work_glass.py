@@ -101,3 +101,29 @@ def test_only_clip_pages_paint_glass(full_window_with_thumbnail, application):
     frame = window.content_panel
     pixel = frame.grab().toImage().pixelColor(QPoint(frame.width() - 20, 8))
     assert pixel.blue() > flat.blue()
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_clip_covers_match_editing_surface(full_window_with_thumbnail, application, theme):
+    window, clip = full_window_with_thumbnail
+    if theme == "light":
+        window.set_theme(theme, persist=False)
+    window.catalogue.set_state("session", {"ids": [clip["clip_id"]], "index": 0})
+    window.panel("Editing")
+    application.processEvents()
+    window.cancel_page_transition()
+    frame = window.content_panel
+    before = frame.grab().toImage()
+    window.begin_page_transition("clip")
+    try:
+        for cover in (window.transition_cover, window.command_cover):
+            assert cover.isVisible()
+            point = QPoint(cover.width() - 18, 2)
+            frame_point = frame.mapFromGlobal(cover.mapToGlobal(point))
+            pixel = cover.grab().toImage().pixelColor(point)
+            assert pixel.alpha() == 255
+            assert pixel == before.pixelColor(frame_point)
+            if theme == "light":
+                assert pixel == QColor("#F8F6FF")
+    finally:
+        window.cancel_page_transition()

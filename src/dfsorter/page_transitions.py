@@ -100,6 +100,8 @@ class PageTransitions:
             window.transition_image.clear()
         if not window.transition_pending or scope == "page":
             window.transition_scope = scope
+        window.transition_cover.covers_work_area = window.transition_scope == "clip"
+        window.transition_cover.update()
         window.transition_generation += 1
         if not window.transition_pending:
             window.transition_pending = True

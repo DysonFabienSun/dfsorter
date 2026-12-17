@@ -504,7 +504,6 @@ def stylesheet(colors=None, *, lite=False):
         QWidget#fullscreenChromeContent QToolButton:hover { background: rgba(255, 255, 255, 35); }
         QWidget#fullscreenChromeContent QToolButton:pressed { background: rgba(255, 255, 255, 55); }
         QWidget#fullscreenChromeContent QToolButton:disabled { background: transparent; border-color: transparent; color: rgba(241, 244, 246, 110); }
-        QWidget#pageLoading, QWidget#commandCover { background: %(surface_workspace)s; }
         QLabel { background: transparent; }
         QCheckBox { background: transparent; }
         QCheckBox::indicator { background: %(surface_control)s; border: 1px solid %(border_default)s; border-radius: 3px; width: 14px; height: 14px; }
@@ -891,7 +890,6 @@ def _working_area_rules(source, values):
             rules.append(f"{', '.join(scoped)} {{{declarations % overlays}}}")
     rules.append("""
         WorkAreaFrame QListWidget,
-        WorkAreaFrame QWidget#pageLoading, WorkAreaFrame QWidget#commandCover,
         WorkAreaFrame QWidget[role="panel"], WorkAreaFrame QWidget[role="outlinedGroup"],
         WorkAreaFrame QWidget#libraryToolbar, WorkAreaFrame QWidget#projectWorkspaceToolbar,
         WorkAreaFrame QWidget#configSidebarSearch,
