@@ -329,6 +329,7 @@ FONT_SIZES = {
     "pane_heading": 16, "xxl": 26, "fullscreen_title_small": 17,
     "fullscreen_title": 21, "fullscreen_title_tag": 20, "panel_label": 11, "inline_title": 15,
     "lite_heading": 14,
+    "welcome_title": 17,
 }
 WEIGHTS = {"regular": 400, "medium": 500, "semibold": 600, "bold": 700}
 SPACING = (4, 8, 12, 16, 24, 32)
@@ -517,6 +518,10 @@ def stylesheet(colors=None, *, lite=False):
         QCheckBox::indicator:focus { border: 2px solid %(focus)s; }
         QLabel#fastIndicator { color: %(accent_default)s; background: transparent; }
         QWidget[role="panel"] { background: %(surface_panel)s; }
+        QWidget[role="onboardingHeader"] { background: transparent; }
+        QLabel[onboardingText="true"] { background: transparent; }
+        QLabel[role="onboardingBody"] { color: %(text_secondary)s; font-size: %(font_md)spx; }
+        QLabel[role="onboardingAccent"] { color: %(accent_default)s; font-size: %(font_xs)spx; font-weight: 600; }
         QWidget[role="sidebar"] { background: %(surface_sidebar)s; }
         QWidget#libraryToolbar, QWidget#projectWorkspaceToolbar, QWidget#configSidebarSearch { background: %(bg_library_toolbar)s; }
         QWidget#libraryToolbar, QWidget#configSidebarSearch { border-bottom: 1px solid %(border_panel)s; }
@@ -632,6 +637,14 @@ def stylesheet(colors=None, *, lite=False):
         QPushButton[role="primary"] { background: %(accent_default)s; color: %(text_inverse)s; border-color: %(accent_default)s; font-weight: 600; }
         QPushButton[role="primary"]:hover { background: %(accent_hover)s; border-color: %(accent_hover)s; }
         QPushButton[role="primary"]:pressed { background: %(accent_pressed)s; border-color: %(accent_pressed)s; }
+        QPushButton[onboardingText="true"] {
+            background: transparent; border: 1px solid transparent; padding: 2px 0;
+            color: %(text_secondary)s; font-size: %(font_md)spx;
+        }
+        QPushButton[onboardingText="true"][role="link"] { color: %(accent_default)s; }
+        QPushButton[onboardingText="true"]:hover { background: %(surface_hover)s; }
+        QPushButton[onboardingText="true"]:pressed { background: %(surface_pressed)s; }
+        QPushButton[onboardingText="true"]:focus { border-color: %(focus)s; }
         QPushButton[shareAccepted="true"], QToolButton[shareAccepted="true"] { background: %(status_success_soft)s; color: %(status_success)s; border: 1px solid %(status_success)s; }
         QPushButton[role="prominentNeutral"] { border-color: %(border_default)s; font-weight: 600; }
         QPushButton[role="danger"], QToolButton[role="danger"] { color: %(status_danger)s; border-color: %(border_default)s; background: %(status_danger_soft)s; }

@@ -111,7 +111,7 @@ Existing users notice nothing. The Full tour is the next plan (F40). This plan p
   Reuse existing translations where the source and context already match. Mark any other new string `unfinished` and list it under Follow-ups.
 
 ## Steps
-- [ ] S1 Defaults and state (Q1, Q2). Remove the chooser. — check: offscreen tests (Dark) covering these cases:
+- [x] S1 Defaults and state (Q1, Q2). Remove the chooser. — check: offscreen tests (Dark) covering these cases:
   - first run writes `interface_mode: lite` and `theme: dark` with no language key, and requests the welcome window;
   - a first run with a saved theme keeps that theme;
   - a populated catalog or a valid mode gets no welcome and has both tour keys set to `true`;
@@ -140,5 +140,6 @@ Existing users notice nothing. The Full tour is the next plan (F40). This plan p
 ## Execution notes
 
 Baseline: 8f0ec59, 2026-12-18. Worktree clean; only plan and index differ from 5aeb48d. `uv run pytest tests/test_interface_mode.py -k 'first_run or chooser' -q` → 2 passed, 42 deselected. Welcome and tour do not exist at baseline.
+- S1: d2fb7bc, `uv run pytest tests/test_interface_mode.py -k 'first_run or startup_migrates or source_override_is_not_saved' -q` → 6 passed, 41 deselected.
 
 ## Review
