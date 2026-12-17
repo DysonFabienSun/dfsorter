@@ -72,7 +72,7 @@ Owner, 2026-12-18: "The FULL version, when first opened, should open the FULL wi
   - finish and skip write `tour_full_seen: true`;
   - the Settings entry exists in Full and starts the Full tour.
 - [x] S3 Translations (Q3). — check: the `.ts` diff, and lrelease compiles.
-- [ ] S4 Spec and guide. Add the Full tour to `specs/dfsorter-specs-clean.md`, next to the P34 Lite tour paragraph, and to `specs/ui-layout-guide.md` if it adds any layout rule. — check: diff review.
+- [x] S4 Spec and guide. Add the Full tour to `specs/dfsorter-specs-clean.md`, next to the P34 Lite tour paragraph, and to `specs/ui-layout-guide.md` if it adds any layout rule. — check: diff review.
 - [ ] S5 Evidence. Native Dark `widget.grab()` captures, saved in `.scratch/2026-12-18-035-full-tour/` with `notes.txt`:
   - all six steps with a review running, in en and zh_CN, at 1400×950 and at the Full minimum width (about 955 px en, 923 px zh_CN; use 1000×700);
   - steps 3 and 4 with no review, in en and zh_CN at 1400×950.
@@ -94,6 +94,7 @@ Deviation approved by the coordinator: first run saves both tour flags as false.
 
 - S1: `b0d6895`. `uv run pytest tests/test_onboarding.py -k 'test_tour_hole or test_lite_tour_walks_real_pages'` → 4 passed, 19 deselected. `uv run pytest --desktop -m desktop tests/test_ui.py -k 'tour_composites_rendered'` → 2 passed, 407 deselected.
 - S2: `f2403a4`. `uv run pytest tests/test_onboarding.py tests/test_interface_mode.py -k 'full_tour or guided_tour_settings_action or (first_run_defaults and None) or (existing_startup_migrates_tour_flags and valid_mode)' -q` → 10 passed, 67 deselected.
+- S3: `814003c`. Reviewed the TS diff, and `uv run pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/2026-12-18-035-full-tour/dfsorter_zh_CN.qm` generated 1,232 translations, 1,221 finished and 11 unfinished, with no warnings.
 
 Follow-ups: Review the 11 unfinished zh-CN strings in the `onboarding` context (four titles and seven bodies, including the no-review fallback). The catalog contains the Chinese copy approved in P35.
 
