@@ -377,27 +377,41 @@ frame draws its portion of the field and paints its panel edge over it. The gutt
 library keep their own surfaces. The video and letterbox stay opaque.
 
 Tint the current theme's `work.surface` violet using the displayed clip's thumbnail. Cache
-the tint once per source and keep up to four rendered field sizes across page switches.
+the two gradient colors once per source and keep up to four rendered field sizes across page switches.
 Flat pages retain the cache without processing their selection. With no clip or thumbnail,
 fill with flat `work.surface`.
 
 1. Center-crop the thumbnail to the reference working column's aspect ratio and scale it
-   smoothly to 16 × 18 px. For each pixel, compute HSL chroma as
+   smoothly to 32 × 36 px. For each pixel, compute HSL chroma as
    `saturation × (1 − |2 × lightness − 1|)`.
-2. Compute a chroma-weighted circular mean of the chromatic pixels' hues. Divide total
-   chroma and total lightness by the full sample count. If total chroma is zero, use
-   the base violet. Otherwise the tint weight is `min(1, mean chroma / 0.12)`, with
-   `work_glass_full_chroma` set to 0.12.
-3. Take the shortest signed hue distance from the base to the clip hue in (−180°, 180°].
-   Clamp it to ±45° (`work_glass_hue_cap`), multiply by the tint weight and add it to
-   the base hue. The presence of this token enables the Dark tint. Add
+2. Compute the chroma-weighted circular mean hue and divide total chroma by the full
+   pixel count. Build a chroma-weighted histogram with twelve 30° hue bins, taking bins
+   in descending weight. Skip bins below 15% of the strongest bin's weight
+   (`work_glass_palette_min_share`) or within 50° of a selected bin's hue
+   (`work_glass_palette_separation`). A bin's hue is its chroma-weighted circular mean.
+   Average the brightest and darkest thirds of the pixel lightnesses separately.
+3. Tint the main color with the overall hue and mean chroma, using the bright average.
+   Tint the second color with the second selected bin's hue, using the dark average.
+   Weight that bin's mean chroma by `min(1, 4 × its share of all seed pixels)`,
+   with a floor of half the overall mean chroma. If there is no second bin, use the
+   overall hue and 40% of the overall mean chroma.
+4. For either tint, the weight is `min(1, chroma / 0.12)` (`work_glass_full_chroma`).
+   Take the shortest signed hue distance from the base to the tint hue in (−180°, 180°].
+   Clamp it to ±45° (`work_glass_hue_cap`), multiply by the weight and add it to
+   the base hue. The presence of this token enables the Dark glass. Add
    `0.16 × weight` to the base saturation (`work_glass_saturation_gain`) and cap it at 1.
-   Add `0.04 × (mean lightness − 0.3)` to the base lightness
+   Add `0.12 × (bright or dark average − 0.3)` to the base lightness
    (`work_glass_lightness_gain` and `work_glass_lightness_pivot`) and clamp to
-   [0.11, 0.16] (`work_glass_lightness_min` and `work_glass_lightness_max`).
-4. Fill the entire field with that single color and tile fixed-seed 128 × 128 grayscale
-   grain in Overlay mode at 3.5% (`work_glass_grain`). Rendered test samples must meet
-   WCAG contrast of 7:1 for the theme's primary text and 4.5:1 for secondary text.
+   [0.10, 0.19] (`work_glass_lightness_min` and `work_glass_lightness_max`). If the
+   tints differ by less than 0.04 in lightness (`work_glass_tone_spread`), raise the
+   main color by 0.025 and lower the second by 0.02 within those bounds.
+5. Draw a linear gradient from the main color at top left to the second at bottom
+   right. Overlay a white streak from (0.2w, 0) to (0.75w, 0.55h), with alpha zero
+   at stops 0, 0.38, 0.62 and 1 and alpha 13/255 at 0.5
+   (`work_glass_streak_alpha`). Fade a 3 px white top edge from alpha 20/255 to
+   zero (`work_glass_edge_alpha`), then tile fixed-seed 128 × 128 grayscale grain in
+   Overlay mode at 3.5% (`work_glass_grain`). Rendered test samples, including the
+   top edge, must meet WCAG contrast of 7:1 for primary text and 4.5:1 for secondary text.
 
 Clip-loading covers, including the Editing command cover, paint the aligned glass slice or
 the flat working-area color. Page-transition covers use the outgoing page grab when available.
