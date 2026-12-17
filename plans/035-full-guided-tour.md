@@ -1,0 +1,91 @@
+# P35 — The Full guided tour
+<!-- File plans/035-full-guided-tour.md; ID P35. IDs: DFDesign standards/ids.md. -->
+
+Status: ready
+Base: a237896
+Created: 2026-12-18 · Approved: 2026-12-18
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+Owner, 2026-12-18: "The FULL version, when first opened, should open the FULL wizard. Both wizards can be called on demand in the settings menu." and "after this one finishes and is accepted, go for it."
+- The first time Full opens on an install that has not seen it, a 6-step spotlight tour of Full starts on its own.
+- Full's Settings menu offers "Guided tour" to run it again.
+- Existing users never get it automatically, because P34 Q2 already marked their tours as seen.
+
+## Context
+- The P34 engine (`src/dfsorter/onboarding.py`, done and accepted):
+  - `TourStep(page, target getter, title, body)`, `TourOverlay(window, steps, mode=..., end_page=...)` and `lite_tour_steps`;
+  - the callout card (Q7b), placement, keys, and target skipping;
+  - the thumbnail note (`thumbnails.pending`);
+  - the Browse preview frame compositing from P34 R5-A: the overlay covers the native mpv window, so the tour paints mpv's paused frame (`media.frame_image()`) at the video surface.
+- P34 Q2: `tour_full_seen` stays unset on first run and is `true` for existing installs. `Window.start_lite_tour` and the Lite-only Settings entry are in `ui.py` (`build_settings_menu`).
+- Full targets:
+  - Review Queue page: the content panel and `window.session_create_button` ("Start review (N)", `session_page.py:336`). With a review running, the "End review" button (`session_page.py:286`) takes its place.
+  - Editing page: the command bar with its field chips, and the Keep / Discard / Pending buttons. The Editing tab is unavailable with no review.
+  - Export page: the project selector and `export_button` ("Export…", `project_workspace.py:426`).
+  - Games page: the Config editor's "Fields" tab (`config_editor.py:1111`).
+- The P34 boards set the look: `.scratch/2026-12-18-guided-tour/assets/{en,zh}-full-3-command.png` is the pass 1 mock of the Full command-bar step (its callout style is superseded by Q7b).
+
+## Decisions
+- Q1 Trigger. After the main window is shown in Full, start the Full tour once when all of these hold:
+  - `tour_full_seen` is unset;
+  - this is not a P34 first run (Lite);
+  - there is no `DFSORTER_INTERFACE` source override;
+  - no other tour or welcome is open.
+
+  No welcome window. Finishing or skipping writes `tour_full_seen: true` (P34 Q4). For a fresh install this means the first switch to Full shows it after the restart.
+- Q2 Settings: in Full, add "Guided tour" (zh "功能导览") just above "Reset window and panes", as in Lite. It starts the Full tour at step 1. Each mode offers only its own tour.
+- Q3 Steps. The text is impersonal. The tour ends on Home. Each step lists its title, then its body.
+  1. Review Queue page, the content panel.
+     - en: "Review Queue". "Review Queue shows progress for each game. The library filters on the left choose which clips go into the next review."
+     - zh: "审阅队列". "审阅队列按游戏显示进度。左侧的片库筛选决定哪些片段加入下一次审阅。"
+  2. Review Queue page, `session_create_button`, or the End review button when a review is running.
+     - en: "Start a review". "Start review sends the filtered clips to Editing, one at a time. End review closes the queue; verdicts already given are kept."
+     - zh: "开始审阅". "开始审阅会将筛选出的片段逐个送入编辑。结束审阅会关闭队列；已给出的结论会保留。"
+  3. Editing page, the command bar and field chips together, as one ring around both rows.
+     - en: "Command bar". "Type fields and a title in one line, for example 1v4 3k jett vandal -- mainline. The chips below show which fields are still missing."
+     - zh: "命令栏". "在一行中输入标注和标题，例如 1v4 3k jett vandal -- mainline。下方的标签显示仍缺少的字段。"
+     - With no review running, the step instead targets the Editing navigation tab on the Review Queue page.
+       - en: "Editing opens once a review starts. Its command bar takes fields and a title in one line."
+       - zh: "开始审阅后即可使用编辑页。其命令栏可在一行中输入标注和标题。"
+  4. Editing page, the Keep / Discard / Pending buttons. The step is skipped when no review is running.
+     - en: "Verdicts". "Keep, Discard or Pending sets the verdict. Shift+Enter applies it and moves to the next clip."
+     - zh: "结论". "保留、舍弃或待定用于设置结论。按 Shift+Enter 应用结论并进入下一个片段。"
+  5. Export page, the project selector and Export… together.
+     - en: "Export". "Export copies a project's clips into its folder, named after their titles. Choose a project here, then Export…."
+     - zh: "导出". "导出会将项目中的片段复制到其文件夹，并以标题命名。在此选择项目，然后点击“导出…”。"
+  6. Games page, the "Fields" tab of the Config editor.
+     - en: "Game fields". "Each game's fields set what the command bar accepts, such as agent or map, with their values and short prefixes. They are edited here and saved in configs/games."
+     - zh: "游戏字段". "每个游戏的字段决定命令栏接受的内容，例如 agent 或 map，以及对应的值和简短前缀。可在此编辑，并保存在 configs/games 中。"
+
+  Reuse existing translations where the source and context match ("Review Queue", "Export"). Mark any other new string `unfinished` and list it under Follow-ups.
+- Q4 Native video. Generalize the P34 R5-A compositing. On every step, the overlay paints the current paused frame of every visible player (Browse, Editing, Export) at its video surface, both inside the hole and under the dim. A selected clip's video area therefore never shows as blank glass during the tour. Steps whose page shows a player wait for its load, as Browse step 2 already does; errors and timeouts still advance. An empty library keeps the empty player.
+- Q5 Multi-widget targets (steps 3 and 5): the hole is the united rect of the listed widgets, using the same 4 px margin and ring. Add this to the engine in general form: a step target may return a list of widgets.
+
+## Steps
+- [ ] S1 Engine: multi-widget targets (Q5) and all-player frame compositing (Q4). — check: unit tests for the united hole, and a desktop test (`uv run pytest --desktop -m desktop`, Dark) that on a Full window with a fixture video the Editing step paints the player's frame. Model it on P34's `lite_tour_composites_rendered_browse_frame`.
+- [ ] S2 Full steps, trigger and Settings entry (Q1–Q3). — check: Dark offscreen tests:
+  - the trigger fires once with `tour_full_seen` unset and not otherwise (existing install, source override, P34 first run);
+  - all six steps run with a review running;
+  - with no review, step 3 switches to its fallback and step 4 is skipped;
+  - finish and skip write `tour_full_seen: true`;
+  - the Settings entry exists in Full and starts the Full tour.
+- [ ] S3 Translations (Q3). — check: the `.ts` diff, and lrelease compiles.
+- [ ] S4 Spec and guide. Add the Full tour to `specs/dfsorter-specs-clean.md`, next to the P34 Lite tour paragraph, and to `specs/ui-layout-guide.md` if it adds any layout rule. — check: diff review.
+- [ ] S5 Evidence. Native Dark `widget.grab()` captures, saved in `.scratch/2026-12-18-035-full-tour/` with `notes.txt`:
+  - all six steps with a review running, in en and zh_CN, at 1400×950 and at the Full minimum width (about 955 px en, 923 px zh_CN; use 1000×700);
+  - steps 3 and 4 with no review, in en and zh_CN at 1400×950.
+
+  Check: no clipped text, every callout inside the window, and video frames visible on the Editing and Export steps.
+
+## Acceptance checks
+- [ ] S1–S5 checks pass.
+- [ ] Owner: on a fresh root (`.scratch/2026-12-18-first-run/first_run.py`), switch to Full and restart, and the Full tour appears once. Settings → Guided tour runs it again, in English and Chinese.
+
+## Out of scope
+- Changes to the Lite tour or the welcome window, Light-mode tuning, and Full tours for the dialogs.
+
+## Execution notes
+
+## Review

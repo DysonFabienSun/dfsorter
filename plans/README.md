@@ -38,6 +38,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P32 | [Full fits a 1000 px window; guide and Games Fields text](032-full-1000px-and-text.md) | done | 2026-12-18 | R1 pass, owner accepted; Full minimum 955 px en / 923 px zh_CN via shared filter wrap, guide updated, Fields strings translated |
 | P33 | [Localize the Games field Type choices](033-field-type-labels.md) | done | 2026-12-18 | R1 pass, owner accepted; item data holds enum/freeform, zh 预设值 / 自由文本 |
 | P34 | [First run: Lite and Dark by default, a welcome window and the Lite tour](034-first-run-welcome-and-lite-tour.md) | done | 2026-12-18 | R6 pass, owner accepted (R5 preview frame, Lite "Built in" wording, thumbnail note) |
+| P35 | [The Full guided tour](035-full-guided-tour.md) | ready | 2026-12-18 | F40: 6 steps on the P34 engine, first Full open + Settings entry, frames on all players |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -81,4 +82,4 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F37 Update `specs/ui-layout-guide.md` for the Editing "—" count, the tip line moving above the chips at narrow widths, and Lite libraries without a Projects filter (P31 R1-C). → P32
 - F38 Localize the Games Fields "Input prefix" header and help text (P31 R1-C). → P32
 - F39 Localize the Games Fields Type selector labels `enum` and `freeform` for display, keeping the stored values (P32 R1-A). → P33
-- F40 Full tour: 6 spotlight steps (Review Queue, Start review, command bar and chips, Keep/Discard with Shift+Enter, Export projects, Games fields) on the P34 engine, shown the first time Full opens when `tour_full_seen` is unset, plus a Full "Guided tour" Settings entry (P34 Q2, Q6).
+- F40 Full tour: 6 spotlight steps (Review Queue, Start review, command bar and chips, Keep/Discard with Shift+Enter, Export projects, Games fields) on the P34 engine, shown the first time Full opens when `tour_full_seen` is unset, plus a Full "Guided tour" Settings entry (P34 Q2, Q6). → P35
