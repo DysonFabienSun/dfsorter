@@ -34,7 +34,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P28 | [Dismissed notifications stay dismissed across restarts](028-persistent-dismissed-problems.md) | done | 2026-12-17 | R1 pass, owner accepted; dismissals persist in the catalog (no version bump), prune vanished files; R1-A → F35 |
 | P29 | [A two-tone violet glass from the current clip](029-vibrant-corner-gradient.md) | done | 2026-12-17 | R6 pass, owner accepted; nudged main and second clip colors on a diagonal plus a glass streak (Q8), exact board parity, seed 1.2 ms |
 | P30 | [Align the Editing tab label with the other navigation tabs](030-editing-tab-baseline.md) | done | 2026-12-17 | R1 pass, owner accepted; label and count centred in the contents rect, new Dark alignment test |
-| P31 | [Audit fixes: library scroll, untranslated text, narrow layout, Lite filters](031-audit-fixes.md) | review | 2026-12-18 | R1 pass; A1–A11 and F32 fixed with capture evidence; R1-A/B notes; awaiting owner live check |
+| P31 | [Audit fixes: library scroll, untranslated text, narrow layout, Lite filters](031-audit-fixes.md) | done | 2026-12-18 | R1 pass, owner accepted; A1–A11 and F32 fixed with capture evidence; R1-A/B notes |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

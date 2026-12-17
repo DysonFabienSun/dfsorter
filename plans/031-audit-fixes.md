@@ -1,7 +1,7 @@
 # P31 — Audit fixes: library scroll, untranslated text, narrow layout, Lite filters
 <!-- File plans/031-audit-fixes.md; ID P31. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: fe77b63
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -52,7 +52,7 @@ Fix the problems found by the 2026-12-17 app audit (owner: "Merge the recommenda
 ## Acceptance checks
 - [x] S1–S5 checks pass.
 - [x] S6 captures show A1–A10 fixed.
-- [ ] Owner: a restart of DFSorter Dev in English and Chinese, at a narrow window.
+- [x] Owner: a restart of DFSorter Dev in English and Chinese, at a narrow window. Accepted 2026-12-18.
 
 ## Out of scope
 - F5, F26, F29, F30, F31, F34 and F35, the P27 R1-C theme-switch timing, Light captures, and any other wording changes.
