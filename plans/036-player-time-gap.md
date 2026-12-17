@@ -75,3 +75,14 @@ Findings:
   - Keep the 12 px gap, and keep the Full minimum at or below 1000 px in both languages.
 
   Check: the ink-centering test (Dark, en and zh_CN), the minimum-window tests, and 2× crops of the Lite Browse and Full Editing rows in both languages in `.scratch/2026-12-18-036-time-gap/r2/`.
+
+### R3 — 2026-12-18
+Verdict: pass
+Reviewed: ee04eae..c5661e1
+Checks run:
+- The eight Dark ink-centering measurements (within 1 px of the play icon), both minimum-window tests, the styled minima (955 px en, 939 px zh_CN) and scoped Ruff: accepted from Execution notes.
+- Diff review: `self.time.setFont(font("base"))` in `playback.py`, through the shared helper; the size went from 13 to 14 px with the existing AlignVCenter layout. There is no local stylesheet and no offset (reviewer).
+- `r2/lite-browse-dark-zh_CN.png`: "01:20 / 02:00" is larger, level with the icons, and clear of the slider (reviewer).
+Earlier findings:
+- R2-A [must] fixed (c5661e1).
+Findings: none. Owner check left: the player row in DFSorter Dev.
