@@ -3041,7 +3041,7 @@ Remove entries from the catalog, including their metadata and project and review
         <source>Right-click a folder to edit its settings or pause or resume scanning.
 Paused folders remain in the library but are excluded from new reviews. Unlinked clips are saved entries from folders no longer tracked.</source>
         <translation>右键单击文件夹可编辑其设置，或暂停、恢复扫描。
-已暂停的文件夹仍保留在片库中，但不参与新的审阅。未关联的片段是来自不再跟踪的文件夹的已保存条目。</translation>
+已暂停的文件夹仍保留在片库中，但不参与新的审阅。未关联片段是不再跟踪的文件夹中保留的片库条目。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/folder_controller.py" line="780"/>
