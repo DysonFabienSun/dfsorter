@@ -110,3 +110,19 @@ Blocked: None.
 Summary: Dismissals load once per launch from the catalog. Signature changes, vanished files in scanned folders and folder removal clear matching suppressions. Folder removal returns the deleted keys so the running application can clear its in-memory copy without reloading. Catalog write errors preserve in-memory dismiss and reappearance behavior. All three implementation steps and automated acceptance passed.
 
 ## Review
+
+### R1 — 2026-12-17
+Verdict: pass
+Reviewed: 5cbb14a..79d353b (P28 commits cdabe27, 6100865, 7598d30, 79d353b; b21e93c and c806695 belong to other plan work)
+Checks run:
+- `uv run pytest -q tests/test_notifications.py tests/test_core.py -k "dismiss or notification"` at 79d353b → 12 passed (run by the reviewer).
+- `tests/test_core.py -k migrat` → 8 passed with `user_version` 12; `tests/test_ui.py -k notification` → 6 passed; Dark folder-removal regression → 1 passed. Accepted from Execution notes at 7598d30 (79d353b changes only the plan files).
+- Diff review:
+  - The table sits in the existing `CREATE TABLE IF NOT EXISTS` script, with no version bump (Q4).
+  - `Notifications` loads dismissals once, saves on Dismiss with `folder_id`, and forgets a row when the signature changes (Q6).
+  - Scans prune vanished files per scanned folder, and `remove_folder` deletes and returns its keys, so the running app clears them too (Q5).
+  - Every write is wrapped in `suppress(sqlite3.Error, OSError)` (Q7). No new UI strings.
+Findings:
+- **R1-A** [note] Keys built from message text (`scan:<message>`, `error:<message>`, `ui.py:834`, `browse.py:944`, `folder_controller.py:498`) never match again once the wording changes, so their dismissal rows stay in `dismissed_problems` indefinitely. The table is small, but it only grows. Follow-up: give those producers stable keys, or drop non-file rows not reported for a set period. Goes to Ideas.
+- **R1-B** [note] Dismissing a generic error now hides that exact error text on every later launch too. That matches Q2, but the owner should know: a recurring error with the same wording won't resurface after Dismiss.
+Owner check left: the manual DFSorter Dev check in Acceptance.
