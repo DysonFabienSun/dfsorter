@@ -100,3 +100,20 @@ Blocked: None. The owner's DFSorter Dev check is pending.
 Summary: Full shares one filter wrap point and a stable divider across Home, Browse and Review Queue. The default wide split gives the filters room for one line. The styled Full minima reached 955 px in English and 923 px in Chinese with the existing 240 px Browse folder field. The guide covers the wrap and P31's Editing and Lite behavior. All six approved Games Fields strings are translated.
 
 ## Review
+
+### R1 — 2026-12-18
+Verdict: pass
+Reviewed: 8ff96bf..c65bb44
+Checks run:
+- The targeted tests (11 passed, plus the Dark rerun of the filter-label case), scoped Ruff, `measure.py` (Full minimum 955 px en and 923 px zh_CN; library 335 and 313 px), and the Fields probe: accepted from Execution notes.
+- Diff review:
+  - `LibraryFilterLayout` wraps all filter sets at one shared point, taken from the widest single-line page row. Rows go Clips and Games first, then Projects, Captured and the actions, so the list top is the same on every page.
+  - The Full default split uses `max(420, single_line_width)`. Before P32, the old 577 px minimum already clamped 420 up to that width, so wide windows open as before.
+  - The Browse folder field is unchanged at 240 px; Q3 needed no reduction.
+  - The six Q5 strings are wrapped with the approved zh.
+  (reviewer)
+- Captures `p32/full-en-narrow-3-review-queue.png` and `p32/full-zh_CN-narrow-2-browse.png` at 1000×700: the filters are on two lines, the list starts at y ≈ 198 on both pages, and nothing is clipped. A 4× crop of the checked "Review Queue" tab is identical narrow and wide (reviewer).
+Findings:
+- **R1-A** [note] The executor's follow-up, localizing the `enum`/`freeform` Type display labels, is recorded as F39.
+Owner check left: DFSorter Dev narrowed to 1000 px in Full, in English and Chinese.
+
