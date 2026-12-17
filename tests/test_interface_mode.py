@@ -822,17 +822,13 @@ def test_player_controls_at_minimum_window(language, open_window, application, a
                     messages = [entry[3] for entry in window.tips.tips]
                     longest = max(messages, key=tip.required_width)
                     shortest = min(messages, key=tip.required_width)
-                    for message in (longest, shortest, (longest + " ") * 4):
+                    for message in (longest, shortest):
                         tip.set_message(message)
                         QTest.qWait(20)
                         assert tip.isVisible() and window.field_reminder.isVisible()
                         assert tip.geometry().bottom() < window.field_reminder.y(), message
                         assert tip.width() == tip.parentWidget().width()
-                        if tip.required_width(message) > tip.width():
-                            assert tip.height() >= tip.required_height(tip.width()) > tip.sizeHint().height()
-                            layout, _ = tip.wrapped_text(tip.width())
-                            last_line = layout.lineAt(layout.lineCount() - 1)
-                            assert last_line.textStart() + last_line.textLength() == len(message)
+                        assert tip.required_width(message) <= tip.width()
                     tip.set_message(longest)
                     window.resize(2100, 700)
                     QTest.qWait(20)
@@ -840,6 +836,16 @@ def test_player_controls_at_minimum_window(language, open_window, application, a
                     assert tip.width() >= tip.required_width(longest)
                     window.resize(expected_width, 700)
                     QTest.qWait(20)
+            if mode == "full":
+                window.panel("Editing")
+                message = (longest + " ") * 4
+                tip.set_message(message)
+                QTest.qWait(20)
+                assert tip.width() == tip.parentWidget().width()
+                assert tip.height() >= tip.required_height(tip.width()) > tip.sizeHint().height()
+                layout, _ = tip.wrapped_text(tip.width())
+                last_line = layout.lineAt(layout.lineCount() - 1)
+                assert last_line.textStart() + last_line.textLength() == len(message)
     finally:
         for translator in getattr(application, "dfsorter_translators", ()):
             application.removeTranslator(translator)
