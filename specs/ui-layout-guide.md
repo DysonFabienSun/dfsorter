@@ -784,6 +784,12 @@ starting cell editing reveals the complete row height in both the table viewport
 any enclosing scroll area. The first keystroke in an active editor restores that
 visibility after manual scrolling; focus and entered text stay in the active cell.
 
+### Welcome and guided tour
+
+Use a window-sized black dim layer at alpha 150/255. The welcome card is centered, frameless, and 520 px wide. Use `surface_panel`, a 1 px panel edge at alpha 30/255, 2 px corners and 12 × 2 px accent ticks at the top left and bottom right. Keep 16 px insets and size the height to the content. Use a 17 px semibold title, 13 px wrapping secondary introduction, and 12 px secondary note. Space the introduction, folder box, add-folder link, note, and action row by 10, 14, 12, 8, and 18 px respectively. Extend the recessed folder box 6 px beyond the text column on each side and inset its content 12 px. Align the folder path and detection hint beside the primary folder action. Place **Skip setup** on the left and **Start the tour** on the right. Folder dialogs open above the card.
+
+The tour uses the same card styling, with a 380–420 px width and a 32 px `surface_panel_header` strip. The strip carries a 14 px semibold title and a right-aligned 12 px secondary step count. Wrap the 13 px secondary body. Set the footer with **Skip tour** on the left and neutral **Back** and primary **Next** or **Done** on the right. Cut a hole in the dim layer 4 px beyond the target on each side and draw its 2 px accent ring with 2 px corners. Place the card to the right, above, below, or left in that order as space permits. Keep the card within a 12 px window margin and clamp the 8 px pointer along the card edge. Recompute the cutout and placement as the page or window geometry changes.
+
 ## 7. Qt implementation patterns
 
 ### Shared styling and text
