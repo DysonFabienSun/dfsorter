@@ -5742,6 +5742,11 @@ BT.2390 将 HDR 映射为 SDR，用于缩略图、分享以及在 SDR 显示器�
 <context>
     <name>ui</name>
     <message>
+        <location filename="../src/dfsorter/ui.py" line="814"/>
+        <source>Guided tour</source>
+        <translation>功能导览</translation>
+    </message>
+    <message>
         <source>No review in progress</source>
         <comment>Editing tab accessible description</comment>
         <translation>无进行中的审阅</translation>
@@ -6361,6 +6366,139 @@ Size mismatches:
         <location filename="../src/dfsorter/update_ui.py" line="209"/>
         <source>{text}&lt;br&gt;&lt;br&gt;&lt;a href=&quot;{text_2}&quot;&gt;Download the release ZIP&lt;/a&gt; and save it in the installation folder as &lt;b&gt;{text_3}&lt;/b&gt;.&lt;br&gt;Installation folder: {text_4}&lt;br&gt;Run Check for updates again to locate, verify and install the ZIP.</source>
         <translation>{text}&lt;br&gt;&lt;br&gt;请&lt;a href=&quot;{text_2}&quot;&gt;下载发布 ZIP&lt;/a&gt;，并以 &lt;b&gt;{text_3}&lt;/b&gt; 为名保存到安装文件夹。&lt;br&gt;安装文件夹：{text_4}&lt;br&gt;然后再次运行“检查更新”，以查找、校验并安装该 ZIP。</translation>
+    </message>
+</context>
+<context>
+    <name>onboarding</name>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="100"/>
+        <source>Welcome to DFSorter</source>
+        <translation>欢迎使用 DFSorter</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="105"/>
+        <source>Add the folder where recordings are saved. Clips are read in place; source files are never modified.</source>
+        <translation>添加存放录像的文件夹。片段在原位置读取，源文件不会被修改。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="138"/>
+        <source>Add folder</source>
+        <translation>添加文件夹</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="202"/>
+        <source>Added</source>
+        <translation>已添加</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="141"/>
+        <source>Choose the folder where recordings are saved.</source>
+        <translation>选择存放录像的文件夹。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="144"/>
+        <source>Choose folder…</source>
+        <translation>选择文件夹…</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="157"/>
+        <source>Add another folder…</source>
+        <translation>添加其他文件夹…</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="162"/>
+        <source>Language, theme and Full mode can be changed later in Settings.</source>
+        <translation>语言、主题和 FULL 模式可稍后在设置中更改。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="167"/>
+        <source>Skip setup</source>
+        <translation>跳过设置</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="168"/>
+        <source>Start the tour</source>
+        <translation>开始导览</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="404"/>
+        <source>Skip tour</source>
+        <translation>跳过导览</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="405"/>
+        <source>Back</source>
+        <translation>上一步</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="475"/>
+        <source>Next</source>
+        <translation>下一步</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="474"/>
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="274"/>
+        <source>Library</source>
+        <translation>片库</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="277"/>
+        <source>Every clip from the capture folders appears here. Filter by verdict and game, or search by name.</source>
+        <translation>录制文件夹中的所有片段都会显示在这里。可按结论和游戏筛选，或按名称搜索。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="282"/>
+        <source>Preview</source>
+        <translation>预览</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="283"/>
+        <source>Select a clip to play it here. Space plays and pauses.</source>
+        <translation>选择片段即可在此播放。按空格键播放或暂停。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="287"/>
+        <source>Sort as clips play</source>
+        <translation>边看边整理</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="290"/>
+        <source>Press U, K or D: Unsorted, Keep or Delete later. Marked clips are deleted only after Delete marked… is confirmed.</source>
+        <translation>按 U、K 或 D：未整理、保留或稍后删除。已标记的片段只有在确认“删除已标记片段…”后才会删除。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="295"/>
+        <source>Share</source>
+        <translation>分享</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="296"/>
+        <source>Share saves the clip as an MP4 ready to post, named after its title.</source>
+        <translation>分享会将片段保存为可直接发布的 MP4，并以标题命名。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="300"/>
+        <source>Games</source>
+        <translation>游戏</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="303"/>
+        <source>Games lists the recognized games with their codes and aliases. A clip&apos;s game sets its prefix, such as VAL.</source>
+        <translation>游戏页列出已识别的游戏及其代号和别名。片段的游戏决定其前缀，例如 VAL。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="308"/>
+        <source>More in Full</source>
+        <translation>FULL 模式中的更多功能</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="311"/>
+        <source>Full adds the Review Queue, the Editing command bar and Export projects. Switch here at any time.</source>
+        <translation>FULL 模式提供审阅队列、编辑命令栏和导出项目。可随时在这里切换。</translation>
     </message>
 </context>
 <context>
