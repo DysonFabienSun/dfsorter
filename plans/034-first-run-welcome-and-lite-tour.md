@@ -1,0 +1,142 @@
+# P34 — First run: Lite and Dark by default, a welcome window and the Lite tour
+<!-- File plans/034-first-run-welcome-and-lite-tour.md; ID P34. IDs: DFDesign standards/ids.md. -->
+
+Status: ready
+Base: 5aeb48d
+Created: 2026-12-18 · Approved: 2026-12-18
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+Owner, 2026-12-18: "newly released versions should default to system language, dark mode and LITE, and the wizard should cater to that … Both wizards can be called on demand in the settings menu." A new install:
+- starts in Lite and Dark, in the system language;
+- shows a welcome window that adds the first capture folder;
+- can then run a spotlight tour of Lite, which Settings can start again later.
+
+Existing users notice nothing. The Full tour is the next plan (F40). This plan prepares for it so that existing Full users never get it automatically.
+
+## Context
+- Design passes (owner picks):
+  - `.scratch/2026-12-18-guided-tour/board.html` (pass 1, Q5a: the callout is anchored to its target);
+  - `.scratch/2026-12-18-guided-tour-2/board.html` (pass 2, Q6b: the welcome window has no header strip; Q7b: the callout is a card with a pointer and a full ring around the target);
+  - `.scratch/2026-12-18-guided-tour-3/board.html` (pass 3: the welcome sizes to its text; Q8 m1 sets the folder box geometry).
+- Reference renders: `.scratch/2026-12-18-guided-tour-3/assets/{en,zh}-w-m1.png` (welcome) and `{en,zh}-library-b.png`, `{en,zh}-triage-b.png` (callouts). The painting code is `welcome2` and `spot2` in `.scratch/2026-12-18-guided-tour/render3.py`. The owner's reference screenshot is `.scratch/2026-12-18-guided-tour-3/owner-welcome-zh.png`.
+- Earlier owner decisions (Q1–Q4, "recommended for all"):
+  - Q1: remove the Lite/Full chooser.
+  - Q2: start with a welcome window that sets up a folder.
+  - Q3: existing users get no automatic tour.
+  - Q4: the tours are the guide; there is no written guide.
+- Today:
+  - `ui.py:263–271`: on a packaged first run with an empty catalog, no source override and no valid `interface_mode`, `choose_interface()` (`ui.py:584`) asks Lite or Full.
+  - Theme falls back to `light` in `ui.py:257–258`, `settings_dialog.py:303` and `theme.py:458–460`.
+  - Language already defaults to system (`i18n.language_preference`).
+  - Spec: `specs/dfsorter-specs-clean.md` around line 484.
+- NVIDIA: `window.nvidia_root` and `folder_controller.refresh_nvidia_detection` decide when the Home NVIDIA suggestion shows (the root exists, is not dismissed and overlaps no folder). Use the same rule and the existing add action for the welcome box. "Found automatically from NVIDIA App settings" is already translated (`widgets` context).
+- Settings menu: `ui.py:786` `build_settings_menu`. Lite Browse triage keys U/K/D: `browse.py:671`.
+
+## Decisions
+- Q1 First run means the existing chooser condition: `choose_first_run`, an empty catalog, no source override and no valid `interface_mode`. On first run:
+  - write `interface_mode: lite`;
+  - write `theme: dark` unless a theme is already saved;
+  - leave `language` unset, so the system language applies;
+  - delete `choose_interface()` and its strings;
+  - show the welcome window once the main window is shown.
+
+  Outside first run, nothing about defaults changes. The `light` fallbacks stay as they are, so existing settings files without a theme key keep their current look.
+- Q2 Tour state lives in settings as `tour_lite_seen` and `tour_full_seen` (bools). On any startup that is not a first run, set both missing keys to `true` and save. That is how existing users never get an automatic tour, now or after the Full tour lands. On first run both stay unset until set by Q4 or Q6.
+- Q3 Welcome window (pass 2 Q6b, pass 3 m1). It is a frameless modal card centered on the window, over a black dim at alpha 150/255.
+  - Card: `surface_panel` fill, a 1 px `#1EFFFFFF`-style panel edge with 2 px corners, and the 12×2 px `accent.default` corner ticks at top left and bottom right. Width 520 px. All insets 16 px. Height fits the text, with no fixed blank rows.
+  - From the top, with the gap before each item:
+    1. title: 17 px semibold `text_primary`;
+    2. description, after 10 px: 13 px `text_secondary`, wrapping;
+    3. folder box, after 14 px;
+    4. "Add another folder…" link, after 12 px: 13 px accent;
+    5. note, after 8 px: 12 px secondary;
+    6. button row, after 18 px: "Skip setup" as a text button on the left and "Start the tour" as the primary button on the right.
+  - Folder box: it reaches 6 px past the text column on each side, with 12 px inner padding, a darker inset fill (`surface_control`), and the same 1 px edge and 2 px corners. Its contents:
+    - When an NVIDIA root qualifies: the path (13 px semibold), an "NVIDIA" accent label, and "Found automatically from NVIDIA App settings" below. The primary "Add folder" button on the right adds it through the existing NVIDIA add path. After adding, the button becomes a disabled "Added".
+    - With no NVIDIA root: the text "Choose the folder where recordings are saved." and a primary "Choose folder…" button that opens the standard add-folder flow. After adding, the box shows the added path and a disabled "Added".
+  - "Add another folder…" opens the standard add-folder flow. Folder dialogs open above the welcome window.
+  - "Skip setup" or Esc closes the window and sets `tour_lite_seen: true`. "Start the tour" closes it and starts the Lite tour at step 1.
+- Q4 Tour engine (pass 1 Q5a and pass 2 Q7b). It is one reusable overlay widget over the main window, driven by step definitions. Each step names a page (it calls `navigate_panel`), a target-widget getter, a title and a body.
+  - Dim layer: black at alpha 150, with a hole of the target's rect grown by 4 px and 2 px corners. A 2 px `accent.default` ring goes around the hole.
+  - Callout card: the same card as Q3, 380–420 px wide.
+    - Header strip: `surface_panel_header`, 32 px, with the title at 14 px semibold and "{n} / {total}" at 12 px secondary, right-aligned.
+    - Body: 13 px secondary, wrapping.
+    - Button row: "Skip tour" as a text button on the left; "Back" (neutral) and "Next" (primary) on the right. "Next" reads "Done" on the last step. Back is disabled on step 1.
+    - Pointer: an 8 px triangle toward the target.
+  - Placement: right of the target if it fits, else above, else below, else left. Keep a 12 px margin inside the window, and clamp the pointer to the card edge.
+  - The overlay follows window resizes and page changes. Steps whose target is hidden or 0 × 0 are skipped.
+  - Keys: Esc = Skip tour; Enter or Right = Next; Left = Back. Clicks outside the card do nothing. The app underneath is not interactive while the tour runs.
+  - Finishing or skipping sets `tour_lite_seen: true` (or `tour_full_seen` later). Nothing else restarts a tour automatically.
+- Q5 Lite tour steps. The text is impersonal (AGENTS: no "you"). Each step lists its title, then its body.
+  1. Home, the library panel.
+     - en: "Library". "Every clip from the capture folders appears here. Filter by verdict and game, or search by name."
+     - zh: "片库". "录制文件夹中的所有片段都会显示在这里。可按结论和游戏筛选，或按名称搜索。"
+  2. Browse, the preview panel.
+     - en: "Preview". "Select a clip to play it here. Space plays and pauses."
+     - zh: "预览". "选择片段即可在此播放。按空格键播放或暂停。"
+  3. Browse, the Unsorted / Keep / Delete later control.
+     - en: "Sort as clips play". "Press U, K or D: Unsorted, Keep or Delete later. Marked clips are deleted only after Delete marked… is confirmed."
+     - zh: "边看边整理". "按 U、K 或 D：未整理、保留或稍后删除。已标记的片段只有在确认“删除已标记片段…”后才会删除。"
+  4. Browse, the Share bar.
+     - en: "Share". "Share saves the clip as an MP4 ready to post, named after its title."
+     - zh: "分享". "分享会将片段保存为可直接发布的 MP4，并以标题命名。"
+  5. The Games navigation tab.
+     - en: "Games". "Games lists the recognized games with their codes and aliases. A clip's game sets its prefix, such as VAL."
+     - zh: "游戏". "游戏页列出已识别的游戏及其代号和别名。片段的游戏决定其前缀，例如 VAL。"
+  6. The FULL/LITE switch.
+     - en: "More in Full". "Full adds the Review Queue, the Editing command bar and Export projects. Switch here at any time."
+     - zh: "FULL 模式中的更多功能". "FULL 模式提供审阅队列、编辑命令栏和导出项目。可随时在这里切换。"
+
+  The tour ends on Home.
+- Q6 Settings menu: in Lite, add "Guided tour" (zh "功能导览") just above "Reset window and panes". It starts the Lite tour at step 1, without the welcome window, and sets `tour_lite_seen: true` when finished or skipped. In Full the entry is absent until the Full tour exists (F40).
+- Q7 Other strings (zh):
+  - "Welcome to DFSorter" → "欢迎使用 DFSorter"
+  - "Add the folder where recordings are saved. Clips are read in place; source files are never modified." → "添加存放录像的文件夹。片段在原位置读取，源文件不会被修改。"
+  - "Add folder" → "添加文件夹"
+  - "Added" → "已添加"
+  - "Choose the folder where recordings are saved." → "选择存放录像的文件夹。"
+  - "Choose folder…" → "选择文件夹…"
+  - "Add another folder…" → "添加其他文件夹…"
+  - "Language, theme and Full mode can be changed later in Settings." → "语言、主题和 FULL 模式可稍后在设置中更改。"
+  - "Skip setup" → "跳过设置"
+  - "Start the tour" → "开始导览"
+  - "Skip tour" → "跳过导览"
+  - "Back" → "上一步"
+  - "Next" → "下一步"
+  - "Done" → "完成"
+  - "{n} / {total}" stays untranslated.
+
+  Reuse existing translations where the source and context already match. Mark any other new string `unfinished` and list it under Follow-ups.
+
+## Steps
+- [ ] S1 Defaults and state (Q1, Q2). Remove the chooser. — check: offscreen tests (Dark) covering these cases:
+  - first run writes `interface_mode: lite` and `theme: dark` with no language key, and requests the welcome window;
+  - a first run with a saved theme keeps that theme;
+  - a populated catalog or a valid mode gets no welcome and has both tour keys set to `true`;
+  - a source override gets no welcome.
+
+  Update or remove the chooser tests (grep `choose_interface`).
+- [ ] S2 Tour engine (Q4). — check: tests on a stub window with three steps cover:
+  - Next, Back, Skip and Done, and the keys;
+  - a skipped hidden target;
+  - each placement fallback (right, above, below, left) staying inside the window;
+  - the hole following a resize;
+  - `tour_*_seen` written on finish and on skip.
+- [ ] S3 Welcome window (Q3). — check: tests for the NVIDIA box (add → "Added"), the no-NVIDIA box, "Add another folder…", Esc and Skip (no tour, seen set), and Start (the tour begins at step 1). A Dark `widget.grab()` of both variants in en and zh_CN, compared with the m1 reference renders: same structure, insets and alignment.
+- [ ] S4 Lite tour and Settings entry (Q5, Q6). — check: a test that walks all six steps on a populated Lite window, asserting the page and that the target is ringed. Another walks them on an empty library and asserts that no step crashes, skipping hidden targets. A test that the Settings entry exists only in Lite.
+- [ ] S5 Translations (Q5, Q7). — check: the `.ts` diff; a zh_CN capture of the welcome window and of steps 1, 3 and 6.
+- [ ] S6 Spec and guide. Rewrite the first-run paragraph in `specs/dfsorter-specs-clean.md` (around line 484), and add the welcome window and tour overlay to `specs/ui-layout-guide.md`. — check: diff review.
+- [ ] S7 Evidence. Dark captures of the welcome window (NVIDIA and plain) and all six steps, in en and zh_CN, at 1400×950 and 1000×700, in `.scratch/2026-12-18-034-tour/`, with `notes.txt`. Use `widget.grab()` only. — check: no clipped text, and every callout is inside the window.
+
+## Acceptance checks
+- [ ] S1–S7 checks pass.
+- [ ] Owner: a fresh first run of DFSorter Dev (an empty temporary root; `DFSORTER_INTERFACE` unset) in English and Chinese, then the Guided tour from Settings.
+
+## Out of scope
+- The Full tour and its first-open trigger (F40), a written guide, Light-mode tuning of the overlay, and any change for existing users other than Q2's flags.
+
+## Execution notes
+
+## Review
