@@ -6522,6 +6522,34 @@ def test_double_click_library_clip_opens_it_in_browse(
     assert window.selected_id(window.library) == clip_id
 
 
+def test_compact_library_does_not_scroll_past_content_from_browse(
+    window, application, tmp_path
+):
+    window.resize(1400, 950)
+    folder = window.catalogue.add_folder(tmp_path)
+    paths = [tmp_path / f"clip-{index}.mp4" for index in range(8)]
+    for path in paths:
+        path.touch()
+    window.catalogue.ingest(folder, [{"path": str(path), "game": None} for path in paths])
+    window.refresh_references()
+
+    for panel in ("Session", "Home"):
+        window.panel("Browse")
+        application.processEvents()
+        library = window.library
+        library.setCurrentRow(0)
+        application.processEvents()
+
+        window.panel(panel)
+        application.processEvents()
+        first = library.visualItemRect(library.item(0))
+        assert library.count() == len(paths)
+        expected_maximum = max(0, first.height() * library.count() - library.viewport().height())
+        assert expected_maximum == 0
+        assert library.verticalScrollBar().maximum() == expected_maximum, panel
+        assert first.top() == 0, panel
+
+
 def test_library_rebuild_keeps_viewport(window, application, tmp_path):
     root = tmp_path / "LongLibrary"
     root.mkdir()

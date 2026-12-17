@@ -580,10 +580,6 @@ class ClipLibrary:
         target = anchor_rect.top() + offset
         if row > 0:
             target += round(anchor_rect.height() * 2 / 3)
-        last = window.library.visualItemRect(window.library.item(window.library.count() - 1))
-        content_bottom = last.bottom() + offset + 1
-        natural_maximum = max(0, content_bottom - window.library.viewport().height())
-        scrollbar.setMaximum(max(natural_maximum, target))
         scrollbar.setValue(target)
 
     def position_clip_page_once(self, panel):
