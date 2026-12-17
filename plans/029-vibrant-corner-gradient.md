@@ -1,0 +1,51 @@
+# P29 — Replace the blocky glass with a vibrant four-corner gradient
+<!-- File plans/029-vibrant-corner-gradient.md; ID P29. IDs: DFDesign standards/ids.md. -->
+
+Status: ready
+Base: 5cbb14a
+Created: 2026-12-17 · Approved: 2026-12-17
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+The Dark working area on clip pages (Browse, Editing, Export) shows a smooth, clearly colored gradient taken from the current clip's main colors. It replaces the blocky blurred-thumbnail glass. There is no image detail and no blockiness, and tab switching stays as fast as P27 left it.
+
+## Context
+- P27 (done) made the glass cheap by building a 27×32 seed (`work_glass.py` `build_glass_seed` → `_desaturated_seed` + `_tone_seed`) and scaling it up per size in `glass_field`, with no blur. The owner, 2026-12-17: it "looks rather off. It's very blocky", and "This has too much variance".
+- Design pass: `.scratch/2026-12-17-glass-smoothing/board.html` (owner `picks`: Q12b four corners; Q11 superseded). Vibrancy chosen from `.scratch/2026-12-17-glass-smoothing/src/vibrant.py` level `v3`, renders `assets/t*-vib-v3.png`. The reference implementation of the corner gradient is `corners()` in that script.
+- Where the glass is used, unchanged by this plan: `widgets.py` `PanelGround.set_glass_source` (one build per source), `glass_fields` size LRU, `paint_glass_slice`, and `WorkAreaCover` (clip-scope covers paint the same field). `ui.py` `work_glass_clip_id` picks the clip on screen; `glass_enabled` limits the glass to Browse, Editing and Export.
+- Tokens: `theme.py` Dark `work_glass_luma` 0.10, `work_glass_saturation` 0.5, `work_glass_hue` `#3A3350`, `work_glass_hue_mix` 0.2, `work_glass_veil` `#1D1B28`, `work_glass_veil_opacity` 0.6, `work_glass_grain` 0.035.
+- Tests that encode the old look: `tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames` (luma spread ≤ 0.02 across four thumbnails, blue sample saturation ≤ 0.35, no-thumbnail fallback ≈ `#1D1B28`), and `tests/test_work_glass.py` (seed/field budgets, follows the clip on screen, page switches build nothing).
+- Spec: `specs/ui-layout-guide.md` § Working area describes the seed and toning.
+
+## Decisions
+- Q1 Shape: a four-corner gradient. Average the toned seed's four quarters; each quarter's color sits at its corner, blended bilinearly across the field. No thumbnail detail (owner: Q12b).
+- Q2 Vibrancy: "far more vibrant" (owner) → board level v3. The Dark tokens become `work_glass_saturation` 1.8, `work_glass_luma` 0.24, `work_glass_veil_opacity` 0.1 and `work_glass_hue_mix` 0.0. Add `work_glass_corner_boost` 1.9, a saturation multiplier applied to each corner color in HSL after averaging, clamped to 1. `work_glass_veil` and `work_glass_grain` keep their values; the grain still dithers the gradient against banding. Luma normalization (`_tone_seed`) stays, so different clips keep a similar brightness and the gradient varies in color, not in light.
+- Q3 Seed: toning runs on a 16×18 seed (the four quarters need no more), once per source, as now.
+- Q4 Rendering: build the field by drawing the gradient for the frame size, for example a 2×2 image scaled with `SmoothTransformation`, or per-row `QLinearGradient` as in the reference. Any method is fine within the budgets. No visible blocks or seams at real tones.
+- Q5 Unchanged: which pages show glass, the source per page, the caching and LRU, covers, Light (no glass), the no-thumbnail fallback (flat `work_surface`) and the P27 pacing results.
+- Q6 Text: primary text `#D7DCE2` and secondary text keep at least 4.5:1 contrast on the brightest corner a test thumbnail produces. Verify it; if it fails, lower `work_glass_luma` until it passes and record the value.
+
+## Constraints
+- New-source build (seed + corners) ≤ 10 ms median, and a warm field ≤ 15 ms at 1600×1000 (P27 budgets).
+- Same-clip page switches still build nothing (`test_switching_pages_keeps_home_glass_seed` must keep passing; rename it only if its name now misleads).
+- Do not touch the transition timing code or the splitter minimums from P27.
+
+## Steps
+- [ ] S1 Corner gradient and tokens. Replace the seed-upscale field in `work_glass.py` with the four-corner gradient (Q1, Q3, Q4) and set the Dark tokens (Q2). — check: `uv run pytest tests/test_work_glass.py` passes with the budgets met. A new test with a thumbnail that is pure red on the left and pure blue on the right asserts that the field's left edge is redder than its right edge, the right edge is bluer, both corners have HSL saturation ≥ 0.45, and adjacent pixels along a row never differ by more than 3 per channel apart from the grain (test with the grain set to 0).
+- [ ] S2 Update the old-look tests. In `test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames`, keep the luma-spread check at the new target (tolerance may widen to 0.04 and must be recorded), replace `saturation ≤ 0.35` with `saturation ≥ 0.45` for the blue thumbnail, and keep the fallback and Light checks. Add the Q6 contrast check. — check: `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → pass.
+- [ ] S3 Spec. Update `specs/ui-layout-guide.md` § Working area: the four-corner gradient, the new tokens and the 16×18 seed, replacing the seed-upscale and blur text. — check: diff review.
+
+## Acceptance checks
+- [ ] The S1 and S2 commands → pass; record the seed and field medians.
+- [ ] Full Dark captures of Browse, Editing and Export at 1600×1000 with three real thumbnails from `cache/thumbnails/` (the same three `src/vibrant.py` picks), compared with `assets/t*-vib-v3.png`, saved under `.scratch/2026-12-17-029-gradient/` with `widget.grab()` only.
+- [ ] Owner: the gradient looks vibrant and smooth in the live app (restart DFSorter Dev first).
+
+## Out of scope
+- Glass in Light, or outside the working area.
+- Animating the gradient between clips.
+- The R1-C theme-switch re-baseline from P27.
+
+## Execution notes
+
+## Review
