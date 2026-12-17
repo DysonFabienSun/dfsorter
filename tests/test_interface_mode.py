@@ -682,6 +682,30 @@ def test_lite_workspace_layout(open_window, application, monkeypatch, width, hei
     assert abs(library / (library + content) - 0.37) < 0.01
 
 
+@pytest.mark.parametrize("mode", ["full", "lite"])
+def test_library_splitter_stays_in_place_across_pages(open_window, application, monkeypatch, mode):
+    monkeypatch.setenv("DFSORTER_INTERFACE", mode)
+    window = open_window()
+    window.resize(1600, 1000)
+    application.processEvents()
+    splitter = window.splitter
+    width = sum(splitter.sizes())
+    splitter.setSizes([width - 1, 1])
+    application.processEvents()
+    sizes = splitter.sizes()
+    assert sizes[1] >= max(window.center.widget(index).minimumSizeHint().width()
+                           for index in range(window.center.count()))
+    pages = ("Browse", "Home") if mode == "lite" else (
+        "Browse", "Session", "Config", "Export", "Home", "Browse", "Home",
+    )
+    for page in pages:
+        window.navigate_panel(page)
+        assert window.current_panel == page
+        assert splitter.sizes() == sizes
+        application.processEvents()
+        assert splitter.sizes() == sizes
+
+
 def test_working_area_folder_card_painter(open_window, monkeypatch):
     from dfsorter.widgets import FOLDER_ROLE
 

@@ -157,7 +157,11 @@ class Worker(QThread):
 class CurrentPageStack(QStackedWidget):
     def minimumSizeHint(self):
         page = self.currentWidget()
-        return page.minimumSizeHint() if page else super().minimumSizeHint()
+        # Qt measures every stack page for the width. Keep the active page's height.
+        minimum = super().minimumSizeHint()
+        if page is not None:
+            minimum.setHeight(page.minimumSizeHint().height())
+        return minimum
 
 
 class BlockedCloseBell:
@@ -550,6 +554,13 @@ class Window(QMainWindow):
         self.preload_timer.timeout.connect(self.prepare_inactive_clips)
         self.refresh_references()
         self.panel("Home")
+        # Browse removes the frame inset. Reserve it in the splitter minimum on every page.
+        self.center.ensurePolished()
+        margins = self.content_panel.layout().contentsMargins()
+        self.content_panel.setMinimumWidth(
+            self.center.minimumSizeHint().width() + margins.left() + margins.right()
+        )
+        self.splitter.setCollapsible(1, False)
         self._lite_layout_pending = self.lite
         self.reset_layout()
         if self.lite:
