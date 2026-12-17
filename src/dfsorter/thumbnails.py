@@ -16,6 +16,7 @@ from .color import BT2390_ERROR, ColorPolicy, require_bt2390
 
 class ThumbnailCache(QObject):
     ready = Signal(str, str, object)
+    pending_changed = Signal()
 
     def __init__(self, root, parent=None, *, settings=None):
         super().__init__(parent)
@@ -73,9 +74,12 @@ class ThumbnailCache(QObject):
         source = clip["source_path"]
         duration = clip.get("duration") or 0
         policy = ColorPolicy.from_settings(self.settings).for_source(source)
+        was_pending = bool(self.pending)
         self.queued[key] = (clip_id, source, duration, bool(clip.get("hdr")), policy)
         if dispatch:
             self._dispatch()
+        if not was_pending:
+            self.pending_changed.emit()
         return key, None
 
     def pause(self):
@@ -88,9 +92,12 @@ class ThumbnailCache(QObject):
         self._dispatch()
 
     def retain(self, keys, *, paused=False):
+        was_pending = bool(self.pending)
         self.queued = {key: self.queued[key] for key in keys if key in self.queued}
         self.paused = paused
         self._dispatch()
+        if was_pending and not self.pending:
+            self.pending_changed.emit()
 
     def _dispatch(self):
         if self.closed or self.paused:
@@ -181,6 +188,8 @@ class ThumbnailCache(QObject):
         else:
             self._remember(key, image)
         self._dispatch()
+        if not self.pending:
+            self.pending_changed.emit()
 
     def close(self):
         self.closed = True

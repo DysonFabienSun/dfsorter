@@ -16,6 +16,7 @@ from dfsorter.onboarding import (
     callout_placement,
 )
 from dfsorter.theme import apply_theme, widget_colors
+from dfsorter.thumbnails import ThumbnailCache
 from dfsorter.ui import Window
 
 
@@ -156,6 +157,44 @@ def test_tour_hole_tracks_resize_and_move(host, application):
     assert tour.rect() == host.rect()
     assert tour.hole == QRect(86, 121, 188, 40)
     tour.finish()
+
+
+def test_tour_thumbnail_note_tracks_pending_work(host, tmp_path):
+    cache = host.thumbnails = ThumbnailCache(tmp_path, host)
+    host.library_panel = host.targets[0]
+    video = tmp_path / "clip.mp4"
+    video.touch()
+    cache.pause()
+    steps = (
+        TourStep("Home", lambda: host.library_panel, "Library", "Body"),
+        TourStep("Browse", lambda: host.targets[1], "Preview", "Body"),
+        TourStep("Config", lambda: host.targets[2], "Games", "Body"),
+    )
+    tour = TourOverlay(host, steps, mode="lite", end_page="Home")
+    tour.start()
+    QTest.qWait(20)
+    assert tour.target is host.library_panel
+    assert tour.thumbnail_note.isHidden()
+    cache.request({"clip_id": "clip", "source_path": str(video)})
+    QTest.qWait(20)
+    assert tour.thumbnail_note.isVisible()
+    tour.next.click()
+    QTest.qWait(20)
+    assert tour.target is host.targets[1]
+    assert tour.thumbnail_note.isVisible()
+    cache.retain(set())
+    QTest.qWait(20)
+    assert tour.thumbnail_note.isHidden()
+    cache.pause()
+    cache.request({"clip_id": "clip", "source_path": str(video)})
+    QTest.qWait(20)
+    assert tour.thumbnail_note.isVisible()
+    tour.next.click()
+    QTest.qWait(20)
+    assert tour.target is host.targets[2]
+    assert tour.thumbnail_note.isHidden()
+    tour.finish()
+    cache.close()
 
 
 @pytest.mark.parametrize("nvidia", [True, False])

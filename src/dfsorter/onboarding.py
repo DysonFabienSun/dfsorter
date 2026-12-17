@@ -2,7 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from PySide6.QtCore import QCoreApplication, QEvent, QPoint, QRect, QRectF, Qt, QTimer
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygon
+from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPolygon
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
 from .folder_preview_dialog import FolderPathLabel
@@ -390,6 +390,10 @@ class TourOverlay(QWidget):
         self.hole = QRect()
         self.pointer = QPolygon()
         self.active = False
+        self.preview_player = getattr(getattr(window, "browse", None), "player", None)
+        self.preview_frame = QImage()
+        self.preview_generation = None
+        self.thumbnails = getattr(window, "thumbnails", None)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
 
@@ -413,6 +417,12 @@ class TourOverlay(QWidget):
         content.setSpacing(12)
         self.body = card_label("", style="onboardingBody", wrap=True)
         content.addWidget(self.body)
+        self.thumbnail_note = card_label(
+            translate("onboarding", "Thumbnails are still being generated and appear one by one."),
+            "sm", style="muted", wrap=True,
+        )
+        self.thumbnail_note.hide()
+        content.addWidget(self.thumbnail_note)
         actions = QHBoxLayout()
         actions.setSpacing(8)
         self.skip = text_button(translate("onboarding", "Skip tour"), self.finish)
@@ -434,6 +444,10 @@ class TourOverlay(QWidget):
         self.refresh.timeout.connect(self.update_target)
         if hasattr(window, "panel_changed"):
             window.panel_changed.connect(self.schedule_refresh)
+        if self.preview_player is not None:
+            self.preview_player.loading_finished.connect(self.schedule_refresh)
+        if self.thumbnails is not None:
+            self.thumbnails.pending_changed.connect(self.schedule_refresh)
 
     def schedule_refresh(self):
         if self.active and not self.refresh.isActive():
@@ -478,6 +492,13 @@ class TourOverlay(QWidget):
             else:
                 self.advance(self.direction)
             return
+        if (
+            self.preview_player is not None
+            and target is self.host.browse.preview_panel
+            and self.host.browse.clip is not None
+            and self.preview_player.awaiting_frame
+        ):
+            return
         if target is not self.target:
             self.target = target
             self.title.setText(step.title)
@@ -491,14 +512,33 @@ class TourOverlay(QWidget):
         self.setGeometry(self.host.rect())
         self.hole = QRect(self.mapFromGlobal(target.mapToGlobal(QPoint())), target.size())
         self.hole.adjust(-4, -4, 4, 4)
+        self.thumbnail_note.setVisible(
+            self.thumbnails is not None and bool(self.thumbnails.pending)
+            and (step.page == "Browse" or target is getattr(self.host, "library_panel", None))
+        )
         self.card.setFixedWidth(min(400, self.width() - 2 * TOUR_MARGIN))
         self.card.layout().activate()
         self.card.setFixedHeight(self.card.layout().totalHeightForWidth(self.card.width()))
         side, geometry = callout_placement(self.rect(), self.hole, self.card.size())
         self.card.setGeometry(geometry)
         self.pointer = callout_pointer(side, geometry, self.hole.center())
+        self.update_preview_frame(step.page)
         self.raise_()
         self.update()
+
+    def update_preview_frame(self, page):
+        player = self.preview_player
+        if player is None or page != "Browse" or self.host.browse.clip is None:
+            self.preview_frame = QImage()
+            self.preview_generation = None
+            return
+        generation = player.media.generation
+        if generation != self.preview_generation:
+            self.preview_frame = QImage()
+            if not player.awaiting_frame:
+                self.preview_frame = player.media.frame_image()
+                if not self.preview_frame.isNull():
+                    self.preview_generation = generation
 
     def finish(self):
         if not self.active:
@@ -542,6 +582,13 @@ class TourOverlay(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        # The overlay sits above the native mpv child window. Paint its real
+        # paused frame at the surface geometry before dimming the workspace.
+        if not self.preview_frame.isNull() and self.preview_player.video.isVisible():
+            video = self.preview_player.video
+            rect = QRect(self.mapFromGlobal(video.mapToGlobal(QPoint())), video.size())
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            painter.drawImage(rect, self.preview_frame)
         dim = QPainterPath()
         dim.addRect(QRectF(self.rect()))
         hole = card_path(self.hole) if not self.hole.isEmpty() else QPainterPath()

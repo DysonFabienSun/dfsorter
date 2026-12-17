@@ -8324,6 +8324,47 @@ def test_preload_tracks_changed_browse_and_session_targets(window, tmp_path, mon
 
 
 @pytest.mark.desktop
+def test_lite_tour_composites_rendered_browse_frame(application, tmp_path, close_window):
+    root = tmp_path / "lite-tour"
+    shutil.copytree(ROOT / "configs/shipped", root / "configs/games")
+    lite = Window(root, settings_state=({"interface_mode": "lite", "theme": "dark"}, None))
+    try:
+        clip_id = add_clips(lite, root, valid=True)[0]
+        lite.refresh_library()
+        lite.resize(1150, 740)
+        lite.show()
+        player = lite.browse.player
+        frames = []
+        player.media.frameReady.connect(lambda: frames.append(True))
+        tour = lite.start_lite_tour()
+        assert wait_for(application, lambda: tour.target is lite.library_panel)
+        tour.next.click()
+        assert wait_for(
+            application,
+            lambda: tour.target is lite.browse.preview_panel and bool(frames)
+            and player.media.mediaStatus() == QMediaPlayer.MediaStatus.LoadedMedia
+            and not player.awaiting_frame and not tour.preview_frame.isNull(),
+        )
+        assert player.loaded_clip["clip_id"] == clip_id
+        assert tour.preview_frame.size() == player.media.frame_image().size()
+        origin = tour.mapFromGlobal(player.video.mapToGlobal(QPoint()))
+        assert tour.hole.contains(QRect(origin, player.video.size()))
+        rendered = tour.grab().toImage()
+        frame = tour.preview_frame.scaled(
+            player.video.size(), Qt.AspectRatioMode.IgnoreAspectRatio,
+            Qt.TransformationMode.SmoothTransformation,
+        )
+        dpr = rendered.devicePixelRatio()
+        for fraction in (0.2, 0.4, 0.6, 0.8):
+            x, y = int(frame.width() * fraction), frame.height() // 2
+            actual = rendered.pixelColor(int((origin.x() + x) * dpr), int((origin.y() + y) * dpr))
+            assert actual.rgb() == frame.pixelColor(x, y).rgb()
+        tour.finish()
+    finally:
+        close_window(lite, application)
+
+
+@pytest.mark.desktop
 def test_prepared_video_frame_survives_tab_entry(window, application, tmp_path):
     add_clips(window, tmp_path, valid=True)
     window.preload_timer.stop()

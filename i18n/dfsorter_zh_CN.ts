@@ -6379,6 +6379,10 @@ Size mismatches:
 <context>
     <name>onboarding</name>
     <message>
+        <source>Thumbnails are still being generated and appear one by one.</source>
+        <translation>缩略图仍在生成，会逐个显示。</translation>
+    </message>
+    <message>
         <location filename="../src/dfsorter/onboarding.py" line="100"/>
         <source>Welcome to DFSorter</source>
         <translation>欢迎使用 DFSorter</translation>
