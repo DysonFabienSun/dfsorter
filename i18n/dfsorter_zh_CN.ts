@@ -1476,6 +1476,36 @@ Aliases are other spellings of a value; they cannot repeat a value, another alia
         <translation>保留的引擎字段。解析方式和值格式由 DFSorter 控制。</translation>
     </message>
     <message>
+        <location filename="../src/dfsorter/config_editor.py" line="1079"/>
+        <source>Input prefix</source>
+        <translation>输入前缀</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_editor.py" line="1081"/>
+        <source>The field name already works as a prefix. Add shorter prefixes, such as wpn.</source>
+        <translation>字段名本身即可作为前缀。可添加更短的前缀，例如 wpn。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_editor.py" line="1090"/>
+        <source>Source value</source>
+        <translation>源值</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_editor.py" line="1091"/>
+        <source>Target field</source>
+        <translation>目标字段</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_editor.py" line="1092"/>
+        <source>Target value</source>
+        <translation>目标值</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_editor.py" line="1096"/>
+        <source>A source value fills another field when it is empty; explicit values take priority.</source>
+        <translation>目标字段为空时，由源值填入；明确填写的值优先。</translation>
+    </message>
+    <message>
         <location filename="../src/dfsorter/config_editor.py" line="1085"/>
         <source>Prefix aliases</source>
         <translation>前缀别名</translation>

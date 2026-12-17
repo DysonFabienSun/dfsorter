@@ -1076,16 +1076,25 @@ class ConfigEditor(QWidget):
         form.addRow(type_label, self.type_row)
         form.addRow("", self.multiple)
         self.prefixes = Rows(
-            ["Input prefix"], self.mark_dirty,
-            hint="The field name already works as a prefix. Add shorter prefixes, such as wpn.",
+            [translate("config_editor", "Input prefix")], self.mark_dirty,
+            hint=translate(
+                "config_editor", "The field name already works as a prefix. Add shorter prefixes, such as wpn."
+            ),
         )
         self.values = Rows(
             [translate("config_editor", "Value"), translate("config_editor", "Aliases")],
             self.mark_dirty,
         )
         self.links = Rows(
-            ["Source value", "Target field", "Target value"], self.mark_dirty,
-            hint="A source value fills another field when it is empty; explicit values take priority.",
+            [
+                translate("config_editor", "Source value"),
+                translate("config_editor", "Target field"),
+                translate("config_editor", "Target value"),
+            ],
+            self.mark_dirty,
+            hint=translate(
+                "config_editor", "A source value fills another field when it is empty; explicit values take priority."
+            ),
         )
         form.addRow(translate("config_editor", "Prefix aliases"), self.prefixes)
         form.addRow(translate("config_editor", "Enum values"), self.values)
