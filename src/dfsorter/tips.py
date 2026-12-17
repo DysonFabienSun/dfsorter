@@ -1,10 +1,11 @@
 """Editable Editing tips and their per-run rotation state."""
 
 import random
+from math import ceil
 
 import yaml
 from PySide6.QtCore import QCoreApplication, QPointF, QSize, Qt
-from PySide6.QtGui import QPainter
+from PySide6.QtGui import QPainter, QTextLayout, QTextOption
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from .theme import COLORS, font
@@ -57,9 +58,12 @@ class TipLibrary:
 
 
 class TipWidget(QWidget):
+    icon_gap = 4
+
     def __init__(self, parent=None, size=12, icon_name="info-tip", color_role="accent_default"):
         super().__init__(parent)
         self.message = ""
+        self.word_wrap = False
         self.icon_name = icon_name
         self.color_role = color_role
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
@@ -69,13 +73,53 @@ class TipWidget(QWidget):
         self.tip_size = size
         self.setFont(font({11: "xs", 12: "sm", 13: "md"}[size]))
         self.refresh_theme()
+        self.update_wrap_height()
         self.updateGeometry()
 
     def set_message(self, message):
         self.message = message or ""
         self.setAccessibleName(self.message)
         self.setToolTip(self.message)
+        self.update_wrap_height()
         self.update()
+
+    def set_word_wrap(self, enabled):
+        self.word_wrap = enabled
+        self.update_wrap_height()
+        self.update()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.update_wrap_height()
+
+    def update_wrap_height(self):
+        height = self.required_height(self.width()) if self.word_wrap else 0
+        if height != self.minimumHeight():
+            self.setMinimumHeight(height)
+
+    def required_width(self, text):
+        return self.tip_size + self.icon_gap + self.fontMetrics().horizontalAdvance(text)
+
+    def wrapped_text(self, width):
+        layout = QTextLayout(self.message, self.font(), self)
+        option = QTextOption()
+        option.setAlignment(Qt.AlignmentFlag.AlignRight)
+        option.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+        layout.setTextOption(option)
+        layout.beginLayout()
+        height = 0.0
+        while (line := layout.createLine()).isValid():
+            line.setLineWidth(max(1, width - self.tip_size - self.icon_gap))
+            line.setPosition(QPointF(0, height))
+            height += line.height()
+        layout.endLayout()
+        return layout, ceil(height)
+
+    def required_height(self, width):
+        if self.word_wrap and width < self.required_width(self.message):
+            return max(self.sizeHint().height(), self.wrapped_text(width)[1])
+        return self.sizeHint().height()
 
     def refresh_theme(self):
         self.symbol_dpr = self.devicePixelRatioF()
@@ -97,21 +141,32 @@ class TipWidget(QWidget):
         painter = QPainter(self)
         painter.setPen(COLORS[self.color_role])
         icon_width = self.tip_size
-        spacing = 4
+        spacing = self.icon_gap
         available_text = max(0, self.width() - icon_width - spacing)
-        display = self.fontMetrics().elidedText(
-            self.message, Qt.TextElideMode.ElideRight, available_text
-        )
-        text_width = self.fontMetrics().horizontalAdvance(display)
-        left = max(0, self.width() - icon_width - spacing - text_width)
+        wrapped = self.word_wrap and self.width() < self.required_width(self.message)
+        if wrapped:
+            text_layout, _ = self.wrapped_text(self.width())
+            first_line = text_layout.lineAt(0)
+            left = max(0, available_text - first_line.naturalTextWidth())
+            icon_center = first_line.height() / 2
+        else:
+            display = self.fontMetrics().elidedText(
+                self.message, Qt.TextElideMode.ElideRight, available_text
+            )
+            text_width = self.fontMetrics().horizontalAdvance(display)
+            left = max(0, available_text - text_width)
+            icon_center = self.height() / 2
         transform = painter.deviceTransform()
         origin = transform.map(
-            QPointF(left, (self.height() - self.symbol.deviceIndependentSize().height()) / 2)
+            QPointF(left, icon_center - self.symbol.deviceIndependentSize().height() / 2)
         )
         inverse, _ = transform.inverted()
         origin = inverse.map(QPointF(round(origin.x()), round(origin.y())))
         painter.drawPixmap(origin, self.symbol)
-        painter.drawText(
-            left + icon_width + spacing, 0, text_width, self.height(),
-            Qt.AlignmentFlag.AlignVCenter, display,
-        )
+        if wrapped:
+            text_layout.draw(painter, QPointF(icon_width + spacing, 0))
+        else:
+            painter.drawText(
+                left + icon_width + spacing, 0, text_width, self.height(),
+                Qt.AlignmentFlag.AlignVCenter, display,
+            )

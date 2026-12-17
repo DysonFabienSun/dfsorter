@@ -7,7 +7,7 @@ from dataclasses import field as dataclass_field
 from functools import wraps
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, Qt, QTimer
+from PySide6.QtCore import QCoreApplication, QEvent, Qt, QTimer
 from PySide6.QtGui import QTextDocument
 from PySide6.QtMultimedia import QMediaPlayer
 from PySide6.QtWidgets import (
@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QSpinBox,
     QTextEdit,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -98,6 +99,42 @@ class FieldReminder(QLabel):
             document.setTextWidth(-1)
             result.setWidth(round(document.idealWidth() + 1))
         return result
+
+
+class EditingChecklist(QWidget):
+    def __init__(self, fields, tip, atomic_notice, tips):
+        super().__init__()
+        self.fields = fields
+        self.tip = tip
+        self.tips = tips
+        self.rows = QVBoxLayout(self)
+        self.rows.setContentsMargins(0, 0, 0, 0)
+        self.rows.setSpacing(4)
+        self.inline = QHBoxLayout()
+        self.inline.setSpacing(12)
+        self.inline.addWidget(fields)
+        self.inline.addWidget(tip, 1)
+        self.inline.addWidget(atomic_notice, 1)
+        self.rows.addLayout(self.inline)
+
+    def event(self, event):
+        if event.type() in (QEvent.Type.Resize, QEvent.Type.LayoutRequest):
+            self.reflow_tip()
+        return super().event(event)
+
+    def reflow_tip(self):
+        field_width = 0 if self.fields.isHidden() else self.fields.sizeHint().width() + self.inline.spacing()
+        tip_width = max((self.tip.required_width(entry[3]) for entry in self.tips), default=0)
+        stacked = not self.tip.isHidden() and self.width() < field_width + tip_width
+        if stacked == self.tip.word_wrap:
+            return
+        self.tip.set_word_wrap(stacked)
+        if stacked:
+            self.inline.removeWidget(self.tip)
+            self.rows.insertWidget(0, self.tip)
+        else:
+            self.rows.removeWidget(self.tip)
+            self.inline.insertWidget(1, self.tip, 1)
 
 
 class EditingPage:
@@ -1273,11 +1310,7 @@ class EditingPage:
         window.field_reminder_tooltips = {}
         window.field_reminder_default_tooltip = ""
         window.field_reminder.hide()
-        fields_row = QHBoxLayout()
-        fields_row.setSpacing(12)
-        fields_row.addWidget(window.field_reminder)
         window.editing_tip = TipWidget(size=window.editing_bottom_size())
-        fields_row.addWidget(window.editing_tip, 1)
         window.atomic_edit_notice = TipWidget(
             size=window.editing_bottom_size(),
             icon_name="triangle-alert",
@@ -1288,7 +1321,6 @@ class EditingPage:
             "Use Keep, Discard, or Pending to change it.")
         )
         window.atomic_edit_notice.hide()
-        fields_row.addWidget(window.atomic_edit_notice, 1)
         window.tip_timer = QTimer(window)
         window.tip_timer.setInterval(30_000)
         window.tip_timer.timeout.connect(window.rotate_tip)
@@ -1308,7 +1340,9 @@ class EditingPage:
         window.range_warning_slot.addWidget(window.range_warning_icon)
         window.range_warning_slot.addWidget(window.range_warning)
         window.player.controls.insertLayout(1, window.range_warning_slot)
-        command_layout.addLayout(fields_row)
+        command_layout.addWidget(EditingChecklist(
+            window.field_reminder, window.editing_tip, window.atomic_edit_notice, window.tips.tips
+        ))
         window.command_error = QLabel()
         role(window.command_error, "error")
         window.command_error.setWordWrap(True)

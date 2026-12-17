@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 
 from dfsorter.app_paths import ROOT
 from dfsorter.catalogue import Catalogue
+from dfsorter.i18n import install_translators
 from dfsorter.interface_mode import is_lite
 from dfsorter.theme import GEIST_FONT, THEMES, lite_heading_font, widget_colors
 from dfsorter.ui import Window
@@ -753,6 +754,96 @@ def test_library_minimum_tracks_hidden_captured_filter(open_window, application,
     window.navigate_panel("Session")
     application.processEvents()
     assert window.splitter.sizes() == sizes
+
+
+@pytest.mark.parametrize("language", ["en", "zh_CN"])
+def test_player_controls_at_minimum_window(language, open_window, application, app_root):
+    if language == "zh_CN":
+        (app_root / "i18n").mkdir()
+        shutil.copyfile(ROOT / "i18n/dfsorter_zh_CN.ts", app_root / "i18n/dfsorter_zh_CN.ts")
+        install_translators(application, app_root, language)
+        assert application.dfsorter_translators
+    try:
+        shutil.copytree(ROOT / "configs/tips", app_root / "configs/tips")
+        captures = app_root / "captures"
+        captures.mkdir()
+        source = captures / "narrow.mp4"
+        source.touch()
+        catalogue = Catalogue(app_root / "data/dfsorter.db")
+        folder = catalogue.add_folder(captures)
+        catalogue.ingest(folder, [{"path": str(source), "game": "VALORANT"}])
+        clip_id = catalogue.clips()[0]["clip_id"]
+        catalogue.create_session([clip_id])
+        project = catalogue.save_project("Narrow layout")
+        catalogue.batch_membership(project, [clip_id], True)
+
+        for mode in ("full", "lite"):
+            (app_root / "data/settings.yaml").write_text(
+                f"theme: dark\ninterface_mode: {mode}\nlanguage: {language}\n", encoding="utf-8"
+            )
+            window = open_window()
+            window.resize(1000, 700)
+            expected_width = max(1000, window.minimumSizeHint().width()) if mode == "full" else 1000
+            print(f"{language} {mode}: {expected_width}×700")
+            panels = [("Browse", window.browse.player)]
+            if mode == "full":
+                panels += [("Editing", window.player), ("Export", window.export_player)]
+            for panel, player in panels:
+                window.panel(panel)
+                if panel == "Export":
+                    window.workspace.select_project(project)
+                    window.workspace.switch_view("Assigned")
+                application.processEvents()
+                window.cancel_page_transition()
+                application.processEvents()
+                window.resize(expected_width, 700)
+                QTest.qWait(20)
+                assert (window.width(), window.height()) == (expected_width, 700), (mode, panel)
+                assert player.control_bar.isVisible()
+                assert 56 <= player.volume.width() <= 100, (mode, panel)
+                bar = player.control_bar
+                controls = []
+                for widget in bar.findChildren(QWidget):
+                    if widget.parentWidget() is bar and widget.isVisible():
+                        assert bar.rect().contains(widget.geometry()), (mode, panel, widget)
+                        assert widget.width() >= widget.minimumWidth(), (mode, panel, widget)
+                        if isinstance(widget, QLabel):
+                            assert widget.width() >= widget.minimumSizeHint().width(), (
+                                mode, panel, widget.text(), widget.width(),
+                                bar.width(), bar.minimumSizeHint().width(),
+                            )
+                        controls.append(widget)
+                controls.sort(key=lambda widget: widget.x())
+                assert all(
+                    left.geometry().right() < right.x() for left, right in zip(controls, controls[1:])
+                ), (mode, panel)
+                if panel == "Editing":
+                    tip = window.editing_tip
+                    messages = [entry[3] for entry in window.tips.tips]
+                    longest = max(messages, key=tip.required_width)
+                    shortest = min(messages, key=tip.required_width)
+                    for message in (longest, shortest, (longest + " ") * 4):
+                        tip.set_message(message)
+                        QTest.qWait(20)
+                        assert tip.isVisible() and window.field_reminder.isVisible()
+                        assert tip.geometry().bottom() < window.field_reminder.y(), message
+                        assert tip.width() == tip.parentWidget().width()
+                        if tip.required_width(message) > tip.width():
+                            assert tip.height() >= tip.required_height(tip.width()) > tip.sizeHint().height()
+                            layout, _ = tip.wrapped_text(tip.width())
+                            last_line = layout.lineAt(layout.lineCount() - 1)
+                            assert last_line.textStart() + last_line.textLength() == len(message)
+                    tip.set_message(longest)
+                    window.resize(2100, 700)
+                    QTest.qWait(20)
+                    assert tip.x() > window.field_reminder.geometry().right()
+                    assert tip.width() >= tip.required_width(longest)
+                    window.resize(expected_width, 700)
+                    QTest.qWait(20)
+    finally:
+        for translator in getattr(application, "dfsorter_translators", ()):
+            application.removeTranslator(translator)
+        application.dfsorter_translators = ()
 
 
 def test_full_browse_share_folder_allows_narrow_window(open_window, application, monkeypatch):
