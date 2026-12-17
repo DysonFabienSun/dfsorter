@@ -844,6 +844,12 @@ def stylesheet(colors=None, *, lite=False):
         values.setdefault(key, values[role])
     lite_rules = """
         QPushButton:enabled { background: %(surface_control)s; border-color: %(border_default)s; }
+        QPushButton[onboardingText="true"]:enabled {
+            background: transparent; border-color: transparent;
+        }
+        QPushButton[onboardingText="true"]:hover:enabled { background: %(surface_hover)s; }
+        QPushButton[onboardingText="true"]:pressed:enabled { background: %(surface_pressed)s; }
+        QPushButton[onboardingText="true"]:focus:enabled { border-color: %(focus)s; }
         QPushButton:hover:enabled { background: %(surface_hover)s; border-color: %(border_strong)s; }
         QPushButton:pressed:enabled { background: %(surface_pressed)s; }
         QPushButton[role="primary"]:enabled {

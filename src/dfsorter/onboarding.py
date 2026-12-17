@@ -122,9 +122,10 @@ class WelcomeOverlay(QWidget):
         self.path = card_label("", weight="semibold", wrap=True)
         self.badge = card_label("NVIDIA", style="onboardingAccent")
         self.badge.setVisible(self.suggestion is not None)
-        path_row.addWidget(self.path)
+        path_row.addWidget(self.path, 0 if self.suggestion is not None else 1)
         path_row.addWidget(self.badge)
-        path_row.addStretch()
+        if self.suggestion is not None:
+            path_row.addStretch()
         summary.addLayout(path_row)
         self.folder_hint = card_label(
             translate("widgets", "Found automatically from NVIDIA App settings"),
@@ -139,6 +140,7 @@ class WelcomeOverlay(QWidget):
             add = self.add_detected
         else:
             self.set_path(translate("onboarding", "Choose the folder where recordings are saved."))
+            self.path.setToolTip("")
             role(self.path, "onboardingBody")
             self.path.setFont(font("md", base=QApplication.font()))
             action = translate("onboarding", "Choose folder…")
