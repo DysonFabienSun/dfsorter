@@ -131,23 +131,27 @@ class NavigationTab(QPushButton):
             painter = QStylePainter(self)
             option = QStyleOptionButton()
             self.initStyleOption(option)
+            contents = self.style().subElementRect(
+                QStyle.SubElement.SE_PushButtonContents, option, self
+            )
             option.text = ""
             painter.drawControl(QStyle.ControlElement.CE_PushButton, option)
 
             count_width = self.count_width()
             extra_width = self.count_gap + count_width
             option.rect.adjust(0, 0, -extra_width, 0)
+            option.rect.setTop(contents.top())
+            option.rect.setBottom(contents.bottom())
             option.text = self.text()
             painter.drawControl(QStyle.ControlElement.CE_PushButtonLabel, option)
 
-            contents = self.style().subElementRect(
-                QStyle.SubElement.SE_PushButtonContents, option, self
-            )
-            label_right = contents.center().x() + (self.fontMetrics().horizontalAdvance(self.text()) + 1) // 2
-            # Sit the smaller count on the label's baseline, not on the row's centre. The
-            # stylesheet centres the label in the whole tab, rounding half pixels down the page.
             metrics = self.fontMetrics()
-            baseline = (self.height() - metrics.height() + 1) // 2 + metrics.ascent()
+            label_contents = contents.adjusted(0, 0, -extra_width, 0)
+            label_width = metrics.horizontalAdvance(self.text())
+            label_right = label_contents.center().x() + (label_width + 1) // 2
+            # Align the smaller count to the stylesheet label's text baseline.
+            label_top = contents.top() + (contents.height() - metrics.height() + 1) // 2
+            baseline = label_top + metrics.ascent()
             colors = widget_colors(self)
             if not self.isEnabled():
                 count_color = "text_disabled"
