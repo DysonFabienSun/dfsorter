@@ -1,7 +1,7 @@
 # P30 — Align the Editing tab label with the other navigation tabs
 <!-- File plans/030-editing-tab-baseline.md; ID P30. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 577a3ee
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -27,7 +27,7 @@ In the Full navigation strip, the "Editing" label (with its `0/50` count) sits o
 
 ## Acceptance checks
 - [x] The S1–S2 commands pass.
-- [ ] Owner: the tab row reads as one line in DFSorter Dev after a restart.
+- [x] Owner: the tab row reads as one line in DFSorter Dev after a restart. Accepted 2026-12-17.
 
 ## Out of scope
 - Any other navigation styling, spacing or Lite changes.
