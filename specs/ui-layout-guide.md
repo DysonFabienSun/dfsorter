@@ -376,23 +376,28 @@ Browse, Editing and Export use one opaque glass field aligned to the working col
 frame draws its portion of the field and paints its panel edge over it. The gutters and
 library keep their own surfaces. The video and letterbox stay opaque.
 
-Build the Dark glass seed from the displayed clip's thumbnail. Keep its four corner colors and
-up to four rendered field sizes across page switches. Flat pages retain the cache without processing
-their selection, and a clip without a thumbnail uses the fallback field.
+Tint the current theme's `work.surface` violet using the displayed clip's thumbnail. Cache
+the tint once per source and keep up to four rendered field sizes across page switches.
+Flat pages retain the cache without processing their selection. With no clip or thumbnail,
+fill with flat `work.surface`.
 
-1. Center-crop to the reference working column's aspect ratio and scale to a 16 × 18 px
-   seed. Multiply HSL saturation by 1.8 and cap it at 1.
-2. Sample Rec. 709 luma at every fourth pixel and target a mean of 0.24. Above target, add
-   black at opacity `min(0.92, 1 − 0.24 / mean)`. At or below target, Screen white at opacity
-   `min(0.5, (0.24 − mean) / (1 − mean))`. The hue mix is 0%.
-3. Average each quarter of the toned seed in RGB. Multiply each corner color's HSL saturation
-   by 1.9, capped at 1. Reduce HSL lightness only on corners whose WCAG relative luminance
-   exceeds the 4.5:1 contrast limit computed from the theme's secondary text color.
-   Blend the four colors bilinearly across the field at the frame size.
-4. Apply a `#1D1B28` veil at 10% and tile fixed-seed 128 × 128 grayscale
-   grain in Overlay mode at 3.5%. With no clip or thumbnail, tile the same grain over
-   opaque `#1D1B28`. Rendered test corners must meet 7:1 for primary `#D7DCE2` and
-   4.5:1 for the theme's secondary text.
+1. Center-crop the thumbnail to the reference working column's aspect ratio and scale it
+   smoothly to 16 × 18 px. For each pixel, compute HSL chroma as
+   `saturation × (1 − |2 × lightness − 1|)`.
+2. Compute a chroma-weighted circular mean of the chromatic pixels' hues. Divide total
+   chroma and total lightness by the full sample count. If total chroma is zero, use
+   the base violet. Otherwise the tint weight is `min(1, mean chroma / 0.12)`, with
+   `work_glass_full_chroma` set to 0.12.
+3. Take the shortest signed hue distance from the base to the clip hue in (−180°, 180°].
+   Clamp it to ±45° (`work_glass_hue_cap`), multiply by the tint weight and add it to
+   the base hue. The presence of this token enables the Dark tint. Add
+   `0.16 × weight` to the base saturation (`work_glass_saturation_gain`) and cap it at 1.
+   Add `0.04 × (mean lightness − 0.3)` to the base lightness
+   (`work_glass_lightness_gain` and `work_glass_lightness_pivot`) and clamp to
+   [0.11, 0.16] (`work_glass_lightness_min` and `work_glass_lightness_max`).
+4. Fill the entire field with that single color and tile fixed-seed 128 × 128 grayscale
+   grain in Overlay mode at 3.5% (`work_glass_grain`). Rendered test samples must meet
+   WCAG contrast of 7:1 for the theme's primary text and 4.5:1 for secondary text.
 
 Clip-loading covers, including the Editing command cover, paint the aligned glass slice or
 the flat working-area color. Page-transition covers use the outgoing page grab when available.
