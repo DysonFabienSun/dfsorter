@@ -220,3 +220,13 @@ Earlier findings:
 - R3-A [must] fixed (2fb4fc4).
 - R3-B [must] fixed (dd47051).
 Findings: none new. Owner check left: rerun `.scratch/2026-12-18-first-run/first_run.py` (en, zh_CN) and the Guided tour.
+
+### R5 — 2026-12-18 (owner walkthrough 2)
+Verdict: fix needed
+Reviewed: the owner's second first-run walkthrough (zh_CN). Screenshot: `.scratch/2026-12-18-first-run/owner-tour-no-video.png`
+Findings:
+- **R5-A** [must] During the Lite tour, the Browse preview never shows video. Step 2 rings the preview, a clip is selected and the time reads 01:19 / 01:59, but the surface shows only the working-area glass. Library thumbnails load normally. First find the cause, and record whether the video also fails with no tour running in the same fresh-root window (`.scratch/2026-12-18-first-run/first_run.py`):
+  - if the native mpv surface is covered or hidden by the overlay, keep it visible inside the hole and dim the rest without hiding it;
+  - if the overlay's input blocking or event filter stops the player from loading, let player and timer events through and block only user input.
+
+  Check: a desktop test (`uv run pytest --desktop -m desktop`, Dark) that starts the tour on a populated Lite window with a real fixture video, reaches step 2, and asserts that the player reports a loaded, rendered frame (the same signal the existing desktop playback tests use). Add a native capture of step 2 showing the frame.
