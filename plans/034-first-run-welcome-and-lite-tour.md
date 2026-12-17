@@ -158,6 +158,11 @@ Summary: First-run defaults, the welcome capture-folder flow, the reusable spotl
 - R1-A [must] fixed in b0ee08b. The welcome and tour cards share the panel painter for both arms of each outer-corner tick. Check: `uv run pytest tests/test_onboarding.py -k accent_ticks -q` → 2 passed, 17 deselected. Both cases failed before the fix.
 - Evidence: refreshed both welcome variants and all six steps at 1400×950 in English and Chinese, plus the cited 1000×700 English walkthrough, under `.scratch/2026-12-18-034-tour/`. The native `capture.py` runs passed their card bounds and text fit checks.
 
+### Response to R3 — 2026-12-18
+- R3-A [must] fixed in 2fb4fc4. Both welcome path states reuse Home's `FolderPathLabel` for one-line middle elision, a visible folder name, and the full-path tooltip. The NVIDIA badge follows the path on the same line. `uv run pytest tests/test_onboarding.py -k welcome_folder -q` → 4 passed, 17 deselected.
+- R3-B [must] fixed in dd47051. Updated the Games step in English and Simplified Chinese. The specs did not quote the old body. `uv run pytest tests/test_onboarding.py -k 'welcome or walks_real_pages' -q` → 10 passed, 11 deselected.
+- Evidence: `uv run python .scratch/2026-12-18-034-tour/capture_r3.py <en|zh_CN> --native [--small]` → 10 native Dark grabs. The `r3-*` images show the NVIDIA and added-folder paths at both sizes and the updated Games step at 1400×950 in both languages. The probe checked one-line path height, elision, final folder name, full tooltip, translated Games copy, and text fit.
+
 ## Review
 
 ### R1 — 2026-12-18
