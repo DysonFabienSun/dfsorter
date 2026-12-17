@@ -230,3 +230,12 @@ Findings:
   - if the overlay's input blocking or event filter stops the player from loading, let player and timer events through and block only user input.
 
   Check: a desktop test (`uv run pytest --desktop -m desktop`, Dark) that starts the tour on a populated Lite window with a real fixture video, reaches step 2, and asserts that the player reports a loaded, rendered frame (the same signal the existing desktop playback tests use). Add a native capture of step 2 showing the frame.
+- **R5-A addendum** (owner): at step 2 the preview must look the way real Browse does when it opens a clip. A paused first frame, or the current frame, of the selected clip is enough; it does not have to play. It must never be the bare working-area glass while a clip is selected. With an empty library there is no clip, and the empty preview is correct.
+- **R5-B** [must] Owner decision, option a: plain wording for the Lite Games page. Lite only; Full keeps "Config file".
+  - The `config` game source reads "Built in" (zh "内置") in Lite, both in the Games list row tags and in the identity pane's Source row. NVIDIA and Folder are unchanged.
+  - In Lite, the note on YAML-backed games, "Game fields are edited in Full mode.", becomes "Built-in games include title fields, which are edited in Full mode." (zh "内置游戏包含标题字段，可在 FULL 模式下编辑。").
+  - The Lite Games navigation tab gets the tooltip "Every game DFSorter recognizes. Built-in games are edited in Full mode." (zh "DFSorter 识别的所有游戏。内置游戏可在 FULL 模式下编辑。").
+  - Update the spec's Lite Games paragraph (`specs/dfsorter-specs-clean.md`, around line 510).
+
+  Check: a Dark Lite test of the three strings, the Full source still reading "Config file", and a zh_CN capture of Lite Games.
+- **R5-C** [must] Thumbnails on a fresh library generate one at a time, so during the tour the library and preview look unfinished. Owner: either show a frozen stand-in or put a note in the area. Decision: a note. While thumbnail generation is still pending (the thumbnail cache has queued or running work) on a tour step that targets the library or Browse, the callout body gets one more muted line: "Thumbnails are still being generated and appear one by one." (zh "缩略图仍在生成，会逐个显示。"). The line disappears on later steps once nothing is pending. No fake content. Check: tests with the cache pending and idle, and a zh_CN capture of step 1 with the line.
