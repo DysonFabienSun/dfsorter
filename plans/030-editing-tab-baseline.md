@@ -49,3 +49,13 @@ Blocked: None.
 Summary: The Editing label and count use the vertical span of the Qt button contents. The Dark rendering test checks alignment in both selection states. The capture comparison confirmed a one-pixel upward shift for both the label and count at 100% scale.
 
 ## Review
+
+### R1 — 2026-12-17
+Verdict: pass
+Reviewed: e31c6bf..bd7d2db
+Checks run:
+- `uv run pytest tests/test_interface_mode.py -k full_navigation_label_rows_dark` → 2 passed (run by the reviewer). The executor recorded that both cases failed on the base commit for Editing only.
+- Diff review of `NavigationTab.paintEvent`: the label rect and the count baseline now use the vertical span of `SE_PushButtonContents`, computed before the rect is adjusted, with no fixed offsets. The count's horizontal position is unchanged in effect (reviewer).
+- `.scratch/2026-12-17-tab-row/p30-after-dark-2x.png`: "Editing 0/50" sits on the same line as the other tabs (reviewer).
+Findings: none. Owner check left: the tab row in DFSorter Dev after a restart.
+
