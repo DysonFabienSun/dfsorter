@@ -154,6 +154,10 @@ Follow-ups: The owner’s English and Chinese DFSorter Dev acceptance walkthroug
 Blocked: None.
 Summary: First-run defaults, the welcome capture-folder flow, the reusable spotlight and the Lite Settings action are implemented. The bilingual reference comparison ran after S5 so the native captures used the final strings. Native grabs supplied Chinese font rendering and real playback, while focused offscreen tests covered behavior and settings persistence.
 
+### Response to R1 — 2026-12-18
+- R1-A [must] fixed in b0ee08b. The welcome and tour cards share the panel painter for both arms of each outer-corner tick. Check: `uv run pytest tests/test_onboarding.py -k accent_ticks -q` → 2 passed, 17 deselected. Both cases failed before the fix.
+- Evidence: refreshed both welcome variants and all six steps at 1400×950 in English and Chinese, plus the cited 1000×700 English walkthrough, under `.scratch/2026-12-18-034-tour/`. The native `capture.py` runs passed their card bounds and text fit checks.
+
 ## Review
 
 ### R1 — 2026-12-18
