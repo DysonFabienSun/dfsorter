@@ -1,7 +1,7 @@
 # P27 — Clean tab pacing again, and flat violet on non-clip pages
 <!-- File plans/027-tab-pacing-and-flat-pages.md; ID P27. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: in progress
 Base: bab37b4
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -37,6 +37,7 @@ Verified at Base:
 - Q6 Glass source lifetime: the source changes only when the Home library's current clip, its thumbnail or the theme changes. Page switches never clear or rebuild it. Non-glass pages skip painting it but keep the cache (repo: follows Q2).
 - Q7 Seed and cache: the processed seed is one fixed size, 160 px on the long edge. Saturation, crop, blur and toning run on it once per source. Per-size fields are a smooth scale of the seed plus the veil and grain, cached by size in a small LRU of 4 entries so 800 and 824 px both stay warm (repo: follows Q2). Blur radius is expressed in seed pixels so the softness at a 1000 px field matches P26.
 - Q8 Library width across tabs (added 2026-12-17 after R2): the library keeps one position on every page in Full and Lite. The workspace splitter's content minimum is the largest minimum width among all built pages, not the current page's (`ui.py:157` `CurrentPageStack.minimumSizeHint`), so a page switch never moves the splitter. Dragging and Reset Layout still work within that bound, and nothing persists across restarts (owner: "the left bar position is synced across tabs"). `ui-layout-guide.md:454` already requires "Preserve the library width as navigation changes", and spec §9.4 says the same for Lite. Measured at Base `106a769`: with a 1600×1000 window, Browse's page minimum (824 px) pushes the library from 776 to 752 px one event pass after the page is shown, and returning to Home moves it back. The other pages' minimums (382–554 px) don't bind.
+- Q9 Browse minimum (added 2026-12-17 after R3): the Full Browse Share form's Output folder field can shrink to 240 px, expands to fill its row, and has no 480 px cap, as in Lite. The shared content minimum then drops to roughly Export's (~560 px), so a fresh window opens 1400 × 918 again and the window can narrow (owner: Q9a).
 
 ## Constraints
 - Do not change `page_transitions.py` timing values, timer intervals, or the order of hide/show/raise/mask calls, except where S3/S4 need cover painting.
@@ -141,3 +142,15 @@ Findings:
 - **R2-A** [note] The `test_working_area_glass_normalizes_thumbnails…` fallback assertion now simulates a missing thumbnail instead of clearing the selection. That is equivalent under the new source model, since flat pages and no-clip states share the same paint path.
 - **R2-B** [note] Suggest updating the DFDesign `patterns.md` "Frosted glass" row: process a tiny fixed seed (27×32) once per source and rely on smooth upscaling for blur. Cache fields by size in a small LRU, and make loading covers paint the same field slice so covers never flash (P27).
 - Owner checks left: Q5 visual comparison on the sheet, and the live Dark tab-switch and Editing next/previous reveal check.
+
+### R3 — 2026-12-17
+Verdict: fix needed
+Reviewed: fed4f39..e400e81
+Checks run:
+- `uv run pytest -q tests/test_interface_mode.py::test_library_splitter_stays_in_place_across_pages tests/test_interface_mode.py::test_lite_workspace_layout` → 4 passed; native Dark handle check 2 passed. Accepted from Execution notes at bdc757f (e400e81 changes only the plan files).
+- Reviewer probe `.scratch/2026-12-17-tab-pacing/test_splitter_probe.py` → `splitter.sizes()` stays [776, 828] synchronously and after events on every switch (run by the reviewer).
+- Reviewer probe `.scratch/2026-12-17-tab-pacing/test_minwidth_pages.py`, at fed4f39 (temporary worktree) and at e400e81 → before S6: default window 1400 wide, minimum 881 px on Home and 1287 px only on Browse (Browse pushed the window wider). After S6: default window 1628 wide, minimum 1291 px on every page; resizing to 1000 px leaves the window at 1291 (run by the reviewer).
+Earlier findings:
+- R1-C [note] still open (theme-switch budget re-baseline).
+Findings:
+- **R3-A** [must] `ui.py:557` content minimum — S6 does keep the library in one place, but it does so by applying Browse's 828 px minimum to every page. The window can no longer be narrower than 1291 px anywhere (881 px on Home before), and a fresh window opens 1628 wide, contrary to spec §9.4 ("Reset Layout restores a normal 1400 × 918 window"). The cause is Full Browse's Share form: `browse.py:299` fixes the Output folder field at 480 px, plus a 140 px Share mode box on the same row, which sets Browse's 824 px page minimum. Expected (Q9a): replace `browse.py:299` `setFixedWidth(480)` with a 240 px minimum and an expanding policy. Keep S6's all-pages minimum. A test asserts that a fresh Full window is 1400 wide and that its minimum width is at most about 1020 px (library minimum + about 560 + handle and margins), and the S6 splitter test still passes. Capture Full Dark Browse at 1000 px and 1400 px to show the Share row and the folder field.
