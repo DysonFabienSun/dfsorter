@@ -1,3 +1,4 @@
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -158,8 +159,8 @@ def test_tour_hole_tracks_resize_and_move(host, application):
 
 
 @pytest.mark.parametrize("nvidia", [True, False])
-def test_welcome_folder_actions(host, tmp_path, nvidia):
-    folder = tmp_path / "Recordings"
+def test_welcome_folder_actions(host, nvidia):
+    folder = Path("Recordings")
     calls = []
     host.catalogue = SimpleNamespace(folders=lambda: [])
 
@@ -182,6 +183,29 @@ def test_welcome_folder_actions(host, tmp_path, nvidia):
     welcome.other.click()
     assert calls[-1] is welcome.card
     assert len(calls) == (1 if nvidia else 2)
+    welcome.skip_setup()
+
+
+@pytest.mark.parametrize("nvidia", [True, False], ids=["nvidia", "added"])
+def test_welcome_folder_path_stays_on_one_line(host, application, nvidia):
+    directory = r"E:\2. Library\Game Recordings With Spaces\Other Capture Folders\NVIDIA"
+    host.catalogue = SimpleNamespace(folders=lambda: [])
+    host.folder_controller = SimpleNamespace(
+        suggested_nvidia_root=lambda folders: directory if nvidia else None,
+    )
+    welcome = WelcomeOverlay(host, lambda: None)
+    if not nvidia:
+        welcome.folder_added(directory)
+    application.processEvents()
+
+    path = welcome.path
+    assert path.height() == path.fontMetrics().height()
+    assert path.text().endswith("NVIDIA")
+    assert "…" in path.text()
+    assert path.toolTip() == directory
+    if nvidia:
+        assert welcome.badge.x() == path.geometry().right() + 1 + 8
+        assert welcome.badge.geometry().center().y() == path.geometry().center().y()
     welcome.skip_setup()
 
 

@@ -3,8 +3,9 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import QCoreApplication, QEvent, QPoint, QRect, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygon
-from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
+from .folder_preview_dialog import FolderPathLabel
 from .theme import RADII, font, role, widget_colors
 from .widgets import button, paint_panel_corner_ticks
 
@@ -119,14 +120,24 @@ class WelcomeOverlay(QWidget):
         summary.setSpacing(2)
         path_row = QHBoxLayout()
         path_row.setSpacing(8)
-        self.path = card_label("", weight="semibold", wrap=True)
+        self.path = FolderPathLabel("")
+        self.path.setTextFormat(Qt.TextFormat.PlainText)
+        self.path.setProperty("onboardingText", True)
+        self.path.setFont(font("md", "semibold", QApplication.font()))
+        self.path.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.path.hide()
         self.badge = card_label("NVIDIA", style="onboardingAccent")
         self.badge.setVisible(self.suggestion is not None)
-        path_row.addWidget(self.path, 0 if self.suggestion is not None else 1)
+        path_row.addWidget(self.path, 1)
         path_row.addWidget(self.badge)
-        if self.suggestion is not None:
-            path_row.addStretch()
+        path_row.addStretch(0)
         summary.addLayout(path_row)
+        self.folder_prompt = card_label(
+            translate("onboarding", "Choose the folder where recordings are saved."),
+            style="onboardingBody", wrap=True,
+        )
+        self.folder_prompt.setVisible(self.suggestion is None)
+        summary.addWidget(self.folder_prompt)
         self.folder_hint = card_label(
             translate("widgets", "Found automatically from NVIDIA App settings"),
             "sm", style="secondary", wrap=True,
@@ -139,10 +150,6 @@ class WelcomeOverlay(QWidget):
             action = translate("onboarding", "Add folder")
             add = self.add_detected
         else:
-            self.set_path(translate("onboarding", "Choose the folder where recordings are saved."))
-            self.path.setToolTip("")
-            role(self.path, "onboardingBody")
-            self.path.setFont(font("md", base=QApplication.font()))
             action = translate("onboarding", "Choose folder…")
             add = self.choose_folder
         self.add = button(action, add)
@@ -183,8 +190,13 @@ class WelcomeOverlay(QWidget):
         QApplication.instance().installEventFilter(self)
 
     def set_path(self, path):
-        self.path.setText(str(path))
-        self.path.setToolTip(str(path))
+        directory = str(path)
+        self.path.directory = directory
+        self.path.setToolTip(directory)
+        self.path.setMaximumWidth(self.path.fontMetrics().horizontalAdvance(directory))
+        self.path.update_text()
+        self.folder_prompt.hide()
+        self.path.show()
 
     def add_detected(self):
         path = self.host.folder_controller.add_nvidia_folder()
@@ -199,8 +211,6 @@ class WelcomeOverlay(QWidget):
             return
         if self.suggestion is None:
             self.set_path(path)
-            role(self.path, "onboardingPath")
-            self.path.setFont(font("md", "semibold", QApplication.font()))
             self.add.setText(translate("onboarding", "Added"))
             self.add.setEnabled(False)
         elif path == self.suggestion:
