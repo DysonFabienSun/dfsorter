@@ -1,7 +1,7 @@
 # P27 — Clean tab pacing again, and flat violet on non-clip pages
 <!-- File plans/027-tab-pacing-and-flat-pages.md; ID P27. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: bab37b4
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -87,6 +87,14 @@ Follow-ups: Owner to judge the P26/P27 glass comparisons and perform the Dark de
 Blocked: Absolute Full theme-switch timing cannot be signed off because the current environment also measures P26 at approximately 2.8 s. The paired samples overlap across the two versions.
 
 Summary: The Home selection owns the Dark glass seed across tabs. Flat pages skip glass painting, and clip loading covers use the same field coordinates as the frames. Transition delays and video visibility sequencing remain as before. Review the standalone timing and Dark captures first.
+
+### Response to R1 — 2026-12-17
+
+- R1-A [must] fixed in `e1777a9`. Browse follows `browse_id`, Editing follows the loaded clip, and Export follows the current library row after preview selection settles. Flat pages retain the last seed and fields without requesting glass for their own selections. A missing thumbnail paints the fallback while retaining the last valid seed. `tests/test_work_glass.py::test_glass_follows_clip_on_screen` passed for all three pages. The same-clip switch probe reported zero seed builds and Home returns of 62/78/70/63 ms.
+- R1-B [must] fixed in `e1777a9`. The 27 × 32 px seed uses smooth scaling for softness and retains saturation and tone processing. `test_glass_seed_builds_within_frame_budget` reported 3.20 ms median against the 10 ms limit. The warm 1600×1000 field reported 5.34 ms against the 15 ms limit. The copied reviewer probe corrected an unterminated print string and reported 3.3 ms average and the new Browse clip as the active glass source (2 passed).
+- R1-C [note] remains a follow-up to re-baseline the absolute theme-switch budget.
+- Checks at `e1777a9`: `uv run --no-sync pytest -q -s tests/test_work_glass.py tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_ui.py -k 'glass or clip_covers_match or transition_cover or page_cover_keeps'` → 12 passed, 404 deselected in 23.63 s. Scoped Ruff and `git diff --check` passed.
+- Evidence: refreshed the six P27 Full Dark widget grabs and three P26/P27 comparisons under `.scratch/2026-12-17-027-tab-pacing/`. Logs are in `r1-fixed/`. Owner visual comparison and the Dark desktop playback check remain pending.
 
 ## Review
 
