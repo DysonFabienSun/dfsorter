@@ -208,3 +208,15 @@ Findings:
   - zh: "游戏页列出 DFSorter 识别的所有游戏，包括内置游戏和从录制文件夹中识别的游戏。游戏代号是其片段的前缀，例如 VAL。识别出的游戏可以修改代号，或合并到其他游戏。"
 
   Update the `.ts` entry, and the spec text if it quotes the old body. Check: recapture step 5 in en and zh_CN at 1400×950.
+
+### R4 — 2026-12-18
+Verdict: pass
+Reviewed: 7ee299b..04d7a1f
+Checks run:
+- The ten focused tests and the ten native Dark captures: accepted from Execution notes.
+- Diff review: the welcome path now uses `FolderPathLabel` (one line, elided from the middle, full path in the tooltip, width capped at its natural text width) with the NVIDIA tag beside it. The no-NVIDIA prompt is a separate wrapping label that is hidden once a path is set. Step 5's body and `.ts` entry carry the owner's text (reviewer).
+- `r3-en-1400x950-welcome-nvidia.png` and `r3-zh_CN-1000x700-welcome-nvidia.png`: the long multi-space path stays on one line ("E:\2. Library\Game Recor…r Capture Folders\NVIDIA"), with the final folder name and the NVIDIA tag on the same row. `r3-zh_CN-1400x950-step-5.png` shows the new Games text with the tab ringed (reviewer).
+Earlier findings:
+- R3-A [must] fixed (2fb4fc4).
+- R3-B [must] fixed (dd47051).
+Findings: none new. Owner check left: rerun `.scratch/2026-12-18-first-run/first_run.py` (en, zh_CN) and the Guided tour.
