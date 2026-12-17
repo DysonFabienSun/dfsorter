@@ -381,7 +381,7 @@ def full_tour_steps(window):
             translate("onboarding", "Start a review"),
             translate(
                 "onboarding",
-                "Start review sends the filtered clips to Editing, one at a time. End review closes the queue; verdicts already given are kept.",
+                "Choose a scope (Selected, First N or All pending clips), then Start review sends those clips to Editing, one at a time. End review closes the queue; verdicts already given are kept.",
             ),
         ),
         command,
@@ -399,7 +399,7 @@ def full_tour_steps(window):
             translate("ui", "Export"),
             translate(
                 "onboarding",
-                "Export copies a project's clips into its folder, named after their titles. Choose a project here, then Export….",
+                "Export copies a project's clips into its folder, named after their titles. Choose a project here, then select Export….",
             ),
         ),
         TourStep(
