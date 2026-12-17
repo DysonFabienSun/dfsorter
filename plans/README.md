@@ -31,6 +31,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P25 | [Violet working area, frosted glass, game colors and one heading style](025-working-area-and-headings.md) | done | 2026-12-17 | R2 pass, owner accepted; R1-A fixed (theme switch 974 ms Full), R1-B fixed, R1-C in DFDesign; R2-A → P26 |
 | P26 | [Working-area components follow the violet, and a consistent dull glass](026-working-area-components.md) | done | 2026-12-17 | R2 pass, owner accepted; violet component overlays, D19f dull glass; R1-A fixed (1160 ms Full), R1-B and R1-C waived |
 | P27 | [Clean tab pacing again, and flat violet on non-clip pages](027-tab-pacing-and-flat-pages.md) | done | 2026-12-17 | R5 pass, owner accepted; glass on clip pages only and built in ~3 ms, matching covers, one library position on every tab; R1-C theme re-baseline, R5-A/B notes |
+| P28 | [Dismissed notifications stay dismissed across restarts](028-persistent-dismissed-problems.md) | ready | 2026-12-17 | Persist the existing dismissal list in a catalog table, no version bump; prune vanished files |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
