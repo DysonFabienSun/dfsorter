@@ -46,6 +46,12 @@ Blocked: None. Owner acceptance in DFSorter Dev remains pending.
 
 Summary: The shared player adds a fixed 12 px space before the time readout. Export's warning slot is measured at construction, keeping the row within the Full window minimum in both languages.
 
+### Response to R2 — 2026-12-18
+
+- R2-A [must] fixed in `1c32d5b`. The reference used the inherited 13 px Segoe UI font, with the time ink centered at 15.0 px and the play ink at 13.5 px in the Dark crops. The shared `font("base")` gives the readout 14 px and brings the ink center to 14.5 px with the existing `AlignVCenter` layout. The readout remains plain and the spacer remains 12 px.
+- `uv run --no-sync python .scratch/2026-12-18-036-time-gap/r2/capture.py en` and the same command with `zh_CN`, with `QT_QPA_PLATFORM=offscreen` and `QT_QPA_FONTDIR` pointing to Windows Fonts → eight Dark row checks passed across Lite Browse, Full Browse, Editing, and Export. The readout and play ink centers differed by 1.0 px in each row. Four 2× crops were visually checked in that folder (`lite-browse-dark-{en,zh_CN}.png`, `full-editing-dark-{en,zh_CN}.png`).
+- `uv run --no-sync pytest -q -s tests/test_interface_mode.py::test_player_controls_at_minimum_window` → 2 passed, with Full fixture minima of 937 px (en) and 933 px (zh_CN). The styled P32 offscreen `measure.py` probe reported Full minima of 955 px and 939 px, respectively. `uv run --no-sync ruff check src/dfsorter/playback.py` and `git diff --check` passed.
+
 ## Review
 
 ### R1 — 2026-12-18
