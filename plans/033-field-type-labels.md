@@ -1,7 +1,7 @@
 # P33 — Localize the Games field Type choices
 <!-- File plans/033-field-type-labels.md; ID P33. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 8242557
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -30,7 +30,7 @@ Owner, 2026-12-18: "follow up f39". In Chinese, the Games field Type choices sho
 
 ## Acceptance checks
 - [x] S1–S3 checks pass.
-- [ ] Owner: in Chinese, the Games Fields tab shows the translated Type choices.
+- [x] Owner: in Chinese, the Games Fields tab shows the translated Type choices. Accepted 2026-12-18.
 
 ## Out of scope
 - Renaming the English labels, and any other Games editor wording.
