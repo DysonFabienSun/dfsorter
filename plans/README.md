@@ -31,7 +31,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P25 | [Violet working area, frosted glass, game colors and one heading style](025-working-area-and-headings.md) | done | 2026-12-17 | R2 pass, owner accepted; R1-A fixed (theme switch 974 ms Full), R1-B fixed, R1-C in DFDesign; R2-A → P26 |
 | P26 | [Working-area components follow the violet, and a consistent dull glass](026-working-area-components.md) | done | 2026-12-17 | R2 pass, owner accepted; violet component overlays, D19f dull glass; R1-A fixed (1160 ms Full), R1-B and R1-C waived |
 | P27 | [Clean tab pacing again, and flat violet on non-clip pages](027-tab-pacing-and-flat-pages.md) | done | 2026-12-17 | R5 pass, owner accepted; glass on clip pages only and built in ~3 ms, matching covers, one library position on every tab; R1-C theme re-baseline, R5-A/B notes |
-| P28 | [Dismissed notifications stay dismissed across restarts](028-persistent-dismissed-problems.md) | review | 2026-12-17 | R1 pass; awaiting owner manual check; R1-A → Ideas |
+| P28 | [Dismissed notifications stay dismissed across restarts](028-persistent-dismissed-problems.md) | done | 2026-12-17 | R1 pass, owner accepted; dismissals persist in the catalog (no version bump), prune vanished files; R1-A → F35 |
 | P29 | [Replace the blocky glass with a vibrant four-corner gradient](029-vibrant-corner-gradient.md) | in progress | 2026-12-17 | Owner picks Q12b, far more vibrant (v3); starts after P28 |
 
 ## Ideas
@@ -71,3 +71,4 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F34 The Editing "Review complete — press Shift+Enter again" hint now appears only in the bell; add an inline hint if it gets missed (P23 R1-D).
 - F33 Remove three pre-existing unused test imports (`test_ui.py` ×2, `test_interface_mode.py`) (P21 R1-C).
 - F24 Sector the inside of Full pages (Editing, Export, Session, Games) into docked panels like Browse (P15 Q1a).
+- F35 Give message-keyed notification producers (`scan:<message>`, `error:<message>`) stable keys, or drop non-file dismissal rows not reported for a set period, so `dismissed_problems` stops growing (P28 R1-A).

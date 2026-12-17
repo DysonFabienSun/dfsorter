@@ -1,7 +1,7 @@
 # P28 — Dismissed notifications stay dismissed across restarts
 <!-- File plans/028-persistent-dismissed-problems.md; ID P28. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 075f9a1
 Created: 2026-12-17 · Approved: 2026-12-17
 
