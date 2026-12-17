@@ -1,7 +1,7 @@
 # P35 — The Full guided tour
 <!-- File plans/035-full-guided-tour.md; ID P35. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: a237896
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -81,7 +81,7 @@ Owner, 2026-12-18: "The FULL version, when first opened, should open the FULL wi
 
 ## Acceptance checks
 - [x] S1–S5 checks pass.
-- [ ] Owner: on a fresh root (`.scratch/2026-12-18-first-run/first_run.py`), switch to Full and restart, and the Full tour appears once. Settings → Guided tour runs it again, in English and Chinese.
+- [x] Owner: on a fresh root (`.scratch/2026-12-18-first-run/first_run.py`), switch to Full and restart, and the Full tour appears once. Settings → Guided tour runs it again, in English and Chinese. Accepted 2026-12-18.
 
 ## Out of scope
 - Changes to the Lite tour or the welcome window, Light-mode tuning, and Full tours for the dialogs.

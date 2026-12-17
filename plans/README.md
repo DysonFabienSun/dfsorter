@@ -38,7 +38,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P32 | [Full fits a 1000 px window; guide and Games Fields text](032-full-1000px-and-text.md) | done | 2026-12-18 | R1 pass, owner accepted; Full minimum 955 px en / 923 px zh_CN via shared filter wrap, guide updated, Fields strings translated |
 | P33 | [Localize the Games field Type choices](033-field-type-labels.md) | done | 2026-12-18 | R1 pass, owner accepted; item data holds enum/freeform, zh 预设值 / 自由文本 |
 | P34 | [First run: Lite and Dark by default, a welcome window and the Lite tour](034-first-run-welcome-and-lite-tour.md) | done | 2026-12-18 | R6 pass, owner accepted (R5 preview frame, Lite "Built in" wording, thumbnail note) |
-| P35 | [The Full guided tour](035-full-guided-tour.md) | review | 2026-12-18 | R3 pass; Full + Editing tours, closing cog step on every tour, Settings overload on Editing; awaiting owner walkthrough |
+| P35 | [The Full guided tour](035-full-guided-tour.md) | done | 2026-12-18 | R3 pass, owner accepted; Full + Editing tours, closing cog step on every tour, Settings overload on Editing |
 | P36 | [Space the player time readout from the volume slider](036-player-time-gap.md) | review | 2026-12-18 | R1 pass (12 px gap); readout restyle pending owner pick |
 
 ## Ideas
