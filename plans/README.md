@@ -30,7 +30,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P24 | [One dark palette: Slate on black for Full and Lite](024-one-dark-palette.md) | done | 2026-12-16 | Owner accepted without review; shared Slate-on-black dark, neutral scrollbar and NVIDIA marker; ground depth revisited in D15 |
 | P25 | [Violet working area, frosted glass, game colors and one heading style](025-working-area-and-headings.md) | done | 2026-12-17 | R2 pass, owner accepted; R1-A fixed (theme switch 974 ms Full), R1-B fixed, R1-C in DFDesign; R2-A → P26 |
 | P26 | [Working-area components follow the violet, and a consistent dull glass](026-working-area-components.md) | done | 2026-12-17 | R2 pass, owner accepted; violet component overlays, D19f dull glass; R1-A fixed (1160 ms Full), R1-B and R1-C waived |
-| P27 | [Clean tab pacing again, and flat violet on non-clip pages](027-tab-pacing-and-flat-pages.md) | review | 2026-12-17 | S7 verified in Full and Lite; Full minimum 1189 px and owner live checks pending |
+| P27 | [Clean tab pacing again, and flat violet on non-clip pages](027-tab-pacing-and-flat-pages.md) | review | 2026-12-17 | R5 pass; library edge fixed on all tabs (S6, S7); awaiting owner glass (Q5) and live checks; R1-C open |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

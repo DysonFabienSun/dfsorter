@@ -185,3 +185,18 @@ Earlier findings:
 - R3-A [must] fixed (06cc842), verified by `test_full_browse_share_folder_allows_narrow_window` and the native check above.
 - R1-C [note] still open (theme-switch budget re-baseline).
 Findings: none new. Owner checks left: Q5 glass look on the sheet, the live library edge, and the live Dark reveal check.
+
+### R5 — 2026-12-17
+Verdict: pass
+Reviewed: 07562f2..407a9a2
+Checks run:
+- Focused tests (9 passed), the original probes and the native Dark checks: accepted from Execution notes at 33312e4 (407a9a2 changes only the plan files).
+- `.scratch/2026-12-17-tab-pacing/test_library_min_probe.py` at 407a9a2, with the library dragged to its narrowest on Home → [577, 799] stays identical synchronously and after events across Review Queue, Home, Browse, Home and Review Queue. At 9c9e7b7 it moved [450, 926] → [577, 799] → back (run by the reviewer).
+- `uv run pytest --desktop -m desktop -p conftest -q -s .scratch/2026-12-17-027-tab-pacing/s6/test_native_edge.py` at 407a9a2 → 2 passed; Lite handle held at x=1155 and Reset Layout [508, 864] (run by the reviewer).
+- Diff review of 33312e4: `ClipLibrary.update_minimum_width` takes the widest of the shared row (with Captured in Full) and the Browse row, and sets it as the library panel's explicit minimum. Filter buttons emit `labelChanged` and theme changes recompute it.
+Earlier findings:
+- R1-C [note] still open (theme-switch budget re-baseline).
+Findings:
+- **R5-A** [note] `ui.py:564` `setChildrenCollapsible(False)` also stops the library from being dragged fully closed, which was possible before. That is consistent with Q10's fixed minimum, but it is an unannounced change; the owner can ask for collapse back if it was used.
+- **R5-B** [note] `update_minimum_width` duplicates layout math: it sums button widths, spacing and five layouts' margins. A future change to the library header or filter-row layout must keep that sum in step. The S7 test guards against drift on the current pages.
+Owner checks left: Q5 glass look on the sheet, and the live checks for the library edge and the Dark video reveal, after restarting DFSorter Dev.
