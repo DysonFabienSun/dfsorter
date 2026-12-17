@@ -1,7 +1,7 @@
 # P29 — A two-tone violet glass from the current clip
 <!-- File plans/029-vibrant-corner-gradient.md; ID P29. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 5cbb14a
 Created: 2026-12-17 · Approved: 2026-12-17 · Redirected: 2026-12-17 (R3, Q7; R5, Q8)
 
@@ -91,7 +91,7 @@ Original goal: the Dark working area on clip pages (Browse, Editing, Export) sho
 - [x] Full Dark captures of Browse, Editing and Export at 1600×1000 with three real thumbnails from `cache/thumbnails/` (the same three `src/vibrant.py` picks), compared with `assets/t*-vib-v3.png`, saved under `.scratch/2026-12-17-029-gradient/` with `widget.grab()` only.
 - [x] S4–S7 checks pass; record the seed and field medians.
 - [x] S8–S11 checks pass; record the seed and field medians.
-- [ ] Owner: the two-tone violet glass looks right in the live app (restart DFSorter Dev first).
+- [x] Owner: the two-tone violet glass looks right in the live app (restart DFSorter Dev first). Accepted 2026-12-17.
 
 ## Out of scope
 - Glass in Light, or outside the working area.
