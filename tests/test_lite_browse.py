@@ -521,9 +521,14 @@ def test_home_opens_clip_by_widening_browse_filters(browse, assigned):
     browse.panel("Home")
     browse.refresh_references()
     browse.shared_filter_buttons[0].set_selected_values({"discard"})
-    clips, games, projects = browse.browse_filter_buttons
+    clips, games, *project_filters = browse.browse_filter_buttons
     games.set_selected_values({""})
-    projects.set_selected_values({unrelated})
+    if browse.lite:
+        assert len(browse.shared_filter_buttons) == len(browse.browse_filter_buttons) == 2
+        assert browse.project_filter is None
+    else:
+        (projects,) = project_filters
+        projects.set_selected_values({unrelated})
     item = browse.library.item(0)
     assert item.data(Qt.ItemDataRole.UserRole) == target
     browse.browse_library_clip(item)
@@ -532,8 +537,11 @@ def test_home_opens_clip_by_widening_browse_filters(browse, assigned):
     assert browse.library.currentItem().data(Qt.ItemDataRole.UserRole) == target
     assert clips.selected_values() == {None, "keep", "discard"}
     assert games.selected_values() == {"", "VALORANT"}
-    assert projects.selected_values() == {unrelated, selected_project}
-    assert projects.all_selected() is not assigned
+    if browse.lite:
+        assert browse.project_filter is None
+    else:
+        assert projects.selected_values() == {unrelated, selected_project}
+        assert projects.all_selected() is not assigned
     assert browse.notifications.messages[0][1] == "Filters widened to show this clip"
 
 

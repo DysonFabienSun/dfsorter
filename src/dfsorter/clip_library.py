@@ -61,7 +61,7 @@ class ClipLibrary:
                 (translate("clip_library", "Discard"), "discard"),
             ]
         )
-        return (
+        buttons = (
             FilterMenuButton(
                 translate("clip_library", "Clips"),
                 translate("clip_library", "All clips"),
@@ -74,6 +74,11 @@ class ClipLibrary:
                 translate("clip_library", "All games"),
                 [(translate("clip_library", "Uncategorized"), "")],
             ),
+        )
+        if self.window.lite:
+            return buttons
+        return (
+            *buttons,
             FilterMenuButton(
                 translate("clip_library", "Projects"),
                 translate("clip_library", "All clips"),
@@ -146,7 +151,7 @@ class ClipLibrary:
     def widen_browse_filters(self, clip_id):
         window = self.window
         clip = window.catalogue.clip(clip_id)
-        clips, games, projects = window.browse_filter_buttons
+        clips, games, *project_filters = window.browse_filter_buttons
         changed = False
         for control, value in ((clips, clip["triage"]), (games, clip["game"] or "")):
             selected = control.selected_values()
@@ -154,7 +159,9 @@ class ClipLibrary:
                 with QSignalBlocker(control):
                     control.set_selected_values(selected | {value})
                 changed = True
-        if not projects.all_selected():
+        for projects in project_filters:
+            if projects.all_selected():
+                continue
             selected = projects.selected_values()
             memberships = window.catalogue.memberships(clip_id)
             if not selected.intersection(memberships):
@@ -215,12 +222,13 @@ class ClipLibrary:
         window.game_palette = game_palette(clips.values())
         projects = window.catalogue.projects()
         window.update_collection_controls(projects)
-        for _clips, games, project_filter in (
+        for _clips, games, *project_filters in (
             window.shared_filter_buttons, window.browse_filter_buttons
         ):
-            project_filter.set_options([
-                (project["name"], project["project_id"]) for project in projects
-            ])
+            for project_filter in project_filters:
+                project_filter.set_options([
+                    (project["name"], project["project_id"]) for project in projects
+                ])
             games.set_options(
                 [
                     (translate("clip_library", "Uncategorized"), ""),
@@ -476,12 +484,14 @@ class ClipLibrary:
                     ]
         if not window.settings.get(window.unavailable_setting_key(panel), False):
             clips = [clip for clip in clips if window.source_available(clip["source_path"])]
-        clip_filter, game_filter, project_filter = window.library_filter_buttons(panel)
+        clip_filter, game_filter, *project_filters = window.library_filter_buttons(panel)
         triage = clip_filter.selected_values()
         clips = [clip for clip in clips if clip["triage"] in triage]
         games = game_filter.selected_values()
         clips = [clip for clip in clips if (clip["game"] or "") in games]
-        if not project_filter.all_selected():
+        for project_filter in project_filters:
+            if project_filter.all_selected():
+                continue
             project_ids = set()
             for project_id in project_filter.selected_values():
                 project_ids.update(window.catalogue.member_ids(project_id))
@@ -898,7 +908,8 @@ class ClipLibrary:
         filter_row.setSpacing(4)
         window.shared_filter_buttons = window.make_library_filter_buttons()
         window.browse_filter_buttons = window.make_library_filter_buttons()
-        window.clip_filter, window.game_filter, window.project_filter = window.shared_filter_buttons
+        window.clip_filter, window.game_filter = window.shared_filter_buttons[:2]
+        window.project_filter = None if window.lite else window.shared_filter_buttons[2]
         for controls in (window.shared_filter_buttons, window.browse_filter_buttons):
             for control in controls:
                 control.labelChanged.connect(self.update_minimum_width)

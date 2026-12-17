@@ -1248,7 +1248,8 @@ class Window(QMainWindow):
         self.current_panel = name
         self.panel_ground.glass_enabled = name in {"Browse", "Editing", "Export"}
         active_filters = self.library_filter_buttons(name)
-        self.clip_filter, self.game_filter, self.project_filter = active_filters
+        self.clip_filter, self.game_filter = active_filters[:2]
+        self.project_filter = None if self.lite else active_filters[2]
         for controls in (self.shared_filter_buttons, self.browse_filter_buttons):
             for control in controls:
                 control.setVisible(controls is active_filters)
