@@ -1,0 +1,67 @@
+# P27 — Clean tab pacing again, and flat violet on non-clip pages
+<!-- File plans/027-tab-pacing-and-flat-pages.md; ID P27. IDs: DFDesign standards/ids.md. -->
+
+Status: ready
+Base: bab37b4
+Created: 2026-12-17 · Approved: 2026-12-17
+
+> **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
+
+## Goal
+Bring tab switches and clip reveals back to the pacing the owner tuned before P25. Switching pages should not stall, and the loading covers should match the surface they hide. Home, Review Queue and Games should show a flat violet working area instead of glass sampled from an unrelated clip.
+
+## Context
+Owner report (2026-12-17): switches used to be clean but feel off since the new working-area UI. The main symptom is the video reveal falling out of step with the page. The owner also says Home transparency "doesn't make sense".
+
+Verified at Base:
+- **The transition timing code has not changed since P12.** `src/dfsorter/page_transitions.py` was last touched in `de38272`. The delays in `show_ready_video` (frame delay, 100 ms warm-up), the 1000 ms `loading_indicator_timer` (`ui.py:512`) and the cover/reveal order are the owner-tuned originals. The regression comes from P25/P26 surfaces, not from these timings.
+- **Glass rebuild stall.** `PanelGround.work_glass()` (`widgets.py`) caches one field for one size. `build_work_glass` (`work_glass.py`) runs per-pixel Python loops for saturation, blur and toning, all at field-relative resolution. Measured offscreen (`.scratch/2026-12-17-tab-pacing/glass_cost.py`): 114 ms at 900×700, 140 ms at 1200×850 and 200 ms at 1600×1000, all on the GUI thread.
+- **Tab switches rebuild it.** In the probe `.scratch/2026-12-17-tab-pacing/test_probe.py` (Full, Dark, 1600×1000 window, 800×950 work area), the glass is rebuilt on these switches:
+  - Games→Home, Browse→Home and Export→Home each pay a full rebuild of about 75–85 ms.
+  - The Browse frames measure 824 px wide against 800 px elsewhere, so the single-size cache misses.
+  - Games and Export reset the glass source (rebuilt flat, 2 ms), so the next glass page rebuilds.
+  - Home switches take 141–156 ms now against 62–77 ms at pre-P25 commit `964b2e2`, measured with the same probe. The other switches are unchanged (Review Queue 78→91, Games 237→235–250, Browse 109→108, Export 77→79 ms).
+- **Clip-scope cover is the wrong color.** `transition_cover` (`#pageLoading`) is a child of the central widget, outside `WorkAreaFrame`. `theme.py:507` styles it `surface_workspace`, which is `#131A21` in Dark and `#FFFFFF` in Light. For `scope == "clip"` it covers `window.center` or the Export video container, which sit inside the violet working area (`work_surface` `#1D1B28` / `#F8F6FF`, or glass). Clip loads therefore flash a slate block in Dark and a white block in Light.
+- **The command cover is transparent in Dark.** `command_cover` (`#commandCover`) is a child of `command_area`, which `editing.py:1317` places inside `content_panel` (a `WorkAreaFrame`). `_working_area_rules` (`theme.py:894`) sets it to `work_fill`. That is `transparent` whenever glass is active (`theme.py:479`), so during Editing clip loads the command bar shows through.
+- **How the glass reaches a page.** `content_panel` is a single `WorkAreaFrame` shared by Home, Review Queue (`Session`), Editing, Export and Games (`Config`). `ui.py:459` tracks it with `browse.preview_panel`, `browse.clip_panel` and, in Lite, `browse.share_panel`. `PanelFrame.paintEvent` paints `work_surface` and then the glass. Descendants are already transparent, so skipping the glass leaves flat `work_surface`. `refresh_work_glass` (`ui.py:867`) takes its source from the Home library's current row.
+- Spec: `specs/ui-layout-guide.md` § Working area (lines 370–390) describes glass on every page, and a field built at one eighth of field resolution.
+- Pattern: DFDesign `standards/patterns.md` → "Frosted glass in Qt widgets without backdrop blur". It processes a 32 px thumbnail once and scales it up. P27 goes back to that shape: a fixed small seed, so per-size work is only a Qt smooth scale and the grain overlay.
+- Existing tests: `tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames`, `tests/test_ui.py::test_non_video_page_switch_skips_transition_cover` and `::test_page_cover_keeps_outgoing_content_visible`.
+
+## Decisions
+- Q1 Glass pages: glass only on Browse, Editing and Export. Home, Review Queue and Games paint flat opaque `work_surface` (`#1D1B28` Dark). This applies to Full and Lite; Lite's Home is flat too (owner: Q1a). Glass sampled from a clip only makes sense where that clip is on screen.
+- Q2 Pacing fix: remove the stall rather than retune delays. Process each thumbnail once into a fixed small seed, rescale it per frame size, and keep the cache across tab switches (owner: Q2a). The timings are unchanged since P12 and the measured extra cost is the rebuild.
+- Q3 Symptom: the video reveal falls out of step. The owner tuned the original pacing carefully, so the tuned delays stay exactly as they are (owner: Q3, "mostly 3").
+- Q4 Cover surface: a loading cover paints exactly what it hides. Over a glass frame it draws the same glass slice as the frame, aligned with `work_origin()`. Over a flat page it draws `work_surface`. The command cover is opaque in the same way (owner: Q4a, by go on the draft). Any color difference at cover show or hide reads as a flash.
+- Q5 Glass look: the fixed-seed glass may differ slightly from the P26 field at window sizes other than the reference. The owner judges a side-by-side Dark capture; there is no pixel-identity requirement (owner: Q5a, by go on the draft). Pixel identity would rule out size-independent processing.
+- Q6 Glass source lifetime: the source changes only when the Home library's current clip, its thumbnail or the theme changes. Page switches never clear or rebuild it. Non-glass pages skip painting it but keep the cache (repo: follows Q2).
+- Q7 Seed and cache: the processed seed is one fixed size, 160 px on the long edge. Saturation, crop, blur and toning run on it once per source. Per-size fields are a smooth scale of the seed plus the veil and grain, cached by size in a small LRU of 4 entries so 800 and 824 px both stay warm (repo: follows Q2). Blur radius is expressed in seed pixels so the softness at a 1000 px field matches P26.
+
+## Constraints
+- Do not change `page_transitions.py` timing values, timer intervals, or the order of hide/show/raise/mask calls, except where S3/S4 need cover painting.
+- Light never uses glass (D18-Q2a); Light covers paint `#F8F6FF` over the working area.
+- The mpv video surface and `videoContainer` stay opaque. Gutters and the library keep their own surfaces.
+- Theme-switch time must not regress beyond P26's measurement (1160 ms Full).
+
+## Steps
+- [ ] S1 Fixed-seed glass. Split `build_work_glass` into `build_glass_seed(thumbnail, colors)`, which runs once per source at 160 px on the long edge, and `glass_field(seed, size, colors)`, which does a smooth scale plus veil and grain. `PanelGround` caches the seed per source and the fields in a size-keyed LRU of 4. — check: a focused test asserts `glass_field` at 1600×1000 takes < 15 ms with a warm seed, and that the existing `test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames` still passes.
+- [ ] S2 Stable source. Find why Games and Export reset the glass source on switch (start at `refresh_library` in `panel()` and the `currentChanged` → `queue_work_glass` path). Make page switches leave the source unchanged (Q6). — check: the probe from `.scratch/2026-12-17-tab-pacing/test_probe.py`, promoted to a test, shows no seed builds across Home→Review Queue→Games→Home→Browse→Home→Export→Home with one selected clip.
+- [ ] S3 Glass only on clip pages. `PanelGround` gains a page flag set by `Window.panel()`, so frames paint glass only when `current_panel` is Browse, Editing or Export. Other pages paint flat `work_surface` (Q1). — check: in a Dark pixel test with a blue thumbnail, the Home, Review Queue and Games `content_panel` pixel equals `#1D1B28` within 3 per channel, and the Editing pixel is bluer than `#1D1B28`.
+- [ ] S4 Covers match what they hide. Clip-scope `transition_cover` and `command_cover` paint the working area's surface: the glass slice aligned with `work_origin()` on glass pages, `work_surface` otherwise (Q4). Page-scope covers keep the outgoing-page grab. — check: in Dark with a blue thumbnail, during a clip-scope transition on Editing, a pixel of `transition_cover` equals the same position in a `content_panel` grab taken before the transition, and a `command_cover` pixel is not transparent and equals the frame pixel beneath. In Light, both equal `#F8F6FF`.
+- [ ] S5 Specs. Update `specs/ui-layout-guide.md` § Working area: glass pages (Q1), the fixed seed and size LRU (Q7) replacing "one eighth of field resolution", and covers matching the surface (Q4). — check: diff review.
+
+## Acceptance checks
+- [ ] The promoted probe test (S2) reports Home switch times within 10 ms of the pre-P25 figures on the same machine (62–77 ms) and zero seed builds during switches. Record the numbers in Execution notes.
+- [ ] `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames` plus the new S1–S4 tests (Dark cases only) → pass.
+- [ ] `uv run pytest tests/test_ui.py -k "transition_cover or page_cover_keeps"` → pass.
+- [ ] Captures in Full Dark: Home, Review Queue and Games flat violet; Browse, Editing and Export glass compared side by side with a P26 capture at the same window size (Q5). Saved under `.scratch/2026-12-17-027-tab-pacing/` with `widget.grab()` only.
+- [ ] Owner live check (desktop, Dark): Home↔Browse↔Editing↔Export switches and next/previous clip in Editing show no slate or white block and no visible command-bar flicker, and the video reveal feels as it did before P25.
+
+## Out of scope
+- Retuning any transition delay, warm-up or loading-indicator interval (Q3).
+- The Games switch cost (about 235 ms both before and after P25); track it separately if wanted.
+- Glass in Light, or glass outside the working area.
+
+## Execution notes
+
+## Review
