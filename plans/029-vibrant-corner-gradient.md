@@ -214,3 +214,14 @@ Verdict: fix needed
 Reviewed: owner reaction to the R4 result
 Findings:
 - **R5-A** [must] The single flat tint reads as "a rather solid color". The owner wants a transition between a main and a second clip color and some glass back, but nothing that darkens the area. Q8 records the picks (Q14a two-tone diagonal, Q16d glass streak). Carry out S8–S11. Q7's hue and saturation rule stays.
+
+### R6 — 2026-12-17
+Verdict: pass
+Reviewed: 5b1b394..31fafcd
+Checks run:
+- `QT_QPA_PLATFORM=offscreen uv run python .scratch/2026-12-17-029-gradient/r5/parity.py` → all five Q14a endpoint pairs match the board exactly (for example `t1` `#3a1d3d` → `#1a1320`), and the Q16d fields match with RGB delta 0 outside the labels (run by the reviewer).
+- The S8/S9 tests (14 and 15 passed; the Lite Browse case alone with Light and fallback), scoped Ruff and `git diff --check`: accepted from Execution notes. The minimum contrast was 8.13:1 primary and 4.72:1 secondary, and the medians were seed 1.23 ms and field 3.14 ms.
+- Diff review of `work_glass.py` and `theme.py` against Q8. The 32×36 seed, the 12-bin palette with its 15% and 50° rules, the bright and dark thirds, `_nudge` with the new lightness range, the tone spread, and the diagonal, streak, edge and grain all follow the reference. The fallback has no streak (reviewer).
+- `.scratch/2026-12-17-029-gradient/r5/full-dark-editing-t1.png`: the plum top-left fades to dark violet at the bottom right, with the soft streak, matching board Q16d (reviewer).
+Findings: none. Owner check left: the live look in DFSorter Dev after a restart.
+
