@@ -1,7 +1,7 @@
 # P32 — Full fits a 1000 px window; guide and Games Fields text
 <!-- File plans/032-full-1000px-and-text.md; ID P32. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 0719404
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -64,10 +64,10 @@ Owner, 2026-12-18: "do F36-38".
 - [x] S2 Content and window minimum (Q1, Q3). — check: a test asserting the Full window minimum width ≤ 1000 in en and zh_CN, and `test_player_controls_at_minimum_window` in both languages, now at the new minimum.
 - [x] S3 Games Fields strings (Q5). — check: a Dark offscreen zh_CN check of the Fields tab headers and hints, by test or `widget.grab()` probe, and the `.ts` diff.
 - [x] S4 Guide (Q4). — check: diff review.
-- [ ] S5 Captures: rerun `.scratch/2026-12-17-app-audit/capture.py`, changing only the output path to `.scratch/2026-12-17-app-audit/p32/`, with the narrow size at the new Full minimum (expected 1000×700) for en and zh_CN. Write `p32/notes.txt`. — check: the narrow Full captures are 1000 px wide, and every Full page shows no clipping.
+- [x] S5 Captures: rerun `.scratch/2026-12-17-app-audit/capture.py`, changing only the output path to `.scratch/2026-12-17-app-audit/p32/`, with the narrow size at the new Full minimum (expected 1000×700) for en and zh_CN. Write `p32/notes.txt`. — check: the narrow Full captures are 1000 px wide, and every Full page shows no clipping.
 
 ## Acceptance checks
-- [ ] S1–S5 checks pass; record the final minimum widths per language.
+- [x] S1–S5 checks pass; record the final minimum widths per language.
 - [ ] Owner: DFSorter Dev narrowed to 1000 px in Full, in English and Chinese.
 
 ## Out of scope
@@ -80,5 +80,22 @@ Baseline: `8ff96bf`, 2026-12-18. The only commit since `0719404` adds P32. The t
 - S1: `5a7d844`, narrow/wide filter layout, splitter positions, hidden Captured width and filter labels → 9 passed.
 - S2: `52b17c4`, `test_player_controls_at_minimum_window` → 2 passed at fixture Full minima of 937 px (en) and 909 px (zh_CN). The styled, YaHei-registered planner probe reported 955 px (en) and 923 px (zh_CN), with 335 px and 313 px library minima respectively. Q1 was met after S1, so Q3 required zero reduction to the Browse folder field.
 - S3: `df551ad`, reviewed the six new `.ts` messages and ran the Dark zh_CN Fields probe → all four headers and both hints matched Q5.
+- S4: `f4c2ea7`, `02e7664`, guide diff review → verified against `Window.update_review_navigation`, the Editing reflow, the playback slider bounds and the library layouts.
+
+Final code checks at `df551ad` (run from `f4c2ea7` with the guide changes):
+
+- `uv run --no-sync pytest -q -s tests/test_interface_mode.py tests/test_lite_browse.py::test_filter_labels_and_defaults tests/test_ui.py::test_filter_button_labels_follow_selected_options -k 'library_splitter_stays_in_place_across_pages or library_minimum_tracks_hidden_captured_filter or library_filters_wrap_together or filter_labels_and_defaults or filter_button_labels_follow_selected_options or player_controls_at_minimum_window'` → 11 passed, 36 deselected.
+- `uv run --no-sync ruff check src/dfsorter/clip_library.py src/dfsorter/ui.py src/dfsorter/config_editor.py tests/test_interface_mode.py` → all checks passed.
+- `uv run --no-sync python .scratch/2026-12-18-f36-width/measure.py` with `QT_QPA_PLATFORM=offscreen` and `AUDIT_LANG=en` / `zh_CN` → Full window/library/content `955/335/596` px (en) and `923/313/586` px (zh_CN).
+- `uv run --no-sync python .scratch/2026-12-18-032-full-width/fields.py` with `QT_QPA_PLATFORM=offscreen` → verified four translated headers and two hints in Dark zh_CN.
+- S5: `uv run --no-sync python .scratch/2026-12-17-app-audit/capture-p32.py` with `QT_QPA_PLATFORM=offscreen` and `AUDIT_LANG=en` / `zh_CN`, then `uv run --no-sync python .scratch/2026-12-18-032-full-width/contact_sheets.py` → 12 Full narrow captures at 1000×700. Visual review found no clipped controls on the six Full pages in either language. Wide filter rows stayed on one line. The original script's offscreen libmpv error `-16` still appears, with a fixture frame composited over the video surface.
+
+Evidence: `.scratch/2026-12-17-app-audit/p32/notes.txt`, `p32/full-*-narrow-*.png`, `.scratch/2026-12-18-032-full-width/fields-dark-zh_CN.png` and `fields-links-dark-zh_CN.png`.
+
+Follow-ups: Games Fields displays the existing schema tokens `enum` and `freeform` in the Type selector. Localizing their display independently of the stored values is separate from the six approved Q5 strings. No new unfinished strings.
+
+Blocked: None. The owner's DFSorter Dev check is pending.
+
+Summary: Full shares one filter wrap point and a stable divider across Home, Browse and Review Queue. The default wide split gives the filters room for one line. The styled Full minima reached 955 px in English and 923 px in Chinese with the existing 240 px Browse folder field. The guide covers the wrap and P31's Editing and Lite behavior. All six approved Games Fields strings are translated.
 
 ## Review
