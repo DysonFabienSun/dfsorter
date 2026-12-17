@@ -155,3 +155,19 @@ Blocked: None.
 Summary: First-run defaults, the welcome capture-folder flow, the reusable spotlight and the Lite Settings action are implemented. The bilingual reference comparison ran after S5 so the native captures used the final strings. Native grabs supplied Chinese font rendering and real playback, while focused offscreen tests covered behavior and settings persistence.
 
 ## Review
+
+### R1 — 2026-12-18
+Verdict: fix needed
+Reviewed: 8f0ec59..f931df4
+Checks run:
+- The focused tests (28 passed), the lrelease compile, `git diff --check` and the chooser search: accepted from Execution notes.
+- Diff review of `ui.py` against Q1, Q2 and Q6. First run writes `lite`, leaves an existing theme in place and writes `dark` otherwise. Other starts set any missing `tour_*_seen` keys to `true`. The `light` fallback still applies afterwards. The chooser is gone. "Guided tour" is added in Lite only (reviewer).
+- Diff review of `folder_controller.py`: `suggested_nvidia_root` factors out the existing rule, and `add_folder` takes `dialog_parent` and `on_added` (reviewer).
+- Captures `zh_CN-1400x950-welcome-nvidia.png`, `en-1400x950-welcome-plain.png`, `en-1000x700-step-3.png` and `zh_CN-1400x950-step-6.png` match the pass 2 and 3 references:
+  - the folder box text starts 6 px in from the paragraph column;
+  - the title gap and the text-fitted height are right;
+  - the callout carries a pointer and the target a ring, and the callout stays inside the window at 1000×700.
+  (reviewer)
+Findings:
+- **R1-A** [must] `onboarding.py:48–49`: the card draws only the horizontal arm of each corner tick, inset 1 px (`fillRect(1, 1, 12, 2)` and `fillRect(w - 13, h - 3, 12, 2)`). Q3 and Q4 require the panel's L-shaped ticks: 12×2 plus 2×12 at the top-left and bottom-right outer corners, exactly as in `widgets.py:359–362`. That is the cyan-corner look the owner asked for. A 4× crop of `en-1400x950-welcome-plain.png` at the top-left shows a lone 12 px bar. Reuse the panel's drawing, through a shared helper if practical, for the welcome card and the tour callout. Check: add a pixel assertion on a grabbed card that both arms are accent-colored at each corner, then recapture the welcome (both variants) and one step per language at 1400×950.
+
