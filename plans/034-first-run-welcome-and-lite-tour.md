@@ -118,7 +118,7 @@ Existing users notice nothing. The Full tour is the next plan (F40). This plan p
   - a source override gets no welcome.
 
   Update or remove the chooser tests (grep `choose_interface`).
-- [ ] S2 Tour engine (Q4). — check: tests on a stub window with three steps cover:
+- [x] S2 Tour engine (Q4). — check: tests on a stub window with three steps cover:
   - Next, Back, Skip and Done, and the keys;
   - a skipped hidden target;
   - each placement fallback (right, above, below, left) staying inside the window;
@@ -141,5 +141,6 @@ Existing users notice nothing. The Full tour is the next plan (F40). This plan p
 
 Baseline: 8f0ec59, 2026-12-18. Worktree clean; only plan and index differ from 5aeb48d. `uv run pytest tests/test_interface_mode.py -k 'first_run or chooser' -q` → 2 passed, 42 deselected. Welcome and tour do not exist at baseline.
 - S1: d2fb7bc, `uv run pytest tests/test_interface_mode.py -k 'first_run or startup_migrates or source_override_is_not_saved' -q` → 6 passed, 41 deselected.
+- S2: cf49222, `uv run pytest tests/test_onboarding.py -q` → 8 passed.
 
 ## Review

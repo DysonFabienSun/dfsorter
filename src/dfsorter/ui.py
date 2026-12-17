@@ -81,6 +81,7 @@ from .i18n import active_language, install_translators, read_settings
 from .interface_mode import LITE_PAGES, is_lite, source_override, valid_mode
 from .notifications import NotificationButton, Notifications
 from .nvidia import detect_root as detect_nvidia_root
+from .onboarding import WelcomeOverlay
 from .output import share_clip as share_clip
 from .overview import (
     capture_datetime,
@@ -582,6 +583,9 @@ class Window(QMainWindow):
         QTimer.singleShot(0, self.rescan)
         if installed_release():
             QTimer.singleShot(0, lambda: self.check_for_updates(quiet=True))
+
+    def show_welcome(self, start_tour):
+        return WelcomeOverlay(self, start_tour)
 
     def showEvent(self, event):
         super().showEvent(event)

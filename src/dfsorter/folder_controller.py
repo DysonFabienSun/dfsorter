@@ -75,15 +75,19 @@ class FolderController:
     def __init__(self, window):
         self.window = window
 
-    def add_folder(self, directory=None, *, assignment_mode="automatic", selected_game=None):
+    def add_folder(
+        self, directory=None, *, assignment_mode="automatic", selected_game=None,
+        dialog_parent=None, on_added=None,
+    ):
         window = self.window
+        parent = dialog_parent if dialog_parent is not None else window
         if window.current_panel == "Browse":
             return
         if window.worker is not None:
             window.error(translate("folder_controller", "Wait for the current operation to finish"))
             return
         directory = directory or QFileDialog.getExistingDirectory(
-            window, translate("folder_controller", "Capture folder")
+            parent, translate("folder_controller", "Capture folder")
         )
         if not directory:
             return
@@ -92,7 +96,7 @@ class FolderController:
         def done(result):
             found, profiles = result
             dialog = FolderPreviewDialog(
-                directory, found, window.registry.games, window,
+                directory, found, window.registry.games, parent,
                 game_folder=bool(window.registry.resolve(Path(directory).name)
                                  or nvidia_profiles.profile_key(Path(directory).name) in profiles),
                 assignment_mode=assignment_mode, selected_game=selected_game,
@@ -106,7 +110,10 @@ class FolderController:
             edit_directory = dialog.edit_directory
             dialog.deleteLater()
             if edit_directory:
-                return lambda: window.add_folder(edit_directory, assignment_mode=mode, selected_game=forced_game)
+                return lambda: self.add_folder(
+                    edit_directory, assignment_mode=mode, selected_game=forced_game,
+                    dialog_parent=dialog_parent, on_added=on_added,
+                )
             if accepted:
                 validate_assignment(mode, forced_game, window.registry.games)
                 candidates = (
@@ -137,6 +144,8 @@ class FolderController:
                     self.reload_mapping_games(new_games or candidates)
                     window.refresh_references()
                     window.refresh_library()
+                    if on_added is not None:
+                        on_added(directory)
 
                 return lambda: window.background(
                     ingest, applied, translate("folder_controller", "Updating catalog…")
@@ -449,16 +458,22 @@ class FolderController:
         if enabled:
             self.scan_folders(enabled, force=force, quiet=quiet)
 
-    def refresh_nvidia_detection(self, folders):
+    def suggested_nvidia_root(self, folders):
         window = self.window
         root = window.nvidia_root
         dismissed = window.catalogue.state("nvidia_dismissed_root")
-        show = (
+        if (
             root is not None and (dismissed is None or root != Path(dismissed))
             and root.is_dir() and not folder_overlaps(root, folders)
-        )
-        window.nvidia_detection_row.setVisible(show)
-        if show:
+        ):
+            return root
+        return None
+
+    def refresh_nvidia_detection(self, folders):
+        window = self.window
+        root = self.suggested_nvidia_root(folders)
+        window.nvidia_detection_row.setVisible(root is not None)
+        if root is not None:
             moved = any(folder["kind"] == "nvidia" for folder in folders)
             title = (
                 translate("folder_controller", "NVIDIA now saves to")
@@ -494,6 +509,7 @@ class FolderController:
         folder = next(folder for folder in window.catalogue.folders() if folder["folder_id"] == folder_id)
         window.refresh_references()
         self.scan_folders([folder])
+        return window.nvidia_root
 
     def report_scan_problem(self, message):
         self.window.notifications.report(

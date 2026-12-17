@@ -66,6 +66,7 @@ THEMES = {
         "button_edge_dark": "#AEB8C1",
         "surface_prominent_neutral": "#FFFFFF",
         "surface_control": "#F6F8FA",
+        "onboarding_inset": "#F6F8FA",
         "surface_hover": "#EDF1F3",
         "surface_pressed": "#E4E9ED",
         "surface_video": "#000000",
@@ -184,6 +185,7 @@ THEMES = {
         "button_edge_dark": "#27323D",
         "surface_prominent_neutral": "#2A3744",
         "surface_control": "#0E1318",
+        "onboarding_inset": "#0E1318",
         "surface_hover": "#222D39",
         "surface_pressed": "#283542",
         "surface_video": "#000000",
@@ -519,6 +521,10 @@ def stylesheet(colors=None, *, lite=False):
         QLabel#fastIndicator { color: %(accent_default)s; background: transparent; }
         QWidget[role="panel"] { background: %(surface_panel)s; }
         QWidget[role="onboardingHeader"] { background: transparent; }
+        QWidget[role="onboardingFolder"] {
+            background: %(onboarding_inset)s; border: 1px solid rgba(255, 255, 255, 30);
+            border-radius: %(radius_structural)spx;
+        }
         QLabel[onboardingText="true"] { background: transparent; }
         QLabel[role="onboardingBody"] { color: %(text_secondary)s; font-size: %(font_md)spx; }
         QLabel[role="onboardingAccent"] { color: %(accent_default)s; font-size: %(font_xs)spx; font-weight: 600; }

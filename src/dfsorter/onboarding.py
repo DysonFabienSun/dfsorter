@@ -73,6 +73,192 @@ def mark_tour_seen(window, mode):
     window.save_settings()
 
 
+BLOCKED_INPUT = (
+    QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease, QEvent.Type.MouseButtonDblClick,
+    QEvent.Type.Wheel, QEvent.Type.ContextMenu, QEvent.Type.KeyPress, QEvent.Type.KeyRelease,
+    QEvent.Type.Shortcut,
+)
+
+
+class WelcomeOverlay(QWidget):
+    def __init__(self, window, start_tour):
+        super().__init__(window)
+        self.host = window
+        self.start_tour = start_tour
+        self.suggestion = window.folder_controller.suggested_nvidia_root(window.catalogue.folders())
+        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.card = OnboardingCard(self)
+        self.card.setFixedWidth(520)
+        layout = QVBoxLayout(self.card)
+        layout.setContentsMargins(CARD_INSET - 6, CARD_INSET, CARD_INSET - 6, CARD_INSET)
+        layout.setSpacing(0)
+        text = QVBoxLayout()
+        text.setContentsMargins(6, 0, 6, 0)
+        text.setSpacing(10)
+        text.addWidget(card_label(
+            translate("onboarding", "Welcome to DFSorter"), "welcome_title", weight="semibold"
+        ))
+        text.addWidget(card_label(
+            translate(
+                "onboarding",
+                "Add the folder where recordings are saved. Clips are read in place; source files are never modified.",
+            ),
+            style="onboardingBody", wrap=True,
+        ))
+        layout.addLayout(text)
+        layout.addSpacing(14)
+
+        folder = QWidget()
+        role(folder, "onboardingFolder")
+        folder_row = QHBoxLayout(folder)
+        folder_row.setContentsMargins(12, 12, 12, 12)
+        folder_row.setSpacing(12)
+        summary = QVBoxLayout()
+        summary.setContentsMargins(0, 0, 0, 0)
+        summary.setSpacing(2)
+        path_row = QHBoxLayout()
+        path_row.setSpacing(8)
+        self.path = card_label("", weight="semibold", wrap=True)
+        self.badge = card_label("NVIDIA", style="onboardingAccent")
+        self.badge.setVisible(self.suggestion is not None)
+        path_row.addWidget(self.path)
+        path_row.addWidget(self.badge)
+        path_row.addStretch()
+        summary.addLayout(path_row)
+        self.folder_hint = card_label(
+            translate("widgets", "Found automatically from NVIDIA App settings"),
+            "sm", style="secondary", wrap=True,
+        )
+        self.folder_hint.setVisible(self.suggestion is not None)
+        summary.addWidget(self.folder_hint)
+        folder_row.addLayout(summary, 1)
+        if self.suggestion is not None:
+            self.set_path(self.suggestion)
+            action = translate("onboarding", "Add folder")
+            add = self.add_detected
+        else:
+            self.set_path(translate("onboarding", "Choose the folder where recordings are saved."))
+            role(self.path, "onboardingBody")
+            self.path.setFont(font("md", base=QApplication.font()))
+            action = translate("onboarding", "Choose folder…")
+            add = self.choose_folder
+        self.add = button(action, add)
+        self.add.setMinimumWidth(100)
+        role(self.add, "primary")
+        folder_row.addWidget(self.add)
+        layout.addWidget(folder)
+        layout.addSpacing(12)
+
+        footer = QVBoxLayout()
+        footer.setContentsMargins(6, 0, 6, 0)
+        footer.setSpacing(0)
+        self.other = text_button(
+            translate("onboarding", "Add another folder…"), self.choose_folder, link=True
+        )
+        footer.addWidget(self.other, alignment=Qt.AlignmentFlag.AlignLeft)
+        footer.addSpacing(8)
+        footer.addWidget(card_label(
+            translate("onboarding", "Language, theme and Full mode can be changed later in Settings."),
+            "sm", style="secondary", wrap=True,
+        ))
+        footer.addSpacing(18)
+        actions = QHBoxLayout()
+        self.skip = text_button(translate("onboarding", "Skip setup"), self.skip_setup)
+        self.start = button(translate("onboarding", "Start the tour"), self.begin_tour)
+        self.start.setMinimumWidth(120)
+        role(self.start, "primary")
+        actions.addWidget(self.skip)
+        actions.addStretch()
+        actions.addWidget(self.start)
+        footer.addLayout(actions)
+        layout.addLayout(footer)
+
+        self.reposition()
+        self.show()
+        self.raise_()
+        self.setFocus()
+        QApplication.instance().installEventFilter(self)
+
+    def set_path(self, path):
+        self.path.setText(str(path))
+        self.path.setToolTip(str(path))
+
+    def add_detected(self):
+        path = self.host.folder_controller.add_nvidia_folder()
+        if path is not None:
+            self.folder_added(path)
+
+    def choose_folder(self):
+        self.host.folder_controller.add_folder(dialog_parent=self.card, on_added=self.folder_added)
+
+    def folder_added(self, path):
+        if not self.isVisible():
+            return
+        if self.suggestion is None:
+            self.set_path(path)
+            role(self.path, "onboardingPath")
+            self.path.setFont(font("md", "semibold", QApplication.font()))
+            self.add.setText(translate("onboarding", "Added"))
+            self.add.setEnabled(False)
+        elif path == self.suggestion:
+            self.add.setText(translate("onboarding", "Added"))
+            self.add.setEnabled(False)
+        self.reposition()
+
+    def reposition(self):
+        self.setGeometry(self.host.rect())
+        layout = self.card.layout()
+        layout.activate()
+        size = self.card.width()
+        height = layout.totalHeightForWidth(size)
+        self.card.setGeometry((self.width() - size) // 2, (self.height() - height) // 2, size, height)
+
+    def dismiss(self):
+        QApplication.instance().removeEventFilter(self)
+        self.hide()
+        self.deleteLater()
+
+    def skip_setup(self):
+        mark_tour_seen(self.host, "lite")
+        self.dismiss()
+
+    def begin_tour(self):
+        self.dismiss()
+        self.start_tour()
+
+    def eventFilter(self, watched, event):
+        if not isinstance(watched, QWidget) or watched.window() is not self.host:
+            return False
+        kind = event.type()
+        if watched is self.host and kind == QEvent.Type.Resize:
+            self.reposition()
+        if kind == QEvent.Type.ShortcutOverride:
+            event.accept()
+            return True
+        if kind == QEvent.Type.KeyPress:
+            if event.key() == Qt.Key.Key_Escape:
+                self.skip_setup()
+                return True
+            if event.key() in (Qt.Key.Key_Tab, Qt.Key.Key_Backtab):
+                actions = [control for control in (self.add, self.other, self.skip, self.start)
+                           if control.isEnabled()]
+                move_focus(actions, event.key())
+                return True
+        return watched is not self and not self.isAncestorOf(watched) and kind in BLOCKED_INPUT
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.fillRect(self.rect(), DIM)
+
+
+def move_focus(actions, key):
+    focus = QApplication.focusWidget()
+    delta = -1 if key == Qt.Key.Key_Backtab else 1
+    index = actions.index(focus) if focus in actions else (0 if delta < 0 else -1)
+    actions[(index + delta) % len(actions)].setFocus()
+
+
 @dataclass(frozen=True)
 class TourStep:
     page: str
@@ -189,7 +375,7 @@ class TourOverlay(QWidget):
             window.panel_changed.connect(self.schedule_refresh)
 
     def schedule_refresh(self):
-        if self.active:
+        if self.active and not self.refresh.isActive():
             self.refresh.start(0)
 
     def start(self):
@@ -281,10 +467,7 @@ class TourOverlay(QWidget):
                 self.advance(-1)
             elif key in (Qt.Key.Key_Tab, Qt.Key.Key_Backtab):
                 actions = [control for control in (self.skip, self.back, self.next) if control.isEnabled()]
-                focus = QApplication.focusWidget()
-                delta = -1 if key == Qt.Key.Key_Backtab else 1
-                index = actions.index(focus) if focus in actions else 0 if delta < 0 else -1
-                actions[(index + delta) % len(actions)].setFocus()
+                move_focus(actions, key)
             else:
                 return not inside
             return True
@@ -293,11 +476,7 @@ class TourOverlay(QWidget):
             QEvent.Type.LayoutRequest,
         ):
             self.schedule_refresh()
-        return not inside and kind in (
-            QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease,
-            QEvent.Type.MouseButtonDblClick, QEvent.Type.Wheel, QEvent.Type.ContextMenu,
-            QEvent.Type.KeyRelease, QEvent.Type.Shortcut,
-        )
+        return not inside and kind in BLOCKED_INPUT
 
     def paintEvent(self, event):
         painter = QPainter(self)
