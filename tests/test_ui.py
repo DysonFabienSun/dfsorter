@@ -8343,14 +8343,15 @@ def test_lite_tour_composites_rendered_browse_frame(application, tmp_path, close
             application,
             lambda: tour.target is lite.browse.preview_panel and bool(frames)
             and player.media.mediaStatus() == QMediaPlayer.MediaStatus.LoadedMedia
-            and not player.awaiting_frame and not tour.preview_frame.isNull(),
+            and not player.awaiting_frame and player in tour.frames,
         )
+        _, image = tour.frames[player]
         assert player.loaded_clip["clip_id"] == clip_id
-        assert tour.preview_frame.size() == player.media.frame_image().size()
+        assert image.size() == player.media.frame_image().size()
         origin = tour.mapFromGlobal(player.video.mapToGlobal(QPoint()))
         assert tour.hole.contains(QRect(origin, player.video.size()))
         rendered = tour.grab().toImage()
-        frame = tour.preview_frame.scaled(
+        frame = image.scaled(
             player.video.size(), Qt.AspectRatioMode.IgnoreAspectRatio,
             Qt.TransformationMode.SmoothTransformation,
         )
@@ -8362,6 +8363,48 @@ def test_lite_tour_composites_rendered_browse_frame(application, tmp_path, close
         tour.finish()
     finally:
         close_window(lite, application)
+
+
+@pytest.mark.desktop
+def test_full_tour_composites_rendered_editing_frame(application, tmp_path, close_window):
+    from dfsorter.onboarding import DIM, TourOverlay, TourStep
+
+    root = tmp_path / "full-tour"
+    shutil.copytree(ROOT / "configs/shipped", root / "configs/games")
+    window = Window(root, settings_state=({"interface_mode": "full", "theme": "dark"}, None))
+    try:
+        clip_id = add_clips(window, root, valid=True)[0]
+        window.resize(1150, 740)
+        window.show()
+        player = window.player
+        tour = TourOverlay(
+            window, [TourStep("Editing", lambda: window.command_area, "Command bar", "Body")],
+            mode="full", end_page="Home",
+        )
+        tour.start()
+        assert wait_for(application, lambda: tour.target is window.command_area and player in tour.frames)
+        assert player.loaded_clip["clip_id"] == clip_id
+        assert not player.awaiting_frame
+        assert player.media.playbackState() == QMediaPlayer.PlaybackState.PausedState
+        video_rect = tour.widget_rect(player.video)
+        rendered = tour.grab().toImage()
+        frame = tour.frames[player][1].scaled(
+            player.video.size(), Qt.AspectRatioMode.IgnoreAspectRatio,
+            Qt.TransformationMode.SmoothTransformation,
+        )
+        dpr = rendered.devicePixelRatio()
+        for fraction in (0.2, 0.4, 0.6, 0.8):
+            x, y = int(frame.width() * fraction), frame.height() // 4
+            point = video_rect.topLeft() + QPoint(x, y)
+            assert not tour.hole.contains(point) and not tour.card.geometry().contains(point)
+            actual = rendered.pixelColor(int((point.x() + 0.5) * dpr), int((point.y() + 0.5) * dpr))
+            expected = frame.pixelColor(x, y)
+            for channel in ("red", "green", "blue"):
+                dimmed = getattr(expected, channel)() * (255 - DIM.alpha()) / 255
+                assert abs(getattr(actual, channel)() - dimmed) < 2
+        tour.finish()
+    finally:
+        close_window(window, application)
 
 
 @pytest.mark.desktop

@@ -1,7 +1,7 @@
 # P35 — The Full guided tour
 <!-- File plans/035-full-guided-tour.md; ID P35. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: in progress
 Base: a237896
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -64,7 +64,7 @@ Owner, 2026-12-18: "The FULL version, when first opened, should open the FULL wi
 - Q5 Multi-widget targets (steps 3 and 5): the hole is the united rect of the listed widgets, using the same 4 px margin and ring. Add this to the engine in general form: a step target may return a list of widgets.
 
 ## Steps
-- [ ] S1 Engine: multi-widget targets (Q5) and all-player frame compositing (Q4). — check: unit tests for the united hole, and a desktop test (`uv run pytest --desktop -m desktop`, Dark) that on a Full window with a fixture video the Editing step paints the player's frame. Model it on P34's `lite_tour_composites_rendered_browse_frame`.
+- [x] S1 Engine: multi-widget targets (Q5) and all-player frame compositing (Q4). — check: unit tests for the united hole, and a desktop test (`uv run pytest --desktop -m desktop`, Dark) that on a Full window with a fixture video the Editing step paints the player's frame. Model it on P34's `lite_tour_composites_rendered_browse_frame`.
 - [ ] S2 Full steps, trigger and Settings entry (Q1–Q3). — check: Dark offscreen tests:
   - the trigger fires once with `tour_full_seen` unset and not otherwise (existing install, source override, P34 first run);
   - all six steps run with a review running;
@@ -87,5 +87,9 @@ Owner, 2026-12-18: "The FULL version, when first opened, should open the FULL wi
 - Changes to the Lite tour or the welcome window, Light-mode tuning, and Full tours for the dialogs.
 
 ## Execution notes
+
+Baseline: `87c1f84`, 2026-12-18. Clean worktree, with only the plan and index changed since `a237896`. `uv run pytest tests/test_onboarding.py -k 'guided_tour_settings_action or walks_real_pages'` → 4 passed, 18 deselected. `uv run pytest 'tests/test_interface_mode.py::test_first_run_defaults[None]' 'tests/test_interface_mode.py::test_existing_startup_migrates_tour_flags[valid_mode]'` → 2 passed.
+
+Deviation approved by the coordinator: first run saves both tour flags as false. This amends P34 Q2 and P35 Q1, since missing flags would otherwise be migrated to true on the first restart. Full triggers on explicit false. No P34 build shipped. The first-run harness will relaunch against the same isolated root.
 
 ## Review

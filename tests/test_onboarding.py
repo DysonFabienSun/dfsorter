@@ -159,6 +159,21 @@ def test_tour_hole_tracks_resize_and_move(host, application):
     tour.finish()
 
 
+def test_tour_hole_unites_target_widgets(host, application):
+    targets = host.targets[:2]
+    tour = TourOverlay(
+        host, [TourStep("0", lambda: targets, "Combined", "Body")], mode="full", end_page="Home"
+    )
+    tour.start()
+    application.processEvents()
+    expected = targets[0].geometry().united(targets[1].geometry())
+    assert tour.hole == expected.adjusted(-4, -4, 4, 4)
+    targets[1].setGeometry(35, 175, 220, 40)
+    application.processEvents()
+    assert tour.hole == QRect(26, 46, 233, 173)
+    tour.finish()
+
+
 def test_tour_thumbnail_note_tracks_pending_work(host, tmp_path):
     cache = host.thumbnails = ThumbnailCache(tmp_path, host)
     host.library_panel = host.targets[0]
