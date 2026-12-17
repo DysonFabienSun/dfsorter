@@ -113,10 +113,10 @@ from .update_ui import UpdateController
 from .widgets import (
     NavigationTab,
     PanelFrame,
-    WorkAreaCover,
-    WorkAreaFrame,
     PanelGround,
     PanelHeader,
+    WorkAreaCover,
+    WorkAreaFrame,
     icon,
     refresh_heading_icon,
     refresh_icons,

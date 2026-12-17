@@ -1,7 +1,7 @@
 # P27 — Clean tab pacing again, and flat violet on non-clip pages
 <!-- File plans/027-tab-pacing-and-flat-pages.md; ID P27. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: bab37b4
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -51,10 +51,10 @@ Verified at Base:
 - [x] S5 Specs. Update `specs/ui-layout-guide.md` § Working area: glass pages (Q1), the fixed seed and size LRU (Q7) replacing "one eighth of field resolution", and covers matching the surface (Q4). — check: diff review.
 
 ## Acceptance checks
-- [ ] The promoted probe test (S2) reports Home switch times within 10 ms of the pre-P25 figures on the same machine (62–77 ms) and zero seed builds during switches. Record the numbers in Execution notes.
-- [ ] `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames` plus the new S1–S4 tests (Dark cases only) → pass.
-- [ ] `uv run pytest tests/test_ui.py -k "transition_cover or page_cover_keeps"` → pass.
-- [ ] Captures in Full Dark: Home, Review Queue and Games flat violet; Browse, Editing and Export glass compared side by side with a P26 capture at the same window size (Q5). Saved under `.scratch/2026-12-17-027-tab-pacing/` with `widget.grab()` only.
+- [x] The promoted probe test (S2) reports Home switch times within 10 ms of the pre-P25 figures on the same machine (62–77 ms) and zero seed builds during switches. Record the numbers in Execution notes.
+- [x] `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames` plus the new S1–S4 tests (Dark cases only) → pass.
+- [x] `uv run pytest tests/test_ui.py -k "transition_cover or page_cover_keeps"` → pass.
+- [x] Captures in Full Dark: Home, Review Queue and Games flat violet; Browse, Editing and Export glass compared side by side with a P26 capture at the same window size (Q5). Saved under `.scratch/2026-12-17-027-tab-pacing/` with `widget.grab()` only.
 - [ ] Owner live check (desktop, Dark): Home↔Browse↔Editing↔Export switches and next/previous clip in Editing show no slate or white block and no visible command-bar flicker, and the video reveal feels as it did before P25.
 
 ## Out of scope
@@ -70,5 +70,22 @@ Baseline: `d9fbaa1`, 2026-12-17. The only commit after Base adds this plan. The 
 - S2: `7d6732a`. The shared library's selection model emits `currentChanged` as rows are removed even when the list widget's signals are blocked. Track the actual Home selection and ignore navigation-time changes. The promoted probe passed with zero builds and Home returns at 62/77/63/63 ms. The existing Lite glass test now selects its source on Home and retains all of its visual assertions.
 - S3: `46d9b87`. The Full Dark page pixel and promoted probe checks passed (2 tests). The timing samples in this run varied with the test run, so the acceptance probe will run separately.
 - S4: `2b2e457`. Both Editing covers matched the underlying frame pixel and were opaque in Dark and Light (2 tests).
+- S5: `d4c3730`. Diff review passed. Updated the main specification's theme summary along with the UI Layout Guide so both describe the same pages and source.
+- S1 follow-through: `77bd962`. Move seed processing to the source change so the first entry into a clip page also uses a prepared seed. The promoted probe starts on Home without pre-navigation or manual cache warming.
+
+Acceptance at `77bd962`:
+
+- `uv run pytest -q -s tests/test_work_glass.py::test_switching_pages_keeps_home_glass_seed` → 1 passed in 2.01 s, zero seed builds. Home returns from Games, Browse, Export and Review Queue took 62/80/61/63 ms. The original probe against `964b2e2` on the same machine took 62/77/63/63 ms. A combined test run measured 94/109/79/80 ms, so use the standalone command for comparison.
+- `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → 6 passed in 15.02 s, including the explicit Light cover check. Warm 1600×1000 field median 5.75 ms.
+- `uv run pytest -q tests/test_ui.py -k 'transition_cover or page_cover_keeps'` → 2 passed, 404 deselected in 2.38 s. Scoped Ruff and `git diff --check` passed.
+- `uv run --no-sync python .scratch/2026-12-16-025-working-area/timing-r1.py` → native Full medians 2859.8 ms at P26 and 2870.4 ms at P27 in the final paired run, with overlapping sample ranges. The earlier native pair was 2821.5 ms at P26 and 2785.1 ms at P27. The historical 1160.4 ms P26 baseline did not reproduce, so the absolute theme-switch budget is unverified.
+
+Evidence: `.scratch/2026-12-17-027-tab-pacing/`. The Full Dark `p27-*.png` grabs cover all six pages at 1600×1000, and `compare-browse.png`, `compare-editing.png` and `compare-export.png` pair P26 (left) with P27 (right) using the same thumbnail and playback runtime. Native video is outside the widget grab. Test and timing logs are in the same directory.
+
+Follow-ups: Owner to judge the P26/P27 glass comparisons and perform the Dark desktop reveal and next/previous clip check.
+
+Blocked: Absolute Full theme-switch timing cannot be signed off because the current environment also measures P26 at approximately 2.8 s. The paired samples overlap across the two versions.
+
+Summary: The Home selection owns the Dark glass seed across tabs. Flat pages skip glass painting, and clip loading covers use the same field coordinates as the frames. Transition delays and video visibility sequencing remain as before. Review the standalone timing and Dark captures first.
 
 ## Review
