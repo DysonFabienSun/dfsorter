@@ -1,14 +1,16 @@
-# P29 — Replace the blocky glass with a vibrant four-corner gradient
+# P29 — Tint the working-area violet from the current clip
 <!-- File plans/029-vibrant-corner-gradient.md; ID P29. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: ready
 Base: 5cbb14a
-Created: 2026-12-17 · Approved: 2026-12-17
+Created: 2026-12-17 · Approved: 2026-12-17 · Redirected: 2026-12-17 (R3, Q7)
 
 > **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
 
 ## Goal
-The Dark working area on clip pages (Browse, Editing, Export) shows a smooth, clearly colored gradient taken from the current clip's main colors. It replaces the blocky blurred-thumbnail glass. There is no image detail and no blockiness, and tab switching stays as fast as P27 left it.
+**Redirected in R3 (owner, Q7):** the clip no longer replaces the violet. The Dark working area on clip pages stays the Home violet (`work_surface`), shifted to a slightly different shade by the current clip's main color: a capped hue turn, a little more saturation and almost no lightness change. Gray clips leave it unchanged. S4–S7 carry this out; S1–S3 remain as history. The original goal follows.
+
+Original goal: the Dark working area on clip pages (Browse, Editing, Export) shows a smooth, clearly colored gradient taken from the current clip's main colors. It replaces the blocky blurred-thumbnail glass. There is no image detail and no blockiness, and tab switching stays as fast as P27 left it.
 
 ## Context
 - P27 (done) made the glass cheap by building a 27×32 seed (`work_glass.py` `build_glass_seed` → `_desaturated_seed` + `_tone_seed`) and scaling it up per size in `glass_field`, with no blur. The owner, 2026-12-17: it "looks rather off. It's very blocky", and "This has too much variance".
@@ -26,6 +28,19 @@ The Dark working area on clip pages (Browse, Editing, Export) shows a smooth, cl
 - Q5 Unchanged: which pages show glass, the source per page, the caching and LRU, covers, Light (no glass), the no-thumbnail fallback (flat `work_surface`) and the P27 pacing results.
 - Q6 Text (amended in R1-A: clamp each corner's luminance, keep the 0.24 target): primary text `#D7DCE2` and secondary text keep at least 4.5:1 contrast on the brightest corner a test thumbnail produces. Verify it; if it fails, lower `work_glass_luma` until it passes and record the value.
 
+- Q7 Look (owner, 2026-12-17, R3; supersedes Q1, Q2, Q4 and Q6 for the look). Owner: "the idea of these colors is not quite this. It's more that it would edit the original purple to be a slightly different shade, using an algorithm. It shouldn't edit the theme too much." Board `.scratch/2026-12-17-violet-tint/board.html`, pick Q13b ("It is exactly what I wanted"). The reference implementation is `hue_of` and `nudge` in `.scratch/2026-12-17-violet-tint/render.py`, variant `b`. The field is a single flat color plus grain, with no gradient, veil or thumbnail detail:
+  - Base: the theme's `work_surface` token, read at runtime (Dark `#1D1B28`, HSL hue ≈ 249°, saturation ≈ 0.194, lightness ≈ 0.131).
+  - Sample: scale the centered crop of the thumbnail to the 16×18 seed (as `_saturation_adjusted_seed` does, with no saturation change and no toning). Over all seed pixels, compute HSL chroma `c = s × (1 − |2l − 1|)` per pixel; skip achromatic pixels (hue < 0) for the hue. The clip hue is the chroma-weighted circular mean of hue. Mean chroma and mean lightness divide by the total pixel count, including achromatic pixels.
+  - Weight: `w = min(1, mean_chroma / 0.12)`, so a gray clip gives w ≈ 0 and leaves the violet as it is.
+  - Hue: take the signed shortest distance from the base hue to the clip hue, in (−180°, 180°]. Clamp it to ±45°, multiply by `w` and add it to the base hue. A warm clip turns the violet toward plum and never reaches orange.
+  - Saturation: base + 0.16 × `w`, clamped to 1.
+  - Lightness: base + 0.04 × (mean_lightness − 0.3), clamped to [0.11, 0.16].
+  - Field: fill with that color, then the existing grain overlay at `work_glass_grain`. No veil.
+  - Tokens (Dark): remove `work_glass_luma`, `work_glass_saturation`, `work_glass_hue`, `work_glass_hue_mix`, `work_glass_veil`, `work_glass_veil_opacity` and `work_glass_corner_boost`. Add `work_glass_hue_cap` 45 (degrees), `work_glass_saturation_gain` 0.16, `work_glass_full_chroma` 0.12, `work_glass_lightness_gain` 0.04, `work_glass_lightness_pivot` 0.3, `work_glass_lightness_min` 0.11 and `work_glass_lightness_max` 0.16. Keep `work_glass_grain`. `work_glass_luma` is the "glass on" sentinel in `theme.py` (`work_fill`), `ui.py` (`queue_work_glass`, `refresh_work_glass`) and `widgets.py` (`glass_source_available`, `work_glass`). Switch every check to `work_glass_hue_cap`.
+  - Remove code that becomes dead (`_tone_seed`, `_luminosity`, `_set_luminosity`, the corner gradient, `_clamp_corner`, `_corner_color`). Keep `_relative_luminance` only if a test or the contrast guard uses it. `build_glass_seed` may return the single tint `QColor`. Keep its name and the `PanelGround` caching (one build per source, size-keyed LRU) unchanged.
+  - Contrast: the lightness ceiling of 0.16 keeps every result far below the luminance needed for 4.5:1 secondary text, so no clamp is needed. A test asserts it (S5).
+  - Q5 still holds: the same pages, sources, caching, covers, Light without glass, the no-thumbnail fallback (flat `work_surface`) and the P27 pacing.
+
 ## Constraints
 - New-source build (seed + corners) ≤ 10 ms median, and a warm field ≤ 15 ms at 1600×1000 (P27 budgets).
 - Same-clip page switches still build nothing (`test_switching_pages_keeps_home_glass_seed` must keep passing; rename it only if its name now misleads).
@@ -36,10 +51,21 @@ The Dark working area on clip pages (Browse, Editing, Export) shows a smooth, cl
 - [x] S2 Update the old-look tests. In `test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames`, keep the luma-spread check at the new target (tolerance may widen to 0.04 and must be recorded), replace `saturation ≤ 0.35` with `saturation ≥ 0.45` for the blue thumbnail, and keep the fallback and Light checks. Add the Q6 contrast check. — check: `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → pass.
 - [x] S3 Spec. Update `specs/ui-layout-guide.md` § Working area: the four-corner gradient, the new tokens and the 16×18 seed, replacing the seed-upscale and blur text. — check: diff review.
 
+- [ ] S4 Violet tint and tokens (Q7). Replace the corner gradient in `work_glass.py` with the tint, set the Dark tokens, switch the sentinel checks and remove the dead code. — check: `uv run pytest tests/test_work_glass.py`. Remove or replace the obsolete red/blue gradient test, and keep the budgets (new-source build ≤ 10 ms median, warm field ≤ 15 ms at 1600×1000) and the same-clip and page-switch tests. New unit tests on `build_glass_seed`, each a solid-color 160×90 thumbnail unless stated:
+  - a mid-gray `#808080` gives `work_surface` within 1 RGB level;
+  - an orange `#E07020` (hue ≈ 25°) gives hue 249° + 45° = 294° ± 1°, and saturation base + 0.16 ± 0.01;
+  - a blue `#3050E0` (hue ≈ 229°) gives the clip hue within ±1° (the turn is under the cap);
+  - a near-gray warm `#84837F` (chroma ≈ 0.02, so w ≈ 0.16) moves the hue less than 10°;
+  - with grain at 0, the field is one color at every pixel.
+- [ ] S5 Update the old-look tests. In `tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames`, replace the luma-spread and `saturation ≥ 0.45` checks. Every test thumbnail must give a field hue within 45° of the base hue and HSL lightness in [0.11, 0.16]. Contrast must be ≥ 4.5:1 for `text_secondary` and ≥ 7:1 for `text_primary`. Keep the fallback and Light checks. Drop the `_toned_seed` import. — check: `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py -k "not light"` → pass, plus one run of the Lite Browse case, which covers Light.
+- [ ] S6 Spec. Rewrite `specs/ui-layout-guide.md` § Working area for the violet tint (Q7): base token, sampling, weight, caps, tokens and flat fill with grain. Replace the four-corner gradient text. — check: diff review.
+- [ ] S7 Board parity and captures. Running the reference picks in `.scratch/2026-12-17-violet-tint/render.py` (indices `3, len//2, -4, len//4, 3*len//4` of the sorted `cache/thumbnails/*.png`) through the new code with grain 0 gives the board colors within 2 RGB levels, listed in `.scratch/2026-12-17-violet-tint/assets/colors.json` under `t{n}-b` (for example `t1-b` `#2c162e`, `t0-b` `#1a1926`). Then make nine 1600×1000 Dark `widget.grab()` captures (Browse, Editing and Export × t0–t2) in `.scratch/2026-12-17-029-gradient/r3/`, with a short `comparison.txt`. — check: a parity script in that folder exits 0.
+
 ## Acceptance checks
 - [x] The S1 and S2 commands → pass; record the seed and field medians.
 - [x] Full Dark captures of Browse, Editing and Export at 1600×1000 with three real thumbnails from `cache/thumbnails/` (the same three `src/vibrant.py` picks), compared with `assets/t*-vib-v3.png`, saved under `.scratch/2026-12-17-029-gradient/` with `widget.grab()` only.
-- [ ] Owner: the gradient looks vibrant and smooth in the live app (restart DFSorter Dev first).
+- [ ] S4–S7 checks pass; record the seed and field medians.
+- [ ] Owner: the tinted violet looks right in the live app (restart DFSorter Dev first).
 
 ## Out of scope
 - Glass in Light, or outside the working area.
@@ -100,3 +126,9 @@ Earlier findings:
 - R1-A [must] fixed (bce421e), verified by the probe and captures above.
 - R1-B [note] addressed: contrast is now measured against `text_secondary`.
 Findings: none new. Owner check left: the live look in DFSorter Dev after a restart.
+
+### R3 — 2026-12-17 (owner redirect)
+Verdict: fix needed
+Reviewed: owner reaction to the R2 result, before a live check
+Findings:
+- **R3-A** [must] The look is wrong in concept, not in tuning. P29 replaces the violet with the clip's own colors, so a warm clip turns the whole area orange. The owner wants the Home violet kept and only shifted to a slightly different shade. Q7 records the chosen algorithm (board pick Q13b). Carry out S4–S7. The R1 and R2 results stay as history.
