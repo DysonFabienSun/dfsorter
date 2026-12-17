@@ -47,3 +47,14 @@ Blocked: None. Owner acceptance in DFSorter Dev remains pending.
 Summary: The shared player adds a fixed 12 px space before the time readout. Export's warning slot is measured at construction, keeping the row within the Full window minimum in both languages.
 
 ## Review
+
+### R1 — 2026-12-18
+Verdict: pass
+Reviewed: c0ecb4c..9308fb8
+Checks run:
+- The two Dark minimum-window tests (937 px en, 925 px zh_CN), the styled probe (955 / 939 px), scoped Ruff and the four row crops with a 12 px gap: accepted from Execution notes.
+- Diff review:
+  - `controls.addSpacing(12)` sits after the volume slider.
+  - The approved content-minimum adjustment came from setting the Export "I/O not set" warning glyph's pixmap at construction, so Qt measures the row at its real width. It is not a hard-coded minimum.
+  (reviewer)
+Findings: none. The owner also asked to restyle the readout digits; that follows as R2 after the owner's board pick (`.scratch/2026-12-18-time-readout/board.html`).
