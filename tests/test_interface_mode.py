@@ -253,6 +253,37 @@ def test_source_override_is_not_saved(open_window, app_root, monkeypatch):
     )
 
 
+@pytest.mark.parametrize("active_tab", ["Home", "Editing"], ids=["unchecked", "checked"])
+def test_full_navigation_label_rows_dark(open_window, application, active_tab):
+    window = open_window()
+    window.update_review_navigation(0, 50)
+    for name, tab in window.nav.items():
+        tab.setChecked(name == active_tab)
+    application.processEvents()
+
+    image = window.navigation_strip.grab().toImage()
+    scale = image.devicePixelRatio()
+    background = QColor(widget_colors(window)["surface_ground"]).lightness()
+
+    def first_ink_row(name, tab):
+        bounds = tab.geometry()
+        right = bounds.x() + bounds.width()
+        if name == "Editing":
+            right -= tab.count_width() + tab.count_gap
+        # Exclude the active underline and the Review Queue progress rail.
+        bottom = bounds.y() + bounds.height() - 2
+        for y in range(round(bounds.y() * scale), round(bottom * scale)):
+            if any(
+                image.pixelColor(x, y).lightness() > background + 60
+                for x in range(round(bounds.x() * scale), round(right * scale))
+            ):
+                return y
+        pytest.fail(f"No text ink found for {tab.text()}")
+
+    rows = {tab.text(): first_ink_row(name, tab) for name, tab in window.nav.items()}
+    assert rows == dict.fromkeys(rows, rows["Home"]), rows
+
+
 def test_full_review_navigation_tracks_queue_progress(open_window, app_root):
     window = open_window()
     queue = window.nav["Session"]
