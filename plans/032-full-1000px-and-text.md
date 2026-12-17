@@ -1,7 +1,7 @@
 # P32 — Full fits a 1000 px window; guide and Games Fields text
 <!-- File plans/032-full-1000px-and-text.md; ID P32. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 0719404
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -68,7 +68,7 @@ Owner, 2026-12-18: "do F36-38".
 
 ## Acceptance checks
 - [x] S1–S5 checks pass; record the final minimum widths per language.
-- [ ] Owner: DFSorter Dev narrowed to 1000 px in Full, in English and Chinese.
+- [x] Owner: DFSorter Dev narrowed to 1000 px in Full, in English and Chinese. Accepted 2026-12-18.
 
 ## Out of scope
 - Light captures, Lite layout, F5, F26, F29, F30, F31, and any other wording.
