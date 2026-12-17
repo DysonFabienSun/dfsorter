@@ -1,7 +1,7 @@
 # P29 — Replace the blocky glass with a vibrant four-corner gradient
 <!-- File plans/029-vibrant-corner-gradient.md; ID P29. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 5cbb14a
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -63,6 +63,15 @@ Follow-ups: Owner visual acceptance in DFSorter Dev after a restart.
 Blocked: None.
 
 Summary: Dark clip pages now blend four colors extracted from a 16 × 18 thumbnail seed. Tests cover smoothness, saturation, same-clip caching, field boundaries, fallback, Light, and contrast. The implementation uses the v3 corner treatment with the lower Q6 luma target. The unrelated P28 acceptance commit `1b6e42e` landed during P29 execution.
+
+### Response to R1 — 2026-12-17
+
+- R1-A [must] fixed in `bce421e`. Restored the 0.24 target and reduced only over-limit corners in HSL, preserving hue and saturation. The WCAG limit is calculated from the active secondary text token. With coordinator approval, S2 now checks the toned seed against the original 0.04 spread limit. Toned spread is 0.0006 and rendered spread is 0.1693, as expected with the corner clamp.
+- Check: `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py -k 'not test_clip_covers_match_editing_surface[light]'` → 10 passed, 1 deselected. The Lite Browse acceptance case still exercises Light and fallback. Minimum synthetic corner contrast was 7.82:1 primary and 4.91:1 secondary. Seed median 1.32 ms, warm field median 6.98 ms. Scoped Ruff and `git diff --check` passed.
+- Evidence: `QT_QPA_PLATFORM=offscreen`, `uv run python .scratch/2026-12-17-029-gradient/r1/capture.py` → nine 1600 × 1000 widget grabs under `.scratch/2026-12-17-029-gradient/r1/`. The script asserts contrast for all twelve corners of the three board thumbnails and the t1 top-left RGB delta. Board minima were 7.648:1 primary and 4.805:1 secondary. The t1 top-left was `#5C3516`, 12 RGB levels from `#683D17`. The output is in `r1/comparison.txt`.
+- R1-B [note] acknowledged. The contrast assertion uses the actual secondary token.
+
+Follow-ups: Owner visual acceptance in DFSorter Dev after restart. Blocked: None.
 
 ## Review
 
