@@ -3,7 +3,6 @@ from functools import lru_cache
 from PySide6.QtCore import QPoint, QRect, QSize, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap, qRgb
 
-
 # Match the proportions of the reference working area at a 1600 × 1000 window.
 _SEED_SIZE = QSize(135, 160)
 

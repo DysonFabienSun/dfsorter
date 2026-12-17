@@ -389,7 +389,6 @@ class PanelGround(QWidget):
         self.work_frames = ()
         self.glass_enabled = False
         self.glass_source = None
-        self.glass_thumbnail = None
         self.glass_seed = None
         self.glass_fields = OrderedDict()
 
@@ -403,8 +402,7 @@ class PanelGround(QWidget):
         if source == self.glass_source:
             return
         self.glass_source = source
-        self.glass_thumbnail = image if source is not None else None
-        self.glass_seed = None
+        self.glass_seed = build_glass_seed(image, widget_colors(self)) if source is not None else None
         self.glass_fields.clear()
         for frame in self.work_frames:
             frame.update()
@@ -427,8 +425,6 @@ class PanelGround(QWidget):
             return None
         key = size.toTuple()
         if key not in self.glass_fields:
-            if self.glass_seed is None and self.glass_thumbnail is not None:
-                self.glass_seed = build_glass_seed(self.glass_thumbnail, colors)
             self.glass_fields[key] = glass_field(self.glass_seed, size, colors)
             if len(self.glass_fields) > 4:
                 self.glass_fields.popitem(last=False)

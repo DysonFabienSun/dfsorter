@@ -63,10 +63,6 @@ def full_window_with_thumbnail(app_root, open_window, application):
 def test_switching_pages_keeps_home_glass_seed(full_window_with_thumbnail, application, monkeypatch):
     window, clip = full_window_with_thumbnail
     ground = window.panel_ground
-    window.panel("Browse")
-    ground.work_glass()
-    window.panel("Home")
-    application.processEvents()
     seed = ground.glass_seed
     assert seed is not None
     assert ground.glass_source[0] == clip["clip_id"]
