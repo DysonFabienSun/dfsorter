@@ -2,7 +2,7 @@ from statistics import median
 from time import perf_counter
 
 import pytest
-from PySide6.QtCore import QSize
+from PySide6.QtCore import QPoint, QSize
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 from test_interface_mode import app_root as app_root
@@ -63,7 +63,10 @@ def full_window_with_thumbnail(app_root, open_window, application):
 def test_switching_pages_keeps_home_glass_seed(full_window_with_thumbnail, application, monkeypatch):
     window, clip = full_window_with_thumbnail
     ground = window.panel_ground
+    window.panel("Browse")
     ground.work_glass()
+    window.panel("Home")
+    application.processEvents()
     seed = ground.glass_seed
     assert seed is not None
     assert ground.glass_source[0] == clip["clip_id"]
@@ -81,3 +84,20 @@ def test_switching_pages_keeps_home_glass_seed(full_window_with_thumbnail, appli
         print(f"{previous} → {page}: {(perf_counter() - start) * 1000:.0f} ms")
         assert window.current_panel == page
         assert ground.glass_seed is seed
+
+
+def test_only_clip_pages_paint_glass(full_window_with_thumbnail, application):
+    window, clip = full_window_with_thumbnail
+    flat = QColor("#1D1B28")
+    for page in ("Home", "Session", "Config"):
+        window.panel(page)
+        application.processEvents()
+        frame = window.content_panel
+        pixel = frame.grab().toImage().pixelColor(QPoint(frame.width() - 20, 8))
+        assert pixel.getRgb()[:3] == pytest.approx(flat.getRgb()[:3], abs=3)
+    window.catalogue.set_state("session", {"ids": [clip["clip_id"]], "index": 0})
+    window.panel("Editing")
+    application.processEvents()
+    frame = window.content_panel
+    pixel = frame.grab().toImage().pixelColor(QPoint(frame.width() - 20, 8))
+    assert pixel.blue() > flat.blue()

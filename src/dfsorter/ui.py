@@ -1221,6 +1221,7 @@ class Window(QMainWindow):
                 [self.library.takeItem(0) for _ in range(self.library.count())],
             )
         self.current_panel = name
+        self.panel_ground.glass_enabled = name in {"Browse", "Editing", "Export"}
         active_filters = self.library_filter_buttons(name)
         self.clip_filter, self.game_filter, self.project_filter = active_filters
         for controls in (self.shared_filter_buttons, self.browse_filter_buttons):

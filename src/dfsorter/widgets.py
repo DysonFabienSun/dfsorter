@@ -335,7 +335,7 @@ class PanelFrame(QWidget):
         edge.setAlphaF(colors["panel_edge_opacity"])
         is_work_area = self.property("workArea")
         fill = QColor(colors["work_surface" if is_work_area else "surface_panel"])
-        glass = self.work_ground.work_glass() if self.work_ground and "work_glass_luma" in colors else None
+        glass = self.work_ground.work_glass() if self.work_ground else None
         shape = QPainterPath()
         shape.addRoundedRect(bounds, radius, radius)
         painter.fillPath(shape, fill)
@@ -374,6 +374,7 @@ class PanelGround(QWidget):
         self.panels = []
         self.show_drop = True
         self.work_frames = ()
+        self.glass_enabled = False
         self.glass_source = None
         self.glass_thumbnail = None
         self.glass_seed = None
@@ -399,12 +400,14 @@ class PanelGround(QWidget):
         return self.work_frames[0].mapTo(self, QPoint())
 
     def work_glass(self):
+        colors = widget_colors(self)
+        if not self.glass_enabled or "work_glass_luma" not in colors:
+            return None
         size = self.work_frames[0].size()
         if size.isEmpty():
             return None
         key = size.toTuple()
         if key not in self.glass_fields:
-            colors = widget_colors(self)
             if self.glass_seed is None and self.glass_thumbnail is not None:
                 self.glass_seed = build_glass_seed(self.glass_thumbnail, colors)
             self.glass_fields[key] = glass_field(self.glass_seed, size, colors)
