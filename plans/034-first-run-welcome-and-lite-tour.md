@@ -1,7 +1,7 @@
 # P34 — First run: Lite and Dark by default, a welcome window and the Lite tour
 <!-- File plans/034-first-run-welcome-and-lite-tour.md; ID P34. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 5aeb48d
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -128,10 +128,10 @@ Existing users notice nothing. The Full tour is the next plan (F40). This plan p
 - [x] S4 Lite tour and Settings entry (Q5, Q6). — check: a test that walks all six steps on a populated Lite window, asserting the page and that the target is ringed. Another walks them on an empty library and asserts that no step crashes, skipping hidden targets. A test that the Settings entry exists only in Lite.
 - [x] S5 Translations (Q5, Q7). — check: the `.ts` diff; a zh_CN capture of the welcome window and of steps 1, 3 and 6.
 - [x] S6 Spec and guide. Rewrite the first-run paragraph in `specs/dfsorter-specs-clean.md` (around line 484), and add the welcome window and tour overlay to `specs/ui-layout-guide.md`. — check: diff review.
-- [ ] S7 Evidence. Dark captures of the welcome window (NVIDIA and plain) and all six steps, in en and zh_CN, at 1400×950 and 1000×700, in `.scratch/2026-12-18-034-tour/`, with `notes.txt`. Use `widget.grab()` only. — check: no clipped text, and every callout is inside the window.
+- [x] S7 Evidence. Dark captures of the welcome window (NVIDIA and plain) and all six steps, in en and zh_CN, at 1400×950 and 1000×700, in `.scratch/2026-12-18-034-tour/`, with `notes.txt`. Use `widget.grab()` only. — check: no clipped text, and every callout is inside the window.
 
 ## Acceptance checks
-- [ ] S1–S7 checks pass.
+- [x] S1–S7 checks pass.
 - [ ] Owner: a fresh first run of DFSorter Dev (an empty temporary root; `DFSORTER_INTERFACE` unset) in English and Chinese, then the Guided tour from Settings.
 
 ## Out of scope
@@ -146,5 +146,12 @@ Baseline: 8f0ec59, 2026-12-18. Worktree clean; only plan and index differ from 5
 - S4: 45b4646, `uv run pytest tests/test_onboarding.py tests/test_interface_mode.py -k 'onboarding or first_run or startup_migrates or source_override_is_not_saved' -q -x` → 23 passed, 41 deselected.
 - S5: ec40dac, reviewed TS changes and compiled the catalog with Qt lrelease. Chinese native widget grabs verified the welcome and steps 1, 3, and 6; final paths are under Evidence.
 - S6: 14c5167, reviewed both specification diffs and ran `git diff --check` successfully.
+- S7: 9d1574f, native `uv run python .scratch/2026-12-18-034-tour/capture.py <en|zh_CN> --native [--small]` produced 32 Dark grabs across both languages and sizes with no clipping or out-of-window cards.
+
+Final acceptance at 9d1574f: `uv run pytest tests/test_onboarding.py tests/test_interface_mode.py tests/test_ui.py -k 'onboarding or first_run or startup_migrates or source_override_is_not_saved or nvidia_home_add_dark or nvidia_home_dismiss_persists_dark or nvidia_home_migration_overlap_and_moved_root_dark or folder_mapping_save_add_dark' -q` → 28 passed, 443 deselected. `git diff --check 5aeb48d..HEAD` → no whitespace errors. Chooser source/test/TS search → no matches.
+Evidence: `.scratch/2026-12-18-034-tour/notes.txt` and `{en,zh_CN}-{1400x950,1000x700}-{welcome-nvidia,welcome-plain,step-1…step-6}.png` in the same directory.
+Follow-ups: The owner’s English and Chinese DFSorter Dev acceptance walkthrough is pending.
+Blocked: None.
+Summary: First-run defaults, the welcome capture-folder flow, the reusable spotlight and the Lite Settings action are implemented. The bilingual reference comparison ran after S5 so the native captures used the final strings. Native grabs supplied Chinese font rendering and real playback, while focused offscreen tests covered behavior and settings persistence.
 
 ## Review
