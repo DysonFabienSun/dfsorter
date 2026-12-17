@@ -34,6 +34,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P28 | [Dismissed notifications stay dismissed across restarts](028-persistent-dismissed-problems.md) | done | 2026-12-17 | R1 pass, owner accepted; dismissals persist in the catalog (no version bump), prune vanished files; R1-A → F35 |
 | P29 | [A two-tone violet glass from the current clip](029-vibrant-corner-gradient.md) | done | 2026-12-17 | R6 pass, owner accepted; nudged main and second clip colors on a diagonal plus a glass streak (Q8), exact board parity, seed 1.2 ms |
 | P30 | [Align the Editing tab label with the other navigation tabs](030-editing-tab-baseline.md) | done | 2026-12-17 | R1 pass, owner accepted; label and count centred in the contents rect, new Dark alignment test |
+| P31 | [Audit fixes: library scroll, untranslated text, narrow layout, Lite filters](031-audit-fixes.md) | ready | 2026-12-17 | 2026-12-17 audit A1–A11, includes F32; Lite Projects filter removed |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -68,7 +69,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F29 Delete-marked review table scrolls horizontally at the minimum width to reach Date and Size / status (P14 R1-C).
 - F30 The 52 px start-offset spin box may clip a three-digit value in zh-CN ("999 秒") (P14 R2-A).
 - F31 Review Queue Games table drops its game-name labels at the minimum width (P21 R1-A; likely with F26).
-- F32 Wrap `mpv_backend.py` "Playback failed (libmpv error {error})" for translation (P21 R1-B).
+- F32 Wrap `mpv_backend.py` "Playback failed (libmpv error {error})" for translation (P21 R1-B). → P31
 - F34 The Editing "Review complete — press Shift+Enter again" hint now appears only in the bell; add an inline hint if it gets missed (P23 R1-D).
 - F33 Remove three pre-existing unused test imports (`test_ui.py` ×2, `test_interface_mode.py`) (P21 R1-C).
 - F24 Sector the inside of Full pages (Editing, Export, Session, Games) into docked panels like Browse (P15 Q1a).
