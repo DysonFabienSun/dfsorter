@@ -178,3 +178,26 @@ Checks for R2:
 - Translations finished (0 unfinished, lrelease).
 - Spec updates.
 - Native Dark captures in en and zh_CN at 1400×950: all Editing tour steps, the closing step for each tour, and Full steps 3 and 4 with the hint, in `.scratch/2026-12-18-035-full-tour/r2/`.
+
+### R3 — 2026-12-18
+Verdict: pass
+Reviewed: fef75a7..c4a03cb
+Checks run:
+- The 15 Dark offscreen tests, the 2 native playback tests, lrelease (1,245 finished, 0 unfinished) and the 38 native captures: accepted from Execution notes. `uv run ruff check src tests` is clean (reviewer).
+- Diff review of `ui.py`:
+  - `tour_editing_seen` joins the first-run false values and the missing-key migration;
+  - `start_guided_tour` routes Lite, Editing and Full;
+  - the Editing tour is scheduled on Editing player `loading_finished` and refuses while `onboarding_open()`;
+  - all Full-mode tours share `start_full_mode_tour`.
+
+  The approved context-specific review and single-clip copy is in place (reviewer).
+- Captures:
+  - `r2/zh_CN-editing-step-2.png`: the command bar steps are ringed, and the wrapped zh body fits.
+  - `r2/en-full-step-4.png`: the review verdict copy and the muted Editing-tour hint are shown.
+  - `r2/en-full-step-7.png`: the cog is ringed with "Revisit any time", and the callout is inside the window.
+  (reviewer)
+Earlier findings:
+- R2-A [must] fixed (cd93308).
+- R2-B [must] fixed (cd93308).
+- R2-C [must] fixed (cd93308).
+Findings: none new. Owner check left: the fresh-root walkthrough, the Full tour, the Editing tour on first Editing, and Settings → Guided tour on Editing and elsewhere.
