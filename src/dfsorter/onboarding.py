@@ -312,7 +312,9 @@ def lite_tour_steps(window):
             translate("onboarding", "Games"),
             translate(
                 "onboarding",
-                "Games lists the recognized games with their codes and aliases. A clip's game sets its prefix, such as VAL.",
+                "Games lists every game DFSorter recognizes, built in or learned from capture folders. "
+                "A game's code is the prefix on its clips, such as VAL. "
+                "A learned game's code can be changed, or the game merged into another.",
             ),
         ),
         TourStep(

@@ -6487,8 +6487,8 @@ Size mismatches:
     </message>
     <message>
         <location filename="../src/dfsorter/onboarding.py" line="303"/>
-        <source>Games lists the recognized games with their codes and aliases. A clip&apos;s game sets its prefix, such as VAL.</source>
-        <translation>游戏页列出已识别的游戏及其代号和别名。片段的游戏决定其前缀，例如 VAL。</translation>
+        <source>Games lists every game DFSorter recognizes, built in or learned from capture folders. A game&apos;s code is the prefix on its clips, such as VAL. A learned game&apos;s code can be changed, or the game merged into another.</source>
+        <translation>游戏页列出 DFSorter 识别的所有游戏，包括内置游戏和从录制文件夹中识别的游戏。游戏代号是其片段的前缀，例如 VAL。识别出的游戏可以修改代号，或合并到其他游戏。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/onboarding.py" line="308"/>
