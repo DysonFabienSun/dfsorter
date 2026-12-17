@@ -594,9 +594,11 @@ configuration reload clears its configuration problem.
 
 Problems and confirmations are collected in Notifications for the current run. Repeated problems
 with the same key update one entry. Opening Notifications marks current problems seen, including
-when they recur under the same key. Dismissed file problems return if size or modification time
-changes. Other dismissed problems return if their text changes. Confirmations keep the newest 50
-messages and do not affect the badge.
+when they recur under the same key. Dismissals are stored in the catalog across restarts. A file
+problem returns and clears its dismissal if its size or modification time changes. A scan also
+clears the dismissal if the file no longer exists in a scanned folder. Removing a folder clears
+its file dismissals. Other dismissed problems return and clear their dismissals if their text
+changes. Confirmations keep the newest 50 messages and do not affect the badge.
 
 A Windows close request (taskbar Close, main-window X, or WM_CLOSE) blocked by an application modal popup is retained. Keep the popup open; after all blocking popups close, immediately resume normal application exit, including existing unsaved game fields and output-job confirmations and background cleanup. Repeated requests do not duplicate exit handling. Declining an exit confirmation clears the retained request. Settings retains its existing immediate-exit behavior.
 
