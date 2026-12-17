@@ -186,3 +186,20 @@ Earlier findings:
 - R1-A [must] fixed (b0ee08b).
 Findings: none new. Owner check left: a fresh first run in English and Chinese, then the Guided tour from Settings.
 
+### R3 — 2026-12-18 (owner walkthrough)
+Verdict: fix needed
+Reviewed: the owner's first-run walkthrough (`.scratch/2026-12-18-first-run/first_run.py`); screenshot `.scratch/2026-12-18-first-run/owner-welcome-wrap.png`
+Findings:
+- **R3-A** [must] The welcome folder box wraps the NVIDIA path at spaces: "E:\2. Library\Recordings\NVIDIA" breaks after "2.", which pushes the NVIDIA tag down. The owner accepted this fix:
+  - keep the path on one line;
+  - when it doesn't fit, elide it from the middle and keep the final folder name, reusing Home's `FolderPathLabel` behavior;
+  - put the full path in the tooltip;
+  - keep the NVIDIA tag directly after the path on the same line;
+  - apply the same one-line rule to the added-folder path in the no-NVIDIA variant.
+
+  Check: a Dark test with a long multi-space path asserts one text line (label height equals one line) and that the final component is visible. Recapture both welcome variants in en and zh_CN at 1400×950 and 1000×700 with that path.
+- **R3-B** [must] Owner decision, option a: keep the Games tab and the step, and rewrite step 5's body. It replaces Q5 step 5. The title stays "Games" / "游戏".
+  - en: "Games lists every game DFSorter recognizes, built in or learned from capture folders. A game's code is the prefix on its clips, such as VAL. A learned game's code can be changed, or the game merged into another."
+  - zh: "游戏页列出 DFSorter 识别的所有游戏，包括内置游戏和从录制文件夹中识别的游戏。游戏代号是其片段的前缀，例如 VAL。识别出的游戏可以修改代号，或合并到其他游戏。"
+
+  Update the `.ts` entry, and the spec text if it quotes the old body. Check: recapture step 5 in en and zh_CN at 1400×950.
