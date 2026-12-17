@@ -3,7 +3,7 @@ from time import perf_counter
 
 import pytest
 from PySide6.QtCore import QPoint, QSize, Qt
-from PySide6.QtGui import QColor, QImage
+from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtTest import QTest
 from test_interface_mode import app_root as app_root
 from test_interface_mode import application as application
@@ -56,13 +56,17 @@ def solid_thumbnail(color):
 
 def test_gray_thumbnail_keeps_base_violet():
     colors = THEMES["dark"]
-    tint = build_glass_seed(solid_thumbnail("#808080"), colors)
-    assert tint.getRgb()[:3] == pytest.approx(QColor(colors["work_surface"]).getRgb()[:3], abs=1)
+    base = QColor(colors["work_surface"])
+    main, second = build_glass_seed(solid_thumbnail("#808080"), colors)
+    for tint in (main, second):
+        assert tint.hslHueF() * 360 == pytest.approx(base.hslHueF() * 360, abs=1)
+        assert tint.hslSaturationF() == pytest.approx(base.hslSaturationF(), abs=0.01)
+    assert main.lightnessF() - second.lightnessF() >= 0.04
 
 
 def test_orange_thumbnail_caps_hue_turn_and_boosts_saturation():
     colors = THEMES["dark"]
-    tint = build_glass_seed(solid_thumbnail("#E07020"), colors)
+    tint, _ = build_glass_seed(solid_thumbnail("#E07020"), colors)
     assert tint.hslHueF() * 360 == pytest.approx(294, abs=1)
     assert tint.hslSaturationF() == pytest.approx(
         QColor(colors["work_surface"]).hslSaturationF() + 0.16, abs=0.01
@@ -71,24 +75,49 @@ def test_orange_thumbnail_caps_hue_turn_and_boosts_saturation():
 
 def test_blue_thumbnail_reaches_clip_hue():
     blue = "#3050E0"
-    tint = build_glass_seed(solid_thumbnail(blue), THEMES["dark"])
+    tint, _ = build_glass_seed(solid_thumbnail(blue), THEMES["dark"])
     assert (tint.hslHueF() - QColor(blue).hslHueF()) * 360 == pytest.approx(0, abs=1)
 
 
 def test_nearly_gray_thumbnail_turns_hue_less_than_ten_degrees():
     colors = THEMES["dark"]
-    tint = build_glass_seed(solid_thumbnail("#84837F"), colors)
+    tint, _ = build_glass_seed(solid_thumbnail("#84837F"), colors)
     hue_change = (tint.hslHueF() - QColor(colors["work_surface"]).hslHueF()) * 360
     assert 0 < hue_change < 10
 
 
-def test_glass_field_is_flat_without_grain():
+def split_thumbnail():
+    thumbnail = solid_thumbnail("#E07020")
+    painter = QPainter(thumbnail)
+    painter.fillRect(80, 0, 80, 90, QColor("#3050E0"))
+    painter.end()
+    return thumbnail
+
+
+def test_two_color_thumbnail_gives_distinct_endpoint_hues():
+    main, second = build_glass_seed(split_thumbnail(), THEMES["dark"])
+    hue_distance = abs((main.hslHueF() - second.hslHueF() + 0.5) % 1 - 0.5) * 360
+    assert hue_distance >= 30
+
+
+def test_glass_field_blends_diagonally_without_grain():
     colors = {**THEMES["dark"], "work_glass_grain": 0}
-    tint = build_glass_seed(solid_thumbnail("#E07020"), colors)
-    field = glass_field(tint, QSize(1600, 1000), colors)
-    expected = QImage(field.size(), field.format())
-    expected.fill(tint)
-    assert field == expected
+    main, second = build_glass_seed(split_thumbnail(), colors)
+    field = glass_field((main, second), QSize(1600, 1000), colors)
+
+    def rgb_distance(first, second):
+        return max(abs(a - b) for a, b in zip(first.getRgb()[:3], second.getRgb()[:3]))
+
+    top_left = field.pixelColor(0, 3)
+    bottom_right = field.pixelColor(field.width() - 1, field.height() - 1)
+    assert rgb_distance(top_left, main) < rgb_distance(top_left, second)
+    assert rgb_distance(bottom_right, second) < rgb_distance(bottom_right, main)
+
+    # Skip the top edge. Both sample lines cross the streak.
+    row = [field.pixelColor(x, field.height() // 2) for x in range(field.width())]
+    column = [field.pixelColor(field.width() // 2, y) for y in range(3, field.height())]
+    for line in (row, column):
+        assert max(rgb_distance(a, b) for a, b in zip(line, line[1:])) <= 3
 
 
 @pytest.fixture
