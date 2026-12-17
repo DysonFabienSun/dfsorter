@@ -8,14 +8,24 @@ _SEED_SIZE = QSize(16, 18)
 
 
 def build_glass_seed(thumbnail, colors):
-    seed = _saturation_adjusted_seed(thumbnail, _SEED_SIZE, colors)
-    _tone_seed(seed, colors)
+    seed = _toned_seed(thumbnail, colors)
     half_width, half_height = seed.width() // 2, seed.height() // 2
+    text_luminance = _relative_luminance(QColor(colors["text_secondary"]))
+    luminance_limit = (text_luminance + 0.05) / 4.5 - 0.05
     return tuple(
-        _corner_color(seed, QRect(x, y, half_width, half_height), colors["work_glass_corner_boost"])
+        _clamp_corner(
+            _corner_color(seed, QRect(x, y, half_width, half_height), colors["work_glass_corner_boost"]),
+            luminance_limit,
+        )
         for y in (0, half_height)
         for x in (0, half_width)
     )
+
+
+def _toned_seed(thumbnail, colors):
+    seed = _saturation_adjusted_seed(thumbnail, _SEED_SIZE, colors)
+    _tone_seed(seed, colors)
+    return seed
 
 
 def glass_field(seed, size, colors):
@@ -45,6 +55,29 @@ def _corner_color(seed, quarter, boost):
     average = QColor(*(round(sum(channel) / len(pixels)) for channel in zip(*pixels)))
     hue, saturation, lightness, _ = average.getHslF()
     return QColor.fromHslF(hue, min(1, saturation * boost), lightness)
+
+
+def _relative_luminance(color):
+    # Measure the 8-bit RGB channels used by the field renderer.
+    red, green, blue = (
+        channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+        for channel in (value / 255 for value in color.getRgb()[:3])
+    )
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def _clamp_corner(color, luminance_limit):
+    if _relative_luminance(color) <= luminance_limit:
+        return color
+    hue, saturation, upper, _ = color.getHslF()
+    lower = 0.0
+    for _ in range(12):
+        midpoint = (lower + upper) / 2
+        if _relative_luminance(QColor.fromHslF(hue, saturation, midpoint)) <= luminance_limit:
+            lower = midpoint
+        else:
+            upper = midpoint
+    return QColor.fromHslF(hue, saturation, lower)
 
 
 def _draw_corner_gradient(painter, size, corners):

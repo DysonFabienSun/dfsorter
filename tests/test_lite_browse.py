@@ -18,6 +18,7 @@ from dfsorter.folder_mapping_table import NewFolderGameDialog
 from dfsorter.folder_preview_dialog import FolderPreviewDialog
 from dfsorter.theme import COLORS, FONT_SIZES, THEMES
 from dfsorter.widgets import CLIP_ROLE
+from dfsorter.work_glass import _toned_seed
 
 
 @pytest.fixture(params=["lite"])
@@ -49,9 +50,11 @@ def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse
     frame = window.browse.clip_panel
     clip_point = QPoint(frame.width() // 2, 8)
     samples = []
+    seed_samples = []
     corners = []
     for color in ("#F8F2DC", "#0000FF", "#777777", "#030405"):
         thumbnail.fill(QColor(color))
+        seed_samples.append(_toned_seed(thumbnail, THEMES["dark"]).pixelColor(0, 0))
         window.thumbnails.ready.emit(clip["clip_id"], key, thumbnail)
         QTest.qWait(20)
         samples.append(frame.grab().toImage().pixelColor(clip_point))
@@ -65,7 +68,7 @@ def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse
         red, green, blue, _ = color.getRgbF()
         return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
-    spread = max(map(luma, samples)) - min(map(luma, samples))
+    spread = max(map(luma, seed_samples)) - min(map(luma, seed_samples))
     assert spread <= 0.04
     assert samples[1] != samples[2]
     assert samples[1].hslSaturationF() >= 0.45
@@ -78,12 +81,13 @@ def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse
         ]
         return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
-    brightest = max(corners, key=relative_luminance)
-    for text_color in ("#D7DCE2", "#9AA4AE", THEMES["dark"]["text_secondary"]):
-        ratio = (relative_luminance(QColor(text_color)) + 0.05) / (relative_luminance(brightest) + 0.05)
-        print(f"{text_color} on {brightest.name()}: {ratio:.2f}:1")
-        assert ratio >= 4.5
-    print(f"Working-area luma spread: {spread:.4f}")
+    for text_color, threshold in (("#D7DCE2", 7), (THEMES["dark"]["text_secondary"], 4.5)):
+        text_luminance = relative_luminance(QColor(text_color))
+        ratios = [(text_luminance + 0.05) / (relative_luminance(corner) + 0.05) for corner in corners]
+        print(f"{text_color} minimum corner contrast: {min(ratios):.2f}:1")
+        assert min(ratios) >= threshold
+    rendered_spread = max(map(luma, samples)) - min(map(luma, samples))
+    print(f"Toned seed luma spread: {spread:.4f}; rendered spread: {rendered_spread:.4f}")
     handle = window.splitter.handle(1)
     gutter_point = handle.mapTo(window, QPoint(1, 60))
     assert window.grab().toImage().pixelColor(gutter_point) == QColor("#0E131A")

@@ -382,15 +382,17 @@ their selection, and a clip without a thumbnail uses the fallback field.
 
 1. Center-crop to the reference working column's aspect ratio and scale to a 16 × 18 px
    seed. Multiply HSL saturation by 1.8 and cap it at 1.
-2. Sample Rec. 709 luma at every fourth pixel and target a mean of 0.06. Above target, add
-   black at opacity `min(0.92, 1 − 0.06 / mean)`. At or below target, Screen white at opacity
-   `min(0.5, (0.06 − mean) / (1 − mean))`. The hue mix is 0%.
+2. Sample Rec. 709 luma at every fourth pixel and target a mean of 0.24. Above target, add
+   black at opacity `min(0.92, 1 − 0.24 / mean)`. At or below target, Screen white at opacity
+   `min(0.5, (0.24 − mean) / (1 − mean))`. The hue mix is 0%.
 3. Average each quarter of the toned seed in RGB. Multiply each corner color's HSL saturation
-   by 1.9, capped at 1. Blend the four colors bilinearly across the field at the frame size.
+   by 1.9, capped at 1. Reduce HSL lightness only on corners whose WCAG relative luminance
+   exceeds the 4.5:1 contrast limit computed from the theme's secondary text color.
+   Blend the four colors bilinearly across the field at the frame size.
 4. Apply a `#1D1B28` veil at 10% and tile fixed-seed 128 × 128 grayscale
    grain in Overlay mode at 3.5%. With no clip or thumbnail, tile the same grain over
-   opaque `#1D1B28`. Primary and secondary text must meet 4.5:1 contrast on the
-   brightest tested corner.
+   opaque `#1D1B28`. Rendered test corners must meet 7:1 for primary `#D7DCE2` and
+   4.5:1 for the theme's secondary text.
 
 Clip-loading covers, including the Editing command cover, paint the aligned glass slice or
 the flat working-area color. Page-transition covers use the outgoing page grab when available.
