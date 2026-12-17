@@ -242,6 +242,7 @@ def test_first_run_defaults(application, app_root, close_window, saved_theme):
         assert welcome.isVisible()
         assert yaml.safe_load(settings_path.read_text(encoding="utf-8")) == {
             "interface_mode": "lite", "theme": saved_theme or "dark",
+            "tour_lite_seen": False, "tour_full_seen": False,
         }
         welcome.skip.click()
         window.hide()

@@ -81,7 +81,7 @@ from .i18n import active_language, install_translators, read_settings
 from .interface_mode import LITE_PAGES, is_lite, source_override, valid_mode
 from .notifications import NotificationButton, Notifications
 from .nvidia import detect_root as detect_nvidia_root
-from .onboarding import TourOverlay, WelcomeOverlay, lite_tour_steps
+from .onboarding import TourOverlay, WelcomeOverlay, full_tour_steps, lite_tour_steps
 from .output import share_clip as share_clip
 from .overview import (
     capture_datetime,
@@ -272,6 +272,8 @@ class Window(QMainWindow):
         if self._welcome_pending:
             self.settings["interface_mode"] = "lite"
             self.settings.setdefault("theme", "dark")
+            for key in tour_keys:
+                self.settings.setdefault(key, False)
             self.save_settings()
         elif any(key not in self.settings for key in tour_keys):
             for key in tour_keys:
@@ -280,6 +282,10 @@ class Window(QMainWindow):
         if self.settings.get("theme") not in {"system", "light", "dark"}:
             self.settings["theme"] = "light"
         self.lite = is_lite(self.settings)
+        self._full_tour_pending = (
+            not self.lite and not self._welcome_pending and not source_override()
+            and self.settings.get("tour_full_seen") is False
+        )
         if not self.lite or application.property("appearanceMode") is None:
             apply_theme(application, self.settings["theme"])
         if self.lite:
@@ -599,6 +605,16 @@ class Window(QMainWindow):
         tour.start()
         return tour
 
+    def start_full_tour(self):
+        if self.lite or self.close_requested or not self.isVisible():
+            return None
+        if any(widget.isVisible() for overlay in (WelcomeOverlay, TourOverlay)
+               for widget in self.findChildren(overlay)):
+            return None
+        tour = TourOverlay(self, full_tour_steps(self), mode="full", end_page="Home")
+        tour.start()
+        return tour
+
     def showEvent(self, event):
         super().showEvent(event)
         apply_caption_colors(self, widget_colors(self))
@@ -608,6 +624,9 @@ class Window(QMainWindow):
         if self._welcome_pending:
             self._welcome_pending = False
             QTimer.singleShot(0, self, self.welcome_requested.emit)
+        if self._full_tour_pending:
+            self._full_tour_pending = False
+            QTimer.singleShot(0, self, self.start_full_tour)
 
     def build_interface_mode_switch(self):
         host = QWidget()
@@ -815,7 +834,7 @@ class Window(QMainWindow):
             None,
             (translate("ui", "Delete marked clips…") if self.lite else translate("ui", "Delete discarded originals…"), self.delete_rejected, None),
             (translate("ui", "Manage unavailable clips…"), self.manage_unavailable_clips, None),
-            *([(translate("ui", "Guided tour"), self.start_lite_tour, None)] if self.lite else []),
+            (translate("ui", "Guided tour"), self.start_lite_tour if self.lite else self.start_full_tour, None),
             (translate("ui", "Reset window and panes"), self.reset_layout, None),
             None,
             (translate("ui", "Exit"), self.close, "Ctrl+Q"),

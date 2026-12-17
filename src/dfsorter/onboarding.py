@@ -275,7 +275,8 @@ def move_focus(actions, key):
 @dataclass(frozen=True)
 class TourStep:
     page: str
-    target: Callable[[], QWidget | list[QWidget] | None]
+    # A rectangle in host coordinates can identify a control painted inside a widget.
+    target: Callable[[], QWidget | list[QWidget] | QRect | None]
     title: str
     body: str
 
@@ -324,6 +325,90 @@ def lite_tour_steps(window):
             translate(
                 "onboarding",
                 "Full adds the Review Queue, the Editing command bar and Export projects. Switch here at any time.",
+            ),
+        ),
+    )
+
+
+def full_tour_steps(window):
+    def review_button():
+        if window.session_page.end_button.isVisible():
+            return window.session_page.end_button
+        return window.session_create_button
+
+    def command_widgets():
+        if window.field_reminder.isVisible():
+            return [window.command, window.field_reminder]
+        return window.command
+
+    def fields_tab():
+        editor = window.config_editor
+        tabs = editor.tabs.tabBar()
+        if tabs.isVisible() and editor.tabs.isTabVisible(editor.fields_tab):
+            rect = tabs.tabRect(editor.fields_tab)
+            return rect.translated(tabs.mapTo(window, QPoint()))
+        return None
+
+    reviewing = bool(window.catalogue.state("session"))
+    command_title = translate("onboarding", "Command bar")
+    command = (
+        TourStep(
+            "Editing", command_widgets, command_title,
+            translate(
+                "onboarding",
+                "Type fields and a title in one line, for example 1v4 3k jett vandal -- mainline. "
+                "The chips below show which fields are still missing.",
+            ),
+        ) if reviewing else TourStep(
+            "Session", lambda: window.nav["Editing"], command_title,
+            translate(
+                "onboarding",
+                "Editing opens once a review starts. Its command bar takes fields and a title in one line.",
+            ),
+        )
+    )
+    return (
+        TourStep(
+            "Session", lambda: window.content_panel,
+            translate("ui", "Review Queue"),
+            translate(
+                "onboarding",
+                "Review Queue shows progress for each game. The library filters on the left choose which clips go into the next review.",
+            ),
+        ),
+        TourStep(
+            "Session", review_button,
+            translate("onboarding", "Start a review"),
+            translate(
+                "onboarding",
+                "Start review sends the filtered clips to Editing, one at a time. End review closes the queue; verdicts already given are kept.",
+            ),
+        ),
+        command,
+        TourStep(
+            "Editing" if reviewing else "Session",
+            lambda: list(window.triage_buttons.values()) if reviewing else None,
+            translate("onboarding", "Verdicts"),
+            translate(
+                "onboarding",
+                "Keep, Discard or Pending sets the verdict. Shift+Enter applies it and moves to the next clip.",
+            ),
+        ),
+        TourStep(
+            "Export", lambda: [window.workspace.selector, window.workspace.export_button],
+            translate("ui", "Export"),
+            translate(
+                "onboarding",
+                "Export copies a project's clips into its folder, named after their titles. Choose a project here, then Export….",
+            ),
+        ),
+        TourStep(
+            "Config", fields_tab,
+            translate("onboarding", "Game fields"),
+            translate(
+                "onboarding",
+                "Each game's fields set what the command bar accepts, such as agent or map, with their values and short prefixes. "
+                "They are edited here and saved in configs/games.",
             ),
         ),
     )
@@ -492,11 +577,8 @@ class TourOverlay(QWidget):
         if pending is not None and pending["name"] == step.page:
             return
         target = step.target()
-        widgets = target if isinstance(target, list) else [target]
-        if not widgets or any(
-            widget is None or not widget.isVisible() or widget.size().isEmpty()
-            for widget in widgets
-        ):
+        hole = self.target_rect(target)
+        if hole.isEmpty():
             if self.direction < 0 and self.index == 0:
                 self.advance(1)
             else:
@@ -517,10 +599,7 @@ class TourOverlay(QWidget):
                 else translate("onboarding", "Next")
             )
         self.setGeometry(self.host.rect())
-        self.hole = QRect()
-        for widget in widgets:
-            self.hole = self.hole.united(self.widget_rect(widget))
-        self.hole.adjust(-4, -4, 4, 4)
+        self.hole = hole.adjusted(-4, -4, 4, 4)
         self.thumbnail_note.setVisible(
             self.thumbnails is not None and bool(self.thumbnails.pending)
             and (step.page == "Browse" or target is getattr(self.host, "library_panel", None))
@@ -536,6 +615,17 @@ class TourOverlay(QWidget):
 
     def widget_rect(self, widget):
         return QRect(self.mapFromGlobal(widget.mapToGlobal(QPoint())), widget.size())
+
+    def target_rect(self, target):
+        if isinstance(target, QRect):
+            return target
+        widgets = target if isinstance(target, list) else [target]
+        rect = QRect()
+        for widget in widgets:
+            if widget is None or not widget.isVisible() or widget.size().isEmpty():
+                return QRect()
+            rect = rect.united(self.widget_rect(widget))
+        return rect
 
     def update_frames(self, players):
         for player in tuple(self.frames):

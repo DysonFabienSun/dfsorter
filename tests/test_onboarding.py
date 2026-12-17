@@ -1,7 +1,9 @@
 from pathlib import Path
+import shutil
 from types import SimpleNamespace
 
 import pytest
+import yaml
 from PySide6.QtCore import QPoint, QRect, QSize, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtTest import QTest
@@ -17,7 +19,7 @@ from dfsorter.onboarding import (
 )
 from dfsorter.theme import apply_theme, widget_colors
 from dfsorter.thumbnails import ThumbnailCache
-from dfsorter.ui import Window
+from dfsorter.ui import ROOT, Window
 
 
 class TourHost(QWidget):
@@ -289,14 +291,21 @@ def open_app(application, tmp_path, monkeypatch, close_window):
     monkeypatch.delenv("DFSORTER_INTERFACE", raising=False)
     monkeypatch.setattr(Window, "rescan", lambda self: None)
     (tmp_path / "data").mkdir()
+    shutil.copytree(ROOT / "configs/shipped", tmp_path / "configs/games")
     windows = []
 
-    def open_window(mode, *, populated=False):
+    def open_window(mode=None, *, populated=False, review=False, settings=None):
         if populated:
             catalogue = Catalogue(tmp_path / "data/dfsorter.db")
             folder = catalogue.add_folder(tmp_path)
-            catalogue.ingest(folder, [{"path": str(tmp_path / "clip.mp4"), "game": None}])
-        window = Window(tmp_path, settings_state=({"interface_mode": mode, "theme": "dark"}, None))
+            catalogue.ingest(folder, [{"path": str(tmp_path / "clip.mp4"), "game": "VALORANT"}])
+            if review:
+                catalogue.create_session([clip["clip_id"] for clip in catalogue.clips()])
+        if mode is not None:
+            settings_state = ({"interface_mode": mode, "theme": "dark", **(settings or {})}, None)
+        else:
+            settings_state = None
+        window = Window(tmp_path, choose_first_run=True, settings_state=settings_state)
         window.show()
         application.processEvents()
         windows.append(window)
@@ -341,14 +350,93 @@ def test_guided_tour_settings_action(open_app, application, mode):
     window = open_app(mode)
     actions = window.settings_menu.actions()
     labels = [action.text() for action in actions]
-    if mode == "lite":
-        index = labels.index("Guided tour")
-        assert labels[index + 1] == "Reset window and panes"
-        actions[index].trigger()
-        application.processEvents()
-        tour = window.findChild(TourOverlay)
-        assert tour.isVisible() and tour.index == 0
-        assert window.findChild(WelcomeOverlay) is None
-        tour.finish()
-    else:
-        assert "Guided tour" not in labels
+    index = labels.index("Guided tour")
+    assert labels[index + 1] == "Reset window and panes"
+    actions[index].trigger()
+    application.processEvents()
+    tour = window.findChild(TourOverlay)
+    assert tour.isVisible() and tour.index == 0 and tour.mode == mode
+    assert window.findChild(WelcomeOverlay) is None
+    tour.finish()
+
+
+@pytest.mark.parametrize("review", [True, False], ids=["active", "no-review"])
+def test_full_tour_walks_real_pages(open_app, review):
+    window = open_app("full", populated=review, review=review)
+    tour = window.start_full_tour()
+    expected = [
+        (0, "Session", window.content_panel),
+        (1, "Session", window.session_page.end_button if review else window.session_create_button),
+        (2, "Editing" if review else "Session",
+         [window.command, window.field_reminder] if review else window.nav["Editing"]),
+    ]
+    if review:
+        expected.append((3, "Editing", list(window.triage_buttons.values())))
+    expected += [
+        (4, "Export", [window.workspace.selector, window.workspace.export_button]),
+        (5, "Config", None),
+    ]
+    for index, page, target in expected:
+        for _ in range(150):
+            if tour.index == index and tour.target is not None:
+                break
+            QTest.qWait(10)
+        QTest.qWait(50)
+        assert tour.index == index and window.current_panel == page
+        if page == "Config":
+            editor = window.config_editor
+            tab_bar = editor.tabs.tabBar()
+            tab = tab_bar.tabRect(editor.fields_tab)
+            rect = tab.translated(tour.widget_rect(tab_bar).topLeft())
+        else:
+            assert tour.target == target
+            rect = QRect()
+            for widget in target if isinstance(target, list) else [target]:
+                rect = rect.united(tour.widget_rect(widget))
+        if index == 2 and not review:
+            assert tour.body.text().startswith("Editing opens once a review starts.")
+            assert not target.isEnabled()
+        assert tour.hole == rect.adjusted(-4, -4, 4, 4)
+        assert tour.rect().contains(tour.card.geometry())
+        tour.next.click()
+    assert not tour.isVisible() and window.current_panel == "Home"
+    assert yaml.safe_load(window.settings_path.read_text(encoding="utf-8"))["tour_full_seen"] is True
+
+
+@pytest.mark.parametrize("seen", [{}, {"tour_full_seen": True}])
+def test_full_tour_does_not_start_for_existing_install(open_app, seen):
+    window = open_app("full", settings=seen)
+    assert window.findChild(TourOverlay) is None
+    assert window.settings["tour_full_seen"] is True
+
+
+def test_full_tour_does_not_start_with_source_override(open_app, monkeypatch, tmp_path):
+    monkeypatch.setenv("DFSORTER_INTERFACE", "full")
+    window = open_app("lite", settings={"tour_full_seen": False})
+    assert not window.lite and window.findChild(TourOverlay) is None
+    assert window.settings["tour_full_seen"] is False
+
+
+def test_full_tour_starts_once_after_first_run_switch(open_app, application, monkeypatch):
+    lite = open_app()
+    assert lite.lite and lite.findChild(TourOverlay) is None
+    welcome = lite.findChild(WelcomeOverlay)
+    assert welcome.isVisible() and lite.settings["tour_full_seen"] is False
+    welcome.skip.click()
+    monkeypatch.setattr(lite, "prompt_restart", lambda *args: None)
+    lite.set_interface_mode("full", lite)
+    lite.close()
+
+    full = open_app()
+    assert not full.lite and full.findChild(WelcomeOverlay) is None
+    tour = full.findChild(TourOverlay)
+    assert tour.isVisible() and tour.index == 0 and tour.mode == "full"
+    assert full.start_full_tour() is None
+    tour.skip.click()
+    assert yaml.safe_load(full.settings_path.read_text(encoding="utf-8"))["tour_full_seen"] is True
+    full.hide()
+    full.show()
+    application.processEvents()
+    assert not any(overlay.isVisible() for overlay in full.findChildren(TourOverlay))
+    full.close()
+    assert open_app().findChild(TourOverlay) is None

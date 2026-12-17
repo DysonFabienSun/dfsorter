@@ -1108,7 +1108,7 @@ class ConfigEditor(QWidget):
         split.setStretchFactor(0, 0)
         split.setStretchFactor(1, 1)
         outer.addWidget(split)
-        self.tabs.addTab(page, translate("config_editor", "Fields"))
+        self.fields_tab = self.tabs.addTab(page, translate("config_editor", "Fields"))
 
     def build_title(self):
         page = QWidget()
