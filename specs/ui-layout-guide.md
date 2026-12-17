@@ -376,19 +376,21 @@ Browse, Editing and Export use one opaque glass field aligned to the working col
 frame draws its portion of the field and paints its panel edge over it. The gutters and
 library keep their own surfaces. The video and letterbox stay opaque.
 
-Build the Dark glass seed from the displayed clip's thumbnail. Keep the most recent seed and
-up to four scaled fields across page switches. Flat pages retain the cache without processing
+Build the Dark glass seed from the displayed clip's thumbnail. Keep its four corner colors and
+up to four rendered field sizes across page switches. Flat pages retain the cache without processing
 their selection, and a clip without a thumbnail uses the fallback field.
 
-1. Center-crop to the reference working column's aspect ratio, scale to a fixed 27 × 32 px
-   seed and halve HSL saturation. Smooth downscaling and upscaling soften the image.
-2. Sample Rec. 709 luma at every fourth pixel and target a mean of 0.10. Above target, add
-   black at opacity `min(0.92, 1 − 0.10 / mean)`. At or below target, Screen white at opacity
-   `min(0.5, (0.10 − mean) / (1 − mean))`.
-3. Mix in the W3C Color blend with `#3A3350` at 20%, preserving field luminosity with SetLum.
-4. Upscale smoothly, apply a `#1D1B28` veil at 60% and tile fixed-seed 128 × 128 grayscale
+1. Center-crop to the reference working column's aspect ratio and scale to a 16 × 18 px
+   seed. Multiply HSL saturation by 1.8 and cap it at 1.
+2. Sample Rec. 709 luma at every fourth pixel and target a mean of 0.06. Above target, add
+   black at opacity `min(0.92, 1 − 0.06 / mean)`. At or below target, Screen white at opacity
+   `min(0.5, (0.06 − mean) / (1 − mean))`. The hue mix is 0%.
+3. Average each quarter of the toned seed in RGB. Multiply each corner color's HSL saturation
+   by 1.9, capped at 1. Blend the four colors bilinearly across the field at the frame size.
+4. Apply a `#1D1B28` veil at 10% and tile fixed-seed 128 × 128 grayscale
    grain in Overlay mode at 3.5%. With no clip or thumbnail, tile the same grain over
-   opaque `#1D1B28`.
+   opaque `#1D1B28`. Primary and secondary text must meet 4.5:1 contrast on the
+   brightest tested corner.
 
 Clip-loading covers, including the Editing command cover, paint the aligned glass slice or
 the flat working-area color. Page-transition covers use the outgoing page grab when available.

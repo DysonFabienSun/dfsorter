@@ -34,7 +34,7 @@ The Dark working area on clip pages (Browse, Editing, Export) shows a smooth, cl
 ## Steps
 - [x] S1 Corner gradient and tokens. Replace the seed-upscale field in `work_glass.py` with the four-corner gradient (Q1, Q3, Q4) and set the Dark tokens (Q2). — check: `uv run pytest tests/test_work_glass.py` passes with the budgets met. A new test with a thumbnail that is pure red on the left and pure blue on the right asserts that the field's left edge is redder than its right edge, the right edge is bluer, both corners have HSL saturation ≥ 0.45, and adjacent pixels along a row never differ by more than 3 per channel apart from the grain (test with the grain set to 0).
 - [x] S2 Update the old-look tests. In `test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames`, keep the luma-spread check at the new target (tolerance may widen to 0.04 and must be recorded), replace `saturation ≤ 0.35` with `saturation ≥ 0.45` for the blue thumbnail, and keep the fallback and Light checks. Add the Q6 contrast check. — check: `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → pass.
-- [ ] S3 Spec. Update `specs/ui-layout-guide.md` § Working area: the four-corner gradient, the new tokens and the 16×18 seed, replacing the seed-upscale and blur text. — check: diff review.
+- [x] S3 Spec. Update `specs/ui-layout-guide.md` § Working area: the four-corner gradient, the new tokens and the 16×18 seed, replacing the seed-upscale and blur text. — check: diff review.
 
 ## Acceptance checks
 - [ ] The S1 and S2 commands → pass; record the seed and field medians.
@@ -51,5 +51,6 @@ The Dark working area on clip pages (Browse, Editing, Export) shows a smooth, cl
 Baseline: `37e05bc`, 2026-12-17. `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py -k 'not test_clip_covers_match_editing_surface[light]'` → 9 passed, 1 deselected. Seed median 3.19 ms, field median 6.01 ms. Worktree clean. P28 landed since the plan base and does not change the glass implementation, tests or layout guide. The same-clip switch test is already named `test_switching_pages_keeps_clip_glass_seed`.
 
 - S1: `da2b43a`. `uv run pytest -q -s tests/test_work_glass.py` → 10 passed. Seed median 1.32 ms and 1600 × 1000 warm field median 7.40 ms. Same-clip switches reused the seed.
+- S2: `3a3cf71`. `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → 11 passed. At the v3 target of 0.24, the reference secondary text reached 3.11:1. Q6 lowered the target to 0.06. The brightest test corner, `#0303C3`, yields 8.44:1 for `#D7DCE2`, 4.60:1 for the board's secondary text `#9AA4AE`, and 5.30:1 for the current secondary theme token `#A1B1C0`. Measured luma spread 0.0221, so the tolerance widened from 0.02 to 0.04 under S2.
 
 ## Review
