@@ -85,6 +85,7 @@ Baseline: `8ff96bf`, 2026-12-18. The only commit since `0719404` adds P32. The t
 Final code checks at `df551ad` (run from `f4c2ea7` with the guide changes):
 
 - `uv run --no-sync pytest -q -s tests/test_interface_mode.py tests/test_lite_browse.py::test_filter_labels_and_defaults tests/test_ui.py::test_filter_button_labels_follow_selected_options -k 'library_splitter_stays_in_place_across_pages or library_minimum_tracks_hidden_captured_filter or library_filters_wrap_together or filter_labels_and_defaults or filter_button_labels_follow_selected_options or player_controls_at_minimum_window'` → 11 passed, 36 deselected.
+- The `test_ui.py` fixture in that command defaulted to Light. Repeated that one case with `PYTHONPATH` pointing to `.scratch/2026-12-18-032-full-width` and `uv run --no-sync pytest -q -p p32_dark tests/test_ui.py::test_filter_button_labels_follow_selected_options` at `67bbebf` → 1 passed in Dark. The other ten cases used Dark fixtures.
 - `uv run --no-sync ruff check src/dfsorter/clip_library.py src/dfsorter/ui.py src/dfsorter/config_editor.py tests/test_interface_mode.py` → all checks passed.
 - `uv run --no-sync python .scratch/2026-12-18-f36-width/measure.py` with `QT_QPA_PLATFORM=offscreen` and `AUDIT_LANG=en` / `zh_CN` → Full window/library/content `955/335/596` px (en) and `923/313/586` px (zh_CN).
 - `uv run --no-sync python .scratch/2026-12-18-032-full-width/fields.py` with `QT_QPA_PLATFORM=offscreen` → verified four translated headers and two hints in Dark zh_CN.
