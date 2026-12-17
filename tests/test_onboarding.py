@@ -5,8 +5,10 @@ from PySide6.QtCore import QPoint, QRect, QSize, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QPushButton, QWidget
 
+from dfsorter.catalogue import Catalogue
 from dfsorter.onboarding import TourOverlay, TourStep, WelcomeOverlay, callout_placement
 from dfsorter.theme import apply_theme
+from dfsorter.ui import Window
 
 
 class TourHost(QWidget):
@@ -174,3 +176,73 @@ def test_welcome_exit(host, application, action):
         tours[0].finish()
     else:
         assert not tours and host.writes == [{"tour_lite_seen": True}]
+
+
+@pytest.fixture
+def open_app(application, tmp_path, monkeypatch, close_window):
+    monkeypatch.delenv("DFSORTER_INTERFACE", raising=False)
+    monkeypatch.setattr(Window, "rescan", lambda self: None)
+    (tmp_path / "data").mkdir()
+    windows = []
+
+    def open_window(mode, *, populated=False):
+        if populated:
+            catalogue = Catalogue(tmp_path / "data/dfsorter.db")
+            folder = catalogue.add_folder(tmp_path)
+            catalogue.ingest(folder, [{"path": str(tmp_path / "clip.mp4"), "game": None}])
+        window = Window(tmp_path, settings_state=({"interface_mode": mode, "theme": "dark"}, None))
+        window.show()
+        application.processEvents()
+        windows.append(window)
+        return window
+
+    yield open_window
+    for window in windows:
+        close_window(window, application)
+
+
+@pytest.mark.parametrize("populated", [True, False], ids=["populated", "empty"])
+def test_lite_tour_walks_real_pages(open_app, application, populated):
+    window = open_app("lite", populated=populated)
+    tour = window.start_lite_tour()
+    expected = [
+        ("Home", window.library_panel),
+        ("Browse", window.browse.preview_panel),
+        ("Browse", window.browse.verdict_switch),
+        ("Browse", window.browse.share_panel),
+        ("Config", window.nav["Config"]),
+        ("Home", window.interface_mode_switch),
+    ]
+    for index, (page, target) in enumerate(expected):
+        for _ in range(150):
+            if tour.target is target:
+                break
+            QTest.qWait(10)
+        assert tour.index == index
+        assert tour.target is target
+        assert window.current_panel == page
+        target_rect = QRect(target.mapToGlobal(QPoint()) - tour.mapToGlobal(QPoint()), target.size())
+        assert tour.hole == target_rect.adjusted(-4, -4, 4, 4)
+        assert tour.rect().contains(tour.card.geometry())
+        tour.next.click()
+    assert window.current_panel == "Home"
+    assert not tour.isVisible()
+    assert window.settings["tour_lite_seen"] is True
+
+
+@pytest.mark.parametrize("mode", ["lite", "full"])
+def test_guided_tour_settings_action(open_app, application, mode):
+    window = open_app(mode)
+    actions = window.settings_menu.actions()
+    labels = [action.text() for action in actions]
+    if mode == "lite":
+        index = labels.index("Guided tour")
+        assert labels[index + 1] == "Reset window and panes"
+        actions[index].trigger()
+        application.processEvents()
+        tour = window.findChild(TourOverlay)
+        assert tour.isVisible() and tour.index == 0
+        assert window.findChild(WelcomeOverlay) is None
+        tour.finish()
+    else:
+        assert "Guided tour" not in labels

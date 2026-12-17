@@ -81,7 +81,7 @@ from .i18n import active_language, install_translators, read_settings
 from .interface_mode import LITE_PAGES, is_lite, source_override, valid_mode
 from .notifications import NotificationButton, Notifications
 from .nvidia import detect_root as detect_nvidia_root
-from .onboarding import WelcomeOverlay
+from .onboarding import TourOverlay, WelcomeOverlay, lite_tour_steps
 from .output import share_clip as share_clip
 from .overview import (
     capture_datetime,
@@ -221,6 +221,7 @@ class BlockedCloseBell:
 
 class Window(QMainWindow):
     welcome_requested = Signal()
+    panel_changed = Signal()
 
     def __init__(self, root=ROOT, *, choose_first_run=False, settings_state=None):
         super().__init__()
@@ -535,6 +536,7 @@ class Window(QMainWindow):
             )
             player.loading_finished.connect(lambda player=player: self.player_ready(player))
         self.build_settings_menu()
+        self.welcome_requested.connect(self.show_welcome)
         self.update_theme_button()
         QApplication.instance().styleHints().colorSchemeChanged.connect(self.system_theme_changed)
         self.scan_timer = QTimer(self)
@@ -584,8 +586,14 @@ class Window(QMainWindow):
         if installed_release():
             QTimer.singleShot(0, lambda: self.check_for_updates(quiet=True))
 
-    def show_welcome(self, start_tour):
-        return WelcomeOverlay(self, start_tour)
+    def show_welcome(self):
+        if self.isVisible() and not self.close_requested:
+            WelcomeOverlay(self, self.start_lite_tour)
+
+    def start_lite_tour(self):
+        tour = TourOverlay(self, lite_tour_steps(self), mode="lite", end_page="Home")
+        tour.start()
+        return tour
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -803,6 +811,7 @@ class Window(QMainWindow):
             None,
             (translate("ui", "Delete marked clips…") if self.lite else translate("ui", "Delete discarded originals…"), self.delete_rejected, None),
             (translate("ui", "Manage unavailable clips…"), self.manage_unavailable_clips, None),
+            *([(translate("ui", "Guided tour"), self.start_lite_tour, None)] if self.lite else []),
             (translate("ui", "Reset window and panes"), self.reset_layout, None),
             None,
             (translate("ui", "Exit"), self.close, "Ctrl+Q"),
@@ -1333,6 +1342,8 @@ class Window(QMainWindow):
         self.schedule_preload()
         self._navigating = False
         self._panel_initialized = True
+        if changing_panel:
+            self.panel_changed.emit()
 
     def refresh_references(self):
         return self.clip_library.refresh_references()

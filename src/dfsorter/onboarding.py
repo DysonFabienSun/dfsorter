@@ -228,7 +228,7 @@ class WelcomeOverlay(QWidget):
         self.start_tour()
 
     def eventFilter(self, watched, event):
-        if not isinstance(watched, QWidget) or watched.window() is not self.host:
+        if not isinstance(watched, QWidget) or QWidget.window(watched) is not self.host:
             return False
         kind = event.type()
         if watched is self.host and kind == QEvent.Type.Resize:
@@ -265,6 +265,53 @@ class TourStep:
     target: Callable[[], QWidget | None]
     title: str
     body: str
+
+
+def lite_tour_steps(window):
+    return (
+        TourStep(
+            "Home", lambda: window.library_panel,
+            translate("onboarding", "Library"),
+            translate(
+                "onboarding",
+                "Every clip from the capture folders appears here. Filter by verdict and game, or search by name.",
+            ),
+        ),
+        TourStep(
+            "Browse", lambda: window.browse.preview_panel,
+            translate("onboarding", "Preview"),
+            translate("onboarding", "Select a clip to play it here. Space plays and pauses."),
+        ),
+        TourStep(
+            "Browse", lambda: window.browse.verdict_switch,
+            translate("onboarding", "Sort as clips play"),
+            translate(
+                "onboarding",
+                "Press U, K or D: Unsorted, Keep or Delete later. Marked clips are deleted only after Delete marked… is confirmed.",
+            ),
+        ),
+        TourStep(
+            "Browse", lambda: window.browse.share_panel,
+            translate("onboarding", "Share"),
+            translate("onboarding", "Share saves the clip as an MP4 ready to post, named after its title."),
+        ),
+        TourStep(
+            "Config", lambda: window.nav["Config"],
+            translate("onboarding", "Games"),
+            translate(
+                "onboarding",
+                "Games lists the recognized games with their codes and aliases. A clip's game sets its prefix, such as VAL.",
+            ),
+        ),
+        TourStep(
+            "Home", lambda: window.interface_mode_switch,
+            translate("onboarding", "More in Full"),
+            translate(
+                "onboarding",
+                "Full adds the Review Queue, the Editing command bar and Export projects. Switch here at any time.",
+            ),
+        ),
+    )
 
 
 TOUR_MARGIN = 12
@@ -450,7 +497,7 @@ class TourOverlay(QWidget):
         self.deleteLater()
 
     def eventFilter(self, watched, event):
-        if not self.active or not isinstance(watched, QWidget) or watched.window() is not self.host:
+        if not self.active or not isinstance(watched, QWidget) or QWidget.window(watched) is not self.host:
             return False
         kind = event.type()
         inside = watched is self or self.isAncestorOf(watched)

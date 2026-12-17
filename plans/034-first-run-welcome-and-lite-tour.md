@@ -124,7 +124,7 @@ Existing users notice nothing. The Full tour is the next plan (F40). This plan p
   - each placement fallback (right, above, below, left) staying inside the window;
   - the hole following a resize;
   - `tour_*_seen` written on finish and on skip.
-- [ ] S3 Welcome window (Q3). — check: tests for the NVIDIA box (add → "Added"), the no-NVIDIA box, "Add another folder…", Esc and Skip (no tour, seen set), and Start (the tour begins at step 1). A Dark `widget.grab()` of both variants in en and zh_CN, compared with the m1 reference renders: same structure, insets and alignment.
+- [x] S3 Welcome window (Q3). — check: tests for the NVIDIA box (add → "Added"), the no-NVIDIA box, "Add another folder…", Esc and Skip (no tour, seen set), and Start (the tour begins at step 1). A Dark `widget.grab()` of both variants in en and zh_CN, compared with the m1 reference renders: same structure, insets and alignment.
 - [ ] S4 Lite tour and Settings entry (Q5, Q6). — check: a test that walks all six steps on a populated Lite window, asserting the page and that the target is ringed. Another walks them on an empty library and asserts that no step crashes, skipping hidden targets. A test that the Settings entry exists only in Lite.
 - [ ] S5 Translations (Q5, Q7). — check: the `.ts` diff; a zh_CN capture of the welcome window and of steps 1, 3 and 6.
 - [ ] S6 Spec and guide. Rewrite the first-run paragraph in `specs/dfsorter-specs-clean.md` (around line 484), and add the welcome window and tour overlay to `specs/ui-layout-guide.md`. — check: diff review.
@@ -142,5 +142,6 @@ Existing users notice nothing. The Full tour is the next plan (F40). This plan p
 Baseline: 8f0ec59, 2026-12-18. Worktree clean; only plan and index differ from 5aeb48d. `uv run pytest tests/test_interface_mode.py -k 'first_run or chooser' -q` → 2 passed, 42 deselected. Welcome and tour do not exist at baseline.
 - S1: d2fb7bc, `uv run pytest tests/test_interface_mode.py -k 'first_run or startup_migrates or source_override_is_not_saved' -q` → 6 passed, 41 deselected.
 - S2: cf49222, `uv run pytest tests/test_onboarding.py -q` → 8 passed.
+- S3: 1d41e48, `uv run pytest tests/test_onboarding.py -k welcome -q` → 5 passed, 8 deselected. The bilingual reference comparison is recorded with S7 after the translations land.
 
 ## Review

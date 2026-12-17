@@ -25,6 +25,7 @@ from dfsorter.app_paths import ROOT
 from dfsorter.catalogue import Catalogue
 from dfsorter.i18n import install_translators
 from dfsorter.interface_mode import is_lite
+from dfsorter.onboarding import WelcomeOverlay
 from dfsorter.theme import GEIST_FONT, THEMES, lite_heading_font, widget_colors
 from dfsorter.ui import Window
 from dfsorter.unavailable_dialog import UnavailableClipsDialog
@@ -236,14 +237,17 @@ def test_first_run_defaults(application, app_root, close_window, saved_theme):
         window.show()
         application.processEvents()
         assert requested == [True]
+        welcome = window.findChild(WelcomeOverlay)
+        assert welcome.isVisible()
+        assert yaml.safe_load(settings_path.read_text(encoding="utf-8")) == {
+            "interface_mode": "lite", "theme": saved_theme or "dark",
+        }
+        welcome.skip.click()
         window.hide()
         window.show()
         application.processEvents()
         assert requested == [True]
         assert window.lite
-        assert yaml.safe_load(settings_path.read_text(encoding="utf-8")) == {
-            "interface_mode": "lite", "theme": saved_theme or "dark",
-        }
     finally:
         close_window(window, application)
 
