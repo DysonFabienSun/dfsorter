@@ -224,24 +224,56 @@ def test_toolbar_interface_mode_sits_immediately_left_of_undo(open_window, appli
     assert window.nav["Config"].geometry().right() < switch_left
 
 
-@pytest.mark.parametrize("populated", [False, True], ids=["empty", "populated"])
-def test_first_run_chooser(open_window, app_root, monkeypatch, populated):
-    if populated:
+@pytest.mark.parametrize("saved_theme", [None, "system"])
+def test_first_run_defaults(application, app_root, close_window, saved_theme):
+    settings_path = app_root / "data/settings.yaml"
+    settings_path.write_text(f"theme: {saved_theme}\n" if saved_theme else "", encoding="utf-8")
+    window = Window(app_root, choose_first_run=True)
+    requested = []
+    window.welcome_requested.connect(lambda: requested.append(window.isVisible()))
+    try:
+        assert not requested
+        window.show()
+        application.processEvents()
+        assert requested == [True]
+        window.hide()
+        window.show()
+        application.processEvents()
+        assert requested == [True]
+        assert window.lite
+        assert yaml.safe_load(settings_path.read_text(encoding="utf-8")) == {
+            "interface_mode": "lite", "theme": saved_theme or "dark",
+        }
+    finally:
+        close_window(window, application)
+
+
+@pytest.mark.parametrize("reason", ["populated", "valid_mode", "source_override"])
+def test_existing_startup_migrates_tour_flags(
+    application, app_root, close_window, monkeypatch, reason,
+):
+    settings_path = app_root / "data/settings.yaml"
+    if reason == "populated":
         catalogue = Catalogue(app_root / "data/dfsorter.db")
         folder = catalogue.add_folder(app_root)
         catalogue.ingest(folder, [{"path": str(app_root / "sample.mp4"), "game": None}])
-    choices = []
-
-    def choose_lite(window):
-        choices.append(window)
-        return "lite"
-
-    monkeypatch.setattr(Window, "choose_interface", choose_lite)
-    window = open_window(choose_first_run=True)
-    assert window.lite is not populated
-    assert choices == ([] if populated else [window])
-    assert open_window(choose_first_run=True).lite is not populated
-    assert choices == ([] if populated else [window])
+    elif reason == "valid_mode":
+        settings_path.write_text("theme: dark\ninterface_mode: lite\n", encoding="utf-8")
+    else:
+        monkeypatch.setenv("DFSORTER_INTERFACE", "lite")
+    window = Window(app_root, choose_first_run=True)
+    requested = []
+    window.welcome_requested.connect(lambda: requested.append(True))
+    try:
+        window.show()
+        application.processEvents()
+        assert not requested
+        assert window.lite == (reason != "populated")
+        saved = yaml.safe_load(settings_path.read_text(encoding="utf-8"))
+        assert saved["tour_lite_seen"] is saved["tour_full_seen"] is True
+        assert saved.get("interface_mode") == ("lite" if reason == "valid_mode" else None)
+    finally:
+        close_window(window, application)
 
 
 def test_source_override_is_not_saved(open_window, app_root, monkeypatch):

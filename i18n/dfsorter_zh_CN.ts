@@ -5835,26 +5835,6 @@ BT.2390 将 HDR 映射为 SDR，用于缩略图、分享以及在 SDR 显示器�
         <translation>配置有误 — 请查看“游戏”</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/ui.py" line="562"/>
-        <source>Choose interface</source>
-        <translation>选择界面</translation>
-    </message>
-    <message>
-        <location filename="../src/dfsorter/ui.py" line="563"/>
-        <source>Choose an interface for DFSorter.</source>
-        <translation>请为 DFSorter 选择界面。</translation>
-    </message>
-    <message>
-        <location filename="../src/dfsorter/ui.py" line="564"/>
-        <source>Lite (recommended for new users)</source>
-        <translation>LITE (推荐新用户使用)</translation>
-    </message>
-    <message>
-        <location filename="../src/dfsorter/ui.py" line="565"/>
-        <source>Full</source>
-        <translation>FULL</translation>
-    </message>
-    <message>
         <location filename="../src/dfsorter/ui.py" line="589"/>
         <source>Interface mode · Lite shows Home, Browse and Games only.</source>
         <translation>界面模式 · LITE 只显示主页、浏览和游戏。</translation>

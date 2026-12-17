@@ -1,7 +1,7 @@
 # P34 — First run: Lite and Dark by default, a welcome window and the Lite tour
 <!-- File plans/034-first-run-welcome-and-lite-tour.md; ID P34. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: in progress
 Base: 5aeb48d
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -138,5 +138,7 @@ Existing users notice nothing. The Full tour is the next plan (F40). This plan p
 - The Full tour and its first-open trigger (F40), a written guide, Light-mode tuning of the overlay, and any change for existing users other than Q2's flags.
 
 ## Execution notes
+
+Baseline: 8f0ec59, 2026-12-18. Worktree clean; only plan and index differ from 5aeb48d. `uv run pytest tests/test_interface_mode.py -k 'first_run or chooser' -q` → 2 passed, 42 deselected. Welcome and tour do not exist at baseline.
 
 ## Review

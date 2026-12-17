@@ -219,6 +219,8 @@ class BlockedCloseBell:
 
 
 class Window(QMainWindow):
+    welcome_requested = Signal()
+
     def __init__(self, root=ROOT, *, choose_first_run=False, settings_state=None):
         super().__init__()
         self.editing_page = EditingPage(self)
@@ -254,21 +256,27 @@ class Window(QMainWindow):
             if type(stored_volume) is not int or stored_volume != normalized_volume:
                 self.settings["playback_volume"] = normalized_volume
                 self.save_settings()
-        if self.settings.get("theme") not in {"system", "light", "dark"}:
-            self.settings["theme"] = "light"
         application = QApplication.instance()
         opening_clips = self.catalogue.clips()
         self.opening_clip_ids = {clip["clip_id"] for clip in opening_clips}
         self.game_palette = game_palette(opening_clips)
-        if (
+        self._welcome_pending = (
             choose_first_run
             and not self.opening_clip_ids
             and not source_override()
             and not valid_mode(self.settings.get("interface_mode"))
-        ):
-            apply_theme(application, self.settings["theme"])
-            self.settings["interface_mode"] = self.choose_interface()
+        )
+        tour_keys = ("tour_lite_seen", "tour_full_seen")
+        if self._welcome_pending:
+            self.settings["interface_mode"] = "lite"
+            self.settings.setdefault("theme", "dark")
             self.save_settings()
+        elif any(key not in self.settings for key in tour_keys):
+            for key in tour_keys:
+                self.settings.setdefault(key, True)
+            self.save_settings()
+        if self.settings.get("theme") not in {"system", "light", "dark"}:
+            self.settings["theme"] = "light"
         self.lite = is_lite(self.settings)
         if not self.lite or application.property("appearanceMode") is None:
             apply_theme(application, self.settings["theme"])
@@ -581,16 +589,9 @@ class Window(QMainWindow):
         if getattr(self, "_lite_layout_pending", False):
             QTimer.singleShot(0, self.apply_lite_splitter_default)
 
-    def choose_interface(self):
-        prompt = QMessageBox(self)
-        prompt.setWindowTitle(translate("ui", "Choose interface"))
-        prompt.setText(translate("ui", "Choose an interface for DFSorter."))
-        lite = prompt.addButton(translate("ui", "Lite (recommended for new users)"), QMessageBox.ButtonRole.AcceptRole)
-        full = prompt.addButton(translate("ui", "Full"), QMessageBox.ButtonRole.RejectRole)
-        prompt.setDefaultButton(lite)
-        prompt.setEscapeButton(full)
-        prompt.exec()
-        return "lite" if prompt.clickedButton() is lite else "full"
+        if self._welcome_pending:
+            self._welcome_pending = False
+            QTimer.singleShot(0, self, self.welcome_requested.emit)
 
     def build_interface_mode_switch(self):
         host = QWidget()
