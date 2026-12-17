@@ -122,3 +122,50 @@ Findings:
 - **R1-A** [note, fixed by the reviewer in fb64723] Step 2 said Start review sends "the filtered clips". A review actually starts from the chosen scope. The text now reads "Choose a scope (Selected, First N or All pending clips), then Start review sends those clips to Editing, one at a time. …" (zh "选择范围（所选、前 N 个或全部待定片段），然后开始审阅会将这些片段逐个送入编辑。…"). Step 5's "then Export…." became "then select Export….".
 - **R1-B** [note, fixed by the reviewer in fb64723] The 11 onboarding entries were left `unfinished` for the planner. They are confirmed with the Q3 zh, so 0 unfinished remain. The ruff I001 in `tests/test_onboarding.py` is fixed as well.
 Owner check left: a fresh root via `.scratch/2026-12-18-first-run/first_run.py`, then switch to Full; after the restart the Full tour appears once. Then Settings → Guided tour, in English and Chinese.
+
+### R2 — 2026-12-18 (owner walkthrough)
+Verdict: fix needed
+Reviewed: the owner's response to R1 ("mostly accept")
+Findings:
+- **R2-A** [must] Editing tour. Owner: "add an editing guide the first time the editing panel is reached, which overloads the guide button in the settings dropdown to show the editing as well while the user is in that panel."
+  - **Flag:** add `tour_editing_seen`. The first run writes it as `false`, next to the other two flags. The startup migration sets a missing key to `true`, so existing installs never get it automatically (P34 Q2 rule).
+  - **Trigger:** in Full, the first time the Editing page is shown with a clip loaded (a review or single-clip **Edit clip…**) while `tour_editing_seen` is `false` and no other tour or the welcome window is open. Navigation inside a running Full tour does not count. If Editing is reached while another tour runs, nothing starts. The next time the user opens Editing outside a tour, the trigger checks again. Finishing or skipping writes `tour_editing_seen: true`. The tour stays on Editing at the end.
+  - **Settings:** the existing "Guided tour" entry keeps its label. In Full, when the current page is Editing, it starts the Editing tour; otherwise it starts the Full tour. Lite is unchanged.
+  - **Steps** (Editing page, each with a title and then a body):
+    1. The player, with its seek bar and controls.
+       - en: "Player". "Space plays and pauses. I and O set the In and Out points of the clip."
+       - zh: "播放器". "按空格键播放或暂停。按 I 和 O 设置片段的入点和出点。"
+    2. The command bar and field chips.
+       - en: "Command bar". "Type fields first, such as 3k jett vandal, then -- and the working title, and optionally another -- and a description. Enter saves the command; the chips show which fields are still missing."
+       - zh: "命令栏". "先输入字段，例如 3k jett vandal，然后输入 -- 和暂定标题，还可以再输入 -- 和描述。按 Enter 保存命令；标签显示仍缺少的字段。"
+    3. The Keep / Discard / Pending buttons.
+       - en: "Verdicts". "Keep, Discard or Pending sets the verdict. Shift+Enter applies it and moves to the next clip."
+       - zh: "结论". "保留、舍弃或待定用于设置结论。按 Shift+Enter 应用结论并进入下一个片段。"
+    4. The rating stars.
+       - en: "Rating". "Click a star to rate the clip from 1 to 5, or type R1 to R5 in the command bar. Right-click or x clears the rating."
+       - zh: "评分". "单击星形为片段评 1 到 5 分，或在命令栏中输入 R1 到 R5。右键单击或点击 x 可清除评分。"
+    5. The Projects menu button.
+       - en: "Projects". "Projects adds the clip to projects for Export. Right-click a project to collect newly kept clips into it automatically."
+       - zh: "项目". "“项目”可将片段加入用于导出的项目。右键单击项目，可自动收集之后保留的片段。"
+    6. The left queue list.
+       - en: "Review queue". "The queue lists the clips in this review and the current position."
+       - zh: "审阅队列". "队列列出本次审阅中的片段及当前位置。"
+    7. The closing step (R2-B).
+
+    Before writing each step, check its claim against the code and `specs/dfsorter-specs-clean.md`, for example tags, `R1`–`R5` and right-click to clear. If a claim does not match, stop and ask with the evidence. In single-clip **Edit clip…** there is no queue, so skip step 6 there.
+- **R2-B** [must] Closing step for every tour. Owner: "after both the lite and full guides, add a message pointing at the settings cog and dropdown that the user can revisit this at any time." Add a final step targeting `window.settings_button` (the cog) to the Lite, Full and Editing tours. The Lite and Full tours show it on Home; the Editing tour shows it on Editing. The title is "Revisit any time" (zh "随时回顾").
+  - Lite body: "Settings → Guided tour replays this tour at any time." (zh "可随时通过“设置 → 功能导览”再次查看本导览。")
+  - Full and Editing body: "Settings → Guided tour replays this tour at any time. While Editing is open, it opens the Editing tour." (zh "可随时通过“设置 → 功能导览”再次查看本导览。在编辑页中，它会打开编辑导览。")
+
+  The Lite tour has 7 steps, the Full tour 7 (6 in the no-review case), and the Editing tour 7 (6 without a queue).
+- **R2-C** [must] Owner: "add a line hinting at this when seeing the editing portion in the main full guide." Full tour steps 3 and 4 (the Editing steps), and the no-review fallback for step 3, get a second muted line, styled like the P34 thumbnail note: "A detailed Editing tour opens the first time Editing is used." (zh "首次使用编辑页时会打开更详细的编辑导览。")
+
+Checks for R2:
+- Dark offscreen tests for the Editing trigger: it fires once, not during a running tour, not when the flag is `true`, and it fires on single-clip Edit clip….
+- The Settings overload on Editing versus other pages.
+- The closing step in all three tours.
+- The R2-C line.
+- The flag migration.
+- Translations finished (0 unfinished, lrelease).
+- Spec updates.
+- Native Dark captures in en and zh_CN at 1400×950: all Editing tour steps, the closing step for each tour, and Full steps 3 and 4 with the hint, in `.scratch/2026-12-18-035-full-tour/r2/`.
