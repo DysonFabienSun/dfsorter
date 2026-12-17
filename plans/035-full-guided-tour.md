@@ -109,3 +109,16 @@ Blocked: None.
 Summary: Full now opens its own tour on the first eligible startup and offers replay through Settings. The approved startup deviation stores explicit false flags on a fresh Lite run. A no-review tour highlights the Editing tab and skips verdicts. The shared overlay composites paused frames at their native surface positions. An unrelated uncommitted root README edit appeared during execution and was left untouched.
 
 ## Review
+
+### R1 — 2026-12-18
+Verdict: pass
+Reviewed: a237896..430b346, plus reviewer edits in fb64723
+Checks run:
+- The 14 Dark offscreen tests, the 2 native desktop frame tests, lrelease and the 28 native captures: accepted from Execution notes.
+- Diff review of the first-run flag deviation: the first run writes `tour_lite_seen: false` and `tour_full_seen: false`, the migration fills only missing keys, and Full triggers on an explicit false. This amends P34 Q2 as approved. Also reviewed the multi-widget hole, all-player frame compositing, the no-review fallback, the Full Settings entry, and the harness `--keep` restart (reviewer).
+- Captures `zh_CN-1400x950-step-3.png` (the command bar and chips ringed, the Editing frame visible under the dim) and `en-1000x700-step-5.png` (the Export selector and button ringed, the frame visible, the callout inside the window) (reviewer).
+- After the reviewer edits: `uv run pytest tests/test_onboarding.py -k "full_tour or guided_tour_settings_action"` → 8 passed, and lrelease → 1,232 finished, 0 unfinished (reviewer).
+Findings:
+- **R1-A** [note, fixed by the reviewer in fb64723] Step 2 said Start review sends "the filtered clips". A review actually starts from the chosen scope. The text now reads "Choose a scope (Selected, First N or All pending clips), then Start review sends those clips to Editing, one at a time. …" (zh "选择范围（所选、前 N 个或全部待定片段），然后开始审阅会将这些片段逐个送入编辑。…"). Step 5's "then Export…." became "then select Export….".
+- **R1-B** [note, fixed by the reviewer in fb64723] The 11 onboarding entries were left `unfinished` for the planner. They are confirmed with the Q3 zh, so 0 unfinished remain. The ruff I001 in `tests/test_onboarding.py` is fixed as well.
+Owner check left: a fresh root via `.scratch/2026-12-18-first-run/first_run.py`, then switch to Full; after the restart the Full tour appears once. Then Settings → Guided tour, in English and Chinese.
