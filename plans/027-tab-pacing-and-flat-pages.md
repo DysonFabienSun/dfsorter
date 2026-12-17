@@ -1,7 +1,7 @@
 # P27 — Clean tab pacing again, and flat violet on non-clip pages
 <!-- File plans/027-tab-pacing-and-flat-pages.md; ID P27. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: bab37b4
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -107,6 +107,13 @@ Summary: The Home selection owns the Dark glass seed across tabs. Flat pages ski
 - `uv run pytest -q tests/test_interface_mode.py::test_library_splitter_stays_in_place_across_pages tests/test_interface_mode.py::test_lite_workspace_layout` → 4 passed in 2.62 s. Both modes kept the same splitter sizes immediately after navigation and after processing events. The existing Lite checks covered dragging, resizing and Reset Layout. Scoped Ruff and `git diff --check` passed.
 - Native Dark check with `uv run pytest --desktop -m desktop -p conftest -q -s .scratch/2026-12-17-027-tab-pacing/s6/test_native_edge.py` and `PYTHONPATH=tests` → 2 passed in 3.42 s. Actual tab clicks held the splitter handle at x=768 in Full and x=1155 in Lite at the clamped bound. Reset Layout restored the default split in both modes. Widget grabs and logs are in `.scratch/2026-12-17-027-tab-pacing/s6/`.
 - Follow-ups: The separate owner Dark playback check remains open. No S6 blockers.
+
+### Response to R3 — 2026-12-17
+
+- Baseline at `c3f885f`: the reviewer minimum-width probe reproduced 1628 px on startup and a 1291 px minimum on Home and Browse.
+- R3-A [must] fixed in `06cc842`. The Full Browse Output folder field has a 240 px minimum and expands in the existing Share row. S6's shared splitter minimum remains in effect. Fresh startup and Reset Layout restore 1400 × 918. The measured window minimum is 1051 px, within the approved 1060 px ceiling. The reviewer probe reproduced 1051 px before and after Browse navigation.
+- `uv run pytest -q tests/test_interface_mode.py::test_full_browse_share_folder_allows_narrow_window tests/test_interface_mode.py::test_library_splitter_stays_in_place_across_pages tests/test_interface_mode.py::test_lite_workspace_layout tests/test_ui.py::test_browse_form_alignment_and_title_style` → 6 passed in 6.38 s. Scoped Ruff and `git diff --check` passed.
+- Evidence: `.scratch/2026-12-17-027-tab-pacing/r3/full-dark-browse-1051.png` and `full-dark-browse-1400.png`. Offscreen Qt widget grabs measured 244 px and 593 px for the field. The capture and reviewer probes passed (2 tests). The native capture attempt reported different geometry after Browse navigation, so the captures use the same offscreen environment as the width regression test. The separate owner Dark playback check remains pending.
 
 ## Review
 
