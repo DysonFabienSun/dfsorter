@@ -1,7 +1,7 @@
 # P30 — Align the Editing tab label with the other navigation tabs
 <!-- File plans/030-editing-tab-baseline.md; ID P30. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 577a3ee
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -23,10 +23,10 @@ In the Full navigation strip, the "Editing" label (with its `0/50` count) sits o
 ## Steps
 - [x] S1 Measure. Promote the probe into `tests/test_interface_mode.py` (or the nearest navigation test file) as a test that sets `update_review_navigation(0, 50)` and compares the first text-ink row of every Full nav tab, in Dark, with Editing unchecked and checked. It must fail before the fix (Editing is 1 px low) and show whether Export and Games are level. Record the numbers. — check: the new test fails on the base commit for Editing only.
 - [x] S2 Fix (Q1). — check: the S1 test passes. Also run the existing `NavigationTab` count and progress tests (grep `set_count`, `nav_review_progress`) and `-k dark` only.
-- [ ] S3 Captures: a 2× zoom of the Dark navigation strip before and after, with Editing checked and `0/50`, using `widget.grab()` only, saved in `.scratch/2026-12-17-tab-row/`. — check: Editing's label and count sit on the same line as the other tabs.
+- [x] S3 Captures: a 2× zoom of the Dark navigation strip before and after, with Editing checked and `0/50`, using `widget.grab()` only, saved in `.scratch/2026-12-17-tab-row/`. — check: Editing's label and count sit on the same line as the other tabs.
 
 ## Acceptance checks
-- [ ] The S1–S2 commands pass.
+- [x] The S1–S2 commands pass.
 - [ ] Owner: the tab row reads as one line in DFSorter Dev after a restart.
 
 ## Out of scope
@@ -37,5 +37,15 @@ In the Full navigation strip, the "Editing" label (with its `0/50` count) sits o
 Baseline: `e31c6bf`, 2026-12-17. Only plan documents changed since `577a3ee`, and the starting worktree was clean. `uv run --no-sync pytest -q tests/test_interface_mode.py::test_full_review_navigation_tracks_queue_progress` passed (1 test). With the S1 test added and the baseline application code, `uv run --no-sync pytest -q tests/test_interface_mode.py -k 'dark and navigation_label_rows'` failed as expected (2 failed, 39 deselected). At 100% scale, Home, Browse, Review Queue, Export and Games first showed text ink at y = 12 in both cases. Editing first showed text ink at y = 13, both unchecked and checked.
 
 - S1 (`bcd76b9`): The Dark alignment test failed on the baseline as expected, with Editing the only differing tab in either state.
+- S2 (`7800ebb`): `uv run --no-sync pytest -q tests/test_interface_mode.py -k 'dark and navigation_label_rows'` passed (2 passed, 39 deselected). `uv run --no-sync pytest -q tests/test_interface_mode.py::test_full_review_navigation_tracks_queue_progress` passed (1 test, Dark fixture). `uv run --no-sync ruff check src/dfsorter/widgets.py tests/test_interface_mode.py` and `git diff --check` passed.
+- S3: With `PYTHONPATH` set to `tests` and `P30_CAPTURE_PHASE` set to `before` at the baseline and `after` at `7800ebb`, `uv run --no-sync pytest -q -s -p conftest .scratch/2026-12-17-tab-row/test_capture_p30.py -k dark` passed once per capture. Both images are 3200×68. Pixel comparison confirmed that only Editing text pixels changed. At 2× zoom the label's ink moved from rows 26–51 to 24–49 and the count moved from rows 30–47 to 28–45.
+
+Evidence: `.scratch/2026-12-17-tab-row/p30-before-dark-2x.png` and `.scratch/2026-12-17-tab-row/p30-after-dark-2x.png`.
+
+Follow-ups: Owner to confirm the row after restarting DFSorter Dev.
+
+Blocked: None.
+
+Summary: The Editing label and count use the vertical span of the Qt button contents. The Dark rendering test checks alignment in both selection states. The capture comparison confirmed a one-pixel upward shift for both the label and count at 100% scale.
 
 ## Review
