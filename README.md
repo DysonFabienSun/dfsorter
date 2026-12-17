@@ -4,6 +4,8 @@ English | [简体中文](README.zh-CN.md)
 
 DFSorter is a portable Windows app for browsing gameplay recordings and triaging clips for montage editing. It tracks ShadowPlay, Medal, OBS, and other capture folders as new clips arrive, with searchable playback, mixed audio tracks, and sharing of whole clips or selected ranges. DFSorter catalogs original recordings by reference rather than duplicating them; Share and Export create output files only when requested.
 
+![DFSorter Lite Browse with a clip playing](docs/images/en/browse-lite.png)
+
 DFSorter has two interfaces in one app:
 
 - **Lite** (the default for new installs): Home, Browse and Games. Watch clips, give them a title, sort them into Keep or Delete later, and share them.
@@ -44,11 +46,15 @@ The catalog, settings, and editable game definitions remain in that folder under
 
 **Settings → Guided tour** replays the tour for the current interface at any time; Full has its own tour, shown once the first time Full opens.
 
+![The Lite guided tour on Home](docs/images/en/guided-tour.png)
+
 The sections below give a little more context for each part of the app. The top navigation switches between pages. At the upper right are the FULL | LITE switch, Undo and Redo, the notifications bell, output jobs, the theme toggle and the settings menu. **Settings** also sets the language (System, English or 简体中文), the theme (System, Light or Dark) and the interface.
 
 ## Using DFSorter
 
 ### Home
+
+![Home with the library and capture folders](docs/images/en/home-lite.png)
 
 Home manages capture folders and shows the clip library. Use **Rescan** to check for new recordings. Right-click a capture folder to pause or resume scanning, relink a moved folder, or remove it from the catalog. **More…** also offers pause or resume scanning and **Rebuild media information…**. Pausing scanning keeps existing clip information but excludes that folder from new reviews. Removing a folder from the catalog does not delete its video files.
 
@@ -58,13 +64,19 @@ Browse is for watching and finding clips without starting a review. Search and f
 
 ### Review Queue
 
+![Review Queue with per-game progress](docs/images/en/review-queue.png)
+
 Review Queue (Full) shows an overview of the library and sets up a review queue. Search, filter, and sort the library first, then start a review from selected pending clips, the first N pending results, or all pending results. A review keeps that list and its order while review progress is saved, so it can be resumed later.
 
 ### Editing
 
+![Editing with the command bar and field chips](docs/images/en/editing.png)
+
 Editing (Full) is where clips in a review are reviewed. Play the selected clip, enter metadata in the command bar, and decide whether to Keep or Discard it. The field checklist previews the command before it is saved. Ratings, tags, descriptions, and In/Out points can add context; the Projects checkbox menu changes current-clip memberships. Right-click a project in the same menu to collect newly kept clips automatically; cycling arrows mark the destination, and Projects has a cyan outline while collection is enabled. Right-click the active project again to turn collection off; auto-add starts off each launch. **Edit clip…** from Browse provides the same workspace for a single clip.
 
 ### Projects
+
+![Export with a project selected](docs/images/en/export.png)
 
 Projects (Full) group clips for export. **Export** owns project creation, rename, deletion, assembly and output. Choose or create a project, collect through Editing auto-add or **Available** bulk actions, then refine the collection in **Assigned**. Each view keeps its own search, game/verdict filters and sorting; inclusive capture-date bounds are shared between both views for the same project. **Dates** reveals those bounds. **Clear filters**, beside Assigned's search, clears search, game, verdict, date and readiness filters to show the complete project while preserving sort order.
 
@@ -75,6 +87,8 @@ Readiness counters describe the whole project: **Ready** can export, **Pending**
 **Export…** opens Destination, Filename format with a live preview, and independent **By rating / Flat** folder organization. Filename Rating and By rating folders default on for new choices; filename ratings and folder grouping can be changed independently. The footer shows Ready count and original-file size. Settings are remembered per project only after successful submission. Saved membership determines export scope regardless of selection, filters or temporary skips. Assembly preserves verdicts and never starts a review. Project Export copies whole original video files; In/Out points affect preview and Share only.
 
 ### Games
+
+![Games with a game definition open](docs/images/en/games.png)
 
 The **Games** page lists every game DFSorter recognizes: built-in games with game definitions, and games learned from NVIDIA App and capture folders. A game's code, such as VAL, is the prefix on its clips. In both interfaces, a learned game's code can be changed, or the game merged into another. In Full, game definitions can also be edited here: fields, values and aliases that the command bar accepts, and the title order. Changes remain drafts until **Save**. New games can also be added in Full. In a source checkout, copy desired defaults from `configs/shipped/` to `configs/games/` before running the application; personal game YAML files in `configs/games/` are ignored by Git.
 
