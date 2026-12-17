@@ -175,3 +175,14 @@ Checks run:
 Findings:
 - **R1-A** [must] `onboarding.py:48–49`: the card draws only the horizontal arm of each corner tick, inset 1 px (`fillRect(1, 1, 12, 2)` and `fillRect(w - 13, h - 3, 12, 2)`). Q3 and Q4 require the panel's L-shaped ticks: 12×2 plus 2×12 at the top-left and bottom-right outer corners, exactly as in `widgets.py:359–362`. That is the cyan-corner look the owner asked for. A 4× crop of `en-1400x950-welcome-plain.png` at the top-left shows a lone 12 px bar. Reuse the panel's drawing, through a shared helper if practical, for the welcome card and the tour callout. Check: add a pixel assertion on a grabbed card that both arms are accent-colored at each corner, then recapture the welcome (both variants) and one step per language at 1400×950.
 
+### R2 — 2026-12-18
+Verdict: pass
+Reviewed: 1ae292b..8b18131
+Checks run:
+- The two Dark pixel cases (failing before the fix, passing after it) and the 24 refreshed native grabs: accepted from Execution notes.
+- Diff review: `paint_panel_corner_ticks` in `widgets.py` is now shared by `PanelFrame` and `OnboardingCard`. It draws 12×2 and 2×12 at the outer top-left and bottom-right corners with antialiasing off. The panels' own drawing is unchanged (reviewer).
+- A 6× crop of `en-1400x950-welcome-plain.png` shows the L-shaped tick at the corner. `zh_CN-1400x950-step-1.png` shows both L ticks on the callout and the ring around the library (reviewer).
+Earlier findings:
+- R1-A [must] fixed (b0ee08b).
+Findings: none new. Owner check left: a fresh first run in English and Chinese, then the Guided tour from Settings.
+
