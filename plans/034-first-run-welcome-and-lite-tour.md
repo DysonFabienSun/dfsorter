@@ -1,7 +1,7 @@
 # P34 — First run: Lite and Dark by default, a welcome window and the Lite tour
 <!-- File plans/034-first-run-welcome-and-lite-tour.md; ID P34. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 5aeb48d
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -132,7 +132,7 @@ Existing users notice nothing. The Full tour is the next plan (F40). This plan p
 
 ## Acceptance checks
 - [x] S1–S7 checks pass.
-- [ ] Owner: a fresh first run of DFSorter Dev (an empty temporary root; `DFSORTER_INTERFACE` unset) in English and Chinese, then the Guided tour from Settings.
+- [x] Owner: a fresh first run of DFSorter Dev (an empty temporary root; `DFSORTER_INTERFACE` unset) in English and Chinese, then the Guided tour from Settings. Accepted 2026-12-18.
 
 ## Out of scope
 - The Full tour and its first-open trigger (F40), a written guide, Light-mode tuning of the overlay, and any change for existing users other than Q2's flags.
