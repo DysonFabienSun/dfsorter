@@ -374,7 +374,7 @@ def test_games_page_identity_source_and_rename_dark(window, application, tmp_pat
     assert window.catalogue.clips()[0]["game"] == "Renamed Game"
     assert window.registry.games["Renamed Game"].code == "EX2"
     editor.games.setCurrentItem(editor.games.findItems("VALORANT", Qt.MatchFlag.MatchExactly)[0])
-    assert editor.games.currentItem().data(GAME_SOURCE_ROLE) == "Fields"
+    assert editor.games.currentItem().data(GAME_SOURCE_ROLE) == "Config file"
     assert not pane.isVisible() and editor.tabs.isVisible()
 
 
@@ -607,7 +607,7 @@ def test_games_page_add_fields_from_learned_game_dark(window, tmp_path, monkeypa
     assert editor.tabs.isVisible() and editor.dirty
     assert editor.save(), editor.status.text()
     assert len(editor.games.findItems(name, Qt.MatchFlag.MatchExactly)) == 1
-    assert editor.games.currentItem().data(GAME_SOURCE_ROLE) == "Fields"
+    assert editor.games.currentItem().data(GAME_SOURCE_ROLE) == "Config file"
     assert editor.source.path.name == "Example_ Game.yaml"
     assert window.catalogue.clips()[0]["game"] == name
     assert not window.catalogue.games()

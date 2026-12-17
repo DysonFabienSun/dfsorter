@@ -302,7 +302,8 @@ def test_full_review_navigation_tracks_queue_progress(open_window, app_root):
     assert separator.text() == "›"
     assert queue.geometry().right() < separator.geometry().left() < editing.geometry().left()
     assert not separator.isEnabled() and not editing.isEnabled()
-    assert editing.count == "N/A"
+    assert editing.count == "—"
+    assert editing.accessibleDescription() == "No review in progress"
     assert editing.toolTip() == "Create a review queue first"
     assert queue.toolTip() == ""
     assert rail_colors() == (track, track)
@@ -338,7 +339,7 @@ def test_full_review_navigation_tracks_queue_progress(open_window, app_root):
     assert rail_colors() == (fill, fill)
 
     window.end_session()
-    assert editing.count == "N/A" and not editing.isEnabled()
+    assert editing.count == "—" and not editing.isEnabled()
     assert queue.toolTip() == ""
     assert rail_colors() == (selected, selected)
 

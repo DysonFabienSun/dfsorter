@@ -22,7 +22,7 @@ from .widgets import button
 translate = QCoreApplication.translate
 
 GAME_SOURCES = {
-    "config": QT_TRANSLATE_NOOP("game_identity_pane", "Fields"),
+    "config": QT_TRANSLATE_NOOP("game_identity_pane", "Config file"),
     "nvidia": "NVIDIA",
     "folder": QT_TRANSLATE_NOOP("game_identity_pane", "Folder"),
 }

@@ -1008,7 +1008,9 @@ class ConfigEditor(QWidget):
         self.example = QLineEdit()
         for control in (self.name, self.code, self.example):
             control.textChanged.connect(self.mark_dirty)
-        self.game_aliases = Rows(["Accepted game alias"], self.mark_dirty)
+        self.game_aliases = Rows(
+            [translate("config_editor", "Accepted game alias")], self.mark_dirty
+        )
         add_identity_rows(form, self.name, self.code, self.game_aliases, example=self.example)
         self.tabs.addTab(page, translate("config_editor", "Identity"))
 
@@ -1077,7 +1079,10 @@ class ConfigEditor(QWidget):
             ["Input prefix"], self.mark_dirty,
             hint="The field name already works as a prefix. Add shorter prefixes, such as wpn.",
         )
-        self.values = Rows(["Value", "Aliases"], self.mark_dirty)
+        self.values = Rows(
+            [translate("config_editor", "Value"), translate("config_editor", "Aliases")],
+            self.mark_dirty,
+        )
         self.links = Rows(
             ["Source value", "Target field", "Target value"], self.mark_dirty,
             hint="A source value fills another field when it is empty; explicit values take priority.",

@@ -1200,6 +1200,18 @@ Thumbnail unavailable: {failure}</source>
 <context>
     <name>config_editor</name>
     <message>
+        <source>Accepted game alias</source>
+        <translation>可接受的游戏别名</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>值</translation>
+    </message>
+    <message>
+        <source>Aliases</source>
+        <translation>别名</translation>
+    </message>
+    <message>
         <location filename="../src/dfsorter/config_editor.py" line="71"/>
         <source>How matching works</source>
         <translation>匹配规则说明</translation>
@@ -3426,7 +3438,10 @@ Paused folders remain in the library but are excluded from new reviews. Unlinked
         <translation>{count} 个片段将移到 {target}。{source} 的名称将成为 {target} 的别名。</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/game_identity_pane.py" line="25"/>
+        <source>Config file</source>
+        <translation>配置文件</translation>
+    </message>
+    <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="154"/>
         <source>Fields</source>
         <translation>字段</translation>
@@ -3495,6 +3510,13 @@ Paused folders remain in the library but are excluded from new reviews. Unlinked
         <location filename="../src/dfsorter/media.py" line="94"/>
         <source>Discovering files: {count} videos</source>
         <translation>正在查找文件：{count} 个视频</translation>
+    </message>
+</context>
+<context>
+    <name>mpv_backend</name>
+    <message>
+        <source>Playback failed (libmpv error %1)</source>
+        <translation>播放失败（libmpv 错误 %1）</translation>
     </message>
 </context>
 <context>
@@ -5674,6 +5696,11 @@ BT.2390 将 HDR 映射为 SDR，用于缩略图、分享以及在 SDR 显示器�
 </context>
 <context>
     <name>ui</name>
+    <message>
+        <source>No review in progress</source>
+        <comment>Editing tab accessible description</comment>
+        <translation>无进行中的审阅</translation>
+    </message>
     <message>
         <location filename="../src/dfsorter/clip_actions.py" line="277"/>
         <location filename="../src/dfsorter/ui.py" line="764"/>

@@ -99,8 +99,11 @@ class ShareBarSummary(QWidget):
     def filename(self):
         return f"{self.name}.mp4" if self.name else translate("browse_share", "No title")
 
+    def summary_font(self):
+        return self.name_font if self.name else self.font()
+
     def sizeHint(self):
-        metrics = QFontMetrics(self.name_font, self)
+        metrics = QFontMetrics(self.summary_font(), self)
         return QSize(metrics.horizontalAdvance(self.filename()), self.minimumSizeHint().height())
 
     def minimumSizeHint(self):
@@ -112,7 +115,7 @@ class ShareBarSummary(QWidget):
 
     def visible_text(self):
         metrics = self.fontMetrics()
-        name_metrics = QFontMetrics(self.name_font, self)
+        name_metrics = QFontMetrics(self.summary_font(), self)
         separator = "  ·  "
         suffix = ".mp4" if self.name else ""
         name = self.name or translate("browse_share", "No title")
@@ -156,7 +159,7 @@ class ShareBarSummary(QWidget):
         for value, text_font, color in (
             (folder, normal, primary),
             (separator, normal, muted),
-            (name, self.name_font, primary if self.name else muted),
+            (name, self.summary_font(), primary if self.name else muted),
             (suffix, self.name_font, muted),
         ):
             painter.setFont(text_font)

@@ -414,6 +414,14 @@ def test_share_bar_paints_folder_and_filename_on_one_baseline(browse, monkeypatc
     center = baseline + header.heading.fontMetrics().tightBoundingRect(header.heading.text()).center().y()
     for control in (header.heading_icon, header.share_button, header.chevron):
         assert abs(control.geometry().center().y() - center) <= 1
+    assert painter.setFont.call_args_list[2].args == (summary.name_font,)
+
+    painter.reset_mock()
+    summary.set_summary("Clips", "")
+    summary.paintEvent(None)
+    assert painter.drawText.call_args_list[2].args[1] == "No title"
+    assert painter.setFont.call_args_list[2].args == (summary.font(),)
+    assert painter.setPen.call_args_list[2] == painter.setPen.call_args_list[1]
 
 
 def test_share_form_label_column_fits_widest_label(browse, application):

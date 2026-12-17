@@ -1362,8 +1362,10 @@ class Window(QMainWindow):
             editing.setToolTip("")
         else:
             queue.setToolTip("")
-            editing.set_count("N/A")
-            editing.setAccessibleDescription("N/A")
+            editing.set_count("—")
+            editing.setAccessibleDescription(
+                translate("ui", "No review in progress", "Editing tab accessible description")
+            )
             editing.setToolTip(translate("ui", "Create a review queue first"))
 
     def update_session_queue(self, clips=None):

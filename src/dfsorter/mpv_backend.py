@@ -4,7 +4,7 @@ import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
-from PySide6.QtCore import QObject, Qt, QUrl, Signal
+from PySide6.QtCore import QCoreApplication, QObject, Qt, QUrl, Signal
 from PySide6.QtGui import QImage
 from PySide6.QtMultimedia import QMediaPlayer
 
@@ -226,7 +226,8 @@ class MpvBackend(QObject):
         def ended(event):
             data = event.data
             if data.reason == 4:
-                send("error", f"Playback failed (libmpv error {data.error})")
+                message = QCoreApplication.translate("mpv_backend", "Playback failed (libmpv error %1)")
+                send("error", message.replace("%1", str(data.error)))
 
     def _receive(self, generation, name, value):
         if generation != self.generation:
