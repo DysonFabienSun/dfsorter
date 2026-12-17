@@ -161,3 +161,16 @@ Earlier findings:
 - R1-C [note] still open (theme-switch budget re-baseline).
 Findings:
 - **R3-A** [must] `ui.py:557` content minimum — S6 does keep the library in one place, but it does so by applying Browse's 828 px minimum to every page. The window can no longer be narrower than 1291 px anywhere (881 px on Home before), and a fresh window opens 1628 wide, contrary to spec §9.4 ("Reset Layout restores a normal 1400 × 918 window"). The cause is Full Browse's Share form: `browse.py:299` fixes the Output folder field at 480 px, plus a 140 px Share mode box on the same row, which sets Browse's 824 px page minimum. Expected (Q9a): replace `browse.py:299` `setFixedWidth(480)` with a 240 px minimum and an expanding policy. Keep S6's all-pages minimum. A test asserts that a fresh Full window is 1400 wide and that its minimum width is at most about 1020 px (library minimum + about 560 + handle and margins), and the S6 splitter test still passes. Capture Full Dark Browse at 1000 px and 1400 px to show the Share row and the folder field.
+
+### R4 — 2026-12-17
+Verdict: pass
+Reviewed: c3f885f..ab0ef89
+Checks run:
+- `uv run pytest -q tests/test_interface_mode.py::test_full_browse_share_folder_allows_narrow_window tests/test_interface_mode.py::test_library_splitter_stays_in_place_across_pages tests/test_interface_mode.py::test_lite_workspace_layout tests/test_ui.py::test_browse_form_alignment_and_title_style` → 6 passed. Accepted from Execution notes at 06cc842 (ab0ef89 changes only the plan files).
+- `uv run pytest --desktop -m desktop -p conftest -q -s .scratch/2026-12-17-027-tab-pacing/s6/test_native_edge.py` at ab0ef89 → 2 passed. Native tab clicks held the handle at x=988 in Full and x=1155 in Lite; Reset Layout gave [435, 941] and [508, 864]. This settles the executor's unexplained native-geometry note for the splitter (run by the reviewer).
+- Diff review of 06cc842: `browse.py` swaps `setFixedWidth(480)` for a 240 px minimum with an Expanding policy, and the column stretch moves from 5 to 1 so the field takes the slack. Capture `full-dark-browse-1051.png` shows the Share row intact at the minimum width (reviewer).
+- The 1060 px ceiling replaced the reviewer's 1020 px estimate in R3-A, agreed with the executor; measured minimum 1051 px.
+Earlier findings:
+- R3-A [must] fixed (06cc842), verified by `test_full_browse_share_folder_allows_narrow_window` and the native check above.
+- R1-C [note] still open (theme-switch budget re-baseline).
+Findings: none new. Owner checks left: Q5 glass look on the sheet, the live library edge, and the live Dark reveal check.
