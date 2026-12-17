@@ -1,7 +1,7 @@
 # P33 — Localize the Games field Type choices
 <!-- File plans/033-field-type-labels.md; ID P33. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: review
 Base: 8242557
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -24,17 +24,29 @@ Owner, 2026-12-18: "follow up f39". In Chinese, the Games field Type choices sho
 - Q3 The item order in each combo stays as it is. The P31/P32 popup rule (show every item with no scrolling) still applies.
 
 ## Steps
-- [ ] S1 Combos and logic (Q1–Q3), and the `.ts` entries. — check: the existing field-type tests in `tests/test_config_editor.py`, updated to set values by data rather than text, run in Dark only. Add one zh_CN offscreen case asserting that the Fields tab combo shows "预设值" and "自由文本" and that saving a field writes `type: enum` or `type: freeform`.
-- [ ] S2 Guide: in `specs/ui-layout-guide.md` lines 257 and 769, add that the Type choices show localized labels and store `enum` and `freeform`. — check: diff review.
-- [ ] S3 Evidence: a Dark zh_CN `widget.grab()` of the Fields tab with the Type popup open, saved in `.scratch/2026-12-18-033-field-type/`. — check: both labels are visible and not clipped.
+- [x] S1 Combos and logic (Q1–Q3), and the `.ts` entries. — check: the existing field-type tests in `tests/test_config_editor.py`, updated to set values by data rather than text, run in Dark only. Add one zh_CN offscreen case asserting that the Fields tab combo shows "预设值" and "自由文本" and that saving a field writes `type: enum` or `type: freeform`.
+- [x] S2 Guide: in `specs/ui-layout-guide.md` lines 257 and 769, add that the Type choices show localized labels and store `enum` and `freeform`. — check: diff review.
+- [x] S3 Evidence: a Dark zh_CN `widget.grab()` of the Fields tab with the Type popup open, saved in `.scratch/2026-12-18-033-field-type/`. — check: both labels are visible and not clipped.
 
 ## Acceptance checks
-- [ ] S1–S3 checks pass.
+- [x] S1–S3 checks pass.
 - [ ] Owner: in Chinese, the Games Fields tab shows the translated Type choices.
 
 ## Out of scope
 - Renaming the English labels, and any other Games editor wording.
 
 ## Execution notes
+Baseline: `a610ee7`, 2026-12-18. Clean working tree; only P33's plan and index differ from Base. Both Type combos use untranslated labels as values. `uv run --offline pytest -q tests/test_config_editor.py -k 'field_type_popup or matching_help_explains or presentation_reorder_visibility or freeform_named_values'` → 4 passed, 80 deselected (Dark).
+- S1: `ee4c8e6`. `uv run --offline pytest -q tests/test_config_editor.py -k 'field_type_popup or localized_field_type or matching_help_explains or presentation_reorder_visibility or freeform_named_values'` → 5 passed, 80 deselected in 27.46 s (Dark, offscreen). The zh_CN case saved and parsed both YAML tokens.
+- S2: `60ab779`. `git diff ee4c8e6 60ab779 -- specs/ui-layout-guide.md` → two reviewed hunks documenting localized labels and stored tokens. `git diff --check -- specs/ui-layout-guide.md` → no whitespace errors.
+- S3: `60ab779` (capture HEAD, with runtime code at `ee4c8e6`). `uv run --offline python -X utf8 .scratch/2026-12-18-033-field-type/capture.py` → verified `预设值` and `自由文本` in a 338 × 50 px popup with no scrolling. Both labels were fully legible on visual inspection.
+
+Evidence: `.scratch/2026-12-18-033-field-type/fields-type-dark-zh_CN.png` uses widget grabs of the main window and its separate popup, composited at the coordinates Qt placed them.
+
+Follow-ups: None.
+
+Blocked: None.
+
+Summary: Both Type controls translate their labels and use item data for YAML, validation, and history. The existing English order and popup behavior are preserved. All executor checks passed. The owner acceptance check is pending.
 
 ## Review
