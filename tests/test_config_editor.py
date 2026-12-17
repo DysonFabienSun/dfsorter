@@ -20,6 +20,7 @@ from dfsorter.config_editor import (
     yaml_size_text,
 )
 from dfsorter.config_store import GameFile, yaml_parser
+from dfsorter.i18n import install_translators
 from dfsorter.parsing import parse_command
 from dfsorter.ui import ROOT, Window, style_application
 
@@ -54,6 +55,22 @@ def test_external_change_blocks_save(tmp_path):
     with pytest.raises(ValueError, match="changed outside"):
         source.save(source.draft(), tmp_path)
     assert "# external edit" in target.read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def zh_cn(tmp_path):
+    shutil.copytree(ROOT / "i18n", tmp_path / "i18n")
+    application = QApplication.instance() or QApplication([])
+    install_translators(application, tmp_path, "zh_CN")
+    translators = getattr(application, "dfsorter_translators", ())
+    try:
+        assert translators
+        yield
+    finally:
+        for translator in translators:
+            application.removeTranslator(translator)
+        if translators:
+            del application.dfsorter_translators
 
 
 @pytest.fixture
@@ -627,6 +644,7 @@ def test_field_type_popup_shows_both_options_without_scrolling(editor_window):
     application = QApplication.instance()
     editor_window.panel("Config")
     combo = editor_window.config_editor.field_type
+    assert [combo.itemText(index) for index in range(combo.count())] == ["enum", "freeform"]
     closed_height = combo.height()
     combo.showPopup()
     application.processEvents()
@@ -649,6 +667,19 @@ def test_field_type_popup_shows_both_options_without_scrolling(editor_window):
     finally:
         long_combo.hidePopup()
         long_combo.close()
+
+
+def test_localized_field_type_labels_save_yaml_tokens(zh_cn, editor_window):
+    editor = open_weapon_field(editor_window)
+    combo = editor.field_type
+    assert [combo.itemText(index) for index in range(combo.count())] == ["预设值", "自由文本"]
+    assert combo.currentData() == "enum"
+
+    for field_type in ("freeform", "enum"):
+        combo.setCurrentIndex(combo.findData(field_type))
+        assert editor.save(), editor.status.text()
+        saved = yaml_parser().load(editor.source.path.read_text(encoding="utf-8"))
+        assert saved["fields"]["weapon"]["type"] == field_type
 
 
 def test_reserved_field_details_explain_syntax_and_remain_read_only(editor_window):
@@ -677,7 +708,7 @@ def test_matching_help_explains_case_rules(editor_window, monkeypatch):
     monkeypatch.setattr(QMessageBox, "information", lambda _parent, title, text: messages.append((title, text)))
     assert editor.matching_help.accessibleName() == "How matching works"
     for kind in ("enum", "freeform"):
-        editor.field_type.setCurrentText(kind)
+        editor.field_type.setCurrentIndex(editor.field_type.findData(kind))
         assert editor.matching_help.isVisible() and editor.matching_help.isEnabled()
         editor.matching_help.click()
         title, text = messages[-1]
@@ -990,7 +1021,7 @@ def test_presentation_reorder_visibility_history_and_dialog(editor_window):
     dialog.key.setText("note")
     assert dialog.add_button.isEnabled()
     assert dialog.field_definition() == ("note", {"type": "freeform"})
-    dialog.field_type.setCurrentText("enum")
+    dialog.field_type.setCurrentIndex(dialog.field_type.findData("enum"))
     assert dialog.field_definition() == ("note", {"type": "enum", "values": []})
     dialog.reject()
     assert "note" not in editor.draft["fields"]
@@ -1060,14 +1091,14 @@ def test_freeform_named_values_and_aliases_round_trip(editor_window):
         if editor.fields.item(index).text() == "weapon":
             editor.fields.setCurrentRow(index)
             break
-    assert editor.field_type.currentText() == "freeform"
+    assert editor.field_type.currentData() == "freeform"
     assert editor.values.isEnabled() and not editor.values.isHidden()
     assert editor.field_form.labelForField(editor.values).text() == "Named values"
     editor.values.set_values([])
     editor.values.add(["MP5", "mp5navy"])
-    editor.field_type.setCurrentText("enum")
+    editor.field_type.setCurrentIndex(editor.field_type.findData("enum"))
     assert editor.field_form.labelForField(editor.values).text() == "Enum values"
-    editor.field_type.setCurrentText("freeform")
+    editor.field_type.setCurrentIndex(editor.field_type.findData("freeform"))
     assert editor.values.values() == [["MP5", "mp5navy"]]
     original = editor.source.path.read_bytes()
     alias_cell = editor.values.table.item(0, 1)

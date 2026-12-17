@@ -1298,6 +1298,20 @@ Aliases are other spellings of a value; they cannot repeat a value, another alia
         <translation>类型</translation>
     </message>
     <message>
+        <location filename="../src/dfsorter/config_editor.py" line="171"/>
+        <location filename="../src/dfsorter/config_editor.py" line="1048"/>
+        <source>enum</source>
+        <comment>field type</comment>
+        <translation>预设值</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_editor.py" line="170"/>
+        <location filename="../src/dfsorter/config_editor.py" line="1049"/>
+        <source>freeform</source>
+        <comment>field type</comment>
+        <translation>自由文本</translation>
+    </message>
+    <message>
         <location filename="../src/dfsorter/config_editor.py" line="181"/>
         <location filename="../src/dfsorter/config_editor.py" line="259"/>
         <source>Cancel</source>

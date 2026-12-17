@@ -167,7 +167,8 @@ class AddFieldDialog(QDialog):
         self.kind.setCurrentIndex(2)
         self.key = QLineEdit()
         self.field_type = QComboBox()
-        self.field_type.addItems(["freeform", "enum"])
+        self.field_type.addItem(translate("config_editor", "freeform", "field type"), "freeform")
+        self.field_type.addItem(translate("config_editor", "enum", "field type"), "enum")
         form.addRow(translate("config_editor", "Field"), self.kind)
         form.addRow(translate("config_editor", "Stable field key"), self.key)
         form.addRow(translate("config_editor", "Type"), self.field_type)
@@ -209,7 +210,7 @@ class AddFieldDialog(QDialog):
         key = self.kind.currentData()
         if key != "custom":
             return key, {}
-        definition = {"type": self.field_type.currentText()}
+        definition = {"type": self.field_type.currentData()}
         if definition["type"] == "enum":
             definition["values"] = []
         return self.key.text().strip(), definition
@@ -1044,7 +1045,8 @@ class ConfigEditor(QWidget):
         form.setVerticalSpacing(8)
         self.field_form = form
         self.field_type = QComboBox()
-        self.field_type.addItems(["enum", "freeform"])
+        self.field_type.addItem(translate("config_editor", "enum", "field type"), "enum")
+        self.field_type.addItem(translate("config_editor", "freeform", "field type"), "freeform")
         self.field_type.currentIndexChanged.connect(self.field_type_changed)
         self.multiple = QCheckBox(translate("config_editor", "Allow multiple ordered values"))
         self.multiple.toggled.connect(self.mark_dirty)
@@ -1243,7 +1245,7 @@ class ConfigEditor(QWidget):
         definition = {} if repair else self.draft.get("fields", {}).get(self.field_key, {})
         field = self.definition_state(definition)
         field.update({
-            "type": self.field_type.currentText(), "multiple": self.multiple.isChecked(),
+            "type": self.field_type.currentData(), "multiple": self.multiple.isChecked(),
             **{key: getattr(self, key).raw_values()
                for key in ("prefixes", "values", "links")},
         })
@@ -1319,7 +1321,7 @@ class ConfigEditor(QWidget):
                     errors[self.links][(row, 0)] = translate(
                         "config_editor", "Link source value is required"
                     )
-                elif self.field_type.currentText() == "enum" and source not in canonical:
+                elif self.field_type.currentData() == "enum" and source not in canonical:
                     errors[self.links][(row, 0)] = translate(
                         "config_editor", "Unknown source value: {source}"
                     ).format(source=source)
@@ -1410,7 +1412,7 @@ class ConfigEditor(QWidget):
             if self.fields.item(index).text() == state["field_key"]:
                 self.fields.setCurrentRow(index)
                 break
-        self.field_type.setCurrentText(state["field"]["type"])
+        self.field_type.setCurrentIndex(self.field_type.findData(state["field"]["type"]))
         self.multiple.setChecked(state["field"]["multiple"])
         for key in ("prefixes", "values", "links"):
             getattr(self, key).set_values(state["field"][key])
@@ -1967,7 +1969,7 @@ class ConfigEditor(QWidget):
         self.field_form.setRowVisible(self.reserved_note, reserved)
         self.field_form.setRowVisible(self.type_row, not reserved)
         self.field_form.setRowVisible(self.multiple, not reserved)
-        self.field_type.setCurrentText(definition.get("type", "enum"))
+        self.field_type.setCurrentIndex(self.field_type.findData(definition.get("type", "enum")))
         self.multiple.setChecked(bool(definition.get("multiple", False)))
         self.field_type.setEnabled(not reserved and bool(item))
         self.matching_help.setEnabled(not reserved and bool(item))
@@ -1998,7 +2000,7 @@ class ConfigEditor(QWidget):
         reserved = self.field_key in {"kill", "clutch"}
         self.field_form.setRowVisible(self.prefixes, not reserved)
         self.field_form.setRowVisible(self.values, not reserved)
-        freeform = self.field_type.currentText() == "freeform"
+        freeform = self.field_type.currentData() == "freeform"
         self.field_form.labelForField(self.values).setText(
             translate("config_editor", "Named values")
             if freeform
@@ -2036,7 +2038,8 @@ class ConfigEditor(QWidget):
                 for key, value in old.items()
                 if key not in {"type", "multiple", "prefixes", "values", "aliases"}
             }
-            definition["type"] = self.field_type.currentText()
+            field_type = self.field_type.currentData()
+            definition["type"] = field_type
             if self.multiple.isChecked():
                 definition["multiple"] = True
             prefixes = [entry[0] for entry in self.prefixes.values() if entry[0]]
@@ -2045,7 +2048,7 @@ class ConfigEditor(QWidget):
             values, aliases, errors = parse_value_rows(self.values.values())
             if errors:
                 raise ValueError(next(iter(errors.values())))
-            if values or self.field_type.currentText() == "enum":
+            if values or field_type == "enum":
                 definition["values"] = values
             if aliases:
                 definition["aliases"] = aliases
