@@ -1,7 +1,7 @@
 # P31 — Audit fixes: library scroll, untranslated text, narrow layout, Lite filters
 <!-- File plans/031-audit-fixes.md; ID P31. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: review
 Base: fe77b63
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -42,21 +42,46 @@ Fix the problems found by the 2026-12-17 app audit (owner: "Merge the recommenda
 - Q11 Translations go in `i18n/dfsorter_zh_CN.ts` using the exact zh strings above. Mark any other new string you add `unfinished` and list it under Follow-ups for the planner to translate.
 
 ## Steps
-- [ ] S1 A1 Review Queue scroll. Write a Dark offscreen test that selects a clip on Browse, switches to Review Queue (and Home), and asserts that the library's first visible row starts at the viewport top and that the scrollbar maximum matches the row count. It must fail first. Then fix it (Q1). — check: the new test plus the existing library scroll and restore tests (grep `verticalScrollBar` in `tests/`).
-- [ ] S2 A2, A3, A4, A8, A9 text and labels (Q2, Q3, Q7, Q8, Q11). — check: the targeted tests that cover the Editing nav count, the Games editor tables, the share summary and the identity pane (grep the identifiers), run in Dark only.
-- [ ] S3 A10 Lite filters (Q9). — check: the Lite library filter and minimum-width tests in `tests/test_lite_browse.py` and `tests/test_interface_mode.py`, plus a new assertion that Lite has no project filter button.
-- [ ] S4 A5 and A6 narrow layout (Q4, Q5). — check: a Dark offscreen test at 1000×700 that asserts the volume slider is at least 56 px wide on Full Browse, Editing and Export and on Lite Browse, and that the Editing tip label's text is not elided. Run it in both en and zh_CN.
-- [ ] S5 A7 and A11 (Q6, Q10). — check: `uv run ruff check src tests` is clean; diff review of the `.ts` entry.
-- [ ] S6 Recapture. Rerun `.scratch/2026-12-17-app-audit/capture.py` for en and zh_CN into `.scratch/2026-12-17-app-audit/p31/`, adjusting the output path only. Write `p31/notes.txt`, naming the capture that shows each item A1–A10 fixed. — check: every item is named.
+- [x] S1 A1 Review Queue scroll. Write a Dark offscreen test that selects a clip on Browse, switches to Review Queue (and Home), and asserts that the library's first visible row starts at the viewport top and that the scrollbar maximum matches the row count. It must fail first. Then fix it (Q1). — check: the new test plus the existing library scroll and restore tests (grep `verticalScrollBar` in `tests/`).
+- [x] S2 A2, A3, A4, A8, A9 text and labels (Q2, Q3, Q7, Q8, Q11). — check: the targeted tests that cover the Editing nav count, the Games editor tables, the share summary and the identity pane (grep the identifiers), run in Dark only.
+- [x] S3 A10 Lite filters (Q9). — check: the Lite library filter and minimum-width tests in `tests/test_lite_browse.py` and `tests/test_interface_mode.py`, plus a new assertion that Lite has no project filter button.
+- [x] S4 A5 and A6 narrow layout (Q4, Q5). — check: a Dark offscreen test at 1000×700 that asserts the volume slider is at least 56 px wide on Full Browse, Editing and Export and on Lite Browse, and that the Editing tip label's text is not elided. Run it in both en and zh_CN.
+- [x] S5 A7 and A11 (Q6, Q10). — check: `uv run ruff check src tests` is clean; diff review of the `.ts` entry.
+- [x] S6 Recapture. Rerun `.scratch/2026-12-17-app-audit/capture.py` for en and zh_CN into `.scratch/2026-12-17-app-audit/p31/`, adjusting the output path only. Write `p31/notes.txt`, naming the capture that shows each item A1–A10 fixed. — check: every item is named.
 
 ## Acceptance checks
-- [ ] S1–S5 checks pass.
-- [ ] S6 captures show A1–A10 fixed.
+- [x] S1–S5 checks pass.
+- [x] S6 captures show A1–A10 fixed.
 - [ ] Owner: a restart of DFSorter Dev in English and Chinese, at a narrow window.
 
 ## Out of scope
 - F5, F26, F29, F30, F31, F34 and F35, the P27 R1-C theme-switch timing, Light captures, and any other wording changes.
 
 ## Execution notes
+
+Baseline: `de7398a`, 2026-12-17. Clean worktree. `uv run --offline pytest -q tests/test_ui.py -k 'atomic_return_restores_origin_scroll_position or library_rebuild_keeps_viewport or navigation_keeps_selection_and_viewport_per_clip_pane or replacement_session_rearms_first_editing_position'` → 4 passed, 402 deselected. `uv run --offline ruff check src tests` → one fixable I001 in `src/dfsorter/file_ops.py`.
+
+- S1: `86c7bf7`. The new test failed on the unpatched code with maximum 360 for eight rows that fit (expected 0). First-entry positioning explicitly raised the scrollbar maximum above Qt's content extent. Removing that override lets Qt clamp to the natural range. The new test and existing shared-library scroll checks passed (12 passed, 395 deselected).
+- S2: `c10fd33`. Dark Editing navigation, Games source and table, and Lite Share summary cases passed (9 passed). The Editing accessible-description translation is disambiguated from the existing Review Queue heading.
+- S3: `79621e4`. Lite defaults, Home-to-Browse widening with and without project membership, and Lite/Full splitter and filter-width checks passed (11 passed). The width calculation receives only the controls constructed for the current mode.
+- S4: `31f0132`. Dark offscreen narrow playback and tip checks in en and zh_CN plus existing tip, atomic notice and bitmap cases passed (11 passed). The control row uses a 56–100 px slider, a 4 px gap between groups and a time label whose initial width matches its playback format. Editing measures the longest configured tip and moves the tip above the field chips when needed. Long text wraps in that line.
+- S5: `c34a0f1`. `uv run ruff check src tests` → all checks passed. The `.ts` diff changes only the approved Chinese footer sentence and preserves the English source.
+- S6: `uv run --offline python .scratch/2026-12-17-app-audit/capture_p31.py` at `e2234be` with `QT_QPA_PLATFORM=offscreen`, `QT_QPA_FONTDIR=C:/Windows/Fonts`, and `AUDIT_LANG=en` and `zh_CN` → 18 captures per language, both runs completed. The script differs from `capture.py` by the output path only. `uv run --offline python .scratch/2026-12-17-app-audit/p31_probe.py` at `fd4b4d7` with the same Qt variables and `AUDIT_LANG=zh_CN` → six direct widget captures. Checked all 10 item entries in `notes.txt`, with 21 unique named captures present among 42 PNGs.
+
+Final code checks at `e2234be`: `uv run --offline pytest -q --tb=short tests/test_ui.py tests/test_interface_mode.py tests/test_config_editor.py tests/test_lite_browse.py -k 'compact_library_does_not_scroll or atomic_return_restores_origin_scroll_position or clip_click_keeps_list_and_viewport or clip_list_positions_only_on_first_page_open or library_rebuild_keeps_viewport or navigation_keeps_selection_and_viewport_per_clip_pane or replacement_session_rearms_first_editing_position or title_casing_settings_refresh or full_review_navigation_tracks_queue_progress or games_page_identity_source_and_rename_dark or games_page_add_fields_from_learned_game_dark or identity_panes_align_in_dark or paste_multiline_inserts_rows or table_empty_double_click_adds_editable_row or share_bar_paints_folder_and_filename_on_one_baseline or share_bar_keeps_last_folder_segment_before_eliding_name or filter_labels_and_defaults or home_opens_clip_by_widening_browse_filters or library_splitter_stays_in_place_across_pages or library_minimum_tracks_hidden_captured_filter or player_controls_at_minimum_window or editing_bottom_size_setting_updates_row_without_rotating or editing_tips_rotate_on_pane_return_but_not_clip_change or atomic_notice_replaces_rotating_tip or tip_paint_preserves_bitmap_with_parent_offset or editing_tip_uses_widget_dpr_for_both_icons'` → 43 passed, 529 deselected. `uv run ruff check src tests` → all checks passed. The compiled Qt catalog probe verified the two separate translations for “No review in progress” and the Chinese libmpv failure with `-16` substituted.
+
+After the footer-only correction at `fd4b4d7`, `uv run --offline pytest -q 'tests/test_interface_mode.py::test_player_controls_at_minimum_window[zh_CN]' --tb=short` → 1 passed, and `uv run ruff check src tests` → all checks passed. The first Chinese recapture still left “目。” at the Full minimum, so the final Chinese sentence starts on its own line. The supplemental capture verifies all three complete lines at 1127×700.
+
+S6 clarification: The coordinator confirmed normal offscreen playback produces the libmpv failure for A4 and approved separate scratch `widget.grab()` probes for missing states.
+
+Deviation (S4/Q4/Q5): The coordinator approved verifying Full at the actual minimum width per language and Lite at 1000×700. The original narrow audit PNGs are 1189×700 (en) and 1142×700 (zh_CN). Before the control-row update, a probe measured minimums of 1197 px (en) and 1183 px (zh_CN) with either slider minimum. The framework adds the library (577/530 px) and content (596/629 px) minimums and 24 px for margins and the splitter handle. The final regression fixture verifies Full at 1189×700 (en) and 1127×700 (zh_CN), and Lite at 1000×700 in both languages. The Full pane constraints were not reflowed.
+
+Evidence: `.scratch/2026-12-17-app-audit/p31/notes.txt` maps A1–A10 to screenshots. `.scratch/2026-12-18-031-audit-fixes/minimum.py` measures the original Full window and panel minimums with both slider settings.
+
+Follow-ups: Support a true 1000 px Full layout. Update the UI Layout Guide for the approved Editing count and tip behavior and the library filter documentation for Lite. Localize the existing “Input prefix” header and help text in Games Fields outside the approved A3 translations.
+
+Blocked: None. The owner check to restart DFSorter Dev in English and Chinese at a narrow width remains pending.
+
+Summary: Review Queue and Home scroll within their content. The approved strings use the intended Chinese text, the Lite Share placeholder uses the UI font, and Lite omits Projects filters. Narrow playback and Editing tips were checked in both languages at the approved widths. The evidence index includes the final Chinese Home footer capture.
 
 ## Review
