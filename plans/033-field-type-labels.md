@@ -50,3 +50,13 @@ Blocked: None.
 Summary: Both Type controls translate their labels and use item data for YAML, validation, and history. The existing English order and popup behavior are preserved. All executor checks passed. The owner acceptance check is pending.
 
 ## Review
+
+### R1 — 2026-12-18
+Verdict: pass
+Reviewed: a610ee7..36bbdac
+Checks run:
+- The five focused Dark tests and the diff checks: accepted from Execution notes.
+- Diff review of `config_editor.py` and the `.ts` file. Both combos add the items with their token as data, in the original order. Every former `currentText()` and `setCurrentText()` use of `field_type` now reads `currentData()` or sets the choice with `findData`; grep finds none left. The zh labels have the comment `field type` (reviewer).
+- `.scratch/2026-12-18-033-field-type/fields-type-dark-zh_CN.png`: the open popup shows 预设值 and 自由文本 with no clipping or scrolling. The row label 预设值 matches (reviewer).
+Findings: none. Owner check left: the Chinese Games Fields tab in DFSorter Dev.
+
