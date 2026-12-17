@@ -163,6 +163,12 @@ Summary: First-run defaults, the welcome capture-folder flow, the reusable spotl
 - R3-B [must] fixed in dd47051. Updated the Games step in English and Simplified Chinese. The specs did not quote the old body. `uv run pytest tests/test_onboarding.py -k 'welcome or walks_real_pages' -q` → 10 passed, 11 deselected.
 - Evidence: `uv run python .scratch/2026-12-18-034-tour/capture_r3.py <en|zh_CN> --native [--small]` → 10 native Dark grabs. The `r3-*` images show the NVIDIA and added-folder paths at both sizes and the updated Games step at 1400×950 in both languages. The probe checked one-line path height, elision, final folder name, full tooltip, translated Games copy, and text fit.
 
+### Response to R5 — 2026-12-18
+- R5-A [must] and addendum fixed in eef14b0. A native probe followed the fresh-root setup from the owner walkthrough with an isolated catalog and a generated clip. In the same Dark Lite window, mpv reported LoadedMedia and returned a 640×360 frame both during and after the tour. The native window capture was blank in the spotlight and showed the frame in ordinary Browse. The overlay covered the native child surface. The tour now composites mpv's actual paused frame at the video surface geometry, waits for the selected clip's load before presenting the preview step, and keeps the normal empty preview for an empty library. `uv run pytest --desktop -m desktop tests/test_ui.py -k lite_tour_composites_rendered_browse_frame -q` → 1 passed, 407 deselected, including comparisons of the painted pixels to the video frame.
+- R5-B [must] fixed in 9a5e02f. Added Lite's Built in source label, title-field note and Games tooltip in both languages, with Full retaining Config file. Updated the main spec and UI layout guide. `uv run pytest tests/test_interface_mode.py -k 'lite_game_identities or full_game_config_source' -q` → 2 passed, 46 deselected.
+- R5-C [must] fixed in eef14b0. The tour note follows whether the thumbnail cache has queued or running work and appears on library or Browse steps. `uv run pytest tests/test_onboarding.py tests/test_thumbnails.py -k 'onboarding or queue_prioritizes' -q` → 23 passed, 8 deselected.
+- Evidence under `.scratch/2026-12-18-034-tour/`: `r5-tour.png` and `r5-no-tour.png` show the baseline comparison. The native Chinese probe saved and checked `r5-zh_CN-step-2-frame.png`, `r5-zh_CN-lite-games.png` and `r5-zh_CN-step-1-thumbnails.png` before returning exit code 1 during shutdown without a diagnostic.
+
 ## Review
 
 ### R1 — 2026-12-18
