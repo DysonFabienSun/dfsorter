@@ -1,7 +1,7 @@
 # P29 — A two-tone violet glass from the current clip
 <!-- File plans/029-vibrant-corner-gradient.md; ID P29. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: review
 Base: 5cbb14a
 Created: 2026-12-17 · Approved: 2026-12-17 · Redirected: 2026-12-17 (R3, Q7; R5, Q8)
 
@@ -77,20 +77,20 @@ Original goal: the Dark working area on clip pages (Browse, Editing, Export) sho
 - [x] S6 Spec. Rewrite `specs/ui-layout-guide.md` § Working area for the violet tint (Q7): base token, sampling, weight, caps, tokens and flat fill with grain. Replace the four-corner gradient text. — check: diff review.
 - [x] S7 Board parity and captures. Running the reference picks in `.scratch/2026-12-17-violet-tint/render.py` (indices `3, len//2, -4, len//4, 3*len//4` of the sorted `cache/thumbnails/*.png`) through the new code with grain 0 gives the board colors within 2 RGB levels, listed in `.scratch/2026-12-17-violet-tint/assets/colors.json` under `t{n}-b` (for example `t1-b` `#2c162e`, `t0-b` `#1a1926`). Then make nine 1600×1000 Dark `widget.grab()` captures (Browse, Editing and Export × t0–t2) in `.scratch/2026-12-17-029-gradient/r3/`, with a short `comparison.txt`. — check: a parity script in that folder exits 0.
 
-- [ ] S8 Two-tone glass (Q8). Change `work_glass.py` and the Dark tokens. — check: `uv run pytest tests/test_work_glass.py -k "not light"`, budgets as before. Update the unit tests:
+- [x] S8 Two-tone glass (Q8). Change `work_glass.py` and the Dark tokens. — check: `uv run pytest tests/test_work_glass.py -k "not light"`, budgets as before. Update the unit tests:
   - a mid-gray `#808080` thumbnail gives two colors with the base hue ±1°, base saturation ±0.01, and lightness at least 0.04 apart;
   - an orange `#E07020` main color has hue 294° ± 1°;
   - a thumbnail split into a left half `#E07020` and a right half `#3050E0` gives a main color and a second color whose hues differ by at least 30°;
   - with grain 0, the field's top-left pixel (below the 3 px edge) is closer to the main color and the bottom-right pixel closer to the second color, and adjacent pixels along a row and a column differ by at most 3 per channel, except across the streak's own stops and the edge.
-- [ ] S9 Lite Browse test. In `test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames`, the hue-distance check (≤ 45°) and the lightness range become [0.10, 0.19] plus the streak. Assert lightness only on field corners other than the top edge, and assert contrast (≥ 4.5:1 secondary, ≥ 7:1 primary) on a sampled grid over the whole field, every 25 px, including row 0. — check: `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py -k "not light"` → pass, plus one run of the Lite Browse case.
-- [ ] S10 Spec. Update `specs/ui-layout-guide.md` § Working area for Q8. — check: diff review.
-- [ ] S11 Board parity and captures. With grain 0, the five reference picks (same indices as S7) through the new `build_glass_seed` match the two colors in `.scratch/2026-12-17-violet-gradient/assets/colors.json` `t{n}-a` within 2 RGB levels per channel (for example `t1-a` `#3a1d3d` → `#1a1320`). Make nine 1600×1000 Dark `widget.grab()` captures in `.scratch/2026-12-17-029-gradient/r5/` with `parity.py` and `comparison.txt`. — check: the parity script exits 0.
+- [x] S9 Lite Browse test. In `test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames`, the hue-distance check (≤ 45°) and the lightness range become [0.10, 0.19] plus the streak. Assert lightness only on field corners other than the top edge, and assert contrast (≥ 4.5:1 secondary, ≥ 7:1 primary) on a sampled grid over the whole field, every 25 px, including row 0. — check: `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py -k "not light"` → pass, plus one run of the Lite Browse case.
+- [x] S10 Spec. Update `specs/ui-layout-guide.md` § Working area for Q8. — check: diff review.
+- [x] S11 Board parity and captures. With grain 0, the five reference picks (same indices as S7) through the new `build_glass_seed` match the two colors in `.scratch/2026-12-17-violet-gradient/assets/colors.json` `t{n}-a` within 2 RGB levels per channel (for example `t1-a` `#3a1d3d` → `#1a1320`). Make nine 1600×1000 Dark `widget.grab()` captures in `.scratch/2026-12-17-029-gradient/r5/` with `parity.py` and `comparison.txt`. — check: the parity script exits 0.
 
 ## Acceptance checks
 - [x] The S1 and S2 commands → pass; record the seed and field medians.
 - [x] Full Dark captures of Browse, Editing and Export at 1600×1000 with three real thumbnails from `cache/thumbnails/` (the same three `src/vibrant.py` picks), compared with `assets/t*-vib-v3.png`, saved under `.scratch/2026-12-17-029-gradient/` with `widget.grab()` only.
 - [x] S4–S7 checks pass; record the seed and field medians.
-- [ ] S8–S11 checks pass; record the seed and field medians.
+- [x] S8–S11 checks pass; record the seed and field medians.
 - [ ] Owner: the two-tone violet glass looks right in the live app (restart DFSorter Dev first).
 
 ## Out of scope
@@ -144,6 +144,24 @@ Follow-ups: Owner visual acceptance in DFSorter Dev after restart.
 Blocked: None.
 
 Summary: Dark Browse, Editing and Export keep the Home violet and tint it toward the current clip. Achromatic thumbnails return the base violet. The five board samples match exactly, and the seed and field medians meet the P27 budgets. The guide now documents the tint and fallback.
+
+### R5 execution — 2026-12-17
+
+Baseline: `5b1b394`. Clean worktree. The current implementation is the Q7 single-tint field. `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py -k 'not light'` → 14 passed, 1 deselected. Seed median 0.25 ms and warm 1600 × 1000 field median 3.65 ms.
+
+- S8: `9552747`. `uv run pytest -q -s tests/test_work_glass.py -k 'not light'` → 14 passed, 1 deselected. Seed median 1.21 ms, warm field median 3.57 ms. Same-clip page switches reused the seed. Scoped Ruff and `git diff --check` passed.
+- S9: `36376d1`. `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py -k 'not light'` → 15 passed, 1 deselected in 14.29 s. Seed median 1.23 ms and warm field median 3.14 ms. The Lite Browse case alone → 1 passed in 1.48 s, including Light and fallback. Minimum contrast across the sampled grid was 8.13:1 primary and 4.72:1 secondary. An RGB32 corner rounded from 0.19 to 0.190204 lightness, so the rendered-corner bound allows half an RGB level. Scoped Ruff and `git diff --check` passed.
+- S10: `fd52bc4`. Reviewed the Working area diff against Q8 and the implementation. `git diff --check` passed.
+- S11: On `fd52bc4`, `QT_QPA_PLATFORM=offscreen` with `uv run python .scratch/2026-12-17-029-gradient/r5/parity.py` → exit 0. Both Q14a endpoints for all five thumbnails match exactly. Each sampled field matched Q16d exactly at 800 × 950, including the three top-edge rows. Nine 1600 × 1000 Dark window grabs were saved with grain enabled.
+- R5 acceptance: The S9 runs on `36376d1` cover the final application code and tests. The later commits update the spec and plan records. Seed median 1.23 ms and warm 1600 × 1000 field median 3.14 ms.
+
+Evidence: `.scratch/2026-12-17-029-gradient/r5/parity.py`, `.scratch/2026-12-17-029-gradient/r5/comparison.txt` and `.scratch/2026-12-17-029-gradient/r5/full-dark-{browse,editing,export}-t{0,1,2}.png`.
+
+Follow-ups: Owner visual acceptance in DFSorter Dev after restart.
+
+Blocked: None.
+
+Summary: Dark Browse, Editing and Export shade the current theme's violet using two clip-derived colors, with a diagonal streak and fading top edge. The Q14a endpoints and sampled Q16d fields match the boards exactly. The rendered-corner lightness check accounts for RGB32 rounding. The Working area guide documents the palette, gradient and overlays.
 
 ## Review
 
