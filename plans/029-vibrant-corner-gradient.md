@@ -1,7 +1,7 @@
 # P29 — Replace the blocky glass with a vibrant four-corner gradient
 <!-- File plans/029-vibrant-corner-gradient.md; ID P29. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: in progress
 Base: 5cbb14a
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -32,7 +32,7 @@ The Dark working area on clip pages (Browse, Editing, Export) shows a smooth, cl
 - Do not touch the transition timing code or the splitter minimums from P27.
 
 ## Steps
-- [ ] S1 Corner gradient and tokens. Replace the seed-upscale field in `work_glass.py` with the four-corner gradient (Q1, Q3, Q4) and set the Dark tokens (Q2). — check: `uv run pytest tests/test_work_glass.py` passes with the budgets met. A new test with a thumbnail that is pure red on the left and pure blue on the right asserts that the field's left edge is redder than its right edge, the right edge is bluer, both corners have HSL saturation ≥ 0.45, and adjacent pixels along a row never differ by more than 3 per channel apart from the grain (test with the grain set to 0).
+- [x] S1 Corner gradient and tokens. Replace the seed-upscale field in `work_glass.py` with the four-corner gradient (Q1, Q3, Q4) and set the Dark tokens (Q2). — check: `uv run pytest tests/test_work_glass.py` passes with the budgets met. A new test with a thumbnail that is pure red on the left and pure blue on the right asserts that the field's left edge is redder than its right edge, the right edge is bluer, both corners have HSL saturation ≥ 0.45, and adjacent pixels along a row never differ by more than 3 per channel apart from the grain (test with the grain set to 0).
 - [ ] S2 Update the old-look tests. In `test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames`, keep the luma-spread check at the new target (tolerance may widen to 0.04 and must be recorded), replace `saturation ≤ 0.35` with `saturation ≥ 0.45` for the blue thumbnail, and keep the fallback and Light checks. Add the Q6 contrast check. — check: `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → pass.
 - [ ] S3 Spec. Update `specs/ui-layout-guide.md` § Working area: the four-corner gradient, the new tokens and the 16×18 seed, replacing the seed-upscale and blur text. — check: diff review.
 
@@ -47,5 +47,7 @@ The Dark working area on clip pages (Browse, Editing, Export) shows a smooth, cl
 - The R1-C theme-switch re-baseline from P27.
 
 ## Execution notes
+
+Baseline: `37e05bc`, 2026-12-17. `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py -k 'not test_clip_covers_match_editing_surface[light]'` → 9 passed, 1 deselected. Seed median 3.19 ms, field median 6.01 ms. Worktree clean. P28 landed since the plan base and does not change the glass implementation, tests or layout guide. The same-clip switch test is already named `test_switching_pages_keeps_clip_glass_seed`.
 
 ## Review

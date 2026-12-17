@@ -32,7 +32,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P26 | [Working-area components follow the violet, and a consistent dull glass](026-working-area-components.md) | done | 2026-12-17 | R2 pass, owner accepted; violet component overlays, D19f dull glass; R1-A fixed (1160 ms Full), R1-B and R1-C waived |
 | P27 | [Clean tab pacing again, and flat violet on non-clip pages](027-tab-pacing-and-flat-pages.md) | done | 2026-12-17 | R5 pass, owner accepted; glass on clip pages only and built in ~3 ms, matching covers, one library position on every tab; R1-C theme re-baseline, R5-A/B notes |
 | P28 | [Dismissed notifications stay dismissed across restarts](028-persistent-dismissed-problems.md) | review | 2026-12-17 | R1 pass; awaiting owner manual check; R1-A → Ideas |
-| P29 | [Replace the blocky glass with a vibrant four-corner gradient](029-vibrant-corner-gradient.md) | ready | 2026-12-17 | Owner picks Q12b, far more vibrant (v3); starts after P28 |
+| P29 | [Replace the blocky glass with a vibrant four-corner gradient](029-vibrant-corner-gradient.md) | in progress | 2026-12-17 | Owner picks Q12b, far more vibrant (v3); starts after P28 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

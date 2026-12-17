@@ -1,37 +1,68 @@
 from functools import lru_cache
 
-from PySide6.QtCore import QPoint, QRect, QSize, Qt
-from PySide6.QtGui import QColor, QImage, QPainter, QPixmap, qRgb
+from PySide6.QtCore import QPoint, QPointF, QRect, QSize, Qt
+from PySide6.QtGui import QColor, QImage, QLinearGradient, QPainter, QPixmap, qRgb
 
 # Match the proportions of the reference working area at a 1600 × 1000 window.
-_SEED_SIZE = QSize(27, 32)
+_SEED_SIZE = QSize(16, 18)
 
 
 def build_glass_seed(thumbnail, colors):
-    seed = _desaturated_seed(thumbnail, _SEED_SIZE, colors)
+    seed = _saturation_adjusted_seed(thumbnail, _SEED_SIZE, colors)
     _tone_seed(seed, colors)
-    return seed
+    half_width, half_height = seed.width() // 2, seed.height() // 2
+    return tuple(
+        _corner_color(seed, QRect(x, y, half_width, half_height), colors["work_glass_corner_boost"])
+        for y in (0, half_height)
+        for x in (0, half_width)
+    )
 
 
 def glass_field(seed, size, colors):
     veil = QColor(colors["work_glass_veil"])
+    field = QImage(size, QImage.Format.Format_RGB32)
     if seed is None:
-        field = QImage(size, QImage.Format.Format_RGB32)
         field.fill(veil)
-    else:
-        field = seed.scaled(size, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
     painter = QPainter(field)
     if seed is not None:
+        _draw_corner_gradient(painter, size, seed)
         veil.setAlphaF(colors["work_glass_veil_opacity"])
         painter.fillRect(field.rect(), veil)
-    painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Overlay)
-    painter.setOpacity(colors["work_glass_grain"])
-    painter.drawTiledPixmap(field.rect(), _grain_tile())
+    if colors["work_glass_grain"]:
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Overlay)
+        painter.setOpacity(colors["work_glass_grain"])
+        painter.drawTiledPixmap(field.rect(), _grain_tile())
     painter.end()
     return field
 
 
-def _desaturated_seed(thumbnail, size, colors):
+def _corner_color(seed, quarter, boost):
+    pixels = [
+        seed.pixelColor(x, y).getRgb()[:3]
+        for y in range(quarter.top(), quarter.bottom() + 1)
+        for x in range(quarter.left(), quarter.right() + 1)
+    ]
+    average = QColor(*(round(sum(channel) / len(pixels)) for channel in zip(*pixels)))
+    hue, saturation, lightness, _ = average.getHslF()
+    return QColor.fromHslF(hue, min(1, saturation * boost), lightness)
+
+
+def _draw_corner_gradient(painter, size, corners):
+    top_left, top_right, bottom_left, bottom_right = (color.getRgb()[:3] for color in corners)
+    gradient = QLinearGradient(QPointF(0.5, 0), QPointF(max(1.5, size.width() - 0.5), 0))
+    last_row = max(1, size.height() - 1)
+    for y in range(size.height()):
+        fraction = y / last_row
+        gradient.setColorAt(0, _interpolate_color(top_left, bottom_left, fraction))
+        gradient.setColorAt(1, _interpolate_color(top_right, bottom_right, fraction))
+        painter.fillRect(0, y, size.width(), 1, gradient)
+
+
+def _interpolate_color(top, bottom, fraction):
+    return QColor(*(round(start + (end - start) * fraction) for start, end in zip(top, bottom)))
+
+
+def _saturation_adjusted_seed(thumbnail, size, colors):
     width, height = thumbnail.width(), thumbnail.height()
     aspect = size.width() / size.height()
     crop_width, crop_height = min(width, round(height * aspect)), min(height, round(width / aspect))
@@ -43,7 +74,8 @@ def _desaturated_seed(thumbnail, size, colors):
     for y in range(height):
         for x in range(width):
             hue, saturation, lightness, _ = seed.pixelColor(x, y).getHslF()
-            seed.setPixelColor(x, y, QColor.fromHslF(hue, saturation * colors["work_glass_saturation"], lightness))
+            saturation = min(1, saturation * colors["work_glass_saturation"])
+            seed.setPixelColor(x, y, QColor.fromHslF(hue, saturation, lightness))
 
     return seed
 

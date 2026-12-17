@@ -3,7 +3,7 @@ from time import perf_counter
 
 import pytest
 from PySide6.QtCore import QPoint, QSize, Qt
-from PySide6.QtGui import QColor, QImage
+from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtTest import QTest
 from test_interface_mode import app_root as app_root
 from test_interface_mode import application as application
@@ -15,13 +15,12 @@ from dfsorter.theme import THEMES
 from dfsorter.work_glass import build_glass_seed, glass_field
 
 
-def test_glass_field_scales_warm_seed_within_frame_budget(application):
+def test_glass_field_draws_warm_seed_within_frame_budget(application):
     colors = THEMES["dark"]
     thumbnail = QImage(320, 180, QImage.Format.Format_RGB32)
     thumbnail.fill(QColor("#3060c0"))
     size = QSize(1600, 1000)
     seed = build_glass_seed(thumbnail, colors)
-    assert max(seed.width(), seed.height()) == 32
     glass_field(seed, size, colors)
 
     timings = []
@@ -33,7 +32,7 @@ def test_glass_field_scales_warm_seed_within_frame_budget(application):
     assert field.size() == size
     elapsed = median(timings)
     print(f"1600×1000 glass field median: {elapsed:.2f} ms")
-    assert elapsed < 15
+    assert elapsed <= 15
 
 
 def test_glass_seed_builds_within_frame_budget():
@@ -46,7 +45,26 @@ def test_glass_seed_builds_within_frame_budget():
         timings.append((perf_counter() - start) * 1000)
     elapsed = median(timings)
     print(f"320×180 thumbnail seed median: {elapsed:.2f} ms")
-    assert elapsed < 10
+    assert elapsed <= 10
+
+
+def test_glass_field_blends_saturated_corners_smoothly():
+    colors = {**THEMES["dark"], "work_glass_grain": 0}
+    thumbnail = QImage(320, 180, QImage.Format.Format_RGB32)
+    thumbnail.fill(QColor("red"))
+    painter = QPainter(thumbnail)
+    painter.fillRect(160, 0, 160, 180, QColor("blue"))
+    painter.end()
+
+    field = glass_field(build_glass_seed(thumbnail, colors), QSize(1600, 1000), colors)
+    left = field.pixelColor(0, 0)
+    right = field.pixelColor(field.width() - 1, 0)
+    assert left.red() > right.red()
+    assert right.blue() > left.blue()
+    assert min(left.hslSaturationF(), right.hslSaturationF()) >= 0.45
+
+    row = [field.pixelColor(x, field.height() // 2).getRgb()[:3] for x in range(field.width())]
+    assert all(abs(a - b) <= 3 for left, right in zip(row, row[1:]) for a, b in zip(left, right))
 
 
 @pytest.fixture
