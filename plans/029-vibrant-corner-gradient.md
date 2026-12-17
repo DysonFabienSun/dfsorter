@@ -1,13 +1,15 @@
-# P29 — Tint the working-area violet from the current clip
+# P29 — A two-tone violet glass from the current clip
 <!-- File plans/029-vibrant-corner-gradient.md; ID P29. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: ready
 Base: 5cbb14a
-Created: 2026-12-17 · Approved: 2026-12-17 · Redirected: 2026-12-17 (R3, Q7)
+Created: 2026-12-17 · Approved: 2026-12-17 · Redirected: 2026-12-17 (R3, Q7; R5, Q8)
 
 > **Executor:** read this whole file and `AGENTS.md` first. The Decisions are settled; don't relitigate them. Work the Steps in order, one commit per step where practical, and tick each box as it lands. Record baseline, results, deviations and follow-ups under Execution notes only. Stop and ask if a step conflicts with the code. Set Status to `review` when every step is done.
 
 ## Goal
+**Refined in R5 (owner, Q8):** keep Q7's violet tint, but as a two-tone diagonal gradient between a main and a second clip color, plus a light glass streak. S8–S11 carry this out.
+
 **Redirected in R3 (owner, Q7):** the clip no longer replaces the violet. The Dark working area on clip pages stays the Home violet (`work_surface`), shifted to a slightly different shade by the current clip's main color: a capped hue turn, a little more saturation and almost no lightness change. Gray clips leave it unchanged. S4–S7 carry this out; S1–S3 remain as history. The original goal follows.
 
 Original goal: the Dark working area on clip pages (Browse, Editing, Export) shows a smooth, clearly colored gradient taken from the current clip's main colors. It replaces the blocky blurred-thumbnail glass. There is no image detail and no blockiness, and tab switching stays as fast as P27 left it.
@@ -41,6 +43,20 @@ Original goal: the Dark working area on clip pages (Browse, Editing, Export) sho
   - Contrast: the lightness ceiling of 0.16 keeps every result far below the luminance needed for 4.5:1 secondary text, so no clamp is needed. A test asserts it (S5).
   - Q5 still holds: the same pages, sources, caching, covers, Light without glass, the no-thumbnail fallback (flat `work_surface`) and the P27 pacing.
 
+- Q8 Two-tone glass (owner, 2026-12-17, R5; extends Q7 and replaces its single flat color). Owner: "Maybe a bit more of a GRADIANT? … identify a few different primary and secondary colors … more like somewhat of a transition … bring a bit of the glass feel back". Boards: `.scratch/2026-12-17-violet-gradient/board.html` (Q14a, "I much prefer two tone diag's color variety"; the frosted option was rejected as "too dark in concept") and `.scratch/2026-12-17-diag-glass/board.html` (Q16d, glass streak). The reference implementation is `seed`, `stats`, `nudge`, `palette`, `palette_colors`, `grad_a` and `streak` in `.scratch/2026-12-17-diag-glass/render.py`; the target look is its `assets/t{n}-d.png`.
+  - Seed: the centered crop scaled to 32×36 (it was 16×18), once per source.
+  - Overall clip color: Q7's chroma-weighted circular mean hue and mean chroma over the seed.
+  - Palette: a 12-bin hue histogram (30° bins) weighted by HSL chroma. Bins are taken in descending weight, skipping a bin under 15% of the top bin's weight or within 50° of a hue already taken (the bin's hue is its chroma-weighted circular mean). Each palette entry records its hue, mean chroma per pixel in the bin, and share of the seed's pixels.
+  - Light and dark: sort the seed's HSL lightness values. `bright` is the mean of the top third and `dark` the mean of the bottom third.
+  - `nudge(hue, chroma, light)` is Q7's rule with new lightness values: weight `w = min(1, chroma / 0.12)`, hue turn clamped to ±45° × `w`, saturation base + 0.16 × `w`, lightness base + 0.12 × (light − 0.3) clamped to [0.10, 0.19].
+  - Main color: `nudge(overall hue, overall chroma, bright)`.
+  - Second color: if the palette has a second entry, `nudge(its hue, max(its chroma × min(1, 4 × its share), overall chroma × 0.5), dark)`. Otherwise `nudge(overall hue, overall chroma × 0.4, dark)`.
+  - Tone spread: if the two lightnesses differ by less than 0.04, raise the main color's lightness by 0.025 (at most 0.19) and lower the second color's by 0.02 (at least 0.10).
+  - Field, per size: a linear gradient from the main color at the top-left corner (0, 0) to the second color at the bottom-right corner (w, h). Then the streak: a white linear gradient from (0.2w, 0) to (0.75w, 0.55h) with alpha 0 at stops 0, 0.38, 0.62 and 1, and alpha 13/255 at 0.5. Then a 3 px top edge fading from white alpha 20/255 to 0. Then the existing grain. No veil.
+  - Tokens (Dark): set `work_glass_lightness_gain` 0.12, `work_glass_lightness_min` 0.10 and `work_glass_lightness_max` 0.19. Add `work_glass_tone_spread` 0.04, `work_glass_palette_min_share` 0.15, `work_glass_palette_separation` 50 (degrees), `work_glass_streak_alpha` 13 and `work_glass_edge_alpha` 20. The other Q7 tokens and the `work_glass_hue_cap` sentinel stay as they are.
+  - `build_glass_seed` returns the two colors (a tuple). `glass_field` draws the gradient, streak, edge and grain. The caching, LRU, covers, pages, Light (no glass) and no-thumbnail fallback (flat `work_surface`, no streak) are unchanged.
+  - Contrast: the board renders measured at least 5.2:1 for `text_secondary` everywhere, including the top edge. The S9 test asserts at least 4.5:1 for secondary and at least 7:1 for primary text over the whole rendered field. No clamp is needed unless the test fails; if it does, stop and ask.
+
 ## Constraints
 - New-source build (seed + corners) ≤ 10 ms median, and a warm field ≤ 15 ms at 1600×1000 (P27 budgets).
 - Same-clip page switches still build nothing (`test_switching_pages_keeps_home_glass_seed` must keep passing; rename it only if its name now misleads).
@@ -61,11 +77,21 @@ Original goal: the Dark working area on clip pages (Browse, Editing, Export) sho
 - [x] S6 Spec. Rewrite `specs/ui-layout-guide.md` § Working area for the violet tint (Q7): base token, sampling, weight, caps, tokens and flat fill with grain. Replace the four-corner gradient text. — check: diff review.
 - [x] S7 Board parity and captures. Running the reference picks in `.scratch/2026-12-17-violet-tint/render.py` (indices `3, len//2, -4, len//4, 3*len//4` of the sorted `cache/thumbnails/*.png`) through the new code with grain 0 gives the board colors within 2 RGB levels, listed in `.scratch/2026-12-17-violet-tint/assets/colors.json` under `t{n}-b` (for example `t1-b` `#2c162e`, `t0-b` `#1a1926`). Then make nine 1600×1000 Dark `widget.grab()` captures (Browse, Editing and Export × t0–t2) in `.scratch/2026-12-17-029-gradient/r3/`, with a short `comparison.txt`. — check: a parity script in that folder exits 0.
 
+- [ ] S8 Two-tone glass (Q8). Change `work_glass.py` and the Dark tokens. — check: `uv run pytest tests/test_work_glass.py -k "not light"`, budgets as before. Update the unit tests:
+  - a mid-gray `#808080` thumbnail gives two colors with the base hue ±1°, base saturation ±0.01, and lightness at least 0.04 apart;
+  - an orange `#E07020` main color has hue 294° ± 1°;
+  - a thumbnail split into a left half `#E07020` and a right half `#3050E0` gives a main color and a second color whose hues differ by at least 30°;
+  - with grain 0, the field's top-left pixel (below the 3 px edge) is closer to the main color and the bottom-right pixel closer to the second color, and adjacent pixels along a row and a column differ by at most 3 per channel, except across the streak's own stops and the edge.
+- [ ] S9 Lite Browse test. In `test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames`, the hue-distance check (≤ 45°) and the lightness range become [0.10, 0.19] plus the streak. Assert lightness only on field corners other than the top edge, and assert contrast (≥ 4.5:1 secondary, ≥ 7:1 primary) on a sampled grid over the whole field, every 25 px, including row 0. — check: `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py -k "not light"` → pass, plus one run of the Lite Browse case.
+- [ ] S10 Spec. Update `specs/ui-layout-guide.md` § Working area for Q8. — check: diff review.
+- [ ] S11 Board parity and captures. With grain 0, the five reference picks (same indices as S7) through the new `build_glass_seed` match the two colors in `.scratch/2026-12-17-violet-gradient/assets/colors.json` `t{n}-a` within 2 RGB levels per channel (for example `t1-a` `#3a1d3d` → `#1a1320`). Make nine 1600×1000 Dark `widget.grab()` captures in `.scratch/2026-12-17-029-gradient/r5/` with `parity.py` and `comparison.txt`. — check: the parity script exits 0.
+
 ## Acceptance checks
 - [x] The S1 and S2 commands → pass; record the seed and field medians.
 - [x] Full Dark captures of Browse, Editing and Export at 1600×1000 with three real thumbnails from `cache/thumbnails/` (the same three `src/vibrant.py` picks), compared with `assets/t*-vib-v3.png`, saved under `.scratch/2026-12-17-029-gradient/` with `widget.grab()` only.
 - [x] S4–S7 checks pass; record the seed and field medians.
-- [ ] Owner: the tinted violet looks right in the live app (restart DFSorter Dev first).
+- [ ] S8–S11 checks pass; record the seed and field medians.
+- [ ] Owner: the two-tone violet glass looks right in the live app (restart DFSorter Dev first).
 
 ## Out of scope
 - Glass in Light, or outside the working area.
@@ -164,3 +190,9 @@ Checks run:
 Findings:
 - **R4-A** [note] A fully achromatic thumbnail returns `work_surface` exactly and skips the small lightness term that near-gray clips get (at most about 2 RGB levels). The difference cannot be seen; recorded only.
 Owner check left: the live look in DFSorter Dev after a restart.
+
+### R5 — 2026-12-17 (owner refinement)
+Verdict: fix needed
+Reviewed: owner reaction to the R4 result
+Findings:
+- **R5-A** [must] The single flat tint reads as "a rather solid color". The owner wants a transition between a main and a second clip color and some glass back, but nothing that darkens the area. Q8 records the picks (Q14a two-tone diagonal, Q16d glass streak). Carry out S8–S11. Q7's hue and saturation rule stays.
