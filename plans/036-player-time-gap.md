@@ -58,3 +58,14 @@ Checks run:
   - The approved content-minimum adjustment came from setting the Export "I/O not set" warning glyph's pixmap at construction, so Qt measures the row at its real width. It is not a hard-coded minimum.
   (reviewer)
 Findings: none. The owner also asked to restyle the readout digits; that follows as R2 after the owner's board pick (`.scratch/2026-12-18-time-readout/board.html`).
+
+### R2 — 2026-12-18 (owner: readout restyle)
+Verdict: fix needed
+Reviewed: the owner's response to `.scratch/2026-12-18-time-readout/board.html`
+Findings:
+- **R2-A** [must] Owner: "The numbers are a tad small, and not centered vertically. The ref font format is fine." Keep the current format, plain "01:20 / 02:00" in one style (no weights, chip or remaining time), and change two things in every player (Browse Full and Lite, Editing, Export):
+  - **Size:** the readout uses the theme's `base` font size (14 px; `FONT_SIZES["base"]`) through the shared font or role helpers, not a local stylesheet. Check the current size first and record it.
+  - **Vertical centering:** the digits' ink is centered on the row's icon centers (play, previous and next, mute, and the right-hand buttons). Measure it: in a grabbed control row, the vertical center of the readout's ink is within ±1 px of the vertical center of the play icon's ink. Fix it in the layout or the label alignment, not with a hard-coded pixel offset.
+  - Keep the 12 px gap, and keep the Full minimum at or below 1000 px in both languages.
+
+  Check: the ink-centering test (Dark, en and zh_CN), the minimum-window tests, and 2× crops of the Lite Browse and Full Editing rows in both languages in `.scratch/2026-12-18-036-time-gap/r2/`.
