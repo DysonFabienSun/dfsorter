@@ -6512,6 +6512,61 @@ Size mismatches:
         <source>Full adds the Review Queue, the Editing command bar and Export projects. Switch here at any time.</source>
         <translation>FULL 模式提供审阅队列、编辑命令栏和导出项目。可随时在这里切换。</translation>
     </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="376"/>
+        <source>Review Queue shows progress for each game. The library filters on the left choose which clips go into the next review.</source>
+        <translation type="unfinished">审阅队列按游戏显示进度。左侧的片库筛选决定哪些片段加入下一次审阅。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="381"/>
+        <source>Start a review</source>
+        <translation type="unfinished">开始审阅</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="384"/>
+        <source>Start review sends the filtered clips to Editing, one at a time. End review closes the queue; verdicts already given are kept.</source>
+        <translation type="unfinished">开始审阅会将筛选出的片段逐个送入编辑。结束审阅会关闭队列；已给出的结论会保留。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="353"/>
+        <source>Command bar</source>
+        <translation type="unfinished">命令栏</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="359"/>
+        <source>Type fields and a title in one line, for example 1v4 3k jett vandal -- mainline. The chips below show which fields are still missing.</source>
+        <translation type="unfinished">在一行中输入标注和标题，例如 1v4 3k jett vandal -- mainline。下方的标签显示仍缺少的字段。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="366"/>
+        <source>Editing opens once a review starts. Its command bar takes fields and a title in one line.</source>
+        <translation type="unfinished">开始审阅后即可使用编辑页。其命令栏可在一行中输入标注和标题。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="391"/>
+        <source>Verdicts</source>
+        <translation type="unfinished">结论</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="394"/>
+        <source>Keep, Discard or Pending sets the verdict. Shift+Enter applies it and moves to the next clip.</source>
+        <translation type="unfinished">保留、舍弃或待定用于设置结论。按 Shift+Enter 应用结论并进入下一个片段。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="402"/>
+        <source>Export copies a project&apos;s clips into its folder, named after their titles. Choose a project here, then Export….</source>
+        <translation type="unfinished">导出会将项目中的片段复制到其文件夹，并以标题命名。在此选择项目，然后点击“导出…”。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="407"/>
+        <source>Game fields</source>
+        <translation type="unfinished">游戏字段</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/onboarding.py" line="410"/>
+        <source>Each game&apos;s fields set what the command bar accepts, such as agent or map, with their values and short prefixes. They are edited here and saved in configs/games.</source>
+        <translation type="unfinished">每个游戏的字段决定命令栏接受的内容，例如 agent 或 map，以及对应的值和简短前缀。可在此编辑，并保存在 configs/games 中。</translation>
+    </message>
 </context>
 <context>
     <name>widgets</name>
