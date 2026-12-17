@@ -1,7 +1,7 @@
 # P27 — Clean tab pacing again, and flat violet on non-clip pages
 <!-- File plans/027-tab-pacing-and-flat-pages.md; ID P27. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: bab37b4
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -50,14 +50,14 @@ Verified at Base:
 - [x] S3 Glass only on clip pages. `PanelGround` gains a page flag set by `Window.panel()`, so frames paint glass only when `current_panel` is Browse, Editing or Export. Other pages paint flat `work_surface` (Q1). — check: in a Dark pixel test with a blue thumbnail, the Home, Review Queue and Games `content_panel` pixel equals `#1D1B28` within 3 per channel, and the Editing pixel is bluer than `#1D1B28`.
 - [x] S4 Covers match what they hide. Clip-scope `transition_cover` and `command_cover` paint the working area's surface: the glass slice aligned with `work_origin()` on glass pages, `work_surface` otherwise (Q4). Page-scope covers keep the outgoing-page grab. — check: in Dark with a blue thumbnail, during a clip-scope transition on Editing, a pixel of `transition_cover` equals the same position in a `content_panel` grab taken before the transition, and a `command_cover` pixel is not transparent and equals the frame pixel beneath. In Light, both equal `#F8F6FF`.
 - [x] S5 Specs. Update `specs/ui-layout-guide.md` § Working area: glass pages (Q1), the fixed seed and size LRU (Q7) replacing "one eighth of field resolution", and covers matching the surface (Q4). — check: diff review.
-- [ ] S6 One library position across tabs (Q8). Make the content side's minimum width the maximum over all pages in the stack, including pages not yet shown (force their layout once if their hint is not ready), so `splitter.sizes()` is identical before and after every page switch. Clamp the existing sizes once if the new minimum exceeds them. — check: a test at 1600×1000 Full Dark that visits Home→Browse→Review Queue→Games→Export→Home→Browse→Home, checks `splitter.sizes()` both synchronously after `navigate_panel` and after `processEvents()`, and finds them identical across every visit. The same test in Lite covers Home↔Browse.
+- [x] S6 One library position across tabs (Q8). Make the content side's minimum width the maximum over all pages in the stack, including pages not yet shown (force their layout once if their hint is not ready), so `splitter.sizes()` is identical before and after every page switch. Clamp the existing sizes once if the new minimum exceeds them. — check: a test at 1600×1000 Full Dark that visits Home→Browse→Review Queue→Games→Export→Home→Browse→Home, checks `splitter.sizes()` both synchronously after `navigate_panel` and after `processEvents()`, and finds them identical across every visit. The same test in Lite covers Home↔Browse.
 
 ## Acceptance checks
 - [x] The promoted probe test (S2) reports Home switch times within 10 ms of the pre-P25 figures on the same machine (62–77 ms) and zero seed builds during switches. Record the numbers in Execution notes.
 - [x] `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames` plus the new S1–S4 tests (Dark cases only) → pass.
 - [x] `uv run pytest tests/test_ui.py -k "transition_cover or page_cover_keeps"` → pass.
 - [x] Captures in Full Dark: Home, Review Queue and Games flat violet; Browse, Editing and Export glass compared side by side with a P26 capture at the same window size (Q5). Saved under `.scratch/2026-12-17-027-tab-pacing/` with `widget.grab()` only.
-- [ ] S6 test from above → pass, and the library edge does not move when switching tabs live.
+- [x] S6 test from above → pass, and the library edge does not move when switching tabs live.
 - [ ] Owner live check (desktop, Dark): Home↔Browse↔Editing↔Export switches and next/previous clip in Editing show no slate or white block and no visible command-bar flicker, and the video reveal feels as it did before P25.
 
 ## Out of scope
@@ -98,6 +98,14 @@ Summary: The Home selection owns the Dark glass seed across tabs. Flat pages ski
 - R1-C [note] remains a follow-up to re-baseline the absolute theme-switch budget.
 - Checks at `e1777a9`: `uv run --no-sync pytest -q -s tests/test_work_glass.py tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_ui.py -k 'glass or clip_covers_match or transition_cover or page_cover_keeps'` → 12 passed, 404 deselected in 23.63 s. Scoped Ruff and `git diff --check` passed.
 - Evidence: refreshed the six P27 Full Dark widget grabs and three P26/P27 comparisons under `.scratch/2026-12-17-027-tab-pacing/`. Logs are in `r1-fixed/`. Owner visual comparison and the Dark desktop playback check remain pending.
+
+### S6 execution — 2026-12-17
+
+- Baseline at `fed4f39`: the new splitter test reproduced the Full Dark change from [788, 788] to [752, 824] after Browse's event pass. Lite passed at this window size.
+- S6: `bdc757f`. Use Qt's all-pages minimum width while preserving the current page's minimum height. Polish the stack once and reserve the framed content width, including its inset, before Reset Layout applies the initial split. The content side stops at that minimum when dragged towards collapse.
+- `uv run pytest -q tests/test_interface_mode.py::test_library_splitter_stays_in_place_across_pages tests/test_interface_mode.py::test_lite_workspace_layout` → 4 passed in 2.62 s. Both modes kept the same splitter sizes immediately after navigation and after processing events. The existing Lite checks covered dragging, resizing and Reset Layout. Scoped Ruff and `git diff --check` passed.
+- Native Dark check with `uv run pytest --desktop -m desktop -p conftest -q -s .scratch/2026-12-17-027-tab-pacing/s6/test_native_edge.py` and `PYTHONPATH=tests` → 2 passed in 3.42 s. Actual tab clicks held the splitter handle at x=768 in Full and x=1155 in Lite at the clamped bound. Reset Layout restored the default split in both modes. Widget grabs and logs are in `.scratch/2026-12-17-027-tab-pacing/s6/`.
+- Follow-ups: The separate owner Dark playback check remains open. No S6 blockers.
 
 ## Review
 
