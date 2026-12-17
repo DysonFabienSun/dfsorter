@@ -420,6 +420,7 @@ class Player(QWidget):
         controls.addWidget(self.volume, 0, Qt.AlignmentFlag.AlignVCenter)
         controls.addSpacing(12)
         self.time = QLabel("00:00 / 00:00")
+        self.time.setFont(font("base"))
         controls.addWidget(self.time, 0, Qt.AlignmentFlag.AlignVCenter)
         controls.addStretch()
         self.controls = QHBoxLayout()
