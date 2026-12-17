@@ -401,7 +401,7 @@ class PanelGround(QWidget):
     def set_glass_source(self, clip_id, thumbnail_key, image):
         available = image is not None and not image.isNull()
         source = (clip_id, thumbnail_key, image.cacheKey()) if available else self.glass_source
-        if not available and "work_glass_luma" not in widget_colors(self):
+        if not available and "work_glass_hue_cap" not in widget_colors(self):
             source = None
         if source != self.glass_source:
             self.glass_source = source
@@ -424,7 +424,7 @@ class PanelGround(QWidget):
 
     def work_glass(self):
         colors = widget_colors(self)
-        if not self.glass_enabled or "work_glass_luma" not in colors:
+        if not self.glass_enabled or "work_glass_hue_cap" not in colors:
             return None
         size = self.work_frames[0].size()
         if size.isEmpty():

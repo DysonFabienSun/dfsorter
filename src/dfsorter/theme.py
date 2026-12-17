@@ -163,14 +163,14 @@ THEMES = {
         "work_border_strong": "#2EFFFFFF",
         "work_edge_light": "#24FFFFFF",
         "work_edge_dark": "#4C000000",
-        "work_glass_luma": 0.24,
-        "work_glass_saturation": 1.8,
-        "work_glass_hue": "#3A3350",
-        "work_glass_hue_mix": 0.0,
-        "work_glass_veil": "#1D1B28",
-        "work_glass_veil_opacity": 0.1,
+        "work_glass_hue_cap": 45,
+        "work_glass_saturation_gain": 0.16,
+        "work_glass_full_chroma": 0.12,
+        "work_glass_lightness_gain": 0.04,
+        "work_glass_lightness_pivot": 0.3,
+        "work_glass_lightness_min": 0.11,
+        "work_glass_lightness_max": 0.16,
         "work_glass_grain": 0.035,
-        "work_glass_corner_boost": 1.9,
         "panel_drop": "#000000",
         "panel_drop_opacity": 0.35,
         "surface_raised": "#1A232D",
@@ -476,7 +476,7 @@ def stylesheet(colors=None, *, lite=False):
         ).as_posix(),
         "check_icon": resource_path("resources/icons/check.svg").as_posix(),
     }
-    values["work_fill"] = "transparent" if "work_glass_luma" in values else values["work_surface"]
+    values["work_fill"] = "transparent" if "work_glass_hue_cap" in values else values["work_surface"]
     base = (
         """
         QWidget { background: %(surface_workspace)s; color: %(text_primary)s; }

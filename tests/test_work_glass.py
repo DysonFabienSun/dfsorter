@@ -3,7 +3,7 @@ from time import perf_counter
 
 import pytest
 from PySide6.QtCore import QPoint, QSize, Qt
-from PySide6.QtGui import QColor, QImage, QPainter
+from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 from test_interface_mode import app_root as app_root
 from test_interface_mode import application as application
@@ -48,23 +48,47 @@ def test_glass_seed_builds_within_frame_budget():
     assert elapsed <= 10
 
 
-def test_glass_field_blends_saturated_corners_smoothly():
+def solid_thumbnail(color):
+    thumbnail = QImage(160, 90, QImage.Format.Format_RGB32)
+    thumbnail.fill(QColor(color))
+    return thumbnail
+
+
+def test_gray_thumbnail_keeps_base_violet():
+    colors = THEMES["dark"]
+    tint = build_glass_seed(solid_thumbnail("#808080"), colors)
+    assert tint.getRgb()[:3] == pytest.approx(QColor(colors["work_surface"]).getRgb()[:3], abs=1)
+
+
+def test_orange_thumbnail_caps_hue_turn_and_boosts_saturation():
+    colors = THEMES["dark"]
+    tint = build_glass_seed(solid_thumbnail("#E07020"), colors)
+    assert tint.hslHueF() * 360 == pytest.approx(294, abs=1)
+    assert tint.hslSaturationF() == pytest.approx(
+        QColor(colors["work_surface"]).hslSaturationF() + 0.16, abs=0.01
+    )
+
+
+def test_blue_thumbnail_reaches_clip_hue():
+    blue = "#3050E0"
+    tint = build_glass_seed(solid_thumbnail(blue), THEMES["dark"])
+    assert (tint.hslHueF() - QColor(blue).hslHueF()) * 360 == pytest.approx(0, abs=1)
+
+
+def test_nearly_gray_thumbnail_turns_hue_less_than_ten_degrees():
+    colors = THEMES["dark"]
+    tint = build_glass_seed(solid_thumbnail("#84837F"), colors)
+    hue_change = (tint.hslHueF() - QColor(colors["work_surface"]).hslHueF()) * 360
+    assert 0 < hue_change < 10
+
+
+def test_glass_field_is_flat_without_grain():
     colors = {**THEMES["dark"], "work_glass_grain": 0}
-    thumbnail = QImage(320, 180, QImage.Format.Format_RGB32)
-    thumbnail.fill(QColor("red"))
-    painter = QPainter(thumbnail)
-    painter.fillRect(160, 0, 160, 180, QColor("blue"))
-    painter.end()
-
-    field = glass_field(build_glass_seed(thumbnail, colors), QSize(1600, 1000), colors)
-    left = field.pixelColor(0, 0)
-    right = field.pixelColor(field.width() - 1, 0)
-    assert left.red() > right.red()
-    assert right.blue() > left.blue()
-    assert min(left.hslSaturationF(), right.hslSaturationF()) >= 0.45
-
-    row = [field.pixelColor(x, field.height() // 2).getRgb()[:3] for x in range(field.width())]
-    assert all(abs(a - b) <= 3 for left, right in zip(row, row[1:]) for a, b in zip(left, right))
+    tint = build_glass_seed(solid_thumbnail("#E07020"), colors)
+    field = glass_field(tint, QSize(1600, 1000), colors)
+    expected = QImage(field.size(), field.format())
+    expected.fill(tint)
+    assert field == expected
 
 
 @pytest.fixture

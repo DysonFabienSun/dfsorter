@@ -1,7 +1,7 @@
 # P29 — Tint the working-area violet from the current clip
 <!-- File plans/029-vibrant-corner-gradient.md; ID P29. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: in progress
 Base: 5cbb14a
 Created: 2026-12-17 · Approved: 2026-12-17 · Redirected: 2026-12-17 (R3, Q7)
 
@@ -51,7 +51,7 @@ Original goal: the Dark working area on clip pages (Browse, Editing, Export) sho
 - [x] S2 Update the old-look tests. In `test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames`, keep the luma-spread check at the new target (tolerance may widen to 0.04 and must be recorded), replace `saturation ≤ 0.35` with `saturation ≥ 0.45` for the blue thumbnail, and keep the fallback and Light checks. Add the Q6 contrast check. — check: `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → pass.
 - [x] S3 Spec. Update `specs/ui-layout-guide.md` § Working area: the four-corner gradient, the new tokens and the 16×18 seed, replacing the seed-upscale and blur text. — check: diff review.
 
-- [ ] S4 Violet tint and tokens (Q7). Replace the corner gradient in `work_glass.py` with the tint, set the Dark tokens, switch the sentinel checks and remove the dead code. — check: `uv run pytest tests/test_work_glass.py`. Remove or replace the obsolete red/blue gradient test, and keep the budgets (new-source build ≤ 10 ms median, warm field ≤ 15 ms at 1600×1000) and the same-clip and page-switch tests. New unit tests on `build_glass_seed`, each a solid-color 160×90 thumbnail unless stated:
+- [x] S4 Violet tint and tokens (Q7). Replace the corner gradient in `work_glass.py` with the tint, set the Dark tokens, switch the sentinel checks and remove the dead code. — check: `uv run pytest tests/test_work_glass.py`. Remove or replace the obsolete red/blue gradient test, and keep the budgets (new-source build ≤ 10 ms median, warm field ≤ 15 ms at 1600×1000) and the same-clip and page-switch tests. New unit tests on `build_glass_seed`, each a solid-color 160×90 thumbnail unless stated:
   - a mid-gray `#808080` gives `work_surface` within 1 RGB level;
   - an orange `#E07020` (hue ≈ 25°) gives hue 249° + 45° = 294° ± 1°, and saturation base + 0.16 ± 0.01;
   - a blue `#3050E0` (hue ≈ 229°) gives the clip hue within ±1° (the turn is under the cap);
@@ -98,6 +98,10 @@ Summary: Dark clip pages now blend four colors extracted from a 16 × 18 thumbna
 - R1-B [note] acknowledged. The contrast assertion uses the actual secondary token.
 
 Follow-ups: Owner visual acceptance in DFSorter Dev after restart. Blocked: None.
+
+### R3 execution — 2026-12-17
+
+Baseline: `d23f79e`. Worktree clean. The R2 implementation still uses the four-corner gradient and the original sentinel. `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → 11 passed in 9.77 s. Seed median 1.34 ms and warm 1600 × 1000 field median 7.66 ms.
 
 ## Review
 

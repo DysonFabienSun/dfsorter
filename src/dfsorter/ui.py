@@ -883,11 +883,11 @@ class Window(QMainWindow):
         return None
 
     def queue_work_glass(self):
-        if self.panel_ground.glass_enabled and "work_glass_luma" in widget_colors(self):
+        if self.panel_ground.glass_enabled and "work_glass_hue_cap" in widget_colors(self):
             self.work_glass_timer.start(0)
 
     def refresh_work_glass(self):
-        if "work_glass_luma" not in widget_colors(self):
+        if "work_glass_hue_cap" not in widget_colors(self):
             self.panel_ground.set_glass_source(None, None, None)
             return
         if not self.panel_ground.glass_enabled:
