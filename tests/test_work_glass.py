@@ -1,10 +1,16 @@
 from statistics import median
 from time import perf_counter
 
+import pytest
 from PySide6.QtCore import QSize
 from PySide6.QtGui import QColor, QImage
+from PySide6.QtTest import QTest
+from test_interface_mode import app_root as app_root
 from test_interface_mode import application as application
+from test_interface_mode import open_window as open_window
 
+from dfsorter import widgets
+from dfsorter.catalogue import Catalogue
 from dfsorter.theme import THEMES
 from dfsorter.work_glass import build_glass_seed, glass_field
 
@@ -28,3 +34,50 @@ def test_glass_field_scales_warm_seed_within_frame_budget(application):
     elapsed = median(timings)
     print(f"1600×1000 glass field median: {elapsed:.2f} ms")
     assert elapsed < 15
+
+
+@pytest.fixture
+def full_window_with_thumbnail(app_root, open_window, application):
+    (app_root / "data/settings.yaml").write_text("theme: dark\ninterface_mode: full\n", encoding="utf-8")
+    captures = app_root / "captures"
+    captures.mkdir()
+    catalogue = Catalogue(app_root / "data/dfsorter.db")
+    folder = catalogue.add_folder(captures)
+    paths = [captures / f"clip-{index}.mp4" for index in range(3)]
+    for path in paths:
+        path.touch()
+    catalogue.ingest(folder, [{"path": str(path), "game": "VALORANT"} for path in paths])
+    window = open_window()
+    window.resize(1600, 1000)
+    application.processEvents()
+    window.library.setCurrentRow(0)
+    QTest.qWait(50)
+    clip = window.catalogue.clip(window.selected_id(window.library))
+    thumbnail = QImage(168, 96, QImage.Format.Format_RGB32)
+    thumbnail.fill(QColor("#0000FF"))
+    window.thumbnails.ready.emit(clip["clip_id"], window.thumbnails.signature(clip), thumbnail)
+    QTest.qWait(50)
+    return window, clip
+
+
+def test_switching_pages_keeps_home_glass_seed(full_window_with_thumbnail, application, monkeypatch):
+    window, clip = full_window_with_thumbnail
+    ground = window.panel_ground
+    ground.work_glass()
+    seed = ground.glass_seed
+    assert seed is not None
+    assert ground.glass_source[0] == clip["clip_id"]
+
+    def unexpected_seed(*args):
+        pytest.fail("A page switch rebuilt the Home glass seed")
+
+    monkeypatch.setattr(widgets, "build_glass_seed", unexpected_seed)
+    for page in ("Session", "Config", "Home", "Browse", "Home", "Export", "Home", "Session", "Home"):
+        previous = window.current_panel
+        start = perf_counter()
+        window.navigate_panel(page)
+        application.processEvents()
+        QTest.qWait(30)
+        print(f"{previous} → {page}: {(perf_counter() - start) * 1000:.0f} ms")
+        assert window.current_panel == page
+        assert ground.glass_seed is seed

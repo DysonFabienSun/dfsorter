@@ -461,11 +461,11 @@ class Window(QMainWindow):
         if self.lite:
             self.work_area_frames += (self.browse.share_panel,)
         self.panel_ground.track_work_area(self.work_area_frames)
+        self.work_glass_clip_id = self.selected_id(self.library)
         self.work_glass_timer = QTimer(self)
         self.work_glass_timer.setSingleShot(True)
         self.work_glass_timer.timeout.connect(self.refresh_work_glass)
-        self.library.selectionModel().currentChanged.connect(self.queue_work_glass)
-        self.refresh_work_glass()
+        self.library.selectionModel().currentChanged.connect(self.update_work_glass_selection)
         self.panel_ground.track(self.library_panel, self.content_panel,
                                 self.browse.preview_panel, self.browse.clip_panel)
         if self.lite:
@@ -860,21 +860,24 @@ class Window(QMainWindow):
         scheme = resolved_scheme(QApplication.instance(), self.settings.get("theme", "light"))
         self.set_theme("dark" if scheme == "light" else "light")
 
-    def queue_work_glass(self, *_args):
+    def update_work_glass_selection(self, *_args):
+        if self.current_panel == "Home" and not self._navigating:
+            self.work_glass_clip_id = self.selected_id(self.library)
+            self.queue_work_glass()
+
+    def queue_work_glass(self):
         if "work_glass_luma" in widget_colors(self):
             self.work_glass_timer.start(0)
 
     def refresh_work_glass(self):
-        clip_id = self.selected_id(self.library)
+        clip_id = self.work_glass_clip_id
         clip = self.catalogue.clip(clip_id) if clip_id and "work_glass_luma" in widget_colors(self) else None
         if clip is None:
             self.panel_ground.set_glass_source(None, None, None)
             return
         media = self.media_info.get(clip["source_path"], {})
         source = {**clip, "hdr": media.get("hdr"), "duration": media.get("duration") or clip.get("duration")}
-        key, image = (
-            self.thumbnails.get(source) if self.current_panel == "Browse" else self.thumbnails.request(source)
-        )
+        key, image = self.thumbnails.request(source)
         self.panel_ground.set_glass_source(clip_id, key, image)
 
     def set_theme(self, mode, *, persist=True):
@@ -1360,7 +1363,7 @@ class Window(QMainWindow):
         return self.clip_library.thumbnail_status(item, key)
 
     def thumbnail_ready(self, clip_id, key, image):
-        if clip_id == self.selected_id(self.library):
+        if clip_id == self.work_glass_clip_id:
             self.queue_work_glass()
         return self.clip_library.thumbnail_ready(clip_id, key, image)
 
