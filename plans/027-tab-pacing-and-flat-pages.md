@@ -94,7 +94,7 @@ Summary: The Home selection owns the Dark glass seed across tabs. Flat pages ski
 Verdict: fix needed
 Reviewed: bab37b4..5ec592f
 Checks run:
-- `uv run pytest -q -s tests/test_work_glass.py::test_switching_pages_keeps_home_glass_seed` → 1 passed, Home returns 62/80/61/63 ms, zero seed builds; accepted from Execution notes at 77bd962 (5ec592f changes only the plan).
+- `uv run pytest -q -s tests/test_work_glass.py::test_switching_pages_keeps_home_glass_seed` → 1 passed, Home returns 62/80/61/63 ms, zero seed builds; accepted from Execution notes at 77bd962 (5ec592f otherwise changes the plan files and reorders the `widgets` import in `ui.py`, with no behavior change).
 - `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → 6 passed; warm 1600×1000 field 5.75 ms; accepted from Execution notes at 77bd962.
 - `uv run pytest -q tests/test_ui.py -k 'transition_cover or page_cover_keeps'` → 2 passed; accepted from Execution notes at 77bd962.
 - Reviewer probe `.scratch/2026-12-17-027-review/test_review_probe.py::test_seed_cost` → `build_glass_seed` on a 320×180 thumbnail averages 138 ms over 5 runs (run by the reviewer).
