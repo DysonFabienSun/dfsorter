@@ -1,7 +1,7 @@
 # P27 — Clean tab pacing again, and flat violet on non-clip pages
 <!-- File plans/027-tab-pacing-and-flat-pages.md; ID P27. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: in progress
 Base: bab37b4
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -36,6 +36,7 @@ Verified at Base:
 - Q5 Glass look: the fixed-seed glass may differ slightly from the P26 field at window sizes other than the reference. The owner judges a side-by-side Dark capture; there is no pixel-identity requirement (owner: Q5a, by go on the draft). Pixel identity would rule out size-independent processing.
 - Q6 Glass source lifetime: the source changes only when the Home library's current clip, its thumbnail or the theme changes. Page switches never clear or rebuild it. Non-glass pages skip painting it but keep the cache (repo: follows Q2).
 - Q7 Seed and cache: the processed seed is one fixed size, 160 px on the long edge. Saturation, crop, blur and toning run on it once per source. Per-size fields are a smooth scale of the seed plus the veil and grain, cached by size in a small LRU of 4 entries so 800 and 824 px both stay warm (repo: follows Q2). Blur radius is expressed in seed pixels so the softness at a 1000 px field matches P26.
+- Q8 Library width across tabs (added 2026-12-17 after R2): the library keeps one position on every page in Full and Lite. The workspace splitter's content minimum is the largest minimum width among all built pages, not the current page's (`ui.py:157` `CurrentPageStack.minimumSizeHint`), so a page switch never moves the splitter. Dragging and Reset Layout still work within that bound, and nothing persists across restarts (owner: "the left bar position is synced across tabs"). `ui-layout-guide.md:454` already requires "Preserve the library width as navigation changes", and spec §9.4 says the same for Lite. Measured at Base `106a769`: with a 1600×1000 window, Browse's page minimum (824 px) pushes the library from 776 to 752 px one event pass after the page is shown, and returning to Home moves it back. The other pages' minimums (382–554 px) don't bind.
 
 ## Constraints
 - Do not change `page_transitions.py` timing values, timer intervals, or the order of hide/show/raise/mask calls, except where S3/S4 need cover painting.
@@ -49,12 +50,14 @@ Verified at Base:
 - [x] S3 Glass only on clip pages. `PanelGround` gains a page flag set by `Window.panel()`, so frames paint glass only when `current_panel` is Browse, Editing or Export. Other pages paint flat `work_surface` (Q1). — check: in a Dark pixel test with a blue thumbnail, the Home, Review Queue and Games `content_panel` pixel equals `#1D1B28` within 3 per channel, and the Editing pixel is bluer than `#1D1B28`.
 - [x] S4 Covers match what they hide. Clip-scope `transition_cover` and `command_cover` paint the working area's surface: the glass slice aligned with `work_origin()` on glass pages, `work_surface` otherwise (Q4). Page-scope covers keep the outgoing-page grab. — check: in Dark with a blue thumbnail, during a clip-scope transition on Editing, a pixel of `transition_cover` equals the same position in a `content_panel` grab taken before the transition, and a `command_cover` pixel is not transparent and equals the frame pixel beneath. In Light, both equal `#F8F6FF`.
 - [x] S5 Specs. Update `specs/ui-layout-guide.md` § Working area: glass pages (Q1), the fixed seed and size LRU (Q7) replacing "one eighth of field resolution", and covers matching the surface (Q4). — check: diff review.
+- [ ] S6 One library position across tabs (Q8). Make the content side's minimum width the maximum over all pages in the stack, including pages not yet shown (force their layout once if their hint is not ready), so `splitter.sizes()` is identical before and after every page switch. Clamp the existing sizes once if the new minimum exceeds them. — check: a test at 1600×1000 Full Dark that visits Home→Browse→Review Queue→Games→Export→Home→Browse→Home, checks `splitter.sizes()` both synchronously after `navigate_panel` and after `processEvents()`, and finds them identical across every visit. The same test in Lite covers Home↔Browse.
 
 ## Acceptance checks
 - [x] The promoted probe test (S2) reports Home switch times within 10 ms of the pre-P25 figures on the same machine (62–77 ms) and zero seed builds during switches. Record the numbers in Execution notes.
 - [x] `uv run pytest tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames` plus the new S1–S4 tests (Dark cases only) → pass.
 - [x] `uv run pytest tests/test_ui.py -k "transition_cover or page_cover_keeps"` → pass.
 - [x] Captures in Full Dark: Home, Review Queue and Games flat violet; Browse, Editing and Export glass compared side by side with a P26 capture at the same window size (Q5). Saved under `.scratch/2026-12-17-027-tab-pacing/` with `widget.grab()` only.
+- [ ] S6 test from above → pass, and the library edge does not move when switching tabs live.
 - [ ] Owner live check (desktop, Dark): Home↔Browse↔Editing↔Export switches and next/previous clip in Editing show no slate or white block and no visible command-bar flicker, and the video reveal feels as it did before P25.
 
 ## Out of scope
