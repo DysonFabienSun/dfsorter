@@ -3444,8 +3444,12 @@ Paused folders remain in the library but are excluded from new reviews. Unlinked
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="77"/>
-        <source>Game fields are edited in Full mode.</source>
-        <translation>游戏字段需在 FULL 模式下编辑。</translation>
+        <source>Built-in games include title fields, which are edited in Full mode.</source>
+        <translation>内置游戏包含标题字段，可在 FULL 模式下编辑。</translation>
+    </message>
+    <message>
+        <source>Built in</source>
+        <translation>内置</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/game_identity_pane.py" line="79"/>
@@ -5741,6 +5745,10 @@ BT.2390 将 HDR 映射为 SDR，用于缩略图、分享以及在 SDR 显示器�
 </context>
 <context>
     <name>ui</name>
+    <message>
+        <source>Every game DFSorter recognizes. Built-in games are edited in Full mode.</source>
+        <translation>DFSorter 识别的所有游戏。内置游戏可在 FULL 模式下编辑。</translation>
+    </message>
     <message>
         <location filename="../src/dfsorter/ui.py" line="814"/>
         <source>Guided tour</source>

@@ -386,6 +386,10 @@ class Window(QMainWindow):
             self.nav[name].setCheckable(True)
             self.nav[name].setFocusPolicy(Qt.FocusPolicy.NoFocus)
             if self.lite:
+                if name == "Config":
+                    self.nav[name].setToolTip(translate(
+                        "ui", "Every game DFSorter recognizes. Built-in games are edited in Full mode."
+                    ))
                 navigation.addWidget(self.nav[name], 0, Qt.AlignmentFlag.AlignVCenter)
                 navigation.addSpacing(3)
             else:

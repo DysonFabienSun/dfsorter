@@ -751,7 +751,7 @@ YAML-backed games use compact Identity, Fields, and Title & review tabs in the c
 single Save action is primary; Revert, Reload and row actions remain secondary. Keep structured
 tables legible in Light and Dark without adding decorative cards merely to occupy space.
 
-In Lite, show a Game identity panel with the selected name as its content heading. Use shared aligned label and value columns for configured and learned games. Render read-only values as selectable quiet text, keep every alias and show a dash for an empty list. Only the learned display code uses an input surface. Retain the source, clip count when available and the learned Merge into… action. Place **Game fields are edited in Full mode.** in the shared secondary-text role for configured games.
+In Lite, show a Game identity panel with the selected name as its content heading. Use shared aligned label and value columns for configured and learned games. Render read-only values as selectable quiet text, keep every alias and show a dash for an empty list. Only the learned display code uses an input surface. Retain the source, clip count when available and the learned Merge into… action. Place **Built-in games include title fields, which are edited in Full mode.** in the shared secondary-text role for configured games.
 
 Learned games use an unboxed form with the same input and label typography and compact row spacing. Keep aliases in a read-only list and place Merge into… and Add fields… together under the form.
 After a successful save, the action shows **Saved** with a leading checkmark and uses the shared success colors while disabled.

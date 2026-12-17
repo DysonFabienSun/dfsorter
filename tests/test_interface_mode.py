@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 
 from dfsorter.app_paths import ROOT
 from dfsorter.catalogue import Catalogue
+from dfsorter.config_editor import GAME_SOURCE_ROLE
 from dfsorter.i18n import install_translators
 from dfsorter.interface_mode import is_lite
 from dfsorter.onboarding import WelcomeOverlay
@@ -499,7 +500,10 @@ def test_lite_game_identities(open_window, application, app_root):
     assert yaml_view.game_heading.text() == "VALORANT"
     assert yaml_view.name.text() == "VALORANT"
     assert yaml_view.code.text() == "VAL"
-    assert yaml_view.source.text() == "Fields"
+    assert yaml_view.source.text() == yaml_item.data(GAME_SOURCE_ROLE) == "Built in"
+    assert window.nav["Config"].toolTip() == (
+        "Every game DFSorter recognizes. Built-in games are edited in Full mode."
+    )
     assert yaml_view.findChild(QLineEdit) is None
     for label, accessible in ((yaml_view.name, "Canonical name"), (yaml_view.code, "Display code"),
                               (yaml_view.aliases, "Game aliases")):
@@ -507,13 +511,23 @@ def test_lite_game_identities(open_window, application, app_root):
         assert label.accessibleName() == accessible
         assert label.x() == learned_column
     assert yaml_view.aliases.text() == ("\n".join(configured_aliases) or "\N{EM DASH}")
-    assert any(label.isVisible() and label.text() == "Game fields are edited in Full mode."
-               for label in yaml_view.findChildren(QLabel))
+    assert any(
+        label.isVisible()
+        and label.text() == "Built-in games include title fields, which are edited in Full mode."
+        for label in yaml_view.findChildren(QLabel)
+    )
     assert not {"Save", "Revert"} & {button.text() for button in editor.findChildren(QPushButton)}
     assert not any(button.text() == "Open YAML folder" for button in editor.findChildren(QToolButton))
     assert not any(button.toolTip() == "New game" for button in editor.sidebar_header.findChildren(QToolButton))
     assert not editor.save()
     assert path.read_bytes() == original
+
+
+def test_full_game_config_source(open_window):
+    window = open_window()
+    window.navigate_panel("Config")
+    item, = window.config_editor.games.findItems("VALORANT", Qt.MatchFlag.MatchExactly)
+    assert item.data(GAME_SOURCE_ROLE) == "Config file"
 
 
 @pytest.mark.parametrize(

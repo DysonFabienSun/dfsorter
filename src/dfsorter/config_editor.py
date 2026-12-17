@@ -54,7 +54,7 @@ from .config import GAME_CODE_MAX_LENGTH, GAME_CODE_PATTERN, GLOBAL_FIELDS, titl
 from .config_store import GameFile, new_game_path, validate_candidate, yaml_parser
 from .field_presentation import FieldPresentation
 from .game_identity import normalize_label
-from .game_identity_pane import GAME_SOURCES, GameIdentityPane, add_identity_rows
+from .game_identity_pane import GameIdentityPane, add_identity_rows, game_source_label
 from .history import EditHistory
 from .output import safe_stem
 from .theme import COLORS, SIZES, font, role, symbol_text, title_styles, widget_colors
@@ -1544,7 +1544,7 @@ class ConfigEditor(QWidget):
                 else translate("config_editor", "Invalid configuration"),
             )
             item.setData(GAME_SIZE_ROLE, yaml_size_text(size))
-            item.setData(GAME_SOURCE_ROLE, translate("game_identity_pane", GAME_SOURCES["config"]))
+            item.setData(GAME_SOURCE_ROLE, game_source_label("config", lite=self.window.lite))
             item.setData(Qt.ItemDataRole.UserRole, path.name)
             if self.window.lite:
                 aliases = [*draft.get("aliases", ()), *overlays.get(game.game_id, ())] if game else []
@@ -1611,7 +1611,7 @@ class ConfigEditor(QWidget):
             item = QListWidgetItem(identity["name"])
             item.setData(GAME_SUMMARY_ROLE, identity["code"])
             item.setData(GAME_IDENTITY_ROLE, identity)
-            source = translate("game_identity_pane", GAME_SOURCES[identity["source"]])
+            source = game_source_label(identity["source"], lite=self.window.lite)
             item.setData(GAME_SOURCE_ROLE, source)
             item.setToolTip(f'{identity["name"]}\n{identity["code"]} · {source}')
             yield item

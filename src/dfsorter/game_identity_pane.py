@@ -27,6 +27,11 @@ GAME_SOURCES = {
     "folder": QT_TRANSLATE_NOOP("game_identity_pane", "Folder"),
 }
 
+def game_source_label(source, *, lite):
+    if lite and source == "config":
+        return translate("game_identity_pane", "Built in")
+    return translate("game_identity_pane", GAME_SOURCES.get(source, ""))
+
 
 def add_identity_rows(form, name, code, aliases, *, example=None, source=None, clip_count=None, lite=False):
     rows = (
@@ -74,7 +79,7 @@ class GameIdentityPane(QWidget):
         body.setSpacing(8)
         self.lite = window.lite
         description = QLabel(
-            translate("game_identity_pane", "Game fields are edited in Full mode.")
+            translate("game_identity_pane", "Built-in games include title fields, which are edited in Full mode.")
             if read_only
             else translate("game_identity_pane", "Game identity stored in the catalog.")
         )
@@ -184,7 +189,7 @@ class GameIdentityPane(QWidget):
             self.code.setText(identity["code"])
         if self.source is not None:
             source = identity.get("source", "config" if identity["game_id"] else None)
-            self.source.setText(translate("game_identity_pane", GAME_SOURCES.get(source, "")))
+            self.source.setText(game_source_label(source, lite=self.lite))
         if self.clip_count is not None:
             self.clip_count.setText(str(self.count_clips()))
         if self.lite:
