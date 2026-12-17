@@ -36,6 +36,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P30 | [Align the Editing tab label with the other navigation tabs](030-editing-tab-baseline.md) | done | 2026-12-17 | R1 pass, owner accepted; label and count centred in the contents rect, new Dark alignment test |
 | P31 | [Audit fixes: library scroll, untranslated text, narrow layout, Lite filters](031-audit-fixes.md) | done | 2026-12-18 | R1 pass, owner accepted; A1–A11 and F32 fixed with capture evidence; R1-A/B notes |
 | P32 | [Full fits a 1000 px window; guide and Games Fields text](032-full-1000px-and-text.md) | done | 2026-12-18 | R1 pass, owner accepted; Full minimum 955 px en / 923 px zh_CN via shared filter wrap, guide updated, Fields strings translated |
+| P33 | [Localize the Games field Type choices](033-field-type-labels.md) | ready | 2026-12-18 | F39: item data holds enum/freeform; zh 预设值 / 自由文本 |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -78,4 +79,4 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F36 Full's minimum window width is about 1189 px (en) and 1127 px (zh_CN): the library reserves its widest page (P27 Q10a), and the content pane has its own minimum. Bring it toward 1000 px, for example by letting the library filter row wrap or shrink (P31 R1-C). → P32
 - F37 Update `specs/ui-layout-guide.md` for the Editing "—" count, the tip line moving above the chips at narrow widths, and Lite libraries without a Projects filter (P31 R1-C). → P32
 - F38 Localize the Games Fields "Input prefix" header and help text (P31 R1-C). → P32
-- F39 Localize the Games Fields Type selector labels `enum` and `freeform` for display, keeping the stored values (P32 R1-A).
+- F39 Localize the Games Fields Type selector labels `enum` and `freeform` for display, keeping the stored values (P32 R1-A). → P33
