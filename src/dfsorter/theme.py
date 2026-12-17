@@ -165,7 +165,6 @@ THEMES = {
         "work_edge_dark": "#4C000000",
         "work_glass_luma": 0.10,
         "work_glass_saturation": 0.5,
-        "work_glass_blur": 40,
         "work_glass_hue": "#3A3350",
         "work_glass_hue_mix": 0.2,
         "work_glass_veil": "#1D1B28",

@@ -763,8 +763,6 @@ class ClipLibrary:
             window.library.verticalScrollBar().setValue(scroll)
             window.schedule_thumbnails()
             window.library.blockSignals(False)
-            if window.current_panel == "Home":
-                window.update_work_glass_selection()
             if window.current_panel == "Session":
                 window.update_session_scope_outline()
             window.library_page_switch = False

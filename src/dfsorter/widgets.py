@@ -389,6 +389,7 @@ class PanelGround(QWidget):
         self.work_frames = ()
         self.glass_enabled = False
         self.glass_source = None
+        self.glass_source_available = False
         self.glass_seed = None
         self.glass_fields = OrderedDict()
 
@@ -398,12 +399,17 @@ class PanelGround(QWidget):
             frame.work_ground = self
 
     def set_glass_source(self, clip_id, thumbnail_key, image):
-        source = (clip_id, thumbnail_key, image.cacheKey()) if image and not image.isNull() else None
-        if source == self.glass_source:
+        available = image is not None and not image.isNull()
+        source = (clip_id, thumbnail_key, image.cacheKey()) if available else self.glass_source
+        if not available and "work_glass_luma" not in widget_colors(self):
+            source = None
+        if source != self.glass_source:
+            self.glass_source = source
+            self.glass_seed = build_glass_seed(image, widget_colors(self)) if available else None
+            self.glass_fields.clear()
+        elif available == self.glass_source_available:
             return
-        self.glass_source = source
-        self.glass_seed = build_glass_seed(image, widget_colors(self)) if source is not None else None
-        self.glass_fields.clear()
+        self.glass_source_available = available
         for frame in self.work_frames:
             frame.update()
 
@@ -423,9 +429,10 @@ class PanelGround(QWidget):
         size = self.work_frames[0].size()
         if size.isEmpty():
             return None
-        key = size.toTuple()
+        key = (self.glass_source_available, *size.toTuple())
         if key not in self.glass_fields:
-            self.glass_fields[key] = glass_field(self.glass_seed, size, colors)
+            seed = self.glass_seed if self.glass_source_available else None
+            self.glass_fields[key] = glass_field(seed, size, colors)
             if len(self.glass_fields) > 4:
                 self.glass_fields.popitem(last=False)
         else:

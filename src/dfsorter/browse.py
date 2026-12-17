@@ -571,6 +571,7 @@ class BrowsePage(QWidget):
             return
         clip_changed = (clip and clip["clip_id"]) != (self.clip and self.clip["clip_id"])
         self.clip = deepcopy(clip)
+        self.window.queue_work_glass()
         self.in_ms = clip["in_ms"] if clip else None
         self.out_ms = clip["out_ms"] if clip else None
         self.initial_range = bool(clip)

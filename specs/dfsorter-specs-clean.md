@@ -371,7 +371,7 @@ preference has been saved. System follows the operating-system color scheme whil
 DFSorter's own semantic palette.
 
 Both interfaces use a neutral library and violet working area. Dark Browse, Editing and Export
-working panels take a frosted tint from the current Home library clip thumbnail when available.
+working panels take a frosted tint from the thumbnail of the clip displayed on that page when available.
 Other Dark working panels use flat violet. Light panels use flat
 lavender. The catalog's seven most common games share consistent row tags, game-code prefixes
 and game indicators across views. See the UI Layout Guide for palettes and headings.

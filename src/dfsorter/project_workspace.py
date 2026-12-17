@@ -1164,6 +1164,7 @@ class ProjectWorkspace:
         )
         if not prepared and not same_source and (clip or self.player.loaded_clip):
             self.player.load(clip)
+        self.window.queue_work_glass()
         if clip:
             self.window.render_working_title(clip, self.working_title)
         else:

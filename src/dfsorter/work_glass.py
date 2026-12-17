@@ -4,11 +4,11 @@ from PySide6.QtCore import QPoint, QRect, QSize, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap, qRgb
 
 # Match the proportions of the reference working area at a 1600 × 1000 window.
-_SEED_SIZE = QSize(135, 160)
+_SEED_SIZE = QSize(27, 32)
 
 
 def build_glass_seed(thumbnail, colors):
-    seed = _blurred_seed(thumbnail, _SEED_SIZE, colors)
+    seed = _desaturated_seed(thumbnail, _SEED_SIZE, colors)
     _tone_seed(seed, colors)
     return seed
 
@@ -31,7 +31,7 @@ def glass_field(seed, size, colors):
     return field
 
 
-def _blurred_seed(thumbnail, size, colors):
+def _desaturated_seed(thumbnail, size, colors):
     width, height = thumbnail.width(), thumbnail.height()
     aspect = size.width() / size.height()
     crop_width, crop_height = min(width, round(height * aspect)), min(height, round(width / aspect))
@@ -45,33 +45,7 @@ def _blurred_seed(thumbnail, size, colors):
             hue, saturation, lightness, _ = seed.pixelColor(x, y).getHslF()
             seed.setPixelColor(x, y, QColor.fromHslF(hue, saturation * colors["work_glass_saturation"], lightness))
 
-    # Translate the old 1/8-scale box radius to seed pixels at a 1000 px field.
-    reference_radius = colors["work_glass_blur"] // 16
-    radius = round(reference_radius * height / 125)
-    pixels = [[seed.pixelColor(x, y).getRgb()[:3] for x in range(width)] for y in range(height)]
-    for _ in range(3):
-        rows = [_blur_line(row, radius) for row in pixels]
-        pixels = list(zip(*(_blur_line(column, radius) for column in zip(*rows))))
-    for y, row in enumerate(pixels):
-        for x, pixel in enumerate(row):
-            seed.setPixel(x, y, qRgb(*(round(channel) for channel in pixel)))
     return seed
-
-
-def _blur_line(line, radius):
-    last = len(line) - 1
-    diameter = 2 * radius + 1
-    first = [line[max(0, min(last, offset))] for offset in range(-radius, radius + 1)]
-    red, green, blue = map(sum, zip(*first))
-    output = []
-    for index in range(len(line)):
-        output.append((red / diameter, green / diameter, blue / diameter))
-        old = line[max(0, index - radius)]
-        new = line[min(last, index + radius + 1)]
-        red += new[0] - old[0]
-        green += new[1] - old[1]
-        blue += new[2] - old[2]
-    return output
 
 
 def _tone_seed(seed, colors):

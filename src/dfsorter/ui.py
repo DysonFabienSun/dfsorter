@@ -462,11 +462,9 @@ class Window(QMainWindow):
         if self.lite:
             self.work_area_frames += (self.browse.share_panel,)
         self.panel_ground.track_work_area(self.work_area_frames)
-        self.work_glass_clip_id = self.selected_id(self.library)
         self.work_glass_timer = QTimer(self)
         self.work_glass_timer.setSingleShot(True)
         self.work_glass_timer.timeout.connect(self.refresh_work_glass)
-        self.library.selectionModel().currentChanged.connect(self.update_work_glass_selection)
         self.panel_ground.track(self.library_panel, self.content_panel,
                                 self.browse.preview_panel, self.browse.clip_panel)
         if self.lite:
@@ -861,18 +859,29 @@ class Window(QMainWindow):
         scheme = resolved_scheme(QApplication.instance(), self.settings.get("theme", "light"))
         self.set_theme("dark" if scheme == "light" else "light")
 
-    def update_work_glass_selection(self, *_args):
-        if self.current_panel == "Home" and not self._navigating:
-            self.work_glass_clip_id = self.selected_id(self.library)
-            self.queue_work_glass()
+    @property
+    def work_glass_clip_id(self):
+        if self.current_panel == "Browse":
+            return self.browse_id
+        if self.current_panel == "Editing":
+            clip = self.player.loaded_clip
+            return clip["clip_id"] if clip else None
+        if self.current_panel == "Export":
+            return self.selected_id(self.library)
+        return None
 
     def queue_work_glass(self):
-        if "work_glass_luma" in widget_colors(self):
+        if self.panel_ground.glass_enabled and "work_glass_luma" in widget_colors(self):
             self.work_glass_timer.start(0)
 
     def refresh_work_glass(self):
+        if "work_glass_luma" not in widget_colors(self):
+            self.panel_ground.set_glass_source(None, None, None)
+            return
+        if not self.panel_ground.glass_enabled:
+            return
         clip_id = self.work_glass_clip_id
-        clip = self.catalogue.clip(clip_id) if clip_id and "work_glass_luma" in widget_colors(self) else None
+        clip = self.catalogue.clip(clip_id) if clip_id else None
         if clip is None:
             key, image = None, None
         else:
@@ -1299,6 +1308,7 @@ class Window(QMainWindow):
         self.refresh_library()
         QTimer.singleShot(0, lambda panel=name: self.position_clip_page_once(panel))
         self.call_page_hook(name, "enter", previous, export_entry=export_entry)
+        self.queue_work_glass()
         self.page_transitions.reveal_ready_player(name, ready_player)
         self.queue_page_reveal()
         self.schedule_preload()

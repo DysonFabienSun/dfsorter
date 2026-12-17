@@ -2,7 +2,7 @@ from statistics import median
 from time import perf_counter
 
 import pytest
-from PySide6.QtCore import QPoint, QSize
+from PySide6.QtCore import QPoint, QSize, Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 from test_interface_mode import app_root as app_root
@@ -21,7 +21,7 @@ def test_glass_field_scales_warm_seed_within_frame_budget(application):
     thumbnail.fill(QColor("#3060c0"))
     size = QSize(1600, 1000)
     seed = build_glass_seed(thumbnail, colors)
-    assert max(seed.width(), seed.height()) == 160
+    assert max(seed.width(), seed.height()) == 32
     glass_field(seed, size, colors)
 
     timings = []
@@ -34,6 +34,19 @@ def test_glass_field_scales_warm_seed_within_frame_budget(application):
     elapsed = median(timings)
     print(f"1600×1000 glass field median: {elapsed:.2f} ms")
     assert elapsed < 15
+
+
+def test_glass_seed_builds_within_frame_budget():
+    thumbnail = QImage(320, 180, QImage.Format.Format_RGB32)
+    thumbnail.fill(QColor("#3060c0"))
+    timings = []
+    for _ in range(5):
+        start = perf_counter()
+        build_glass_seed(thumbnail, THEMES["dark"])
+        timings.append((perf_counter() - start) * 1000)
+    elapsed = median(timings)
+    print(f"320×180 thumbnail seed median: {elapsed:.2f} ms")
+    assert elapsed < 10
 
 
 @pytest.fixture
@@ -60,26 +73,67 @@ def full_window_with_thumbnail(app_root, open_window, application):
     return window, clip
 
 
-def test_switching_pages_keeps_home_glass_seed(full_window_with_thumbnail, application, monkeypatch):
+def test_switching_pages_keeps_clip_glass_seed(full_window_with_thumbnail, application, monkeypatch):
     window, clip = full_window_with_thumbnail
     ground = window.panel_ground
+    assert ground.glass_seed is None
+    window.browse_selected_id = clip["clip_id"]
+    project = window.catalogue.save_project("Highlights")
+    window.catalogue.batch_membership(project, [clip["clip_id"]], True)
+    window.refresh_references()
+    window.panel("Browse")
+    window.refresh_work_glass()
+    window.panel("Home")
+    application.processEvents()
     seed = ground.glass_seed
     assert seed is not None
     assert ground.glass_source[0] == clip["clip_id"]
 
     def unexpected_seed(*args):
-        pytest.fail("A page switch rebuilt the Home glass seed")
+        pytest.fail("A page switch rebuilt the clip glass seed")
 
     monkeypatch.setattr(widgets, "build_glass_seed", unexpected_seed)
     for page in ("Session", "Config", "Home", "Browse", "Home", "Export", "Home", "Session", "Home"):
         previous = window.current_panel
         start = perf_counter()
-        window.navigate_panel(page)
+        if page == "Export":
+            # Fixture videos are empty, so enter Export without waiting for a decoded frame.
+            window.panel(page, export_entry=True)
+        else:
+            window.navigate_panel(page)
         application.processEvents()
         QTest.qWait(30)
         print(f"{previous} → {page}: {(perf_counter() - start) * 1000:.0f} ms")
         assert window.current_panel == page
+        if page in {"Browse", "Export"}:
+            assert window.work_glass_clip_id == clip["clip_id"]
+            assert ground.glass_source_available
         assert ground.glass_seed is seed
+
+
+@pytest.mark.parametrize("page", ["Browse", "Editing", "Export"])
+def test_glass_follows_clip_on_screen(full_window_with_thumbnail, page):
+    window, clip = full_window_with_thumbnail
+    first = clip["clip_id"]
+    second = next(row["clip_id"] for row in window.catalogue.clips() if row["clip_id"] != first)
+    window.catalogue.set_state("session", {"ids": [first, second], "index": 0})
+    project = window.catalogue.save_project("Highlights")
+    window.catalogue.batch_membership(project, [first, second], True)
+    window.refresh_references()
+    window.panel(page)
+    ground = window.panel_ground
+    for clip_id, color in ((first, "#0000FF"), (second, "#FF0000")):
+        row = next(row for row in range(window.library.count())
+                   if window.library.item(row).data(Qt.ItemDataRole.UserRole) == clip_id)
+        window.library.setCurrentRow(row)
+        assert window.work_glass_clip_id == clip_id
+        current = window.catalogue.clip(clip_id)
+        thumbnail = QImage(168, 96, QImage.Format.Format_RGB32)
+        thumbnail.fill(QColor(color))
+        window.thumbnails.ready.emit(clip_id, window.thumbnails.signature(current), thumbnail)
+        QTest.qWait(30)
+        assert ground.glass_source[0] == clip_id
+        assert ground.glass_source_available
 
 
 def test_only_clip_pages_paint_glass(full_window_with_thumbnail, application):

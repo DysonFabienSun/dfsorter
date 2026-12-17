@@ -376,19 +376,17 @@ Browse, Editing and Export use one opaque glass field aligned to the working col
 frame draws its portion of the field and paints its panel edge over it. The gutters and
 library keep their own surfaces. The video and letterbox stay opaque.
 
-Build the Dark glass seed from the Home library's current clip thumbnail. Cache the seed
-until the clip, thumbnail or theme changes. Keep the four most recently used field sizes,
-including across page switches.
+Build the Dark glass seed from the displayed clip's thumbnail. Keep the most recent seed and
+up to four scaled fields across page switches. Flat pages retain the cache without processing
+their selection, and a clip without a thumbnail uses the fallback field.
 
-1. Center-crop to the reference working column's aspect ratio, scale to a fixed 135 × 160 px
-   seed and halve HSL saturation.
-2. Run three separable box-blur passes with clamped edges. Use a three-pixel radius in the
-   seed to approximate the original softness at a 1000 px field height.
-3. Sample Rec. 709 luma at every fourth pixel and target a mean of 0.10. Above target, add
+1. Center-crop to the reference working column's aspect ratio, scale to a fixed 27 × 32 px
+   seed and halve HSL saturation. Smooth downscaling and upscaling soften the image.
+2. Sample Rec. 709 luma at every fourth pixel and target a mean of 0.10. Above target, add
    black at opacity `min(0.92, 1 − 0.10 / mean)`. At or below target, Screen white at opacity
    `min(0.5, (0.10 − mean) / (1 − mean))`.
-4. Mix in the W3C Color blend with `#3A3350` at 20%, preserving field luminosity with SetLum.
-5. Upscale smoothly, apply a `#1D1B28` veil at 60% and tile fixed-seed 128 × 128 grayscale
+3. Mix in the W3C Color blend with `#3A3350` at 20%, preserving field luminosity with SetLum.
+4. Upscale smoothly, apply a `#1D1B28` veil at 60% and tile fixed-seed 128 × 128 grayscale
    grain in Overlay mode at 3.5%. With no clip or thumbnail, tile the same grain over
    opaque `#1D1B28`.
 

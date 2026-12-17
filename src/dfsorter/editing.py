@@ -1558,6 +1558,7 @@ class EditingPage:
         window.render_clip()
         if not prepared:
             window.player.load(window.effective_clip())
+        window.queue_work_glass()
         window.review_mode()
 
     def refresh_title_presentation(self):

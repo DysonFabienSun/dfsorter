@@ -40,16 +40,9 @@ def browse(request, app_root, open_window, application):
     return window
 
 
-def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse, application):
+def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse, application, monkeypatch):
     window = browse
     clip = window.catalogue.clip(window.browse_id)
-    window.panel("Home")
-    for row in range(window.library.count()):
-        if window.library.item(row).data(Qt.ItemDataRole.UserRole) == clip["clip_id"]:
-            window.library.setCurrentRow(row)
-            break
-    assert window.selected_id(window.library) == clip["clip_id"]
-    window.panel("Browse")
     key = window.thumbnails.signature(clip)
     thumbnail = QImage(168, 96, QImage.Format.Format_RGB32)
     window.cancel_page_transition()
@@ -78,10 +71,8 @@ def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse
     assert frame.grab().toImage().pixelColor(clip_point) == QColor("#F8F6FF")
 
     window.set_theme("dark", persist=False)
-    window.panel("Home")
-    window.library.setCurrentRow(-1)
-    window.panel("Browse")
-    QTest.qWait(20)
+    monkeypatch.setattr(window.thumbnails, "request", lambda clip: (key, None))
+    window.refresh_work_glass()
     fallback = frame.grab().toImage().pixelColor(clip_point)
     assert fallback.getRgb()[:3] == pytest.approx(QColor("#1D1B28").getRgb()[:3], abs=3)
 
