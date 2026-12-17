@@ -34,7 +34,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P28 | [Dismissed notifications stay dismissed across restarts](028-persistent-dismissed-problems.md) | done | 2026-12-17 | R1 pass, owner accepted; dismissals persist in the catalog (no version bump), prune vanished files; R1-A → F35 |
 | P29 | [A two-tone violet glass from the current clip](029-vibrant-corner-gradient.md) | done | 2026-12-17 | R6 pass, owner accepted; nudged main and second clip colors on a diagonal plus a glass streak (Q8), exact board parity, seed 1.2 ms |
 | P30 | [Align the Editing tab label with the other navigation tabs](030-editing-tab-baseline.md) | done | 2026-12-17 | R1 pass, owner accepted; label and count centred in the contents rect, new Dark alignment test |
-| P31 | [Audit fixes: library scroll, untranslated text, narrow layout, Lite filters](031-audit-fixes.md) | review | 2026-12-18 | A1–A11 checked in Dark, Full at the supported minimum per language; owner restart pending |
+| P31 | [Audit fixes: library scroll, untranslated text, narrow layout, Lite filters](031-audit-fixes.md) | review | 2026-12-18 | R1 pass; A1–A11 and F32 fixed with capture evidence; R1-A/B notes; awaiting owner live check |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -74,3 +74,6 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F33 Remove three pre-existing unused test imports (`test_ui.py` ×2, `test_interface_mode.py`) (P21 R1-C).
 - F24 Sector the inside of Full pages (Editing, Export, Session, Games) into docked panels like Browse (P15 Q1a).
 - F35 Give message-keyed notification producers (`scan:<message>`, `error:<message>`) stable keys, or drop non-file dismissal rows not reported for a set period, so `dismissed_problems` stops growing (P28 R1-A).
+- F36 Full's minimum window width is about 1189 px (en) and 1127 px (zh_CN): the library reserves its widest page (P27 Q10a), and the content pane has its own minimum. Bring it toward 1000 px, for example by letting the library filter row wrap or shrink (P31 R1-C).
+- F37 Update `specs/ui-layout-guide.md` for the Editing "—" count, the tip line moving above the chips at narrow widths, and Lite libraries without a Projects filter (P31 R1-C).
+- F38 Localize the Games Fields "Input prefix" header and help text (P31 R1-C).

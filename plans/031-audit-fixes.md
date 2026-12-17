@@ -85,3 +85,21 @@ Blocked: None. The owner check to restart DFSorter Dev in English and Chinese at
 Summary: Review Queue and Home scroll within their content. The approved strings use the intended Chinese text, the Lite Share placeholder uses the UI font, and Lite omits Projects filters. Narrow playback and Editing tips were checked in both languages at the approved widths. The evidence index includes the final Chinese Home footer capture.
 
 ## Review
+
+### R1 — 2026-12-18
+Verdict: pass
+Reviewed: de7398a..6f5378a
+Checks run:
+- The targeted tests (43 passed), the zh_CN narrow rerun and Ruff: accepted from Execution notes; no code changed after them except the footer translation.
+- Diff review of `clip_library.py`, `playback.py`, `ui.py`, `mpv_backend.py`, `config_editor.py`, `game_identity_pane.py`, `browse_share.py` and the `.ts` entries against Q1–Q11 (reviewer).
+- Captures in `.scratch/2026-12-17-app-audit/p31/`:
+  - `full-en-wide-3-review-queue.png`: the library fills from the top, with the `VAL_03` selection at the bottom.
+  - `full-zh_CN-narrow-4-editing.png`: "播放失败（libmpv 错误 -16）" is shown, the full tip sits on its own line above the chips, and the slider is usable.
+  - `lite-en-narrow-2-browse.png`: only the Clips and Games filters are shown, the slider is usable, and "No title" is in the UI font.
+  (reviewer)
+Findings:
+- **R1-A** [note] Q6 deviation: the executor added a line break before the second zh footer sentence, so it always starts its own line. This is harmless at every width, and it is accepted.
+- **R1-B** [note] The A1 fix removes the scrollbar-maximum override in the first-entry positioning, so a selection near the end of the list now stops at the natural end instead of sitting two-thirds down with empty space below. That is the intended behavior; the existing positioning tests still pass.
+- **R1-C** [note] The executor's follow-ups go to Ideas: F36 is the Full minimum width (about 1189 px en and 1127 px zh_CN, from the library and content minimums), F37 is the guide updates, and F38 is the "Input prefix" text.
+Owner check left: DFSorter Dev in English and Chinese at a narrow window.
+
