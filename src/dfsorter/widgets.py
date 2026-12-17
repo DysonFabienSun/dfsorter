@@ -283,6 +283,13 @@ class PanelHeader(QWidget):
         self.layout().align_control(action)
 
 
+def paint_panel_corner_ticks(painter, width, height, accent):
+    painter.fillRect(0, 0, 12, 2, accent)
+    painter.fillRect(0, 0, 2, 12, accent)
+    painter.fillRect(width - 12, height - 2, 12, 2, accent)
+    painter.fillRect(width - 2, height - 12, 2, 12, accent)
+
+
 class PanelFrame(QWidget):
     """Paint docked panel edges outside the area occupied by child widgets."""
 
@@ -354,12 +361,7 @@ class PanelFrame(QWidget):
             highlight.setAlphaF(colors["panel_highlight_opacity"])
             painter.fillRect(2, 1, self.width() - 4, 1, highlight)
         if self.active:
-            accent = QColor(colors["accent_default"])
-            width, height = self.width(), self.height()
-            painter.fillRect(0, 0, 12, 2, accent)
-            painter.fillRect(0, 0, 2, 12, accent)
-            painter.fillRect(width - 12, height - 2, 12, 2, accent)
-            painter.fillRect(width - 2, height - 12, 2, 12, accent)
+            paint_panel_corner_ticks(painter, self.width(), self.height(), QColor(colors["accent_default"]))
 
 
 class WorkAreaFrame(PanelFrame):

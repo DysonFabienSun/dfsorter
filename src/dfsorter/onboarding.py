@@ -6,7 +6,7 @@ from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygon
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from .theme import RADII, font, role, widget_colors
-from .widgets import button
+from .widgets import button, paint_panel_corner_ticks
 
 translate = QCoreApplication.translate
 RADIUS = RADII["structural"]
@@ -45,8 +45,8 @@ class OnboardingCard(QWidget):
                              QColor(colors["surface_panel_header"]))
             painter.restore()
         painter.strokePath(path, QPen(card_edge(colors), 1))
-        painter.fillRect(1, 1, 12, 2, QColor(colors["accent_default"]))
-        painter.fillRect(self.width() - 13, self.height() - 3, 12, 2, QColor(colors["accent_default"]))
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+        paint_panel_corner_ticks(painter, self.width(), self.height(), QColor(colors["accent_default"]))
 
 
 def card_label(text, size="md", *, weight="regular", style=None, wrap=False):

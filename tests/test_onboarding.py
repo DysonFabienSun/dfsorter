@@ -2,12 +2,19 @@ from types import SimpleNamespace
 
 import pytest
 from PySide6.QtCore import QPoint, QRect, QSize, Qt
+from PySide6.QtGui import QColor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QPushButton, QWidget
 
 from dfsorter.catalogue import Catalogue
-from dfsorter.onboarding import TourOverlay, TourStep, WelcomeOverlay, callout_placement
-from dfsorter.theme import apply_theme
+from dfsorter.onboarding import (
+    OnboardingCard,
+    TourOverlay,
+    TourStep,
+    WelcomeOverlay,
+    callout_placement,
+)
+from dfsorter.theme import apply_theme, widget_colors
 from dfsorter.ui import Window
 
 
@@ -54,6 +61,27 @@ def start_tour(host, application):
     application.processEvents()
     application.processEvents()
     return tour
+
+
+@pytest.mark.parametrize("header_height", [0, 32], ids=["welcome", "tour"])
+def test_card_has_l_shaped_accent_ticks_at_outer_corners(host, header_height):
+    card = OnboardingCard(host, header_height=header_height)
+    card.resize(400, 150)
+    card.show()
+    image = card.grab().toImage()
+    accent = QColor(widget_colors(card)["accent_default"])
+    width, height = card.width(), card.height()
+    dpr = image.devicePixelRatio()
+
+    def pixel(x, y):
+        return image.pixelColor(int((x + 0.5) * dpr), int((y + 0.5) * dpr))
+
+    for offset in range(12):
+        for thickness in range(2):
+            assert pixel(offset, thickness) == accent
+            assert pixel(thickness, offset) == accent
+            assert pixel(width - 1 - offset, height - 1 - thickness) == accent
+            assert pixel(width - 1 - thickness, height - 1 - offset) == accent
 
 
 def test_tour_buttons_and_completion(host, application):
