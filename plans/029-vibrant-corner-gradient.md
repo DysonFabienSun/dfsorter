@@ -1,7 +1,7 @@
 # P29 — Replace the blocky glass with a vibrant four-corner gradient
 <!-- File plans/029-vibrant-corner-gradient.md; ID P29. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 5cbb14a
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -37,8 +37,8 @@ The Dark working area on clip pages (Browse, Editing, Export) shows a smooth, cl
 - [x] S3 Spec. Update `specs/ui-layout-guide.md` § Working area: the four-corner gradient, the new tokens and the 16×18 seed, replacing the seed-upscale and blur text. — check: diff review.
 
 ## Acceptance checks
-- [ ] The S1 and S2 commands → pass; record the seed and field medians.
-- [ ] Full Dark captures of Browse, Editing and Export at 1600×1000 with three real thumbnails from `cache/thumbnails/` (the same three `src/vibrant.py` picks), compared with `assets/t*-vib-v3.png`, saved under `.scratch/2026-12-17-029-gradient/` with `widget.grab()` only.
+- [x] The S1 and S2 commands → pass; record the seed and field medians.
+- [x] Full Dark captures of Browse, Editing and Export at 1600×1000 with three real thumbnails from `cache/thumbnails/` (the same three `src/vibrant.py` picks), compared with `assets/t*-vib-v3.png`, saved under `.scratch/2026-12-17-029-gradient/` with `widget.grab()` only.
 - [ ] Owner: the gradient looks vibrant and smooth in the live app (restart DFSorter Dev first).
 
 ## Out of scope
@@ -52,5 +52,16 @@ Baseline: `37e05bc`, 2026-12-17. `uv run pytest -q -s tests/test_lite_browse.py:
 
 - S1: `da2b43a`. `uv run pytest -q -s tests/test_work_glass.py` → 10 passed. Seed median 1.32 ms and 1600 × 1000 warm field median 7.40 ms. Same-clip switches reused the seed.
 - S2: `3a3cf71`. `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → 11 passed. At the v3 target of 0.24, the reference secondary text reached 3.11:1. Q6 lowered the target to 0.06. The brightest test corner, `#0303C3`, yields 8.44:1 for `#D7DCE2`, 4.60:1 for the board's secondary text `#9AA4AE`, and 5.30:1 for the current secondary theme token `#A1B1C0`. Measured luma spread 0.0221, so the tolerance widened from 0.02 to 0.04 under S2.
+- S3: `3e1483a`. Reviewed the Working area diff against the implementation and ran `git diff --check` with no findings.
+- Acceptance on final P29 code through `3e1483a`: `uv run pytest -q -s tests/test_lite_browse.py::test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames tests/test_work_glass.py` → 11 passed in 10.00 s, including all 10 S1 cases. Seed median 1.31 ms and warm 1600 × 1000 field median 7.21 ms.
+- Capture acceptance: `QT_QPA_PLATFORM=offscreen`, `uv run python .scratch/2026-12-17-029-gradient/capture.py` → nine 1600 × 1000 window grabs, one per page and board thumbnail. The cache images matched `t*-thumb.png` pixel for pixel. At 0.24, the new implementation differed from `t*-vib-v3.png` by at most one RGB level at the sampled corners. At the final Q6 target of 0.06 the same corner colors are substantially darker. The owner still needs to assess that tradeoff in DFSorter Dev after a restart.
+
+Evidence: `.scratch/2026-12-17-029-gradient/full-dark-{browse,editing,export}-t{0,1,2}.png`, `.scratch/2026-12-17-029-gradient/comparison.txt`, and `.scratch/2026-12-17-029-gradient/acceptance.txt`.
+
+Follow-ups: Owner visual acceptance in DFSorter Dev after a restart.
+
+Blocked: None.
+
+Summary: Dark clip pages now blend four colors extracted from a 16 × 18 thumbnail seed. Tests cover smoothness, saturation, same-clip caching, field boundaries, fallback, Light, and contrast. The implementation uses the v3 corner treatment with the lower Q6 luma target. The unrelated P28 acceptance commit `1b6e42e` landed during P29 execution.
 
 ## Review
