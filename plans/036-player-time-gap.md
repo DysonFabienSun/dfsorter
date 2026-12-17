@@ -1,7 +1,7 @@
 # P36 — Space the player time readout from the volume slider
 <!-- File plans/036-player-time-gap.md; ID P36. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: c522d4a
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -24,7 +24,7 @@ Owner, 2026-12-18: "in the video player, the 01:20 / 02:00 looks ugly and very c
 
 ## Acceptance checks
 - [x] S1–S2 checks pass.
-- [ ] Owner: the player row looks right in DFSorter Dev.
+- [x] Owner: the player row looks right in DFSorter Dev. Accepted 2026-12-18.
 
 ## Out of scope
 - Any other player control change, including the time label's font.
