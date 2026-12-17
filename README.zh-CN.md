@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/dfsorter-icon.png" alt="DFSorter icon" width="128"></p>
+
 # DFSorter
 
 [English](README.md) | 简体中文
