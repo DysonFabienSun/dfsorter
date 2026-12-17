@@ -1,6 +1,7 @@
 import ctypes
 import html
 import sys
+from collections import OrderedDict
 from functools import lru_cache
 
 import shiboken6
@@ -74,7 +75,7 @@ from .theme import (
     role,
     widget_colors,
 )
-from .work_glass import build_work_glass
+from .work_glass import build_glass_seed, glass_field
 
 translate = QCoreApplication.translate
 
@@ -375,7 +376,8 @@ class PanelGround(QWidget):
         self.work_frames = ()
         self.glass_source = None
         self.glass_thumbnail = None
-        self.glass_field = None
+        self.glass_seed = None
+        self.glass_fields = OrderedDict()
 
     def track_work_area(self, frames):
         self.work_frames = frames
@@ -388,7 +390,8 @@ class PanelGround(QWidget):
             return
         self.glass_source = source
         self.glass_thumbnail = image if source is not None else None
-        self.glass_field = None
+        self.glass_seed = None
+        self.glass_fields.clear()
         for frame in self.work_frames:
             frame.update()
 
@@ -399,9 +402,17 @@ class PanelGround(QWidget):
         size = self.work_frames[0].size()
         if size.isEmpty():
             return None
-        if self.glass_field is None or self.glass_field.size() != size:
-            self.glass_field = build_work_glass(self.glass_thumbnail, size, widget_colors(self))
-        return self.glass_field
+        key = size.toTuple()
+        if key not in self.glass_fields:
+            colors = widget_colors(self)
+            if self.glass_seed is None and self.glass_thumbnail is not None:
+                self.glass_seed = build_glass_seed(self.glass_thumbnail, colors)
+            self.glass_fields[key] = glass_field(self.glass_seed, size, colors)
+            if len(self.glass_fields) > 4:
+                self.glass_fields.popitem(last=False)
+        else:
+            self.glass_fields.move_to_end(key)
+        return self.glass_fields[key]
 
     def track(self, *panels):
         self.panels.extend(panels)

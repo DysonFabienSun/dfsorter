@@ -4,17 +4,25 @@ from PySide6.QtCore import QPoint, QRect, QSize, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap, qRgb
 
 
-def build_work_glass(thumbnail, size, colors):
+# Match the proportions of the reference working area at a 1600 × 1000 window.
+_SEED_SIZE = QSize(135, 160)
+
+
+def build_glass_seed(thumbnail, colors):
+    seed = _blurred_seed(thumbnail, _SEED_SIZE, colors)
+    _tone_seed(seed, colors)
+    return seed
+
+
+def glass_field(seed, size, colors):
     veil = QColor(colors["work_glass_veil"])
-    if thumbnail is None:
+    if seed is None:
         field = QImage(size, QImage.Format.Format_RGB32)
         field.fill(veil)
     else:
-        seed = _blurred_seed(thumbnail, size, colors)
-        _tone_seed(seed, colors)
         field = seed.scaled(size, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
     painter = QPainter(field)
-    if thumbnail is not None:
+    if seed is not None:
         veil.setAlphaF(colors["work_glass_veil_opacity"])
         painter.fillRect(field.rect(), veil)
     painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Overlay)
@@ -31,15 +39,16 @@ def _blurred_seed(thumbnail, size, colors):
     crop_width, crop_height = max(1, crop_width), max(1, crop_height)
     crop = thumbnail.copy(QRect(QPoint((width - crop_width) // 2, (height - crop_height) // 2),
                                 QSize(crop_width, crop_height))).convertToFormat(QImage.Format.Format_RGB32)
-    for y in range(crop_height):
-        for x in range(crop_width):
-            hue, saturation, lightness, _ = crop.pixelColor(x, y).getHslF()
-            crop.setPixelColor(x, y, QColor.fromHslF(hue, saturation * colors["work_glass_saturation"], lightness))
+    seed = crop.scaled(size, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
+    width, height = size.width(), size.height()
+    for y in range(height):
+        for x in range(width):
+            hue, saturation, lightness, _ = seed.pixelColor(x, y).getHslF()
+            seed.setPixelColor(x, y, QColor.fromHslF(hue, saturation * colors["work_glass_saturation"], lightness))
 
-    width, height = max(1, round(size.width() / 8)), max(1, round(size.height() / 8))
-    seed = crop.scaled(width, height, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
-    # A 5-sample box at 1/8 scale, repeated three times on each axis.
-    radius = max(0, colors["work_glass_blur"] // 16)
+    # Translate the old 1/8-scale box radius to seed pixels at a 1000 px field.
+    reference_radius = colors["work_glass_blur"] // 16
+    radius = round(reference_radius * height / 125)
     pixels = [[seed.pixelColor(x, y).getRgb()[:3] for x in range(width)] for y in range(height)]
     for _ in range(3):
         rows = [_blur_line(row, radius) for row in pixels]

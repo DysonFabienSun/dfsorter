@@ -1,7 +1,7 @@
 # P27 — Clean tab pacing again, and flat violet on non-clip pages
 <!-- File plans/027-tab-pacing-and-flat-pages.md; ID P27. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: in progress
 Base: bab37b4
 Created: 2026-12-17 · Approved: 2026-12-17
 
@@ -44,7 +44,7 @@ Verified at Base:
 - Theme-switch time must not regress beyond P26's measurement (1160 ms Full).
 
 ## Steps
-- [ ] S1 Fixed-seed glass. Split `build_work_glass` into `build_glass_seed(thumbnail, colors)`, which runs once per source at 160 px on the long edge, and `glass_field(seed, size, colors)`, which does a smooth scale plus veil and grain. `PanelGround` caches the seed per source and the fields in a size-keyed LRU of 4. — check: a focused test asserts `glass_field` at 1600×1000 takes < 15 ms with a warm seed, and that the existing `test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames` still passes.
+- [x] S1 Fixed-seed glass. Split `build_work_glass` into `build_glass_seed(thumbnail, colors)`, which runs once per source at 160 px on the long edge, and `glass_field(seed, size, colors)`, which does a smooth scale plus veil and grain. `PanelGround` caches the seed per source and the fields in a size-keyed LRU of 4. — check: a focused test asserts `glass_field` at 1600×1000 takes < 15 ms with a warm seed, and that the existing `test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames` still passes.
 - [ ] S2 Stable source. Find why Games and Export reset the glass source on switch (start at `refresh_library` in `panel()` and the `currentChanged` → `queue_work_glass` path). Make page switches leave the source unchanged (Q6). — check: the probe from `.scratch/2026-12-17-tab-pacing/test_probe.py`, promoted to a test, shows no seed builds across Home→Review Queue→Games→Home→Browse→Home→Export→Home with one selected clip.
 - [ ] S3 Glass only on clip pages. `PanelGround` gains a page flag set by `Window.panel()`, so frames paint glass only when `current_panel` is Browse, Editing or Export. Other pages paint flat `work_surface` (Q1). — check: in a Dark pixel test with a blue thumbnail, the Home, Review Queue and Games `content_panel` pixel equals `#1D1B28` within 3 per channel, and the Editing pixel is bluer than `#1D1B28`.
 - [ ] S4 Covers match what they hide. Clip-scope `transition_cover` and `command_cover` paint the working area's surface: the glass slice aligned with `work_origin()` on glass pages, `work_surface` otherwise (Q4). Page-scope covers keep the outgoing-page grab. — check: in Dark with a blue thumbnail, during a clip-scope transition on Editing, a pixel of `transition_cover` equals the same position in a `content_panel` grab taken before the transition, and a `command_cover` pixel is not transparent and equals the frame pixel beneath. In Light, both equal `#F8F6FF`.
@@ -63,5 +63,7 @@ Verified at Base:
 - Glass in Light, or glass outside the working area.
 
 ## Execution notes
+
+Baseline: `d9fbaa1`, 2026-12-17. The only commit after Base adds this plan. The existing glass and transition-cover selection passed (3 tests). The original probe (`uv run --no-sync pytest -q -s -p conftest .scratch/2026-12-17-tab-pacing/test_probe.py`, `PYTHONPATH=tests`) measured Home at 154/155/140/64 ms, with 83/71/75 ms builds on the first three returns. `glass_cost.py` took 205 ms at 1600×1000. The original probe's Editing navigation stayed on Home because no review was active.
 
 ## Review
