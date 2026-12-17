@@ -39,12 +39,13 @@ from .project_summary import (
     ready_source_bytes,
     size_explanation,
 )
-from .theme import SIZES, cjk_ui, help_text, role
+from .theme import SIZES, cjk_ui, help_text, role, widget_colors
 from .widgets import (
     CLIP_ROLE,
     MiddleElideComboBox,
     TextBaselineLayout,
     TrailingIconButton,
+    icon,
     set_icon,
     storage_gb,
     tool,
@@ -384,6 +385,9 @@ class ProjectWorkspace:
         self.player.next.connect(lambda: self.navigate(1))
         window.library.preview_guard = self.allow_preview
         self.range_warning_icon = QLabel()
+        self.range_warning_icon.setPixmap(
+            icon("triangle-alert", widget_colors(window)["status_danger"], size=12).pixmap(12, 12)
+        )
         self.range_warning = QLabel(translate("project_workspace", "I/O not set"))
         role(self.range_warning, "error")
         warning = QHBoxLayout()

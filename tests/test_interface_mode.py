@@ -881,6 +881,8 @@ def test_player_controls_at_minimum_window(language, open_window, application, a
                 assert (window.width(), window.height()) == (expected_width, 700), (mode, panel)
                 assert player.control_bar.isVisible()
                 assert 56 <= player.volume.width() <= 100, (mode, panel)
+                gap = player.time.geometry().left() - player.volume.geometry().right() - 1
+                assert gap >= 12, (language, mode, panel, gap)
                 bar = player.control_bar
                 controls = []
                 for widget in bar.findChildren(QWidget):

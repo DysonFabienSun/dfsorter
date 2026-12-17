@@ -418,6 +418,7 @@ class Player(QWidget):
         self.volume.setAccessibleName(translate("playback", "Volume"))
         self.volume.valueChanged.connect(self.set_volume)
         controls.addWidget(self.volume, 0, Qt.AlignmentFlag.AlignVCenter)
+        controls.addSpacing(12)
         self.time = QLabel("00:00 / 00:00")
         controls.addWidget(self.time, 0, Qt.AlignmentFlag.AlignVCenter)
         controls.addStretch()
