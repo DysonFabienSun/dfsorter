@@ -560,7 +560,8 @@ class Window(QMainWindow):
         self.content_panel.setMinimumWidth(
             self.center.minimumSizeHint().width() + margins.left() + margins.right()
         )
-        self.splitter.setCollapsible(1, False)
+        self.clip_library.update_minimum_width()
+        self.splitter.setChildrenCollapsible(False)
         self._lite_layout_pending = self.lite
         self.reset_layout()
         if self.lite:
@@ -927,6 +928,7 @@ class Window(QMainWindow):
         self.atomic_edit_notice.refresh_theme()
         self.update_theme_button()
         self.refresh_references()
+        self.clip_library.update_minimum_width()
         self.refresh_title_presentation()
         self.config_editor.refresh_theme()
         self.refresh_shortcut_hint()

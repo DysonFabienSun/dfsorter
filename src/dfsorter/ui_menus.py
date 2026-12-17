@@ -109,6 +109,7 @@ class ProjectMembershipMenu(CheckMenu):
 
 class ChoiceFilterButton(QPushButton):
     selectionChanged = Signal()
+    labelChanged = Signal()
 
     def __init__(self, label, options, selected):
         super().__init__()
@@ -133,7 +134,12 @@ class ChoiceFilterButton(QPushButton):
         return self.choices.checkedAction().data()
 
     def _update_text(self):
-        self.setText(translate("ui_menus", "{label}: {selected}").format(label=self.label, selected=self.choices.checkedAction().text()))
+        text = translate("ui_menus", "{label}: {selected}").format(
+            label=self.label, selected=self.choices.checkedAction().text()
+        )
+        if text != self.text():
+            self.setText(text)
+            self.labelChanged.emit()
 
     def _choose(self, _action):
         self._update_text()
@@ -143,6 +149,7 @@ class ChoiceFilterButton(QPushButton):
 
 class FilterMenuButton(QPushButton):
     selectionChanged = Signal()
+    labelChanged = Signal()
 
     def __init__(self, label, all_label, options=(), selected=None, empty_text=None, *, summarize_verdicts=False):
         super().__init__(label)
@@ -222,6 +229,7 @@ class FilterMenuButton(QPushButton):
 
     def _update_selection(self):
         selected = self.selected_values()
+        old_text = self.text()
         if self.summarize_verdicts:
             choices = (
                 translate("ui_menus", "all") if self._all_selected
@@ -233,6 +241,8 @@ class FilterMenuButton(QPushButton):
         else:
             self.setText(translate("ui_menus", "{label} ({count})").format(label=self.label, count=len(selected)))
         self.setMinimumWidth(self.sizeHint().width())
+        if self.text() != old_text:
+            self.labelChanged.emit()
         self._all_action.setChecked(self._all_selected)
         for value, action in self._option_actions.items():
             action.setChecked(not self._all_selected and value in self._selected)

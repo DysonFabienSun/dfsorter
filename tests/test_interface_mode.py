@@ -683,20 +683,21 @@ def test_lite_workspace_layout(open_window, application, monkeypatch, width, hei
 
 
 @pytest.mark.parametrize("mode", ["full", "lite"])
-def test_library_splitter_stays_in_place_across_pages(open_window, application, monkeypatch, mode):
+@pytest.mark.parametrize("narrow_pane", [0, 1], ids=["library", "content"])
+def test_library_splitter_stays_in_place_across_pages(open_window, application, monkeypatch, mode, narrow_pane):
     monkeypatch.setenv("DFSORTER_INTERFACE", mode)
     window = open_window()
     window.resize(1600, 1000)
     application.processEvents()
     splitter = window.splitter
     width = sum(splitter.sizes())
-    splitter.setSizes([width - 1, 1])
+    splitter.setSizes([1, width - 1] if narrow_pane == 0 else [width - 1, 1])
     application.processEvents()
     sizes = splitter.sizes()
     assert sizes[1] >= max(window.center.widget(index).minimumSizeHint().width()
                            for index in range(window.center.count()))
     pages = ("Browse", "Home") if mode == "lite" else (
-        "Browse", "Session", "Config", "Export", "Home", "Browse", "Home",
+        "Session", "Home", "Browse", "Export", "Config", "Session",
     )
     for page in pages:
         window.navigate_panel(page)
@@ -706,12 +707,28 @@ def test_library_splitter_stays_in_place_across_pages(open_window, application, 
         assert splitter.sizes() == sizes
 
 
+def test_library_minimum_tracks_hidden_captured_filter(open_window, application, monkeypatch):
+    monkeypatch.setenv("DFSORTER_INTERFACE", "full")
+    window = open_window()
+    minimum = window.library_panel.minimumWidth()
+    action = next(action for action in window.captured_filter.choices.actions()
+                  if action.data() == "6 months")
+    action.trigger()
+    assert window.library_panel.minimumWidth() > minimum
+    window.splitter.setSizes([1, window.width()])
+    application.processEvents()
+    sizes = window.splitter.sizes()
+    window.navigate_panel("Session")
+    application.processEvents()
+    assert window.splitter.sizes() == sizes
+
+
 def test_full_browse_share_folder_allows_narrow_window(open_window, application, monkeypatch):
     monkeypatch.setenv("DFSORTER_INTERFACE", "full")
     window = open_window()
     assert (window.width(), window.height()) == (1400, 918)
     minimum = window.minimumSizeHint().width()
-    assert minimum <= 1060
+    assert minimum <= 1199
     window.navigate_panel("Browse")
     application.processEvents()
     destination = window.browse.destination
@@ -722,11 +739,13 @@ def test_full_browse_share_folder_allows_narrow_window(open_window, application,
     assert destination.minimumWidth() == 240
     assert 240 <= destination.width() < 480
     assert window.browse.custom_title.geometry().right() == window.browse.mode.geometry().right()
+    narrow_folder_width = destination.width()
 
     window.resize(1400, 918)
     window.splitter.setSizes([420, 980])
     application.processEvents()
-    assert destination.width() > 480
+    assert destination.width() > narrow_folder_width
+    assert destination.maximumWidth() > 480
     assert window.browse.custom_title.geometry().right() == window.browse.mode.geometry().right()
 
     window.reset_layout()

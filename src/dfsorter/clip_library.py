@@ -85,6 +85,24 @@ class ClipLibrary:
         window = self.window
         return window.browse_filter_buttons if panel == "Browse" else window.shared_filter_buttons
 
+    def update_minimum_width(self):
+        window = self.window
+        common = (window.unavailable_toggle, window.time_sort)
+        shared = window.shared_filter_buttons
+        if not window.lite:
+            shared += (window.captured_filter,)
+        rows = (shared + common, window.browse_filter_buttons + common)
+        minimum = 0
+        for row in rows:
+            widths = [max(button.minimumWidth(), button.minimumSizeHint().width()) for button in row]
+            width = max(widths) if window.lite else sum(widths) + self.filter_row.spacing() * (len(row) - 1)
+            minimum = max(minimum, width)
+        for layout in (window.library_panel.layout(), window.left.layout(), window.library_toolbar.layout(),
+                       window.filters.layout(), self.filter_row):
+            margins = layout.contentsMargins()
+            minimum += margins.left() + margins.right()
+        window.library_panel.setMinimumWidth(minimum)
+
     def show_clip_context_menu(self, position):
         window = self.window
         item = window.library.itemAt(position)
@@ -147,6 +165,8 @@ class ClipLibrary:
                 with QSignalBlocker(projects):
                     projects.set_selected_values(selected | {choice} if choice else ())
                 changed = True
+        if changed:
+            self.update_minimum_width()
         return changed
 
     def edit_context_clip(self):
@@ -877,6 +897,7 @@ class ClipLibrary:
         filter_layout.setSpacing(4)
         role(window.filters, "transparent")
         filter_row = FlowLayout() if window.lite else QHBoxLayout()
+        self.filter_row = filter_row
         filter_row.setContentsMargins(0, 0, 0, 0)
         filter_row.setSpacing(4)
         window.shared_filter_buttons = window.make_library_filter_buttons()
@@ -884,6 +905,7 @@ class ClipLibrary:
         window.clip_filter, window.game_filter, window.project_filter = window.shared_filter_buttons
         for controls in (window.shared_filter_buttons, window.browse_filter_buttons):
             for control in controls:
+                control.labelChanged.connect(self.update_minimum_width)
                 control.selectionChanged.connect(window.refresh_library_from_controls)
                 filter_row.addWidget(control)
         if not window.lite:
@@ -897,6 +919,7 @@ class ClipLibrary:
                 "All time",
             )
             window.captured_filter.hide()
+            window.captured_filter.labelChanged.connect(self.update_minimum_width)
             window.captured_filter.selectionChanged.connect(window.session_page.change_capture_period)
             filter_row.addWidget(window.captured_filter)
             filter_row.addStretch()
