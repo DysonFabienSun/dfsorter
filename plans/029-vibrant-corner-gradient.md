@@ -152,3 +152,15 @@ Verdict: fix needed
 Reviewed: owner reaction to the R2 result, before a live check
 Findings:
 - **R3-A** [must] The look is wrong in concept, not in tuning. P29 replaces the violet with the clip's own colors, so a warm clip turns the whole area orange. The owner wants the Home violet kept and only shifted to a slightly different shade. Q7 records the chosen algorithm (board pick Q13b). Carry out S4–S7. The R1 and R2 results stay as history.
+
+### R4 — 2026-12-17
+Verdict: pass
+Reviewed: d23f79e..d578391
+Checks run:
+- `QT_QPA_PLATFORM=offscreen uv run python .scratch/2026-12-17-029-gradient/r3/parity.py` → exit 0. All five board picks match the Q13b colors exactly (run by the reviewer).
+- The focused tests (14 passed, Light cover case deselected; the Lite Browse case separately with Light and fallback), scoped Ruff and `git diff --check`: accepted from Execution notes at 5de085c. The later commits change only the spec and the plan.
+- Diff review of `work_glass.py`, `theme.py`, `ui.py`, `widgets.py` and the tests against Q7. The chroma-weighted circular mean, ±45° cap × weight, saturation gain and lightness clamp follow the reference. The sentinel moved to `work_glass_hue_cap` in all five places. The dead toning, corner and clamp code is gone. The obsolete red/blue test has been replaced by the gray, orange, blue, near-gray and flat-field tests (reviewer).
+- `.scratch/2026-12-17-029-gradient/r3/full-dark-editing-t1.png`: the warm clip gives a plum-violet working area, the same as board b (reviewer).
+Findings:
+- **R4-A** [note] A fully achromatic thumbnail returns `work_surface` exactly and skips the small lightness term that near-gray clips get (at most about 2 RGB levels). The difference cannot be seen; recorded only.
+Owner check left: the live look in DFSorter Dev after a restart.
