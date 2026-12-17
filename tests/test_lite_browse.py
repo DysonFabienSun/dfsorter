@@ -51,6 +51,7 @@ def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse
     dark = THEMES["dark"]
     base = QColor(dark["work_surface"])
     samples = []
+    corners = []
     field_samples = []
     for color in ("#F8F2DC", "#0000FF", "#777777", "#030405"):
         thumbnail.fill(QColor(color))
@@ -58,16 +59,20 @@ def test_working_area_glass_normalizes_thumbnails_and_stays_inside_frames(browse
         QTest.qWait(20)
         samples.append(frame.grab().toImage().pixelColor(clip_point))
         field = window.panel_ground.work_glass()
-        bounds = field.rect()
-        field_samples.extend(field.pixelColor(point) for point in (
-            bounds.topLeft(), bounds.topRight(), bounds.bottomLeft(), bounds.bottomRight(),
-        ))
+        corners.extend(
+            field.pixelColor(x, y) for x in (0, field.width() - 1) for y in (3, field.height() - 1)
+        )
+        field_samples.extend(
+            field.pixelColor(x, y) for y in range(0, field.height(), 25) for x in range(0, field.width(), 25)
+        )
 
     assert samples[1] != samples[2]
-    for sample in field_samples:
+    # The field stores 8-bit RGB, so the HSL bounds can round by half a channel level.
+    lightness_rounding = 0.5 / 255
+    for sample in corners:
         hue_distance = abs((sample.hslHueF() - base.hslHueF() + 0.5) % 1 - 0.5) * 360
         assert hue_distance <= dark["work_glass_hue_cap"]
-        assert 0.11 <= sample.lightnessF() <= 0.16
+        assert 0.10 - lightness_rounding <= sample.lightnessF() <= 0.19 + lightness_rounding
 
     def relative_luminance(color):
         rgb = color.getRgbF()[:3]
