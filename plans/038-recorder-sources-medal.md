@@ -1,7 +1,7 @@
 # P38 — Recorder sources: Medal folder discovery on a shared NVIDIA/Medal registry
 <!-- File plans/038-recorder-sources-medal.md; ID P38. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 117c9c6
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -132,6 +132,10 @@ Baseline: c248038, 2026-12-18. Clean worktree at plan commit on top of Base 117c
 - Acceptance at 9d41dca: `uv run python .scratch/2026-12-18-038-medal-folders/check-migration.py` migrated the scratch copy from v12 to v13. All 3 folders, 8 games, 331 clips, 331 links and 0 rules compared row for row before and after. The backup was v12 and matched the pre-migration snapshot, and `foreign_key_check` was empty.
 - Evidence: `.scratch/2026-12-18-038-medal-folders/{home-dark.png,home-dark-zh.png,home-menu-dark.png,welcome-dark.png}` from `uv run python .scratch/2026-12-18-038-medal-folders/capture.py <en|zh|welcome>` (Home at 9d41dca, Welcome corrected in 951eeaf). Used widget grabs with two empty registered recorder folders and two separately detected roots on isolated copies of the scratch catalog.
 - Follow-ups: The pre-existing "No detected games" folder-card text remains English in zh-CN. It was visible in the Home capture.
-- Blocked: P38 Context and Q11 specify a top-level `clipFolder` in `%APPDATA%\Medal\store\settings.json`. The live read found no top-level key and logged one warning. The file instead stores `recorder.clipFolder`, which resolves to the planned, existing `MEDAL\Clips` directory. Should Q11 accept `recorder.clipFolder` when the top-level key is absent? Recommended because it supports the owner machine while retaining the approved top-level fixture and keeping the same read-only file and validation.
+- Q11 deviation (coordinator-approved, 83437f5): The installed Medal settings store `recorder.clipFolder` and omit the top-level key. Read the nested string first, using the top-level `clipFolder` only when the nested value is absent or is not a string. Retain the read-only file path, validation, Clips suffix and warn-once behavior. The reviewer will amend Q11 under Decisions.
+- At 83437f5, the classification and recorder acceptance command above → 61 passed with the nested precedence and fallback regressions. A direct live `medal.detect_root()` returned `E:\2. Library\Recordings\MEDAL\Clips`. `uv run python .scratch/2026-12-18-038-medal-folders/check-conversion.py` used that live root to convert the matching manual folder on a separate scratch copy, preserving folder identity, clips, links and rules.
+- Blocked: None.
+
+The shared registry drives recorder discovery, startup conversion, classification, and the Home and Welcome rows. Catalog v13 migration was verified on a copy of the owner's catalog. The folder action and new source text compile in zh-CN. The remaining documentation reconciliation is the reviewer's Q11 amendment.
 
 ## Review

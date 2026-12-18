@@ -41,7 +41,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P35 | [The Full guided tour](035-full-guided-tour.md) | done | 2026-12-18 | R3 pass, owner accepted; Full + Editing tours, closing cog step on every tour, Settings overload on Editing |
 | P36 | [Space the player time readout from the volume slider](036-player-time-gap.md) | done | 2026-12-18 | R3 pass, owner accepted; 12 px gap, readout 14 px and centered |
 | P37 | [A per-user Windows installer and a Start menu shortcut action](037-windows-installer.md) | done | 2026-12-18 | R3 pass, owner accepted; Inno per-user Setup.exe beside the ZIP, cog-menu shortcut action, Apps & Features version on update; CI run and walkthrough next |
-| P38 | [Recorder sources: Medal folder discovery on a shared NVIDIA/Medal registry](038-recorder-sources-medal.md) | in progress | 2026-12-18 | Approved; Codex worker via Orca |
+| P38 | [Recorder sources: Medal folder discovery on a shared NVIDIA/Medal registry](038-recorder-sources-medal.md) | review | 2026-12-18 | Implementation checked |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
