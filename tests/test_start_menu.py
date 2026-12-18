@@ -1,7 +1,12 @@
 import os
 from pathlib import Path
+from unittest.mock import Mock
+
 import pytest
-from dfsorter import start_menu
+from PySide6.QtWidgets import QApplication, QMessageBox
+
+from dfsorter import app_paths, start_menu
+from dfsorter.ui import Window
 
 pytestmark = pytest.mark.skipif(os.name != "nt", reason="Windows shortcuts")
 
@@ -41,3 +46,98 @@ def test_failed_publish_keeps_previous_link_and_cleans_temporary(tmp_path, monke
     assert start_menu.read_target(path).resolve() == old_target.resolve()
     assert not list(tmp_path.glob("*.lnk.tmp"))
     assert not [candidate for candidate in tmp_path.iterdir() if candidate.name.startswith(".DFSorter-")]
+
+
+@pytest.fixture
+def shortcut_window(tmp_path, monkeypatch, close_window):
+    application = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(app_paths, "portable_release", lambda: True)
+    monkeypatch.setattr("dfsorter.ui.installed_release", lambda: False)
+    window = Window(tmp_path, settings_state=({"theme": "dark"}, None))
+    yield window
+    close_window(window, application)
+
+
+@pytest.fixture
+def shortcut_mocks(shortcut_window, tmp_path, monkeypatch):
+    shortcut = tmp_path / "DFSuite/DFSorter.lnk"
+    target = tmp_path / "DFSorter.exe"
+    target.touch()
+    monkeypatch.setattr("sys.executable", str(target))
+    monkeypatch.setattr(app_paths, "ROOT", tmp_path)
+    monkeypatch.setattr(start_menu, "shortcut_path", Mock(return_value=shortcut))
+    monkeypatch.setattr(start_menu, "read_target", Mock(return_value=None))
+    monkeypatch.setattr(start_menu, "write_shortcut", Mock())
+    monkeypatch.setattr(shortcut_window, "confirm", Mock())
+    monkeypatch.setattr(QMessageBox, "information", Mock())
+    monkeypatch.setattr(QMessageBox, "warning", Mock())
+    return shortcut, target
+
+
+def test_menu_shortcut_absent_outside_portable_release(shortcut_window, monkeypatch):
+    monkeypatch.setattr(app_paths, "portable_release", lambda: False)
+    shortcut_window.build_settings_menu()
+    assert "Create Start menu shortcut" not in [
+        action.text() for action in shortcut_window.settings_menu.actions()
+    ]
+
+
+def test_menu_shortcut_follows_check_for_updates(shortcut_window):
+    actions = shortcut_window.settings_menu.actions()
+    index = [action.text() for action in actions].index("Check for updates…")
+    assert actions[index + 1].text() == "Create Start menu shortcut"
+    assert not actions[index + 1].isCheckable()
+
+
+@pytest.mark.parametrize("same_target", [False, True], ids=["new", "repair"])
+def test_action_creates_or_repairs_shortcut(shortcut_window, shortcut_mocks, same_target):
+    shortcut, target = shortcut_mocks
+    if same_target:
+        start_menu.read_target.return_value = target.with_name("dfsorter.exe")
+    action = next(
+        action for action in shortcut_window.settings_menu.actions()
+        if action.text() == "Create Start menu shortcut"
+    )
+    action.trigger()
+    shortcut_window.confirm.assert_not_called()
+    start_menu.read_target.assert_called_once_with(shortcut)
+    start_menu.write_shortcut.assert_called_once_with(
+        shortcut, target.resolve(), target.parent,
+        app_paths.resource_path("resources/mascot/dfsorter.ico"), "DFSorter.Desktop",
+    )
+    QMessageBox.information.assert_called_once_with(
+        shortcut_window, "Create Start menu shortcut", "Start menu shortcut created: DFSuite › DFSorter.",
+    )
+
+
+@pytest.mark.parametrize("replace", [False, True], ids=["no", "yes"])
+def test_action_confirms_replacing_other_shortcut(shortcut_window, shortcut_mocks, replace):
+    shortcut, target = shortcut_mocks
+    other = target.parent / "other/DFSorter.exe"
+    start_menu.read_target.return_value = other
+    shortcut_window.confirm.return_value = replace
+    shortcut_window.create_start_menu_shortcut()
+    shortcut_window.confirm.assert_called_once_with(
+        f"The Start menu shortcut DFSuite › DFSorter opens another DFSorter folder:\n"
+        f"{other}\n\nReplace it with a shortcut to this copy?"
+    )
+    if replace:
+        start_menu.write_shortcut.assert_called_once_with(
+            shortcut, target.resolve(), target.parent,
+            app_paths.resource_path("resources/mascot/dfsorter.ico"), "DFSorter.Desktop",
+        )
+        QMessageBox.information.assert_called_once()
+    else:
+        start_menu.write_shortcut.assert_not_called()
+        QMessageBox.information.assert_not_called()
+
+
+@pytest.mark.parametrize("failure", ["shortcut_path", "write_shortcut"])
+def test_action_warns_on_shortcut_error(shortcut_window, shortcut_mocks, failure):
+    getattr(start_menu, failure).side_effect = OSError("Access denied")
+    shortcut_window.create_start_menu_shortcut()
+    QMessageBox.warning.assert_called_once_with(
+        shortcut_window, "Create Start menu shortcut",
+        "Could not create the Start menu shortcut.\n\nAccess denied",
+    )
+    QMessageBox.information.assert_not_called()

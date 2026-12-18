@@ -863,10 +863,15 @@ class Window(QMainWindow):
     def build_settings_menu(self):
         self.settings_menu = QMenu(self)
         self.browse_write_actions = []
+        start_menu_actions = []
+        if app_paths.portable_release():
+            start_menu_actions.append((
+                translate("ui", "Create Start menu shortcut"), self.create_start_menu_shortcut, None,
+            ))
         actions = [
             (translate("ui", "Settings…"), self.open_settings, None),
             (translate("ui", "Check for updates…"), self.check_for_updates, None),
-            *(([(translate("ui", "Create Start menu shortcut"), self.create_start_menu_shortcut, None)] if app_paths.portable_release() else [])),
+            *start_menu_actions,
             (translate("ui", "Capture folders…"), lambda: self.panel("Home"), None),
             *([] if self.lite else [
                 None,
@@ -933,19 +938,31 @@ class Window(QMainWindow):
     def create_start_menu_shortcut(self):
         from . import start_menu
 
-        path = start_menu.shortcut_path()
-        target = Path(sys.executable).resolve()
-        existing = start_menu.read_target(path)
-        if existing and existing.resolve().casefold() != target.casefold():
-            message = translate("ui", "The Start menu shortcut DFSuite › DFSorter opens another DFSorter folder:\n{path}\n\nReplace it with a shortcut to this copy?").format(path=existing)
-            if not self.confirm(message):
-                return
+        title = translate("ui", "Create Start menu shortcut")
         try:
-            start_menu.write_shortcut(path, target, app_paths.ROOT, app_paths.resource_path("resources/mascot/dfsorter.ico"), "DFSorter.Desktop")
+            path = start_menu.shortcut_path()
+            target = Path(sys.executable).resolve()
+            existing = start_menu.read_target(path)
+            if existing is not None and (
+                os.path.normcase(str(existing.resolve())) != os.path.normcase(str(target))
+            ):
+                message = translate(
+                    "ui", "The Start menu shortcut DFSuite › DFSorter opens another DFSorter folder:\n"
+                    "{path}\n\nReplace it with a shortcut to this copy?",
+                ).format(path=existing)
+                if not self.confirm(message):
+                    return
+            start_menu.write_shortcut(
+                path, target, app_paths.ROOT,
+                app_paths.resource_path("resources/mascot/dfsorter.ico"), "DFSorter.Desktop",
+            )
         except OSError as error:
-            QMessageBox.warning(self, translate("ui", "Create Start menu shortcut"), translate("ui", "Could not create the Start menu shortcut.\n\n{error}").format(error=error))
+            message = translate("ui", "Could not create the Start menu shortcut.\n\n{error}")
+            QMessageBox.warning(self, title, message.format(error=error))
             return
-        QMessageBox.information(self, translate("ui", "Create Start menu shortcut"), translate("ui", "Start menu shortcut created: DFSuite › DFSorter."))
+        QMessageBox.information(
+            self, title, translate("ui", "Start menu shortcut created: DFSuite › DFSorter."),
+        )
 
     def check_for_updates(self, *, quiet=False):
         if not hasattr(self, "update_controller"):

@@ -1,7 +1,7 @@
 # P37 — A per-user Windows installer and a Start menu shortcut action
 <!-- File plans/037-windows-installer.md; ID P37. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: in progress
 Base: 98e939f
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -55,7 +55,7 @@ New users can install DFSorter with a normal Setup.exe that adds a Start menu sh
 
 ## Steps
 - [x] S1 Add `src/dfsorter/start_menu.py`: `shortcut_path() -> Path` (`Programs` known folder via `SHGetKnownFolderPath(FOLDERID_Programs)` + `DFSuite/DFSorter.lnk`), `read_target(path) -> Path | None` (None if missing or unreadable), `write_shortcut(path, target, working_directory, icon, app_id)`. Add `tests/test_start_menu.py` (Windows-only skip marker): write a link into `tmp_path`, read back target and `System.AppUserModel.ID`, overwrite an existing link, and check no temporary `.lnk` remains after a forced failure. — check: `uv run pytest tests/test_start_menu.py`
-- [ ] S2 Settings action per Q6/Q7/Q14 in `ui.py` (`create_start_menu_shortcut` method; menu entry built only when `portable_release()`); wrap the strings and add the zh-CN translations to `i18n/dfsorter_zh_CN.ts` exactly as in Q14 (Claude-authored; copy verbatim). Offscreen tests with `start_menu` functions monkeypatched: entry absent when not portable; present after "Check for updates…" when portable; success message; differing target → prompt, No leaves `write_shortcut` uncalled, Yes calls it; `OSError` → warning. — check: `uv run pytest tests/test_start_menu.py -k "menu or action"` (Dark only)
+- [x] S2 Settings action per Q6/Q7/Q14 in `ui.py` (`create_start_menu_shortcut` method; menu entry built only when `portable_release()`); wrap the strings and add the zh-CN translations to `i18n/dfsorter_zh_CN.ts` exactly as in Q14 (Claude-authored; copy verbatim). Offscreen tests with `start_menu` functions monkeypatched: entry absent when not portable; present after "Check for updates…" when portable; success message; differing target → prompt, No leaves `write_shortcut` uncalled, Yes calls it; `OSError` → warning. — check: `uv run pytest tests/test_start_menu.py -k "menu or action"` (Dark only)
 - [ ] S3 In `release_update.py`, after the successful replacement and before relaunch, call a new `_refresh_installed_version(root, version)` per Q3 (`winreg`, `KEY_READ | KEY_SET_VALUE`, swallow `OSError` with `logging.warning`). Tests monkeypatch a fake registry accessor: matching `InstallLocation` (with trailing backslash and different case) updates `DisplayVersion`; a different location or missing key leaves it alone; an `OSError` doesn't fail the update. — check: `uv run pytest tests/test_portable_release.py -k "installed_version or update_preserves_state"`
 - [ ] S4 Add `packaging/DFSorter.iss` per Q1, Q2, Q4, Q5, Q8, Q9, Q11, Q12, Q14 (`[Setup]`, `[Languages]` with `english` and `chinesesimplified` using `{#ChineseIsl}`, `[CustomMessages]`, `[Tasks] startmenu`, `[Files]` from `{#PayloadDir}\*`, `[Icons]` with `Tasks: startmenu`, `[Run]` launch, `[Code]` for `NextButtonClick(wpSelectDir)` probe, `CurUninstallStepChanged` shortcut check (`usUninstall`) and data-kept message (`usPostUninstall`, skipped when `UninstallSilent`)). Extend `packaging/build-release.ps1` with optional `-IsccPath` and `-ChineseIsl`: when given, after the ZIP it runs ISCC with `/DAppVersion=$version /DPayloadDir=$portable /DChineseIsl=<path> /Obuild /FDFSorter-Windows-x64-Setup` and throws if `build/DFSorter-Windows-x64-Setup.exe` is missing. Without them the script behaves as before. — check: `pwsh -NoProfile -Command "[void][System.Management.Automation.Language.Parser]::ParseFile('packaging/build-release.ps1',[ref]$null,[ref]$e); $e"` prints nothing; diff review of the `.iss` against `DFReel.iss`
 - [ ] S5 Workflow per Q9–Q11: make `tag` optional for `workflow_dispatch`; set `RELEASE_TAG` only for tag pushes or a non-blank input. Skip the tag-restore/version/existing-release/notes steps when it's blank. Install pinned Inno Setup 6.7.3 (dfreel's URL/sha256 and silent `/CURRENTUSER` install). Download `ChineseSimplified.isl` from `https://raw.githubusercontent.com/jrsoftware/issrc/is-6_7_3/Files/Languages/Unofficial/ChineseSimplified.isl` and verify a pinned sha256 (fetch once to record it; CI downloads are the workflow's job, which AGENTS' local-download rule doesn't cover). Pass both to `build-release.ps1`. Add the verification step: silent install with `/TASKS=startmenu /DIR=<temp>`, assert `DFSorter.exe`, `release.json`, the `_is1` key's `DisplayVersion` = version and `DFSuite\DFSorter.lnk` → `<temp>\DFSorter.exe`. Create `<temp>\data\probe.txt`, uninstall silently, then assert the exe, key and shortcut are gone and `data\probe.txt` remains. Upload `build/DFSorter-*.zip` and `-Setup.exe` with `actions/upload-artifact@v4`. For a tag, rename both to `DFSorter-$tag-Windows-x64.zip` / `-Setup.exe` and pass both to `gh release create`. — check: `uv run python -c "import yaml,sys; yaml.safe_load(open('.github/workflows/release-windows.yml'))"` succeeds; diff review
@@ -75,7 +75,13 @@ New users can install DFSorter with a normal Setup.exe that adds a Start menu sh
 - Installer-driven updates (Setup.exe self-update) or moving data out of the install folder.
 - Changing the live-build shortcut flow.
 
-## Execution notes`nBaseline: 908684d, 2026-12-18. `uv run pytest tests/test_portable_release.py -k "update_preserves_state or failed_replacement"` → 2 passed.`n- S1: d16ac4b, `uv run pytest tests/test_start_menu.py` → 2 passed.`n- S1 follow-up: 67450e5, `uv run pytest tests/test_start_menu.py` → 3 passed.`nFollow-ups: AppID read-back assertion and forced-failure temporary cleanup test remain to be expanded in S1 review.`nBlocked: none.`nSummary: Added ctypes COM shortcut creation and target reading with atomic replacement. Windows-only tests cover roundtrip and overwrite.
+## Execution notes
+
+Baseline: 908684d, 2026-12-18. `uv run pytest tests/test_portable_release.py -k "update_preserves_state or failed_replacement"` → 2 passed. Continuation at 81649e7, clean working tree. `uv run pytest tests/test_start_menu.py` → 3 Windows tests passed.
+- S1: d16ac4b and 67450e5. `uv run pytest tests/test_start_menu.py` → 3 passed, including AppID read-back and temporary-file cleanup after a forced publish failure.
+- S2: e7272ca, 81649e7, and the S2 completion commit. `uv run pytest tests/test_start_menu.py -k "menu or action"` → 11 passed, including 8 Dark offscreen menu/action cases.
+Follow-ups: none.
+Blocked: none.
 
 ## Review
 

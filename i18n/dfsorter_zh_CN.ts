@@ -5933,6 +5933,32 @@ BT.2390 将 HDR 映射为 SDR，用于缩略图、分享以及在 SDR 显示器�
         <translation>检查更新…</translation>
     </message>
     <message>
+        <source>Create Start menu shortcut</source>
+        <translation>创建开始菜单快捷方式</translation>
+    </message>
+    <message>
+        <source>Start menu shortcut created: DFSuite › DFSorter.</source>
+        <translation>已创建开始菜单快捷方式：DFSuite › DFSorter。</translation>
+    </message>
+    <message>
+        <source>The Start menu shortcut DFSuite › DFSorter opens another DFSorter folder:
+{path}
+
+Replace it with a shortcut to this copy?</source>
+        <translation>开始菜单快捷方式 DFSuite › DFSorter 当前打开另一个 DFSorter 文件夹：
+{path}
+
+是否替换为指向此副本的快捷方式？</translation>
+    </message>
+    <message>
+        <source>Could not create the Start menu shortcut.
+
+{error}</source>
+        <translation>无法创建开始菜单快捷方式。
+
+{error}</translation>
+    </message>
+    <message>
         <location filename="../src/dfsorter/ui.py" line="761"/>
         <source>Capture folders…</source>
         <translation>录制文件夹…</translation>
