@@ -43,8 +43,14 @@ offline build environment. Released application ZIPs remain self-contained.
    run focused dependency checks, then commit the manifest/setup changes. App release
    CI consumes the manifest belonging to the selected application source tag.
 
-Release CI builds the portable ZIP and creates a draft release when a version
-tag is pushed. Do not generate the portable ZIP on the development device.
+Release CI builds the portable ZIP and the installer from the same staged
+folder. With `-IsccPath <path-to-ISCC.exe>` and `-ChineseIsl <path-to-ChineseSimplified.isl>`,
+`build-release.ps1` invokes Inno Setup after writing the ZIP and verifies that
+`build/DFSorter-Windows-x64-Setup.exe` was produced. Omit both arguments for
+a ZIP-only build. Run release builds in CI on this project.
+
+An untagged dispatch uploads both packages for inspection. A tagged run
+attaches the versioned ZIP and Setup.exe to a draft release after verification.
 
 ## Live and dev launches
 
@@ -92,9 +98,9 @@ Use real version numbers and only relevant categories. Before pushing, validate
 and extract the annotation with `packaging/read-release-notes.ps1 -Tag vX.Y.Z -OutputPath <temporary-notes-file>`.
 CI performs the same validation before building, then passes the extracted Markdown
 to `gh release create --notes-file`. Lightweight tags, mismatched headings and missing
-comparison links fail instead of falling back to generated notes. CI attaches the
-portable ZIP and leaves the release as a draft; publication remains a separate action.
-After pushing, the skill checks CI and the draft's notes and asset before reporting completion.
+comparison links fail instead of falling back to generated notes.
+After pushing, the skill checks CI and the draft's release notes and assets before
+reporting completion.
 
 The workflow re-fetches the original tag object after checkout, because checkout can
 replace the runner's local annotated tag with its underlying commit. It verifies

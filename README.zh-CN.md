@@ -27,17 +27,20 @@ DFSorter 是一款便携式 Windows 应用，用于浏览游戏录像，并为�
 
 ## 安装
 
-1. 从 [Releases](https://github.com/DysonFabienSun/dfsorter/releases) 下载最新版本的 `DFSorter-vX.Y.Z-Windows-x64.zip`。
-2. 在“全部解压缩”中选择一个可写入的位置，例如 `C:\Users\<用户名>`。ZIP 会在那里创建 `DFSorter` 文件夹。请保持该文件夹完整，不要把 `DFSorter.exe` 单独移出。
-3. 双击 `DFSorter.exe`。首次启动使用 LITE 界面和深色主题，语言跟随 Windows 显示语言，并显示简短的欢迎窗口，用于添加第一个录制文件夹并提供功能导览。
+从 [Releases](https://github.com/DysonFabienSun/dfsorter/releases) 下载最新版本。
 
-无需安装 Git、Python、`uv`、FFmpeg 或 7-Zip。未签名的版本首次启动时，Windows SmartScreen 可能会弹出提示。
+1. **Windows 安装程序。** 运行 `DFSorter-vX.Y.Z-Windows-x64-Setup.exe`。默认安装文件夹为 `%LOCALAPPDATA%\Programs\DFSorter`。安装无需管理员权限，也可以选择其他可写入的文件夹。**创建开始菜单快捷方式**默认勾选，在开始菜单中添加 **DFSuite → DFSorter**。安装程序也会在 Windows 的“应用和功能”中添加 DFSorter。
+2. **便携 ZIP。** 对 `DFSorter-vX.Y.Z-Windows-x64.zip` 选择“全部解压缩”，并指定可写入的位置，例如 `C:\Users\<用户名>`。在解压得到的 `DFSorter` 文件夹中打开 `DFSorter.exe`，并保持文件夹完整。
+
+打开未签名的安装程序或应用时，Windows SmartScreen 可能会弹出提示。两种版本均自带运行所需的组件，包括播放工具。首次启动使用 LITE 界面和深色主题，语言跟随 Windows 显示语言。简短的欢迎窗口可用于添加第一个录制文件夹，并提供功能导览。
+
+两种发布版本都可以在齿轮菜单中选择**创建开始菜单快捷方式**，添加或修复 **DFSuite → DFSorter**。如果现有快捷方式指向另一个副本，DFSorter 会在替换前请求确认。
 
 ## 更新
 
-便携版每次启动时检查一次更新，只在有新版本时提示。也可以选择 **设置 → 检查更新…** 手动检查。确认后，DFSorter 会关闭、更新文件并重新打开。更新备份保存在解压文件夹内的 `backups\updates\` 中。
+安装版和便携版使用相同的更新方式。DFSorter 每次启动时检查一次更新，只在有新版本时提示。也可以选择 **设置 → 检查更新…** 手动检查。确认后，DFSorter 会关闭、更新文件并重新打开。更新备份保存在应用文件夹内的 `backups\updates\` 中。
 
-片库、设置和可编辑的游戏定义都保存在该文件夹的 `data\` 和 `configs\games\` 中。更新会把新版游戏默认设置与本地修改合并，前提是两者改动的是不同设置。如果改动了同一设置，则保留本地值并报告冲突；新版副本和冲突详情放在 `configs\default-updates\` 中。没有旧默认文件的早期安装会保留已编辑的定义，并在同一位置提供新版副本以供查看。录像始终留在原来的位置。如需移动或备份 DFSorter，请先关闭应用，再复制整个解压文件夹。
+片库、设置和可编辑的游戏定义都保存在该文件夹的 `data\` 和 `configs\games\` 中。更新会把新版游戏默认设置与本地修改合并，前提是两者改动的是不同设置。如果改动了同一设置，则保留本地值并报告冲突；新版副本和冲突详情放在 `configs\default-updates\` 中。没有旧默认文件的早期安装会保留已编辑的定义，并在同一位置提供新版副本以供查看。录像始终留在原来的位置。如需备份任一版本或移动便携版，请先关闭应用，再复制整个应用文件夹。
 
 ## 快速上手
 

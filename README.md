@@ -27,17 +27,20 @@ Functionalities:
 
 ## Install
 
-1. Download `DFSorter-vX.Y.Z-Windows-x64.zip` (the latest version) from [Releases](https://github.com/DysonFabienSun/dfsorter/releases).
-2. In **Extract All**, choose a writable destination such as `C:\Users\<name>`. The ZIP creates a `DFSorter` folder there. Keep that folder together; do not move `DFSorter.exe` out of it.
-3. Double-click `DFSorter.exe`. The first launch opens in Lite and Dark, in the Windows display language, with a short welcome that adds the first capture folder and offers a guided tour.
+Download the latest version from [Releases](https://github.com/DysonFabienSun/dfsorter/releases).
 
-No Git, Python, `uv`, FFmpeg, or 7-Zip installation is required. An unsigned release may show a Windows SmartScreen prompt on first launch.
+1. **Windows installer.** Run `DFSorter-vX.Y.Z-Windows-x64-Setup.exe`. The default folder is `%LOCALAPPDATA%\Programs\DFSorter`. Setup runs without administrator rights and lets another writable folder be selected. **Create a Start menu shortcut** is checked by default and adds **DFSuite → DFSorter**. Setup also adds DFSorter to Apps & Features.
+2. **Portable ZIP.** Use **Extract All** on `DFSorter-vX.Y.Z-Windows-x64.zip` and choose a writable destination such as `C:\Users\<name>`. Open `DFSorter.exe` inside the resulting `DFSorter` folder and keep the folder together.
+
+Windows SmartScreen may show a prompt when opening the unsigned installer or application. Both packages include everything needed to run DFSorter, including playback tools. The first launch opens in Lite and Dark, in the Windows display language, with a short welcome that adds the first capture folder and offers a guided tour.
+
+In either release copy, choose **Create Start menu shortcut** from the cog menu to add or repair **DFSuite → DFSorter**. DFSorter asks before replacing a shortcut that opens another copy.
 
 ## Update
 
-The portable app checks for updates once on each launch and prompts only when a newer release is available. To check manually, choose **Settings → Check for updates…**. After confirmation, DFSorter closes, updates its files, and reopens. Update backups are kept in `backups\updates\` inside the extracted folder.
+Installed and portable copies update the same way. DFSorter checks once on each launch and prompts only when a newer release is available. To check manually, choose **Settings → Check for updates…**. After confirmation, DFSorter closes, updates its files, and reopens. Update backups are kept in `backups\updates\` inside the application folder.
 
-The catalog, settings, and editable game definitions remain in that folder under `data\` and `configs\games\`. Updates merge revised game defaults with local edits when the changes affect different settings. When both change the same setting, the local value is kept and the conflict is reported; incoming copies and conflict details appear in `configs\default-updates\`. Older installs without previous default files preserve edited definitions and offer incoming copies there for review. Capture recordings stay in their original locations. To move or back up DFSorter, close it first and copy the whole extracted folder.
+The catalog, settings, and editable game definitions remain in that folder under `data\` and `configs\games\`. Updates merge revised game defaults with local edits when the changes affect different settings. When both change the same setting, the local value is kept and the conflict is reported. Incoming copies and conflict details appear in `configs\default-updates\`. Older installs without previous default files preserve edited definitions and offer incoming copies there for review. Capture recordings stay in their original locations. To back up either copy or move a portable copy, close DFSorter and copy the whole application folder.
 
 ## Quick Start
 
