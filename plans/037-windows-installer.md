@@ -92,7 +92,7 @@ Acceptance at 036ed53:
 
 Evidence: `.scratch/2026-12-18-037-installer/cog-menu-dark-en.png` and `.scratch/2026-12-18-037-installer/cog-menu-dark-zh_CN.png`.
 
-Follow-ups: The reviewer and owner still need the untagged CI run and the manual installer walkthrough. The full-range whitespace check also identifies an extra EOF blank line in the prior S1 `start_menu.py` commit.
+Follow-ups: The reviewer and owner still need the untagged CI run and the manual installer walkthrough.
 Blocked: none.
 
 Summary: Added the per-user installer and documented the two Windows distribution options. Both use the same application layout and ZIP updater, which now refreshes Apps & Features registration for the matching installation. The localized cog action confirms before taking over a shortcut that opens another copy. The CI workflow builds both packages and gates artifact upload on silent install and uninstall verification.
@@ -101,7 +101,9 @@ Summary: Added the per-user installer and documented the two Windows distributio
 
 - R1-A [must] fixed in c008d75. The shortcut code treats HRESULTs as signed 32-bit values, raises an OSError for COM failures, and uses the existing apartment when CoInitializeEx returns RPC_E_CHANGED_MODE. Added tests for signed and unsigned error input and for shortcut creation and read-back when the writer runs on an MTA thread.
 - Checks: `uv run pytest tests/test_start_menu.py` → 14 passed. The reviewer’s direct `_check(0x80070005)` probe now raises `PermissionError` with WinError -2147024891. `uv run python .scratch/2026-12-18-037-review/assets/mta_probe.py` → write ok, target read back. `uv run ruff check src/dfsorter/start_menu.py tests/test_start_menu.py` → all checks passed.
-- R1-B remains open. R1-C and R1-D remain review notes. The untagged CI run and manual installer walkthrough are still pending.
+- R1-B [should] fixed in 7b171b9 at the owner's request. Sorted the UI imports and wrapped the shortcut code and tests at 100 columns. `uv run pytest tests/test_start_menu.py` → 14 passed. `uv run ruff check --select E501,I src/dfsorter/start_menu.py src/dfsorter/ui.py tests/test_start_menu.py` → no findings on changed lines, with 25 pre-existing E501 findings elsewhere in `ui.py`.
+- R1-C [note] fixed in b3e3d96 at the owner's request. The installer records the nearest existing ancestor before creating probe directories. After the probe, including partial creation or a failed write, it attempts to remove the empty directories deepest first, stopping before the recorded ancestor. Diff review passed. Installer verification is deferred to the CI build and the owner's walkthrough. The walkthrough should confirm that advancing past the folder page and canceling leaves no newly created folders.
+- R1-D remains with the reviewer. The untagged CI run and manual installer walkthrough are still pending.
 
 ## Review
 
