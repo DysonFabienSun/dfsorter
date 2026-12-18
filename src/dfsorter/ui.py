@@ -248,7 +248,7 @@ class Window(QMainWindow):
         self.external_game_configs_pending = False
         self.catalogue = Catalogue(self.root / "data/dfsorter.db")
         self.nvidia_root = detect_nvidia_root()
-        self.catalogue.convert_nvidia_root(self.nvidia_root)
+        self.catalogue.convert_source_root("nvidia", self.nvidia_root)
         self.notifications = Notifications(self, store=self.catalogue)
         self.load_game_registry()
         self.tips = TipLibrary(self.root / "configs/tips", language=active_language())

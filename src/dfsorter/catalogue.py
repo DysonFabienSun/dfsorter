@@ -15,6 +15,7 @@ from PySide6.QtCore import QCoreApplication
 from .folder_assignment import validate_assignment
 from .folder_mapping import rule_key
 from .game_identity import GAME_CODE_PATTERN, generate_code, normalize_label, slug
+from .recorder_sources import kinds, source as recorder_source
 
 translate = QCoreApplication.translate
 
@@ -47,10 +48,16 @@ class Catalogue:
         self.removed_clip_ids = set()
         with self.connection() as database:
             version = database.execute("PRAGMA user_version").fetchone()[0]
-            if version > 12:
-                raise ValueError(
-                    translate("catalogue", "This catalog requires a newer DFSorter version")
-                )
+        if version > 13:
+            raise ValueError(
+                translate("catalogue", "This catalog requires a newer DFSorter version")
+            )
+        upgrading = 0 < version < 13
+        if upgrading:
+            self.backup()
+        with self.connection() as database:
+            if upgrading:
+                database.execute("PRAGMA foreign_keys = OFF")
             database.executescript("""
                 BEGIN IMMEDIATE;
                 CREATE TABLE IF NOT EXISTS clips (
@@ -93,7 +100,7 @@ class Catalogue:
                 CREATE TABLE IF NOT EXISTS games (
                     game_id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, code TEXT NOT NULL UNIQUE,
                     aliases TEXT NOT NULL DEFAULT '[]', nvidia_cms_id TEXT,
-                    source TEXT NOT NULL CHECK(source IN ('nvidia','folder')), created_at TEXT NOT NULL
+                    source TEXT NOT NULL, created_at TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS game_overlays (
                     game_id TEXT PRIMARY KEY, aliases TEXT NOT NULL DEFAULT '[]', nvidia_cms_id TEXT
@@ -111,6 +118,7 @@ class Catalogue:
                     status TEXT NOT NULL, created_at TEXT NOT NULL
                 );
             """)
+            version = database.execute("PRAGMA user_version").fetchone()[0]
             if version < 4:
                 columns = {row["name"] for row in database.execute("PRAGMA table_info(clips)")}
                 if "technical_condition" in columns:
@@ -140,10 +148,6 @@ class Catalogue:
                 database.execute(
                     "CREATE UNIQUE INDEX IF NOT EXISTS clip_path_identity "
                     "ON clips(source_path COLLATE NOCASE)"
-                )
-                database.execute(
-                    "CREATE UNIQUE INDEX IF NOT EXISTS folder_path_identity "
-                    "ON folders(path COLLATE NOCASE)"
                 )
             database.execute(
                 "CREATE INDEX IF NOT EXISTS tag_casefold_identity "
@@ -181,10 +185,49 @@ class Catalogue:
                 row["name"] for row in database.execute("PRAGMA table_info(folders)")
             }:
                 database.execute(
-                    "ALTER TABLE folders ADD COLUMN kind TEXT NOT NULL DEFAULT 'manual' "
-                    "CHECK(kind IN ('manual','nvidia'))"
+                    "ALTER TABLE folders ADD COLUMN kind TEXT NOT NULL DEFAULT 'manual'"
                 )
-            database.execute("PRAGMA user_version = 12")
+            if 0 < version < 13:
+                self._migrate_recorder_tables(database)
+            if os.name == "nt":
+                database.execute(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS folder_path_identity "
+                    "ON folders(path COLLATE NOCASE)"
+                )
+            database.execute("PRAGMA user_version = 13")
+
+    @staticmethod
+    def _migrate_recorder_tables(database):
+        database.execute("""
+            CREATE TABLE folders_new (
+                folder_id TEXT PRIMARY KEY, path TEXT UNIQUE NOT NULL,
+                enabled INTEGER NOT NULL DEFAULT 1, forced_game TEXT,
+                assignment_mode TEXT NOT NULL DEFAULT 'automatic',
+                kind TEXT NOT NULL DEFAULT 'manual'
+            )
+        """)
+        database.execute("""
+            CREATE TABLE games_new (
+                game_id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, code TEXT NOT NULL UNIQUE,
+                aliases TEXT NOT NULL DEFAULT '[]', nvidia_cms_id TEXT,
+                source TEXT NOT NULL, created_at TEXT NOT NULL
+            )
+        """)
+        database.execute("""
+            INSERT INTO folders_new
+            SELECT folder_id, path, enabled, forced_game, assignment_mode, kind FROM folders
+        """)
+        database.execute("""
+            INSERT INTO games_new
+            SELECT game_id, name, code, aliases, nvidia_cms_id, source, created_at FROM games
+        """)
+        database.execute("DROP TABLE folders")
+        database.execute("DROP TABLE games")
+        database.execute("ALTER TABLE folders_new RENAME TO folders")
+        database.execute("ALTER TABLE games_new RENAME TO games")
+        violations = database.execute("PRAGMA foreign_key_check").fetchall()
+        if violations:
+            raise ValueError(f"Catalog migration found foreign key violations: {[tuple(row) for row in violations]}")
 
     def games(self, *, database=None):
         if database is not None:
@@ -207,6 +250,8 @@ class Catalogue:
 
     def learn_game(self, game_id, name, *, aliases=(), nvidia_cms_id=None, source="nvidia",
                    taken=(), code=None, database=None):
+        if source not in ("folder", *kinds()):
+            raise ValueError(f"Invalid learned game source: {source!r}")
         if database is None:
             with self.connection() as transaction:
                 transaction.execute("BEGIN IMMEDIATE")
@@ -579,6 +624,8 @@ class Catalogue:
         }
 
     def add_folder(self, path, forced_game=None, *, assignment_mode=None, kind="manual", database=None):
+        if kind not in ("manual", *kinds()):
+            raise ValueError(f"Invalid capture folder kind: {kind!r}")
         assignment_mode, forced_game = validate_assignment(assignment_mode, forced_game)
         if kind == "nvidia" and assignment_mode != "automatic":
             raise ValueError(
@@ -599,8 +646,11 @@ class Catalogue:
             )
         return folder_id
 
-    def convert_nvidia_root(self, root):
-        if root is None:
+    def convert_source_root(self, kind, root):
+        recorder = recorder_source(kind)
+        if kind not in ("manual", *kinds()):
+            raise ValueError(f"Invalid capture folder kind: {kind!r}")
+        if recorder is None or root is None:
             return None
         root = Path(normalized(root))
         with self.connection() as database:
@@ -611,10 +661,10 @@ class Catalogue:
                 return None
             folder_id = match["folder_id"]
             database.execute(
-                "UPDATE folders SET kind='nvidia',assignment_mode='automatic',forced_game=NULL "
-                "WHERE folder_id=?", (folder_id,),
+                "UPDATE folders SET kind=?,assignment_mode='automatic',forced_game=NULL "
+                "WHERE folder_id=?", (kind, folder_id),
             )
-        logging.info("Converted existing capture folder to NVIDIA: %s", root)
+        logging.info("Converted existing capture folder to %s: %s", recorder.display_name, root)
         return folder_id
 
     def set_folder_assignment(self, folder_id, mode, game=None, *, games):
@@ -922,6 +972,8 @@ class Catalogue:
             row = database.execute("SELECT kind FROM folders WHERE folder_id=?", (folder_id,)).fetchone()
             if row is None:
                 raise ValueError(translate("catalogue", "Capture folder no longer exists"))
+            if row["kind"] not in ("manual", *kinds()):
+                raise ValueError(f"Invalid capture folder kind: {row['kind']!r}")
             if row["kind"] == "nvidia" and mode is not None and mode != "automatic":
                 raise ValueError(
                     translate("catalogue", "NVIDIA folders detect games from NVIDIA's folder names")

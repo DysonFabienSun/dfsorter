@@ -383,7 +383,7 @@ def test_tag_column_migration_preserves_catalogue(catalogue, clips, version):
     assert migrated.clips() == before
     assert migrated.state("session") == session
     assert migrated.member_ids(project) == {clip_id}
-    assert migrated.rows("PRAGMA user_version")[0]["user_version"] == 12
+    assert migrated.rows("PRAGMA user_version")[0]["user_version"] == 13
     assert Catalogue(catalogue.path).clips() == before
     migrated.patch(clip_id, {"tag": "Highlight"})
     migrated.undo()
@@ -403,7 +403,7 @@ def test_v11_keeps_clips_folders_and_projects(catalogue, clips):
         database.execute("DROP TABLE game_overlays")
         database.execute("PRAGMA user_version=10")
     migrated = Catalogue(catalogue.path)
-    assert migrated.rows("PRAGMA user_version") == [{"user_version": 12}]
+    assert migrated.rows("PRAGMA user_version") == [{"user_version": 13}]
     assert migrated.clips() == clips
     assert migrated.projects() == projects
     assert migrated.folders() == folders
@@ -417,7 +417,7 @@ def test_v12_adds_folder_rules_to_v11_catalogue(catalogue, clips):
         database.execute("DROP TABLE folder_rules")
         database.execute("PRAGMA user_version=11")
     migrated = Catalogue(catalogue.path)
-    assert migrated.rows("PRAGMA user_version") == [{"user_version": 12}]
+    assert migrated.rows("PRAGMA user_version") == [{"user_version": 13}]
     assert migrated.folder_rules(folders[0]["folder_id"]) == {}
     assert migrated.folders() == folders
     assert migrated.clips() == clips
@@ -472,10 +472,10 @@ def test_remove_folder_clears_only_its_dismissed_problems(catalogue, tmp_path, p
 def test_v12_migration_adds_dismissed_problems_without_version_bump(catalogue, clips):
     with catalogue.connection() as database:
         database.execute("DROP TABLE dismissed_problems")
-    assert catalogue.rows("PRAGMA user_version") == [{"user_version": 12}]
+    assert catalogue.rows("PRAGMA user_version") == [{"user_version": 13}]
 
     reopened = Catalogue(catalogue.path)
-    assert reopened.rows("PRAGMA user_version") == [{"user_version": 12}]
+    assert reopened.rows("PRAGMA user_version") == [{"user_version": 13}]
     assert reopened.clips() == clips
     assert reopened.dismissed_problems() == {}
 

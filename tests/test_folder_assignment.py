@@ -18,7 +18,7 @@ def test_nvidia_exact_root_conversion_keeps_paused_folder_and_games(catalogue, t
     source.touch()
     catalogue.ingest(folder_id, [{"path": str(source), "game": "VALORANT"}])
     clips = catalogue.clips()
-    assert catalogue.convert_nvidia_root(root / ".") == folder_id
+    assert catalogue.convert_source_root("nvidia", root / ".") == folder_id
     folder, = catalogue.folders()
     assert folder["folder_id"] == folder_id
     assert folder["enabled"] == 0
@@ -26,7 +26,7 @@ def test_nvidia_exact_root_conversion_keeps_paused_folder_and_games(catalogue, t
         "nvidia", "automatic", None,
     )
     assert catalogue.clips() == clips
-    assert catalogue.convert_nvidia_root(root) is None
+    assert catalogue.convert_source_root("nvidia", root) is None
 
 
 @pytest.mark.parametrize("registered", ["parent", "child"])
@@ -35,7 +35,7 @@ def test_nvidia_overlapping_manual_folder_is_untouched(catalogue, tmp_path, regi
     child = root / "game"
     child.mkdir(parents=True)
     catalogue.add_folder(tmp_path if registered == "parent" else child)
-    assert catalogue.convert_nvidia_root(root) is None
+    assert catalogue.convert_source_root("nvidia", root) is None
     assert catalogue.folders()[0]["kind"] == "manual"
     assert folder_overlaps(root, catalogue.folders())
 
@@ -201,3 +201,49 @@ def test_combined_folder_validation_preserves_assignment(catalogue, clips, regis
         catalogue.update_folder(folder["folder_id"], destination=destination,
                                 mode="unclassified", games=registry.games)
     assert (catalogue.clips(), catalogue.folders()) == before
+
+def test_version_twelve_recorder_migration(tmp_path):
+    path = tmp_path / "catalog.db"
+    with sqlite3.connect(path) as database:
+        database.executescript("""
+            CREATE TABLE folders (
+                folder_id TEXT PRIMARY KEY, path TEXT UNIQUE NOT NULL,
+                enabled INTEGER NOT NULL DEFAULT 1, forced_game TEXT,
+                assignment_mode TEXT NOT NULL DEFAULT 'automatic',
+                kind TEXT NOT NULL DEFAULT 'manual' CHECK(kind IN ('manual','nvidia'))
+            );
+            CREATE TABLE games (
+                game_id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, code TEXT NOT NULL UNIQUE,
+                aliases TEXT NOT NULL DEFAULT '[]', nvidia_cms_id TEXT,
+                source TEXT NOT NULL CHECK(source IN ('nvidia','folder')), created_at TEXT NOT NULL
+            );
+        """)
+    old = Catalogue(path)
+    root = tmp_path / "nvidia"
+    root.mkdir()
+    folder_id = old.add_folder(root, kind="nvidia")
+    old.learn_game("apex", "Apex Legends", source="nvidia")
+    old.ingest(folder_id, [{"path": str(root / "a.mp4"), "game": "Apex Legends"}])
+    with old.connection() as database:
+        database.execute("INSERT INTO folder_rules VALUES (?, 'Apex Legends', 'Apex Legends')", (folder_id,))
+        database.execute("PRAGMA user_version = 12")
+
+    tables = ("folders", "games", "clips", "sources", "folder_rules")
+    expected = {table: old.rows(f"SELECT * FROM {table}") for table in tables}
+    migrated = Catalogue(path)
+    assert migrated.rows("PRAGMA user_version") == [{"user_version": 13}]
+    backup, = (tmp_path / "backups").glob("catalogue-*.db")
+    with sqlite3.connect(backup) as database:
+        assert database.execute("PRAGMA user_version").fetchone() == (12,)
+    assert {table: migrated.rows(f"SELECT * FROM {table}") for table in tables} == expected
+    assert migrated.rows("PRAGMA foreign_key_check") == []
+
+    medal = tmp_path / "medal"
+    medal.mkdir()
+    migrated.add_folder(medal, kind="medal")
+    migrated.learn_game("portal", "Portal", source="medal")
+    assert migrated.games()[1]["source"] == "medal"
+    with pytest.raises(ValueError, match="Invalid capture folder kind"):
+        migrated.add_folder(medal, kind="bogus")
+    with pytest.raises(ValueError, match="Invalid learned game source"):
+        migrated.learn_game("invalid", "Invalid", source="bogus")
