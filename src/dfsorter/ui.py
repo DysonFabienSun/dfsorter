@@ -56,8 +56,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .activities import Activities
 from . import app_paths
+from .activities import Activities
 from .app_paths import (
     ROOT,
     app_identity,
@@ -866,7 +866,9 @@ class Window(QMainWindow):
         start_menu_actions = []
         if app_paths.portable_release():
             start_menu_actions.append((
-                translate("ui", "Create Start menu shortcut"), self.create_start_menu_shortcut, None,
+                translate("ui", "Create Start menu shortcut"),
+                self.create_start_menu_shortcut,
+                None,
             ))
         actions = [
             (translate("ui", "Settings…"), self.open_settings, None),
@@ -947,7 +949,8 @@ class Window(QMainWindow):
                 os.path.normcase(str(existing.resolve())) != os.path.normcase(str(target))
             ):
                 message = translate(
-                    "ui", "The Start menu shortcut DFSuite › DFSorter opens another DFSorter folder:\n"
+                    "ui",
+                    "The Start menu shortcut DFSuite › DFSorter opens another DFSorter folder:\n"
                     "{path}\n\nReplace it with a shortcut to this copy?",
                 ).format(path=existing)
                 if not self.confirm(message):

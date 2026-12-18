@@ -1,4 +1,5 @@
 """Windows Start menu shortcut support."""
+
 from __future__ import annotations
 
 import ctypes
@@ -23,14 +24,28 @@ _IPROPERTY_STORE_SET_VALUE = 6
 _IPROPERTY_STORE_COMMIT = 7
 _PROPERTYKEY_APPUSERMODEL_ID = 5
 
+
 class _GUID(ctypes.Structure):
-    _fields_ = [("data1", ctypes.c_uint32), ("data2", ctypes.c_uint16), ("data3", ctypes.c_uint16), ("data4", ctypes.c_ubyte * 8)]
+    _fields_ = [
+        ("data1", ctypes.c_uint32),
+        ("data2", ctypes.c_uint16),
+        ("data3", ctypes.c_uint16),
+        ("data4", ctypes.c_ubyte * 8),
+    ]
+
 
 class _PROPVARIANT(ctypes.Structure):
-    _fields_ = [("vt", ctypes.c_ushort), ("reserved", ctypes.c_ushort * 3), ("value", ctypes.c_void_p), ("reserved2", ctypes.c_ulonglong)]
+    _fields_ = [
+        ("vt", ctypes.c_ushort),
+        ("reserved", ctypes.c_ushort * 3),
+        ("value", ctypes.c_void_p),
+        ("reserved2", ctypes.c_ulonglong),
+    ]
+
 
 class _PROPERTYKEY(ctypes.Structure):
     _fields_ = [("fmtid", _GUID), ("pid", ctypes.c_uint32)]
+
 
 _CLSID_SHELLLINK = _GUID.from_buffer_copy(UUID("00021401-0000-0000-C000-000000000046").bytes_le)
 _IID_ISHELLLINKW = _GUID.from_buffer_copy(UUID("000214F9-0000-0000-C000-000000000046").bytes_le)
@@ -69,7 +84,9 @@ def shortcut_path() -> Path:
         raise OSError("Start menu shortcuts require Windows")
     shell32 = ctypes.WinDLL("shell32", use_last_error=True)
     output = ctypes.c_wchar_p()
-    _check(shell32.SHGetKnownFolderPath(ctypes.byref(_PROGRAMS_FOLDER), 0, None, ctypes.byref(output)))
+    _check(
+        shell32.SHGetKnownFolderPath(ctypes.byref(_PROGRAMS_FOLDER), 0, None, ctypes.byref(output))
+    )
     path = Path(output.value) / "DFSuite" / "DFSorter.lnk"
     ctypes.WinDLL("ole32").CoTaskMemFree(output)
     return path
@@ -78,7 +95,15 @@ def shortcut_path() -> Path:
 def _create_shell_link():
     ole32 = ctypes.WinDLL("ole32", use_last_error=True)
     output = ctypes.c_void_p()
-    _check(ole32.CoCreateInstance(ctypes.byref(_CLSID_SHELLLINK), None, _CLSCTX_INPROC_SERVER, ctypes.byref(_IID_ISHELLLINKW), ctypes.byref(output)))
+    _check(
+        ole32.CoCreateInstance(
+            ctypes.byref(_CLSID_SHELLLINK),
+            None,
+            _CLSCTX_INPROC_SERVER,
+            ctypes.byref(_IID_ISHELLLINKW),
+            ctypes.byref(output),
+        )
+    )
     return output
 
 
@@ -90,10 +115,20 @@ def read_target(path: Path) -> Path | None:
     try:
         link = _create_shell_link()
         persist = ctypes.c_void_p()
-        _check(_com_method(link, 0, ctypes.c_long, ctypes.POINTER(_GUID), ctypes.POINTER(ctypes.c_void_p))(link, ctypes.byref(_IID_IPERSISTFILE), ctypes.byref(persist)))
-        _check(_com_method(persist, _IPERSISTFILE_LOAD, ctypes.c_long, ctypes.c_wchar_p, wintypes.DWORD)(persist, str(path), 0))
+        query_interface = _com_method(
+            link, 0, ctypes.c_long, ctypes.POINTER(_GUID), ctypes.POINTER(ctypes.c_void_p)
+        )
+        _check(query_interface(link, ctypes.byref(_IID_IPERSISTFILE), ctypes.byref(persist)))
+        load = _com_method(
+            persist, _IPERSISTFILE_LOAD, ctypes.c_long, ctypes.c_wchar_p, wintypes.DWORD
+        )
+        _check(load(persist, str(path), 0))
         target = ctypes.create_unicode_buffer(32768)
-        _check(_com_method(link, _SHELLLINK_GET_PATH, ctypes.c_long, ctypes.c_wchar_p, wintypes.INT, ctypes.c_void_p, wintypes.DWORD)(link, target, len(target), None, 0))
+        get_path = _com_method(
+            link, _SHELLLINK_GET_PATH, ctypes.c_long,
+            ctypes.c_wchar_p, wintypes.INT, ctypes.c_void_p, wintypes.DWORD,
+        )
+        _check(get_path(link, target, len(target), None, 0))
         return Path(target.value) if target.value else None
     except (OSError, ValueError):
         return None
@@ -113,9 +148,16 @@ def read_app_user_model_id(path: Path) -> str | None:
     variant = _PROPVARIANT()
     try:
         store = ctypes.c_void_p()
-        _check(shell32.SHGetPropertyStoreFromParsingName(str(path), None, 0, ctypes.byref(_IID_IPROPERTY_STORE), ctypes.byref(store)))
+        _check(
+            shell32.SHGetPropertyStoreFromParsingName(
+                str(path), None, 0, ctypes.byref(_IID_IPROPERTY_STORE), ctypes.byref(store)
+            )
+        )
         key = _PROPERTYKEY(_APPUSERMODEL_ID_KEY, _PROPERTYKEY_APPUSERMODEL_ID)
-        _check(_com_method(store, 5, ctypes.c_long, ctypes.POINTER(_PROPERTYKEY), ctypes.POINTER(_PROPVARIANT))(store, ctypes.byref(key), ctypes.byref(variant)))
+        get_value = _com_method(
+            store, 5, ctypes.c_long, ctypes.POINTER(_PROPERTYKEY), ctypes.POINTER(_PROPVARIANT)
+        )
+        _check(get_value(store, ctypes.byref(key), ctypes.byref(variant)))
         return ctypes.wstring_at(variant.value) if variant.vt == 31 and variant.value else None
     finally:
         prop_variant_clear = ole32.PropVariantClear
@@ -136,18 +178,35 @@ def write_shortcut(path: Path, target: Path, working_directory: Path, icon: Path
     link = persist = store = None
     try:
         link = _create_shell_link()
-        _check(_com_method(link, _SHELLLINK_SET_PATH, ctypes.c_long, ctypes.c_wchar_p)(link, str(target)))
-        _check(_com_method(link, _SHELLLINK_SET_WORKING_DIRECTORY, ctypes.c_long, ctypes.c_wchar_p)(link, str(working_directory)))
-        _check(_com_method(link, _SHELLLINK_SET_ICON_LOCATION, ctypes.c_long, ctypes.c_wchar_p, ctypes.c_int)(link, str(icon), 0))
+        set_path = _com_method(link, _SHELLLINK_SET_PATH, ctypes.c_long, ctypes.c_wchar_p)
+        _check(set_path(link, str(target)))
+        set_working_directory = _com_method(
+            link, _SHELLLINK_SET_WORKING_DIRECTORY, ctypes.c_long, ctypes.c_wchar_p
+        )
+        _check(set_working_directory(link, str(working_directory)))
+        set_icon_location = _com_method(
+            link, _SHELLLINK_SET_ICON_LOCATION, ctypes.c_long, ctypes.c_wchar_p, ctypes.c_int
+        )
+        _check(set_icon_location(link, str(icon), 0))
         store = ctypes.c_void_p()
-        _check(_com_method(link, 0, ctypes.c_long, ctypes.POINTER(_GUID), ctypes.POINTER(ctypes.c_void_p))(link, ctypes.byref(_IID_IPROPERTY_STORE), ctypes.byref(store)))
+        query_interface = _com_method(
+            link, 0, ctypes.c_long, ctypes.POINTER(_GUID), ctypes.POINTER(ctypes.c_void_p)
+        )
+        _check(query_interface(link, ctypes.byref(_IID_IPROPERTY_STORE), ctypes.byref(store)))
         value = _PROPVARIANT(vt=31, value=ctypes.cast(ctypes.c_wchar_p(app_id), ctypes.c_void_p))
         key = _PROPERTYKEY(_APPUSERMODEL_ID_KEY, _PROPERTYKEY_APPUSERMODEL_ID)
-        _check(_com_method(store, _IPROPERTY_STORE_SET_VALUE, ctypes.c_long, ctypes.POINTER(_PROPERTYKEY), ctypes.POINTER(_PROPVARIANT))(store, ctypes.byref(key), ctypes.byref(value)))
+        set_value = _com_method(
+            store, _IPROPERTY_STORE_SET_VALUE, ctypes.c_long,
+            ctypes.POINTER(_PROPERTYKEY), ctypes.POINTER(_PROPVARIANT),
+        )
+        _check(set_value(store, ctypes.byref(key), ctypes.byref(value)))
         _check(_com_method(store, _IPROPERTY_STORE_COMMIT, ctypes.c_long)(store))
         persist = ctypes.c_void_p()
-        _check(_com_method(link, 0, ctypes.c_long, ctypes.POINTER(_GUID), ctypes.POINTER(ctypes.c_void_p))(link, ctypes.byref(_IID_IPERSISTFILE), ctypes.byref(persist)))
-        _check(_com_method(persist, _IPERSISTFILE_SAVE, ctypes.c_long, ctypes.c_wchar_p, wintypes.BOOL)(persist, str(temporary), True))
+        _check(query_interface(link, ctypes.byref(_IID_IPERSISTFILE), ctypes.byref(persist)))
+        save = _com_method(
+            persist, _IPERSISTFILE_SAVE, ctypes.c_long, ctypes.c_wchar_p, wintypes.BOOL
+        )
+        _check(save(persist, str(temporary), True))
         os.replace(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
@@ -156,4 +215,3 @@ def write_shortcut(path: Path, target: Path, working_directory: Path, icon: Path
         _release(link)
         if should_uninitialize:
             ole32.CoUninitialize()
-

@@ -30,7 +30,11 @@ def test_write_shortcut_from_mta_thread(tmp_path):
         assert ole32.CoInitializeEx(None, 0) == 0  # COINIT_MULTITHREADED
         try:
             start_menu.write_shortcut(
-                path, target, tmp_path, tmp_path / "icon.ico", "DFSorter.Desktop",
+                path,
+                target,
+                tmp_path,
+                tmp_path / "icon.ico",
+                "DFSorter.Desktop",
             )
         finally:
             ole32.CoUninitialize()
@@ -49,6 +53,7 @@ def test_shortcut_roundtrip_and_app_id(tmp_path):
     assert start_menu.read_target(path).resolve() == target.resolve()
     assert start_menu.read_app_user_model_id(path) == "DFSorter.Desktop"
 
+
 def test_overwrite(tmp_path):
     path = tmp_path / "DFSorter.lnk"
     first = tmp_path / "a.exe"
@@ -59,6 +64,7 @@ def test_overwrite(tmp_path):
     start_menu.write_shortcut(path, second, tmp_path, tmp_path / "icon.ico", "DFSorter.Desktop")
     assert start_menu.read_target(path).resolve() == second.resolve()
 
+
 def test_failed_publish_keeps_previous_link_and_cleans_temporary(tmp_path, monkeypatch):
     path = tmp_path / "DFSorter.lnk"
     old_target = tmp_path / "old.exe"
@@ -67,16 +73,22 @@ def test_failed_publish_keeps_previous_link_and_cleans_temporary(tmp_path, monke
     new_target.touch()
     start_menu.write_shortcut(path, old_target, tmp_path, tmp_path / "icon.ico", "DFSorter.Desktop")
     original_replace = start_menu.os.replace
+
     def fail_replace(source, destination):
         if Path(destination) == path:
             raise OSError("publish failed")
         return original_replace(source, destination)
+
     monkeypatch.setattr(start_menu.os, "replace", fail_replace)
     with pytest.raises(OSError, match="publish failed"):
-        start_menu.write_shortcut(path, new_target, tmp_path, tmp_path / "icon.ico", "DFSorter.Desktop")
+        start_menu.write_shortcut(
+            path, new_target, tmp_path, tmp_path / "icon.ico", "DFSorter.Desktop"
+        )
     assert start_menu.read_target(path).resolve() == old_target.resolve()
     assert not list(tmp_path.glob("*.lnk.tmp"))
-    assert not [candidate for candidate in tmp_path.iterdir() if candidate.name.startswith(".DFSorter-")]
+    assert not [
+        candidate for candidate in tmp_path.iterdir() if candidate.name.startswith(".DFSorter-")
+    ]
 
 
 @pytest.fixture
@@ -126,18 +138,24 @@ def test_action_creates_or_repairs_shortcut(shortcut_window, shortcut_mocks, sam
     if same_target:
         start_menu.read_target.return_value = target.with_name("dfsorter.exe")
     action = next(
-        action for action in shortcut_window.settings_menu.actions()
+        action
+        for action in shortcut_window.settings_menu.actions()
         if action.text() == "Create Start menu shortcut"
     )
     action.trigger()
     shortcut_window.confirm.assert_not_called()
     start_menu.read_target.assert_called_once_with(shortcut)
     start_menu.write_shortcut.assert_called_once_with(
-        shortcut, target.resolve(), target.parent,
-        app_paths.resource_path("resources/mascot/dfsorter.ico"), "DFSorter.Desktop",
+        shortcut,
+        target.resolve(),
+        target.parent,
+        app_paths.resource_path("resources/mascot/dfsorter.ico"),
+        "DFSorter.Desktop",
     )
     QMessageBox.information.assert_called_once_with(
-        shortcut_window, "Create Start menu shortcut", "Start menu shortcut created: DFSuite › DFSorter.",
+        shortcut_window,
+        "Create Start menu shortcut",
+        "Start menu shortcut created: DFSuite › DFSorter.",
     )
 
 
@@ -154,8 +172,11 @@ def test_action_confirms_replacing_other_shortcut(shortcut_window, shortcut_mock
     )
     if replace:
         start_menu.write_shortcut.assert_called_once_with(
-            shortcut, target.resolve(), target.parent,
-            app_paths.resource_path("resources/mascot/dfsorter.ico"), "DFSorter.Desktop",
+            shortcut,
+            target.resolve(),
+            target.parent,
+            app_paths.resource_path("resources/mascot/dfsorter.ico"),
+            "DFSorter.Desktop",
         )
         QMessageBox.information.assert_called_once()
     else:
@@ -168,7 +189,8 @@ def test_action_warns_on_shortcut_error(shortcut_window, shortcut_mocks, failure
     getattr(start_menu, failure).side_effect = OSError("Access denied")
     shortcut_window.create_start_menu_shortcut()
     QMessageBox.warning.assert_called_once_with(
-        shortcut_window, "Create Start menu shortcut",
+        shortcut_window,
+        "Create Start menu shortcut",
         "Could not create the Start menu shortcut.\n\nAccess denied",
     )
     QMessageBox.information.assert_not_called()
