@@ -75,7 +75,8 @@ New users can install DFSorter with a normal Setup.exe that adds a Start menu sh
 - Installer-driven updates (Setup.exe self-update) or moving data out of the install folder.
 - Changing the live-build shortcut flow.
 
-## Execution notes`nBaseline: 908684d, 2026-12-18. `uv run pytest tests/test_portable_release.py -k "update_preserves_state or failed_replacement"` → 2 passed.`n- S1: d16ac4b, `uv run pytest tests/test_start_menu.py` → 2 passed.`nFollow-ups: AppID read-back assertion and forced-failure temporary cleanup test remain to be expanded in S1 review.`nBlocked: none.`nSummary: Added ctypes COM shortcut creation and target reading with atomic replacement. Windows-only tests cover roundtrip and overwrite.
+## Execution notes`nBaseline: 908684d, 2026-12-18. `uv run pytest tests/test_portable_release.py -k "update_preserves_state or failed_replacement"` → 2 passed.`n- S1: d16ac4b, `uv run pytest tests/test_start_menu.py` → 2 passed.`n- S1 follow-up: 67450e5, `uv run pytest tests/test_start_menu.py` → 3 passed.`nFollow-ups: AppID read-back assertion and forced-failure temporary cleanup test remain to be expanded in S1 review.`nBlocked: none.`nSummary: Added ctypes COM shortcut creation and target reading with atomic replacement. Windows-only tests cover roundtrip and overwrite.
 
 ## Review
+
 
