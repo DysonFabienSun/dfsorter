@@ -10,7 +10,7 @@ from uuid import UUID
 
 _COM_OK = 0
 _COM_S_FALSE = 1
-_RPC_E_CHANGED_MODE = 0x80010106
+_RPC_E_CHANGED_MODE = ctypes.c_int32(0x80010106).value
 _COINIT_APARTMENTTHREADED = 2
 _CLSCTX_INPROC_SERVER = 1
 _SHELLLINK_GET_PATH = 3
@@ -41,8 +41,9 @@ _APPUSERMODEL_ID_KEY = _GUID.from_buffer_copy(UUID("9F4C2855-9F79-4B39-A8D0-E1D4
 
 
 def _check(result):
-    if ctypes.c_long(result).value < 0:
-        raise ctypes.WinError(result & 0xFFFFFFFF)
+    result = ctypes.c_int32(result).value
+    if result < 0:
+        raise ctypes.WinError(result)
 
 
 def _com_method(interface, slot, result, *parameters):
@@ -57,7 +58,7 @@ def _release(interface):
 
 def _initialize_com():
     ole32 = ctypes.WinDLL("ole32")
-    result = ole32.CoInitializeEx(None, _COINIT_APARTMENTTHREADED)
+    result = ctypes.c_int32(ole32.CoInitializeEx(None, _COINIT_APARTMENTTHREADED)).value
     if result not in (_COM_OK, _COM_S_FALSE, _RPC_E_CHANGED_MODE):
         _check(result)
     return ole32, result in (_COM_OK, _COM_S_FALSE)

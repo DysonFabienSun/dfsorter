@@ -1,4 +1,6 @@
+import ctypes
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -9,6 +11,35 @@ from dfsorter import app_paths, start_menu
 from dfsorter.ui import Window
 
 pytestmark = pytest.mark.skipif(os.name != "nt", reason="Windows shortcuts")
+
+
+@pytest.mark.parametrize("hresult", [0x80070005, -2147024891], ids=["unsigned", "signed"])
+def test_failed_hresult_raises_oserror(hresult):
+    with pytest.raises(OSError) as error:
+        start_menu._check(hresult)
+    assert error.value.winerror & 0xFFFFFFFF == 0x80070005
+
+
+def test_write_shortcut_from_mta_thread(tmp_path):
+    path = tmp_path / "DFSorter.lnk"
+    target = tmp_path / "DFSorter.exe"
+    target.touch()
+
+    def write_in_mta():
+        ole32 = ctypes.WinDLL("ole32")
+        assert ole32.CoInitializeEx(None, 0) == 0  # COINIT_MULTITHREADED
+        try:
+            start_menu.write_shortcut(
+                path, target, tmp_path, tmp_path / "icon.ico", "DFSorter.Desktop",
+            )
+        finally:
+            ole32.CoUninitialize()
+
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        executor.submit(write_in_mta).result()
+    assert start_menu.read_target(path) == target
+    assert start_menu.read_app_user_model_id(path) == "DFSorter.Desktop"
+
 
 def test_shortcut_roundtrip_and_app_id(tmp_path):
     path = tmp_path / "DFSorter.lnk"
