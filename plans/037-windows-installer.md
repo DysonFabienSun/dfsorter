@@ -1,7 +1,7 @@
 # P37 — A per-user Windows installer and a Start menu shortcut action
 <!-- File plans/037-windows-installer.md; ID P37. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 98e939f
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -137,4 +137,18 @@ Earlier findings:
 - R1-B [should] still open, awaiting the owner's call
 - R1-C [note] → F41
 - R1-D [note] → F42
+Findings: none new.
+
+### R3 — 2026-12-18
+Verdict: pass. Owner accepted 2026-12-18 (R1-B to R1-D fixed). Installer runtime behavior is verified by the untagged CI run and the owner's walkthrough that follow.
+Reviewed: 98e939f..5276709
+Checks run:
+- `uv run ruff check src/dfsorter/start_menu.py tests/test_start_menu.py` → all checks passed; `uv run ruff check --select I src/dfsorter/ui.py` → all checks passed (run by the reviewer)
+- `awk 'length>100' src/dfsorter/start_menu.py tests/test_start_menu.py | wc -l` → 0 (run by the reviewer)
+- `uv run pytest tests/test_start_menu.py` → 14 passed (run by the reviewer; 7b171b9 touched tests)
+- `packaging/DFSorter.iss` `FolderIsWritable` diff review → removes only the folders it created, deepest first, stopping at the nearest existing ancestor; `try/finally` also covers the early `Exit` paths
+Earlier findings:
+- R1-B [should] fixed (7b171b9)
+- R1-C [note] fixed (b3e3d96), per owner decision; F41 closed
+- R1-D [note] done by the reviewer: DFDesign `standards/patterns.md` row, DFDesign v1.24.4; F42 closed
 Findings: none new.
