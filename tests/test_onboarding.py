@@ -285,6 +285,11 @@ def test_welcome_folder_path_stays_on_one_line(host, application, detected):
         assert medal.badge.text() == "Medal"
         assert nvidia.folder_hint.text() == "Found automatically from NVIDIA App settings"
         assert medal.folder_hint.text() == "Found automatically from Medal settings"
+        welcome.setFocus()
+        QTest.keyClick(welcome, Qt.Key.Key_Tab)
+        assert nvidia.add.hasFocus()
+        QTest.keyClick(nvidia.add, Qt.Key.Key_Tab)
+        assert medal.add.hasFocus()
         medal.add.click()
         assert medal.add.text() == "Added" and not medal.add.isEnabled()
         assert nvidia.add.text() == "Add folder" and nvidia.add.isEnabled()

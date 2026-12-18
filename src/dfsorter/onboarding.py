@@ -274,7 +274,8 @@ class WelcomeOverlay(QWidget):
                 self.skip_setup()
                 return True
             if event.key() in (Qt.Key.Key_Tab, Qt.Key.Key_Backtab):
-                actions = [control for control in (self.add, self.other, self.skip, self.start)
+                buttons = [row.add for row in self.folder_rows.values()]
+                actions = [control for control in (*buttons, self.other, self.skip, self.start)
                            if control.isEnabled()]
                 move_focus(actions, event.key())
                 return True

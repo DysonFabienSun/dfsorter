@@ -610,9 +610,8 @@ class FolderController:
         palette = window.game_palette
         linked_clip_count = 0
         kind_order = {kind: index for index, kind in enumerate(kinds())}
-        for folder in sorted(
-            folders, key=lambda folder: (kind_order.get(folder["kind"], len(kind_order)), folder["path"])
-        ):
+        # Catalogue supplies path order, which stable sorting keeps within each kind.
+        for folder in sorted(folders, key=lambda folder: kind_order.get(folder["kind"], len(kind_order))):
             ids = [
                 row["clip_id"]
                 for row in window.catalogue.rows(
