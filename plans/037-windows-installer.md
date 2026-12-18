@@ -1,7 +1,7 @@
 # P37 — A per-user Windows installer and a Start menu shortcut action
 <!-- File plans/037-windows-installer.md; ID P37. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 98e939f
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -62,12 +62,12 @@ New users can install DFSorter with a normal Setup.exe that adds a Start menu sh
 - [x] S6 Docs: README.md and README.zh-CN.md Install sections give the installer as option 1 (Setup.exe, default folder, Start menu checkbox, SmartScreen note) and the ZIP as option 2. Update says installed copies update the same way. The Settings action is mentioned once. Update `docs/distribution.md` (build and publish now produce two assets; untagged inspection run), `packaging/README.md` (`-IsccPath`/`-ChineseIsl`), and spec line 44 (installer as a second distribution of the same layout) and line 393 (the new menu entry). — check: diff review
 
 ## Acceptance checks
-- [ ] `uv run pytest tests/test_start_menu.py` → all pass on Windows (link target and AppID read back; menu/action cases Dark only)
-- [ ] `uv run pytest tests/test_portable_release.py -k "installed_version or update_preserves_state or failed_replacement"` → all pass
-- [ ] Offscreen Dark capture (`widget.grab`, never a screen grab) of the cog menu in a monkeypatched portable window, en and zh_CN (register msyh.ttc). "Create Start menu shortcut" / 创建开始菜单快捷方式 sits directly under "Check for updates…" and uses the same menu font as its neighbors; save under `.scratch/2026-12-18-037-installer/`
+- [x] `uv run pytest tests/test_start_menu.py` → all pass on Windows (link target and AppID read back; menu/action cases Dark only)
+- [x] `uv run pytest tests/test_portable_release.py -k "installed_version or update_preserves_state or failed_replacement"` → all pass
+- [x] Offscreen Dark capture (`widget.grab`, never a screen grab) of the cog menu in a monkeypatched portable window, en and zh_CN (register msyh.ttc). "Create Start menu shortcut" / 创建开始菜单快捷方式 sits directly under "Check for updates…" and uses the same menu font as its neighbors; save under `.scratch/2026-12-18-037-installer/`
 - [ ] Reviewer with owner: after the owner pushes, `gh workflow run release-windows.yml --ref main` (blank tag) → run succeeds, the install/uninstall verification step passes, and the artifact contains `DFSorter-Windows-x64.zip` and `DFSorter-Windows-x64-Setup.exe`
 - [ ] Reviewer manual run of that Setup.exe on this machine (owner present), into a scratch folder on E:, with **"Create a Start menu shortcut" unchecked**, because the owner's live build owns `DFSuite\DFSorter.lnk` and must not be replaced. The wizard appears in English or Chinese to match the Windows language. Choosing `C:\Program Files\DFSorter` is refused with `FolderNotWritable`. Apps & Features shows "DFSorter" with the version. In the installed copy, cog → "Create Start menu shortcut" shows the Q7 prompt naming the live build's folder; **No** leaves the live shortcut's target unchanged (check with `(New-Object -ComObject WScript.Shell).CreateShortcut(<lnk>).TargetPath` before and after). Uninstall leaves the live shortcut in place (target is not `{app}`), keeps `data\` and shows `DataKept`. Shortcut creation itself is covered by the CI verification step and S1 tests.
-- [ ] `git diff 98e939f --stat -- packaging/shortcut.ps1 packaging/build-live.ps1 src/dfsorter/app_paths.py` → empty
+- [x] `git diff 98e939f --stat -- packaging/shortcut.ps1 packaging/build-live.ps1 src/dfsorter/app_paths.py` → empty
 
 ## Out of scope
 - Code signing (SmartScreen prompt remains).
@@ -83,10 +83,18 @@ Baseline: 908684d, 2026-12-18. `uv run pytest tests/test_portable_release.py -k 
 - S3: 0e11c73, `uv run pytest tests/test_portable_release.py -k "installed_version or update_preserves_state"` → 5 passed.
 - S4: 7e263c3, PowerShell 7 parsed `packaging/build-release.ps1` with zero errors after initializing the parser error variable. Reviewed `DFSorter.iss` against `DFReel.iss` and Q1–Q14. Compiler and installer checks are pending CI.
 - S5: 5635f1a, PyYAML parsed `.github/workflows/release-windows.yml`. Diff reviewed. Parsed all 11 PowerShell blocks with zero errors and verified 4 tag-resolution cases offline. The pinned upstream Chinese language file hashed to `7d544b9bb1d142cfa11f2e5d3cc8abe2e55f8e066c5124e3772675aa236e1278`.
-- S6: Reviewed the English and Simplified Chinese install and update instructions, the distribution and packaging guides, and the two specification sections against the implementation. `git diff --check` → clean.
-Follow-ups: none.
+- S6: 036ed53, reviewed the English and Simplified Chinese install and update instructions, the distribution and packaging guides, and the two specification sections against the implementation. `git diff --check` → clean.
+Acceptance at 036ed53:
+- `uv run pytest tests/test_start_menu.py` → 11 passed on Windows, including 8 Dark offscreen cases.
+- `uv run pytest tests/test_portable_release.py -k "installed_version or update_preserves_state or failed_replacement"` → 6 passed, 33 deselected.
+- `uv run python .scratch/2026-12-18-037-installer/capture_menu.py en` and the same command with `zh_CN` → 252 × 348 and 229 × 348 px. Registered `msyh.ttc` and verified the action directly follows the update check and matches its neighbors' resolved font and row height. Both captures were visually reviewed.
+- `git diff 98e939f --stat -- packaging/shortcut.ps1 packaging/build-live.ps1 src/dfsorter/app_paths.py` → empty.
+
+Evidence: `.scratch/2026-12-18-037-installer/cog-menu-dark-en.png` and `.scratch/2026-12-18-037-installer/cog-menu-dark-zh_CN.png`.
+
+Follow-ups: The reviewer and owner still need the untagged CI run and the manual installer walkthrough. The full-range whitespace check also identifies an extra EOF blank line in the prior S1 `start_menu.py` commit.
 Blocked: none.
 
+Summary: Added the per-user installer and documented the two Windows distribution options. Both use the same application layout and ZIP updater, which now refreshes Apps & Features registration for the matching installation. The localized cog action confirms before taking over a shortcut that opens another copy. The CI workflow builds both packages and gates artifact upload on silent install and uninstall verification.
+
 ## Review
-
-
