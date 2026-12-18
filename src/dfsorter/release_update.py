@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import logging
 import os
 import shutil
 import subprocess
@@ -16,10 +17,18 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 from .app_paths import ROOT
 from .i18n import install_translators, read_settings
 
+if sys.platform == "win32":
+    import winreg
+else:
+    winreg = None
+
 translate = QCoreApplication.translate
 
 REPO = "DysonFabienSun/dfsorter"
 ASSET_SUFFIX = "-Windows-x64.zip"
+_UNINSTALL_KEY = (
+    r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{2C5D1F79-FFAA-44F3-99DE-69F8405CAC58}_is1"
+)
 DOWNLOAD_SOURCES = (
     ("gh-proxy.org", "gh-proxy"),
     (QT_TRANSLATE_NOOP("release_update", "GitHub (direct)"), "github"),
@@ -254,6 +263,26 @@ def _wait_for_exit(pid):
         kernel.CloseHandle(handle)
 
 
+def _refresh_installed_version(root: Path, version: str) -> None:
+    if winreg is None:
+        return
+    try:
+        try:
+            key = winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER, _UNINSTALL_KEY, 0, winreg.KEY_READ | winreg.KEY_SET_VALUE,
+            )
+        except FileNotFoundError:
+            return
+        with key:
+            location, _ = winreg.QueryValueEx(key, "InstallLocation")
+            if isinstance(location, str) and location and (
+                os.path.normcase(str(Path(location).resolve())) == os.path.normcase(str(root))
+            ):
+                winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, version)
+    except OSError as error:
+        logging.warning("Could not update the installed DFSorter version: %s", error)
+
+
 def apply_update(root, archive, version, parent_pid=0, expected_sha256=None):
     root = Path(root).resolve()
     old = installed_release(root)
@@ -310,6 +339,7 @@ def apply_update(root, archive, version, parent_pid=0, expected_sha256=None):
         raise
     finally:
         shutil.rmtree(staged_directory, ignore_errors=True)
+    _refresh_installed_version(root, version)
     subprocess.Popen([str(root / "DFSorter.exe")], cwd=root)
     return backup
 

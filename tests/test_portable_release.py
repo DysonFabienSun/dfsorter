@@ -6,6 +6,7 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -553,6 +554,65 @@ def test_update_preserves_state_and_keeps_backup(tmp_path, monkeypatch):
     assert (backup / "data/dfsorter.db").is_file()
     assert (backup / "application/DFSorter.exe").is_file()
     assert launched
+
+
+@pytest.fixture
+def uninstall_registry(monkeypatch):
+    registry = MagicMock()
+    registry.HKEY_CURRENT_USER = 1
+    registry.KEY_READ = 0x20019
+    registry.KEY_SET_VALUE = 0x0002
+    registry.REG_SZ = 1
+    registry.QueryValueEx.return_value = ("", registry.REG_SZ)
+    monkeypatch.setattr(release_update, "winreg", registry)
+    return registry
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows path comparison")
+@pytest.mark.parametrize("location", ["matching", "different", "missing"])
+def test_installed_version_updates_only_matching_uninstall_key(
+    tmp_path, uninstall_registry, location,
+):
+    registry = uninstall_registry
+    root = tmp_path.resolve()
+    if location == "missing":
+        registry.OpenKey.side_effect = FileNotFoundError
+    else:
+        installed = str(root).upper() + "\\" if location == "matching" else str(root / "other")
+        registry.QueryValueEx.return_value = (installed, registry.REG_SZ)
+    release_update._refresh_installed_version(root, "2.0.0")
+    registry.OpenKey.assert_called_once_with(
+        registry.HKEY_CURRENT_USER,
+        r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{2C5D1F79-FFAA-44F3-99DE-69F8405CAC58}_is1",
+        0, registry.KEY_READ | registry.KEY_SET_VALUE,
+    )
+    if location == "matching":
+        registry.SetValueEx.assert_called_once_with(
+            registry.OpenKey.return_value, "DisplayVersion", 0, registry.REG_SZ, "2.0.0",
+        )
+    else:
+        registry.SetValueEx.assert_not_called()
+
+
+def test_installed_version_registry_error_keeps_update_successful(
+    tmp_path, monkeypatch, caplog, uninstall_registry,
+):
+    archive, package = release_archive(tmp_path, "2.0.0")
+    root = installed_copy(tmp_path, package).resolve()
+    registry = uninstall_registry
+    registry.QueryValueEx.return_value = (str(root), registry.REG_SZ)
+    registry.SetValueEx.side_effect = PermissionError("registry access denied")
+
+    def relaunch(command, *, cwd):
+        registry.SetValueEx.assert_called_once()
+        assert release_update.installed_release(root)["version"] == "2.0.0"
+        assert command == [str(root / "DFSorter.exe")]
+        assert cwd == root
+
+    monkeypatch.setattr(release_update.subprocess, "Popen", relaunch)
+    backup = release_update.apply_update(root, archive, "2.0.0")
+    assert backup.is_dir()
+    assert "registry access denied" in caplog.text
 
 
 def test_failed_replacement_restores_old_application(tmp_path, monkeypatch):
