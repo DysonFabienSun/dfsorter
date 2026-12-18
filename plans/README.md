@@ -41,6 +41,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P35 | [The Full guided tour](035-full-guided-tour.md) | done | 2026-12-18 | R3 pass, owner accepted; Full + Editing tours, closing cog step on every tour, Settings overload on Editing |
 | P36 | [Space the player time readout from the volume slider](036-player-time-gap.md) | done | 2026-12-18 | R3 pass, owner accepted; 12 px gap, readout 14 px and centered |
 | P37 | [A per-user Windows installer and a Start menu shortcut action](037-windows-installer.md) | done | 2026-12-18 | R3 pass, owner accepted; Inno per-user Setup.exe beside the ZIP, cog-menu shortcut action, Apps & Features version on update; CI run and walkthrough next |
+| P38 | [Recorder sources: Medal folder discovery on a shared NVIDIA/Medal registry](038-recorder-sources-medal.md) | ready | 2026-12-18 | Approved; Codex worker via Orca |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -57,7 +58,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F11 Validate `live-build.json` (malformed file, missing `root`) and show an error instead of failing at import or opening an empty library (P5 R1-A). → P6
 - F12 Report other marker read failures (for example access denied) with the start-up dialog instead of failing silently (P6 R1-A).
 - F13 DFSorter Lite edition after P7: same codebase with an edition flag and a separate CI ZIP (owner: Q2a). Home + Browse only, with a plain free-text title plus game code stored in the catalogue (Q1a). Keeps Pending/Keep/Reject triage and delete rejected (Q3). Wrap strings from the start for zh-CN. Owner 2026-12-12: Q2b replaces the separate ZIP with a Settings mode in one install. → P12–P14
-- F14 Auto-discover other recorders (Medal, Xbox Game Bar, AMD), starting with research into where each stores its capture path (P7 Q5a out of scope).
+- F14 Auto-discover other recorders (Medal, Xbox Game Bar, AMD), starting with research into where each stores its capture path (P7 Q5a out of scope). Medal → P38; the others become registry entries after it.
 - F15 → P9: per-folder subfolder → game mapping in the capture-folder dialog for manual folders (existing game / new game / no game), saved per folder. Includes a test pass of the non-NVIDIA paths (P7 Q20a). Probe at Base: MEDAL 42/96 clips without a game.
 - F16 Fix pre-existing test failures: three `test_long_game_code_survives_creation_editing_and_reload` cases expect one draft field and get none; intermittent Windows access denied during atomic YAML replacement; `test_legacy_path_case_migration` (P7 Q22, R1-D). → P8
 - F17 Reattach clips and folder rules when a YAML config is deleted (P7 R1-C, P9 R1-D). → P11
