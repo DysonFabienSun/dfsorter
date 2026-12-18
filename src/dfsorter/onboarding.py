@@ -85,6 +85,7 @@ BLOCKED_INPUT = (
 class WelcomeFolderRow(QWidget):
     def __init__(self, on_add, recorder=None, path=None):
         super().__init__()
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         role(self, "onboardingFolder")
         folder_row = QHBoxLayout(self)
         folder_row.setContentsMargins(12, 12, 12, 12)
