@@ -1,7 +1,7 @@
 # P38 — Recorder sources: Medal folder discovery on a shared NVIDIA/Medal registry
 <!-- File plans/038-recorder-sources-medal.md; ID P38. IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: in progress
 Base: 117c9c6
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -83,7 +83,7 @@ Verified at Base `117c9c6`.
 - Tests run offscreen and Dark only, narrowest selection (AGENTS.md).
 
 ## Steps
-- [ ] S1 Add `recorder_sources.py` (Q10) and `medal.py` (Q11) with NVIDIA and Medal entries; nothing uses them yet. New `tests/test_medal.py`: valid `clipFolder` with and without trailing backslash → `<root>\Clips`; missing `Clips` dir, missing file, bad JSON, missing key, relative path → `None` with one warning. New `tests/test_recorder_sources.py`: order, `kinds()`, `dismissed_state_key` for NVIDIA is `nvidia_dismissed_root`, `detect_roots()` omits `None`. — check: `uv run pytest tests/test_medal.py tests/test_recorder_sources.py -q` passes.
+- [x] S1 Add `recorder_sources.py` (Q10) and `medal.py` (Q11) with NVIDIA and Medal entries; nothing uses them yet. New `tests/test_medal.py`: valid `clipFolder` with and without trailing backslash → `<root>\Clips`; missing `Clips` dir, missing file, bad JSON, missing key, relative path → `None` with one warning. New `tests/test_recorder_sources.py`: order, `kinds()`, `dismissed_state_key` for NVIDIA is `nvidia_dismissed_root`, `detect_roots()` omits `None`. — check: `uv run pytest tests/test_medal.py tests/test_recorder_sources.py -q` passes.
 - [ ] S2 Catalog v13 (Q8): rebuild migration, CHECK-free DDL for new catalogs, Python kind/source checks, guard `> 13`; rename `convert_nvidia_root` → `convert_source_root(kind, root)` (Q7, Q12) and update its callers and tests. Add a test that builds a v12 catalog with the old CHECKs (one NVIDIA folder with rules and clips, one learned NVIDIA game), opens it, and asserts: version 13, a backup file in `backups/`, rows and IDs unchanged, `add_folder(kind="medal")` and `learn_game(source="medal")` succeed, `kind="bogus"` raises `ValueError`, `PRAGMA foreign_key_check` empty. — check: that test plus `tests/test_folder_assignment.py -k "conversion or nvidia_kind or overlapping"` pass.
 - [ ] S3 Classification and scanning on the registry (Q2, Q4, Q12): `folder_decision(source=…)`, `discover_paths`, `game_candidates` source key, `learn_game` source from candidates, `assignment_summary`, `add_folder`/`update_folder` lock for every source kind, `Screen Recording` exclusion. Tests: a `medal` folder with `Clips\Apex Legends\a.mp4`, `Clips\Screen Recording\b.mp4`, `Clips\c.mp4` → Apex Legends learned with source `medal`, b and c with no game and nothing learned; a profile-matched Medal subfolder still learns with source `nvidia`; existing NVIDIA scanning cases unchanged. — check: `uv run pytest tests/test_scanning.py tests/test_folder_mapping.py tests/test_folder_assignment.py -q` passes.
 - [ ] S4 Home UI on the registry (Q3, Q5, Q7, Q12, Q13, Q15): `source_roots`, startup conversion loop, `SourceDetectionRow` per source, sort order, card `"source"` data and per-source marker/tooltip, locked note in `FolderPreviewDialog` per kind, `GAME_SOURCES["medal"] = "Medal"`. Migrate `conftest.py` and the `test_ui.py` NVIDIA cases (172-330) to the new names; add Dark cases: Medal suggestion → Add → folder kind `medal`, marker text `Medal`, tooltip "Found automatically from Medal settings"; both sources detected → two rows in NVIDIA, Medal order, dismissing Medal leaves NVIDIA visible and stores `medal_dismissed_root`. — check: `uv run pytest tests/test_ui.py -k "nvidia or medal or source_detection" -q` passes.
@@ -108,5 +108,6 @@ Verified at Base `117c9c6`.
 - Any user-facing setting to add, remove or edit recorder sources.
 
 ## Execution notes
+Baseline: c248038, 2026-12-18. Clean worktree at plan commit on top of Base 117c9c6. `uv run pytest tests/test_nvidia.py -q` → 6 passed.
 
 ## Review
