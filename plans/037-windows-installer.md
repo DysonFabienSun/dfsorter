@@ -122,3 +122,17 @@ Findings:
 - **R1-B** [should] Style: ruff I001 import order in `src/dfsorter/ui.py` (`from . import app_paths`). `start_menu.py` and `test_start_menu.py` have lines up to ~190 characters against `line-length = 100`; wrap the COM calls (E501 isn't selected, so ruff doesn't flag them).
 - **R1-C** [note] `DFSorter.iss` `FolderIsWritable` creates the chosen folder when Next is pressed. Canceling afterwards leaves an empty folder. Acceptable; record only.
 - **R1-D** [note] After R1-A, a patterns.md row "Start menu shortcut with AppUserModelID from Python (no PowerShell)": dfsorter `src/dfsorter/start_menu.py`.
+
+### R2 — 2026-12-18
+Verdict: pass. Code and local checks are complete; the two owner-led acceptance checks (untagged CI run, manual Setup.exe walkthrough) are still to run before acceptance.
+Reviewed: 98e939f..21cf04c
+Checks run:
+- `uv run python -c "from dfsorter import start_menu; start_menu._check(0x80070005)"` → `PermissionError` (an `OSError`), WinError -2147024891 (run by the reviewer)
+- `uv run python .scratch/2026-12-18-037-review/assets/mta_probe.py` → write ok, target read back (run by the reviewer)
+- `uv run pytest tests/test_start_menu.py` → 14 passed (run by the reviewer; c008d75 touched tests)
+Earlier findings:
+- R1-A [must] fixed (c008d75): HRESULTs normalized with `ctypes.c_int32`, signed `RPC_E_CHANGED_MODE`, `OSError` raised; verified by the commands above
+- R1-B [should] still open, awaiting the owner's call
+- R1-C [note] → F41
+- R1-D [note] → F42
+Findings: none new.

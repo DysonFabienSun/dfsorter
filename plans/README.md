@@ -40,7 +40,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P34 | [First run: Lite and Dark by default, a welcome window and the Lite tour](034-first-run-welcome-and-lite-tour.md) | done | 2026-12-18 | R6 pass, owner accepted (R5 preview frame, Lite "Built in" wording, thumbnail note) |
 | P35 | [The Full guided tour](035-full-guided-tour.md) | done | 2026-12-18 | R3 pass, owner accepted; Full + Editing tours, closing cog step on every tour, Settings overload on Editing |
 | P36 | [Space the player time readout from the volume slider](036-player-time-gap.md) | done | 2026-12-18 | R3 pass, owner accepted; 12 px gap, readout 14 px and centered |
-| P37 | [A per-user Windows installer and a Start menu shortcut action](037-windows-installer.md) | review | 2026-12-18 | R1-A fixed; R1-B style, CI run and manual walkthrough pending |
+| P37 | [A per-user Windows installer and a Start menu shortcut action](037-windows-installer.md) | review | 2026-12-18 | R2 pass (R1-A fixed in c008d75); R1-B awaiting owner; owner CI run and manual Setup.exe walkthrough pending |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
@@ -85,3 +85,5 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F38 Localize the Games Fields "Input prefix" header and help text (P31 R1-C). → P32
 - F39 Localize the Games Fields Type selector labels `enum` and `freeform` for display, keeping the stored values (P32 R1-A). → P33
 - F40 Full tour: 6 spotlight steps (Review Queue, Start review, command bar and chips, Keep/Discard with Shift+Enter, Export projects, Games fields) on the P34 engine, shown the first time Full opens when `tour_full_seen` is unset, plus a Full "Guided tour" Settings entry (P34 Q2, Q6). → P35
+- F41 The installer folder check creates the chosen folder on Next; canceling afterwards leaves it empty (P37 R1-C).
+- F42 Add a DFDesign `standards/patterns.md` row "Start menu shortcut with AppUserModelID from Python (no PowerShell)": dfsorter `src/dfsorter/start_menu.py` (P37 R1-D).
