@@ -25,6 +25,7 @@ from . import nvidia_profiles
 from .catalogue import folder_overlaps
 from .folder_assignment import assignment_summary, validate_assignment
 from .folder_preview_dialog import FolderPathLabel, FolderPreviewDialog
+from .recorder_sources import SOURCES, kinds, source
 from .scanning import ScanCoordinator, ffprobe_unavailable_message, game_candidates
 from .theme import font, game_palette, role
 from .widgets import FOLDER_ROLE, CaptureFolderDelegate, button, set_icon, storage_gb
@@ -452,64 +453,78 @@ class FolderController:
         window.scan_retry_timer.stop()
         folders = window.catalogue.folders()
         if not quiet:
-            window.refresh_nvidia_root()
-            self.refresh_nvidia_detection(folders)
+            window.refresh_source_roots()
+            self.refresh_source_detection(folders)
         enabled = [folder for folder in folders if folder["enabled"]]
         if enabled:
             self.scan_folders(enabled, force=force, quiet=quiet)
 
-    def suggested_nvidia_root(self, folders):
+    def suggested_root(self, kind, folders):
         window = self.window
-        root = window.nvidia_root
-        dismissed = window.catalogue.state("nvidia_dismissed_root")
-        if (
-            root is not None and (dismissed is None or root != Path(dismissed))
-            and root.is_dir() and not folder_overlaps(root, folders)
-        ):
-            return root
+        recorder = source(kind)
+        root = window.source_roots.get(kind)
+        if recorder and root is not None:
+            dismissed = window.catalogue.state(recorder.dismissed_state_key)
+            if (
+                (dismissed is None or root != Path(dismissed))
+                and root.is_dir() and not folder_overlaps(root, folders)
+            ):
+                return root
         return None
 
-    def refresh_nvidia_detection(self, folders):
-        window = self.window
-        root = self.suggested_nvidia_root(folders)
-        window.nvidia_detection_row.setVisible(root is not None)
-        if root is not None:
-            moved = any(folder["kind"] == "nvidia" for folder in folders)
-            title = (
-                translate("folder_controller", "NVIDIA now saves to")
-                if moved
-                else translate("folder_controller", "NVIDIA recordings found")
-            )
-            window.nvidia_detection_title.setText(title)
-            window.nvidia_detection_path.directory = str(root)
-            window.nvidia_detection_path.setToolTip(str(root))
-            window.nvidia_detection_path.update_text()
-            window.nvidia_detection_row.setAccessibleName(
-                translate("folder_controller", "{title} {root}").format(title=title, root=root)
-            )
+    def suggested_roots(self, folders):
+        return [
+            (recorder, root)
+            for recorder in SOURCES
+            if (root := self.suggested_root(recorder.kind, folders)) is not None
+        ]
 
-    def dismiss_nvidia_folder(self):
+    def refresh_source_detection(self, folders):
         window = self.window
-        if window.nvidia_root is not None:
-            window.catalogue.set_state("nvidia_dismissed_root", str(window.nvidia_root))
-            self.refresh_nvidia_detection(window.catalogue.folders())
+        eligible = {recorder.kind: root for recorder, root in self.suggested_roots(folders)}
+        registered = {folder["kind"] for folder in folders}
+        for recorder in SOURCES:
+            row = window.source_detections[recorder.kind]
+            root = eligible.get(recorder.kind)
+            row.setVisible(root is not None)
+            if root is not None:
+                title = translate(
+                    "folder_controller",
+                    recorder.moved_title if recorder.kind in registered else recorder.found_title,
+                )
+                row.title.setText(title)
+                row.path.directory = str(root)
+                row.path.setToolTip(str(root))
+                row.path.update_text()
+                row.setAccessibleName(
+                    translate("folder_controller", "{title} {root}").format(title=title, root=root)
+                )
 
-    def add_nvidia_folder(self):
+    def dismiss_source_folder(self, kind):
         window = self.window
-        if window.nvidia_root is None or window.close_requested:
+        recorder = source(kind)
+        root = window.source_roots.get(kind)
+        if recorder and root is not None:
+            window.catalogue.set_state(recorder.dismissed_state_key, str(root))
+            self.refresh_source_detection(window.catalogue.folders())
+
+    def add_source_folder(self, kind):
+        window = self.window
+        root = window.source_roots.get(kind)
+        if root is None or window.close_requested:
             return
         if window.worker is not None or window.activities.busy():
             window.error(translate("folder_controller", "Wait for the current operation to finish"))
             return
         try:
-            folder_id = window.catalogue.add_folder(window.nvidia_root, kind="nvidia")
+            folder_id = window.catalogue.add_folder(root, kind=kind)
         except (OSError, ValueError) as error:
             window.error(error)
             return
         folder = next(folder for folder in window.catalogue.folders() if folder["folder_id"] == folder_id)
         window.refresh_references()
         self.scan_folders([folder])
-        return window.nvidia_root
+        return root
 
     def report_scan_problem(self, message):
         self.window.notifications.report(
@@ -590,11 +605,14 @@ class FolderController:
         folder_selection = window.selected_id(window.folders)
         window.folders.clear()
         folders = window.catalogue.folders()
-        self.refresh_nvidia_detection(folders)
+        self.refresh_source_detection(folders)
         window.request_folder_sizes(folders)
         palette = window.game_palette
         linked_clip_count = 0
-        for folder in sorted(folders, key=lambda folder: folder["kind"] != "nvidia"):
+        kind_order = {kind: index for index, kind in enumerate(kinds())}
+        for folder in sorted(
+            folders, key=lambda folder: (kind_order.get(folder["kind"], len(kind_order)), folder["path"])
+        ):
             ids = [
                 row["clip_id"]
                 for row in window.catalogue.rows(
@@ -687,7 +705,7 @@ class FolderController:
                     "summary_new": new_size_text,
                     "details": games or "No detected games",
                     "game_details": game_details,
-                    **({"nvidia": True} if folder["kind"] == "nvidia" else {}),
+                    "source": folder["kind"] if folder["kind"] in kind_order else None,
                 },
             )
             window.folders.addItem(item)
@@ -817,7 +835,7 @@ class FolderController:
         home.addLayout(folder_controls)
         folder_surfaces = QVBoxLayout()
         folder_surfaces.setSpacing(12)
-        self.build_nvidia_detection(folder_surfaces)
+        self.build_source_detection(folder_surfaces)
         window.folders = QListWidget()
         window.folders.setItemDelegate(CaptureFolderDelegate(window.folders, lite=window.lite))
         window.folders.setMinimumHeight(120)
@@ -842,40 +860,42 @@ class FolderController:
         role(note, "muted")
         home.addWidget(note)
 
-    def build_nvidia_detection(self, folder_surfaces):
-        window = self.window
-        row = QFrame()
-        window.nvidia_detection_row = row
-        row.setObjectName("nvidiaDetection")
-        row.setProperty("contentSurface", "secondary")
-        layout = QHBoxLayout(row)
+    def build_source_detection(self, folder_surfaces):
+        self.window.source_detections = {}
+        for recorder in SOURCES:
+            row = SourceDetectionRow(recorder, self)
+            self.window.source_detections[recorder.kind] = row
+            folder_surfaces.addWidget(row)
+
+
+class SourceDetectionRow(QFrame):
+    def __init__(self, recorder, controller):
+        super().__init__()
+        self.setObjectName("sourceDetection")
+        self.setProperty("recorderSource", recorder.kind)
+        self.setProperty("contentSurface", "secondary")
+        layout = QHBoxLayout(self)
         # Match the list's 4 px padding and the folder delegate's 11 px text inset.
         layout.setContentsMargins(15, 6, 15, 6)
         layout.setSpacing(8)
         labels = QVBoxLayout()
         labels.setSpacing(2)
-        title = QLabel()
-        title.setFont(font("md", "semibold"))
-        window.nvidia_detection_title = title
-        labels.addWidget(title)
-        path = FolderPathLabel("")
-        path.setFont(font("sm"))
-        path.setTextFormat(Qt.TextFormat.PlainText)
-        role(path, "secondary")
-        window.nvidia_detection_path = path
-        labels.addWidget(path)
+        self.title = QLabel()
+        self.title.setFont(font("md", "semibold"))
+        labels.addWidget(self.title)
+        self.path = FolderPathLabel("")
+        self.path.setFont(font("sm"))
+        self.path.setTextFormat(Qt.TextFormat.PlainText)
+        role(self.path, "secondary")
+        labels.addWidget(self.path)
         layout.addLayout(labels, 1)
-        window.nvidia_detection_add = button(
-            translate("folder_controller", "Add"), self.add_nvidia_folder
+        self.add = button(
+            translate("folder_controller", "Add"), lambda: controller.add_source_folder(recorder.kind)
         )
-        layout.addWidget(window.nvidia_detection_add)
-        window.nvidia_detection_dismiss = button("×", self.dismiss_nvidia_folder)
-        window.nvidia_detection_dismiss.setAccessibleName(
-            translate("folder_controller", "Dismiss NVIDIA recording folder")
-        )
-        window.nvidia_detection_dismiss.setToolTip(
-            translate("folder_controller", "Dismiss NVIDIA recording folder")
-        )
-        layout.addWidget(window.nvidia_detection_dismiss)
-        row.hide()
-        folder_surfaces.addWidget(row)
+        layout.addWidget(self.add)
+        self.dismiss = button("×", lambda: controller.dismiss_source_folder(recorder.kind))
+        dismiss_label = translate("folder_controller", recorder.dismiss_label)
+        self.dismiss.setAccessibleName(dismiss_label)
+        self.dismiss.setToolTip(dismiss_label)
+        layout.addWidget(self.dismiss)
+        self.hide()

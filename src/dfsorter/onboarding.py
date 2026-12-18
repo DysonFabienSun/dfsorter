@@ -87,7 +87,7 @@ class WelcomeOverlay(QWidget):
         super().__init__(window)
         self.host = window
         self.start_tour = start_tour
-        self.suggestion = window.folder_controller.suggested_nvidia_root(window.catalogue.folders())
+        self.suggestion = window.folder_controller.suggested_root("nvidia", window.catalogue.folders())
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.card = OnboardingCard(self)
@@ -200,7 +200,7 @@ class WelcomeOverlay(QWidget):
         self.path.show()
 
     def add_detected(self):
-        path = self.host.folder_controller.add_nvidia_folder()
+        path = self.host.folder_controller.add_source_folder("nvidia")
         if path is not None:
             self.folder_added(path)
 

@@ -33,8 +33,8 @@ def _offscreen():
 
 
 @pytest.fixture(autouse=True)
-def isolated_nvidia_detection(monkeypatch):
-    monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: None)
+def isolated_recorder_detection(monkeypatch):
+    monkeypatch.setattr("dfsorter.ui.detect_source_roots", lambda: {})
     monkeypatch.setattr("dfsorter.nvidia_profiles.driver_profile_index", lambda: {})
 
 

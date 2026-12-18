@@ -169,26 +169,27 @@ def test_folder_mapping_choices_and_new_game_validation_dark(window, application
     nvidia.close()
 
 
-def test_nvidia_home_add_dark(window, application, tmp_path, monkeypatch):
+@pytest.mark.parametrize(("kind", "name"), [("nvidia", "NVIDIA"), ("medal", "Medal")])
+def test_source_detection_home_add_dark(window, application, tmp_path, monkeypatch, kind, name):
     window.set_theme("dark")
-    root = tmp_path / "NVIDIA"
+    root = tmp_path / name
     game_dir = root / "Example Game"
     game_dir.mkdir(parents=True)
     (game_dir / "clip.mp4").touch()
-    monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: root)
-    monkeypatch.setattr("dfsorter.scanning.nvidia.tracker_index", lambda _root: {})
+    monkeypatch.setattr("dfsorter.ui.detect_source_roots", lambda: {kind: root})
+    monkeypatch.setattr("dfsorter.nvidia.tracker_index", lambda _root: {})
     monkeypatch.setattr("dfsorter.scanning.tool", lambda _name: None)
     window.rescan()
-    assert window.nvidia_detection_row.isVisible()
-    assert window.nvidia_detection_title.text() == "NVIDIA recordings found"
+    assert window.source_detections[kind].isVisible()
+    assert window.source_detections[kind].title.text() == f"{name} recordings found"
     assert not window.catalogue.folders() and not window.catalogue.clips()
-    window.nvidia_detection_add.click()
+    window.source_detections[kind].add.click()
     assert wait_for(application, lambda: window.worker is None and window.registry.game("Example Game"))
     folder, = window.catalogue.folders()
-    assert (folder["kind"], folder["assignment_mode"]) == ("nvidia", "automatic")
-    assert not window.nvidia_detection_row.isVisible()
+    assert (folder["kind"], folder["assignment_mode"]) == (kind, "automatic")
+    assert not window.source_detections[kind].isVisible()
     data = window.folders.item(0).data(FOLDER_ROLE)
-    assert data["nvidia"] and data["summary_base"] == "Automatic · 1 clips"
+    assert data["source"] == kind and data["summary_base"] == "Automatic · 1 clips"
 
 
 def test_nvidia_marker_dark(window, application, tmp_path, monkeypatch):
@@ -196,11 +197,11 @@ def test_nvidia_marker_dark(window, application, tmp_path, monkeypatch):
     from PySide6.QtWidgets import QToolTip
 
     window.set_theme("dark")
-    names = ["A manual", "B manual", "Z NVIDIA"]
-    for name in reversed(names):
+    names = {"A manual": "manual", "B manual": "manual", "Z NVIDIA": "nvidia", "Y Medal": "medal"}
+    for name, kind in reversed(names.items()):
         path = tmp_path / name
         path.mkdir()
-        window.catalogue.add_folder(path, kind="nvidia" if name == "Z NVIDIA" else "manual")
+        window.catalogue.add_folder(path, kind=kind)
     window.resize(1200, 760)
     window.refresh_references()
     application.processEvents()
@@ -209,7 +210,7 @@ def test_nvidia_marker_dark(window, application, tmp_path, monkeypatch):
     model = folders.model()
     indexes = [model.index(row, 0) for row in range(folders.count())]
     assert [Path(index.data(FOLDER_ROLE)["path"]).name for index in indexes] == [
-        "Z NVIDIA", "A manual", "B manual",
+        "Z NVIDIA", "Y Medal", "A manual", "B manual",
     ]
 
     icons = []
@@ -223,7 +224,7 @@ def test_nvidia_marker_dark(window, application, tmp_path, monkeypatch):
     monkeypatch.setattr(QToolTip, "showText", lambda *args: tooltips.append(args[1]))
     option = QStyleOptionViewItem()
     option.font = folders.font()
-    image = QImage(800, 250, QImage.Format.Format_ARGB32)
+    image = QImage(800, 330, QImage.Format.Format_ARGB32)
     image.fill(Qt.GlobalColor.transparent)
     painter = QPainter(image)
     try:
@@ -232,10 +233,14 @@ def test_nvidia_marker_dark(window, application, tmp_path, monkeypatch):
             data = index.data(FOLDER_ROLE)
             title, path, marker = delegate.title_layout(option, index)
             assert data["summary_base"] == "Automatic · 0 clips"
-            assert marker.isEmpty() == (row != 0)
-            if row == 0:
+            assert marker.isEmpty() == (row >= 2)
+            if row < 2:
                 assert path == data["path"]
                 assert marker.top() == title.top()
+                label = ("NVIDIA", "Medal")[row]
+                assert marker.width() == 16 + QFontMetrics(
+                    font("sm", base=option.font),
+                ).horizontalAdvance(label)
                 assert marker.left() == title.left() + QFontMetrics(
                     font("md", "semibold", base=option.font),
                 ).horizontalAdvance(path) + 8
@@ -244,30 +249,51 @@ def test_nvidia_marker_dark(window, application, tmp_path, monkeypatch):
             delegate.paint(painter, option, index)
     finally:
         painter.end()
-    assert icons == [("radar", (COLORS["text_secondary"],), {"size": 12})]
-    assert tooltips == ["Found automatically from NVIDIA App settings"]
+    assert icons == [("radar", (COLORS["text_secondary"],), {"size": 12})] * 2
+    assert tooltips == [
+        "Found automatically from NVIDIA App settings", "Found automatically from Medal settings",
+    ]
+
+
+def test_source_detection_order_and_independent_dismissal_dark(window, tmp_path, monkeypatch):
+    window.set_theme("dark")
+    roots = {"medal": tmp_path / "Medal", "nvidia": tmp_path / "NVIDIA"}
+    for root in roots.values():
+        root.mkdir()
+    monkeypatch.setattr("dfsorter.ui.detect_source_roots", lambda: roots)
+
+    window.rescan()
+
+    nvidia, medal = window.source_detections.values()
+    assert nvidia.property("recorderSource") == "nvidia"
+    assert medal.property("recorderSource") == "medal"
+    assert nvidia.isVisible() and medal.isVisible() and nvidia.y() < medal.y()
+    medal.dismiss.click()
+    assert nvidia.isVisible() and not medal.isVisible()
+    assert window.catalogue.state("medal_dismissed_root") == str(roots["medal"])
+    assert window.catalogue.state("nvidia_dismissed_root") is None
 
 
 def test_nvidia_home_dismiss_persists_dark(window, application, tmp_path, monkeypatch, close_window):
     window.set_theme("dark")
     root = tmp_path / "NVIDIA"
     root.mkdir()
-    monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: root)
+    monkeypatch.setattr("dfsorter.ui.detect_source_roots", lambda: {"nvidia": root})
     window.rescan()
-    window.nvidia_detection_dismiss.click()
-    assert not window.nvidia_detection_row.isVisible()
+    window.source_detections["nvidia"].dismiss.click()
+    assert not window.source_detections["nvidia"].isVisible()
     assert window.catalogue.state("nvidia_dismissed_root") == str(root)
     rebuilt = Window(window.root)
     try:
         rebuilt.show()
         application.processEvents()
-        assert not rebuilt.nvidia_detection_row.isVisible()
+        assert not rebuilt.source_detections["nvidia"].isVisible()
         new_root = tmp_path / "NVIDIA New"
         new_root.mkdir()
-        monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: new_root)
+        monkeypatch.setattr("dfsorter.ui.detect_source_roots", lambda: {"nvidia": new_root})
         rebuilt.rescan()
-        assert rebuilt.nvidia_detection_row.isVisible()
-        assert rebuilt.nvidia_detection_path.toolTip() == str(new_root)
+        assert rebuilt.source_detections["nvidia"].isVisible()
+        assert rebuilt.source_detections["nvidia"].path.toolTip() == str(new_root)
     finally:
         close_window(rebuilt, application)
 
@@ -284,21 +310,21 @@ def test_nvidia_home_migration_overlap_and_moved_root_dark(
     window.catalogue.enable_folder(folder_id, False)
     unrelated = window.catalogue.add_folder(new.parent)
     window.catalogue.enable_folder(unrelated, False)
-    monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: old)
+    monkeypatch.setattr("dfsorter.ui.detect_source_roots", lambda: {"nvidia": old})
     rebuilt = Window(window.root)
     try:
         rebuilt.show()
         application.processEvents()
-        assert not rebuilt.nvidia_detection_row.isVisible()
+        assert not rebuilt.source_detections["nvidia"].isVisible()
         folder = next(row for row in rebuilt.catalogue.folders() if row["folder_id"] == folder_id)
         assert folder["kind"] == "nvidia"
-        monkeypatch.setattr("dfsorter.ui.detect_nvidia_root", lambda: new)
+        monkeypatch.setattr("dfsorter.ui.detect_source_roots", lambda: {"nvidia": new})
         rebuilt.rescan()
-        assert not rebuilt.nvidia_detection_row.isVisible()
+        assert not rebuilt.source_detections["nvidia"].isVisible()
         rebuilt.catalogue.remove_folder(unrelated)
         rebuilt.rescan()
-        assert rebuilt.nvidia_detection_row.isVisible()
-        assert rebuilt.nvidia_detection_title.text() == "NVIDIA now saves to"
+        assert rebuilt.source_detections["nvidia"].isVisible()
+        assert rebuilt.source_detections["nvidia"].title.text() == "NVIDIA now saves to"
         assert folder["path"] == str(old)
     finally:
         close_window(rebuilt, application)

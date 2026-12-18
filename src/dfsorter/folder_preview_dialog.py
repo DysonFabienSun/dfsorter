@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 
 from .folder_assignment import MODES, assigned_game
 from .folder_mapping_table import FolderMappingTable
+from .recorder_sources import source
 from .theme import COLORS, font, role
 from .widgets import icon
 
@@ -63,11 +64,10 @@ class AssignmentControls(QWidget):
         note.setWordWrap(True)
         role(note, "muted")
         layout.addWidget(note)
+        recorder = source(kind)
         guidance = QLabel(
-            translate(
-                "folder_preview_dialog", "NVIDIA folders detect games from NVIDIA's folder names"
-            )
-            if kind == "nvidia"
+            translate("folder_preview_dialog", recorder.locked_note)
+            if recorder
             else translate(
                 "folder_preview_dialog", "Additional games can be added from Games… on Home."
             )
@@ -75,8 +75,8 @@ class AssignmentControls(QWidget):
         guidance.setWordWrap(True)
         role(guidance, "muted")
         layout.addWidget(guidance)
-        self.mode.setCurrentIndex(self.mode.findData("automatic" if kind == "nvidia" else mode))
-        self.mode.setEnabled(kind != "nvidia")
+        self.mode.setCurrentIndex(self.mode.findData("automatic" if recorder else mode))
+        self.mode.setEnabled(recorder is None)
         self.game.setCurrentIndex(max(0, self.game.findData(game)))
         self.mode.currentIndexChanged.connect(self.update_visibility)
         self.update_visibility()

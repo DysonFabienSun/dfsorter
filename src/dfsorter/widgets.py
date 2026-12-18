@@ -63,6 +63,7 @@ from PySide6.QtWidgets import (
 )
 
 from .app_paths import resource_path
+from .recorder_sources import source as recorder_source
 from .theme import (
     COLORS,
     FONT_SIZES,
@@ -1677,7 +1678,6 @@ class ClipDelegate(QStyledItemDelegate):
 
 
 class CaptureFolderDelegate(QStyledItemDelegate):
-    _marker_text = "NVIDIA"
     _marker_icon_size = 12
     _marker_icon_gap = 4
 
@@ -1814,11 +1814,14 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         right = row.right() - SIZES["folder_card_pad_x"]
         gap = 8
         width = max(0, right - left - status_width - gap)
-        marker_width = (
-            self._marker_icon_size + self._marker_icon_gap
-            + summary_metrics.horizontalAdvance(self._marker_text)
-        )
-        show_marker = data.get("nvidia") and width >= marker_width
+        recorder = recorder_source(data.get("source"))
+        marker_width = 0
+        if recorder:
+            marker_width = (
+                self._marker_icon_size + self._marker_icon_gap
+                + summary_metrics.horizontalAdvance(recorder.display_name)
+            )
+        show_marker = 0 < marker_width <= width
         if show_marker:
             width = max(0, width - marker_width - gap)
         title = QRect(left, row.top() + SIZES["folder_card_pad_top"], width, path_metrics.height())
@@ -1841,7 +1844,10 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         if event is not None and event.type() == QEvent.Type.ToolTip:
             _, _, marker = self.title_layout(option, index)
             if marker.contains(event.pos()):
-                QToolTip.showText(event.globalPos(), translate("widgets", "Found automatically from NVIDIA App settings"), view.viewport(), marker)
+                recorder = recorder_source(index.data(FOLDER_ROLE)["source"])
+                QToolTip.showText(
+                    event.globalPos(), translate("widgets", recorder.found_hint), view.viewport(), marker
+                )
                 return True
         return super().helpEvent(event, view, option, index)
 
@@ -1900,7 +1906,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             painter.setPen(QColor(marker_color))
             painter.drawText(
                 marker.adjusted(size + self._marker_icon_gap, 0, 0, 0),
-                Qt.AlignmentFlag.AlignVCenter, self._marker_text,
+                Qt.AlignmentFlag.AlignVCenter, recorder_source(data["source"]).display_name,
             )
 
         summary_top = top + path_metrics.height() + line_gap("folder_card_line_gap")

@@ -82,7 +82,7 @@ from .history import EditHistory
 from .i18n import active_language, install_translators, read_settings
 from .interface_mode import LITE_PAGES, is_lite, source_override, valid_mode
 from .notifications import NotificationButton, Notifications
-from .nvidia import detect_root as detect_nvidia_root
+from .recorder_sources import detect_roots as detect_source_roots
 from .onboarding import (
     TourOverlay,
     WelcomeOverlay,
@@ -247,8 +247,9 @@ class Window(QMainWindow):
         self.root = Path(root)
         self.external_game_configs_pending = False
         self.catalogue = Catalogue(self.root / "data/dfsorter.db")
-        self.nvidia_root = detect_nvidia_root()
-        self.catalogue.convert_source_root("nvidia", self.nvidia_root)
+        self.refresh_source_roots()
+        for kind, root in self.source_roots.items():
+            self.catalogue.convert_source_root(kind, root)
         self.notifications = Notifications(self, store=self.catalogue)
         self.load_game_registry()
         self.tips = TipLibrary(self.root / "configs/tips", language=active_language())
@@ -2065,8 +2066,8 @@ class Window(QMainWindow):
     def rescan(self, force=False, *, quiet=False):
         return self.folder_controller.rescan(force, quiet=quiet)
 
-    def refresh_nvidia_root(self):
-        self.nvidia_root = detect_nvidia_root()
+    def refresh_source_roots(self):
+        self.source_roots = detect_source_roots()
 
     def show_folder_context_menu(self, position):
         return self.folder_controller.show_folder_context_menu(position)

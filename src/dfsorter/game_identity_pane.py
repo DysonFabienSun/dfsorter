@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from .game_identity import identity_error, normalize_label
+from .recorder_sources import SOURCES
 from .theme import role
 from .widgets import button
 
@@ -23,7 +24,7 @@ translate = QCoreApplication.translate
 
 GAME_SOURCES = {
     "config": QT_TRANSLATE_NOOP("game_identity_pane", "Config file"),
-    "nvidia": "NVIDIA",
+    **{recorder.kind: recorder.display_name for recorder in SOURCES},
     "folder": QT_TRANSLATE_NOOP("game_identity_pane", "Folder"),
 }
 
