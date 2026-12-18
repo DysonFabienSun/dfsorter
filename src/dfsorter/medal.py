@@ -29,7 +29,13 @@ def detect_root(*, settings_path=None):
             settings_path = Path(appdata, "Medal", "store", "settings.json")
         with Path(settings_path).open(encoding="utf-8-sig") as stream:
             settings = json.load(stream)
-        clips = (_root(settings["clipFolder"]) / "Clips").resolve()
+        if not isinstance(settings, dict):
+            raise ValueError("Medal settings must be a JSON object")
+        recorder = settings.get("recorder")
+        clip_folder = recorder.get("clipFolder") if isinstance(recorder, dict) else None
+        if not isinstance(clip_folder, str):
+            clip_folder = settings["clipFolder"]
+        clips = (_root(clip_folder) / "Clips").resolve()
         if not clips.is_dir():
             raise ValueError("The Medal Clips directory is unavailable")
         return clips
