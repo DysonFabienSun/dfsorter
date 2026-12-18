@@ -20,6 +20,7 @@ from dfsorter.onboarding import (
 )
 from dfsorter.theme import apply_theme, widget_colors
 from dfsorter.thumbnails import ThumbnailCache
+from dfsorter.recorder_sources import MEDAL, NVIDIA
 from dfsorter.ui import ROOT, Window
 
 
@@ -215,8 +216,8 @@ def test_tour_thumbnail_note_tracks_pending_work(host, tmp_path):
     cache.close()
 
 
-@pytest.mark.parametrize("nvidia", [True, False])
-def test_welcome_folder_actions(host, nvidia):
+@pytest.mark.parametrize("detected", [True, False])
+def test_welcome_folder_actions(host, detected):
     folder = Path("Recordings")
     calls = []
     host.catalogue = SimpleNamespace(folders=lambda: [])
@@ -226,50 +227,77 @@ def test_welcome_folder_actions(host, nvidia):
         on_added(folder)
 
     host.folder_controller = SimpleNamespace(
-        suggested_nvidia_root=lambda folders: folder if nvidia else None,
-        add_nvidia_folder=lambda: folder,
+        suggested_roots=lambda folders: [(NVIDIA, folder)] if detected else [],
+        add_source_folder=lambda kind: folder,
         add_folder=choose_folder,
     )
     welcome = WelcomeOverlay(host, lambda: None)
-    assert welcome.add.text() == ("Add folder" if nvidia else "Choose folder…")
-    assert welcome.badge.isVisible() == nvidia
-    welcome.add.click()
-    assert welcome.add.text() == "Added" and not welcome.add.isEnabled()
-    assert welcome.path.text() == str(folder)
-    assert len(calls) == (0 if nvidia else 1)
+    row, = welcome.folder_rows.values()
+    assert row.add.text() == ("Add folder" if detected else "Choose folder…")
+    assert row.badge.isVisible() == detected
+    row.add.click()
+    assert row.add.text() == "Added" and not row.add.isEnabled()
+    assert row.path.text() == str(folder)
+    assert len(calls) == (0 if detected else 1)
     welcome.other.click()
     assert calls[-1] is welcome.card
-    assert len(calls) == (1 if nvidia else 2)
+    assert len(calls) == (1 if detected else 2)
     welcome.skip_setup()
 
 
-@pytest.mark.parametrize("nvidia", [True, False], ids=["nvidia", "added"])
-def test_welcome_folder_path_stays_on_one_line(host, application, nvidia):
-    directory = r"E:\2. Library\Game Recordings With Spaces\Other Capture Folders\NVIDIA"
+@pytest.mark.parametrize("detected", [True, False], ids=["detected", "added"])
+def test_welcome_folder_path_stays_on_one_line(host, application, detected):
+    directory = r"E:\2. Library\Game Recordings With Spaces\Other Capture Folders"
     host.catalogue = SimpleNamespace(folders=lambda: [])
+    roots = {"nvidia": directory + r"\NVIDIA", "medal": directory + r"\Medal"}
+    calls = []
+
+    def add_source(kind):
+        calls.append(kind)
+        return roots[kind]
+
     host.folder_controller = SimpleNamespace(
-        suggested_nvidia_root=lambda folders: directory if nvidia else None,
+        suggested_roots=lambda folders: [(NVIDIA, roots["nvidia"]), (MEDAL, roots["medal"])]
+        if detected else [],
+        add_source_folder=add_source,
     )
     welcome = WelcomeOverlay(host, lambda: None)
-    if not nvidia:
-        welcome.folder_added(directory)
+    if not detected:
+        welcome.folder_added(roots["nvidia"])
     application.processEvents()
 
-    path = welcome.path
-    assert path.height() == path.fontMetrics().height()
-    assert path.text().endswith("NVIDIA")
-    assert "…" in path.text()
-    assert path.toolTip() == directory
-    if nvidia:
-        assert welcome.badge.x() == path.geometry().right() + 1 + 8
-        assert welcome.badge.geometry().center().y() == path.geometry().center().y()
+    for kind, row in welcome.folder_rows.items():
+        root = roots[kind or "nvidia"]
+        path = row.path
+        assert path.height() == path.fontMetrics().height()
+        assert path.text().endswith(root.rsplit("\\", 1)[-1])
+        assert "…" in path.text()
+        assert path.toolTip() == root
+        if detected:
+            assert row.badge.x() == path.geometry().right() + 1 + 8
+            assert row.badge.geometry().center().y() == path.geometry().center().y()
+
+    if detected:
+        assert list(welcome.folder_rows) == ["nvidia", "medal"]
+        nvidia, medal = welcome.folder_rows.values()
+        assert nvidia.y() < medal.y()
+        assert nvidia.badge.text() == "NVIDIA"
+        assert medal.badge.text() == "Medal"
+        assert nvidia.folder_hint.text() == "Found automatically from NVIDIA App settings"
+        assert medal.folder_hint.text() == "Found automatically from Medal settings"
+        medal.add.click()
+        assert medal.add.text() == "Added" and not medal.add.isEnabled()
+        assert nvidia.add.text() == "Add folder" and nvidia.add.isEnabled()
+        nvidia.add.click()
+        assert nvidia.add.text() == "Added" and not nvidia.add.isEnabled()
+        assert calls == ["medal", "nvidia"]
     welcome.skip_setup()
 
 
 @pytest.mark.parametrize("action", ["escape", "skip", "start"])
 def test_welcome_exit(host, application, action):
     host.catalogue = SimpleNamespace(folders=lambda: [])
-    host.folder_controller = SimpleNamespace(suggested_nvidia_root=lambda folders: None)
+    host.folder_controller = SimpleNamespace(suggested_roots=lambda folders: [])
     tours = []
     welcome = WelcomeOverlay(host, lambda: tours.append(start_tour(host, application)))
     if action == "escape":

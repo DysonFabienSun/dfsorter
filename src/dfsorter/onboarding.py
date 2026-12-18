@@ -82,12 +82,74 @@ BLOCKED_INPUT = (
 )
 
 
+class WelcomeFolderRow(QWidget):
+    def __init__(self, on_add, recorder=None, path=None):
+        super().__init__()
+        role(self, "onboardingFolder")
+        folder_row = QHBoxLayout(self)
+        folder_row.setContentsMargins(12, 12, 12, 12)
+        folder_row.setSpacing(12)
+        summary = QVBoxLayout()
+        summary.setContentsMargins(0, 0, 0, 0)
+        summary.setSpacing(2)
+        path_row = QHBoxLayout()
+        path_row.setSpacing(8)
+        self.path = FolderPathLabel("")
+        self.path.setTextFormat(Qt.TextFormat.PlainText)
+        self.path.setProperty("onboardingText", True)
+        self.path.setFont(font("md", "semibold", QApplication.font()))
+        self.path.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.path.hide()
+        self.badge = card_label(recorder.display_name if recorder else "", style="onboardingAccent")
+        self.badge.setVisible(recorder is not None)
+        path_row.addWidget(self.path, 1)
+        path_row.addWidget(self.badge)
+        path_row.addStretch(0)
+        summary.addLayout(path_row)
+        self.folder_prompt = card_label(
+            translate("onboarding", "Choose the folder where recordings are saved."),
+            style="onboardingBody", wrap=True,
+        )
+        self.folder_prompt.setVisible(recorder is None)
+        summary.addWidget(self.folder_prompt)
+        self.folder_hint = card_label(
+            translate("widgets", recorder.found_hint) if recorder else "",
+            "sm", style="secondary", wrap=True,
+        )
+        self.folder_hint.setVisible(recorder is not None)
+        summary.addWidget(self.folder_hint)
+        folder_row.addLayout(summary, 1)
+        self.add = button(
+            translate("onboarding", "Add folder")
+            if recorder
+            else translate("onboarding", "Choose folder…"), on_add
+        )
+        self.add.setMinimumWidth(100)
+        role(self.add, "primary")
+        folder_row.addWidget(self.add)
+        if path is not None:
+            self.set_path(path)
+
+    def set_path(self, path):
+        directory = str(path)
+        self.path.directory = directory
+        self.path.setToolTip(directory)
+        self.path.setMaximumWidth(self.path.fontMetrics().horizontalAdvance(directory))
+        self.path.update_text()
+        self.folder_prompt.hide()
+        self.path.show()
+
+    def mark_added(self, path):
+        self.set_path(path)
+        self.add.setText(translate("onboarding", "Added"))
+        self.add.setEnabled(False)
+
+
 class WelcomeOverlay(QWidget):
     def __init__(self, window, start_tour):
         super().__init__(window)
         self.host = window
         self.start_tour = start_tour
-        self.suggestion = window.folder_controller.suggested_root("nvidia", window.catalogue.folders())
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.card = OnboardingCard(self)
@@ -111,53 +173,18 @@ class WelcomeOverlay(QWidget):
         layout.addLayout(text)
         layout.addSpacing(14)
 
-        folder = QWidget()
-        role(folder, "onboardingFolder")
-        folder_row = QHBoxLayout(folder)
-        folder_row.setContentsMargins(12, 12, 12, 12)
-        folder_row.setSpacing(12)
-        summary = QVBoxLayout()
-        summary.setContentsMargins(0, 0, 0, 0)
-        summary.setSpacing(2)
-        path_row = QHBoxLayout()
-        path_row.setSpacing(8)
-        self.path = FolderPathLabel("")
-        self.path.setTextFormat(Qt.TextFormat.PlainText)
-        self.path.setProperty("onboardingText", True)
-        self.path.setFont(font("md", "semibold", QApplication.font()))
-        self.path.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
-        self.path.hide()
-        self.badge = card_label("NVIDIA", style="onboardingAccent")
-        self.badge.setVisible(self.suggestion is not None)
-        path_row.addWidget(self.path, 1)
-        path_row.addWidget(self.badge)
-        path_row.addStretch(0)
-        summary.addLayout(path_row)
-        self.folder_prompt = card_label(
-            translate("onboarding", "Choose the folder where recordings are saved."),
-            style="onboardingBody", wrap=True,
-        )
-        self.folder_prompt.setVisible(self.suggestion is None)
-        summary.addWidget(self.folder_prompt)
-        self.folder_hint = card_label(
-            translate("widgets", "Found automatically from NVIDIA App settings"),
-            "sm", style="secondary", wrap=True,
-        )
-        self.folder_hint.setVisible(self.suggestion is not None)
-        summary.addWidget(self.folder_hint)
-        folder_row.addLayout(summary, 1)
-        if self.suggestion is not None:
-            self.set_path(self.suggestion)
-            action = translate("onboarding", "Add folder")
-            add = self.add_detected
-        else:
-            action = translate("onboarding", "Choose folder…")
-            add = self.choose_folder
-        self.add = button(action, add)
-        self.add.setMinimumWidth(100)
-        role(self.add, "primary")
-        folder_row.addWidget(self.add)
-        layout.addWidget(folder)
+        self.folder_rows = {}
+        suggestions = window.folder_controller.suggested_roots(window.catalogue.folders())
+        for recorder, root in suggestions:
+            kind = recorder.kind
+            row = WelcomeFolderRow(lambda *, kind=kind: self.add_detected(kind), recorder, root)
+            if self.folder_rows:
+                layout.addSpacing(6)
+            self.folder_rows[kind] = row
+            layout.addWidget(row)
+        if not suggestions:
+            self.folder_rows[None] = WelcomeFolderRow(self.choose_folder)
+            layout.addWidget(self.folder_rows[None])
         layout.addSpacing(12)
 
         footer = QVBoxLayout()
@@ -190,19 +217,11 @@ class WelcomeOverlay(QWidget):
         self.setFocus()
         QApplication.instance().installEventFilter(self)
 
-    def set_path(self, path):
-        directory = str(path)
-        self.path.directory = directory
-        self.path.setToolTip(directory)
-        self.path.setMaximumWidth(self.path.fontMetrics().horizontalAdvance(directory))
-        self.path.update_text()
-        self.folder_prompt.hide()
-        self.path.show()
-
-    def add_detected(self):
-        path = self.host.folder_controller.add_source_folder("nvidia")
-        if path is not None:
-            self.folder_added(path)
+    def add_detected(self, kind):
+        path = self.host.folder_controller.add_source_folder(kind)
+        if path is not None and self.isVisible():
+            self.folder_rows[kind].mark_added(path)
+            self.reposition()
 
     def choose_folder(self):
         self.host.folder_controller.add_folder(dialog_parent=self.card, on_added=self.folder_added)
@@ -210,14 +229,15 @@ class WelcomeOverlay(QWidget):
     def folder_added(self, path):
         if not self.isVisible():
             return
-        if self.suggestion is None:
-            self.set_path(path)
-            self.add.setText(translate("onboarding", "Added"))
-            self.add.setEnabled(False)
-        elif path == self.suggestion:
-            self.add.setText(translate("onboarding", "Added"))
-            self.add.setEnabled(False)
-        self.reposition()
+        row = self.folder_rows.get(None)
+        if row is None:
+            row = next(
+                (row for row in self.folder_rows.values() if row.path.directory == str(path)),
+                None,
+            )
+        if row is not None:
+            row.mark_added(path)
+            self.reposition()
 
     def reposition(self):
         self.setGeometry(self.host.rect())
