@@ -17,7 +17,7 @@ Switch between them with the **FULL | LITE** switch at the top right; DFSorter r
 
 Functionalities:
 
-- Live tracking of common recording folders (NVIDIA ShadowPlay, Medal, OBS, etc.), including automatic discovery of the NVIDIA App recording folder.
+- Live tracking of common recording folders (NVIDIA ShadowPlay, Medal, OBS, etc.), including automatic discovery of NVIDIA App recordings and Medal clips.
 - Interactive gallery of all tracked clips with hardware-accelerated video engine support.
 - Robust, editor-friendly clip triage system with ground-up-customizable tags and remarks.
 - Share whole clips or selected ranges as MP4 files with mixed audio tracks.
@@ -44,7 +44,7 @@ The catalog, settings, and editable game definitions remain in that folder under
 
 ## Quick Start
 
-1. On first launch, the welcome window offers the NVIDIA App recording folder when one is found, or **Choose folder…** otherwise. Later folders are added on **Home** with **Add folder…**: select a recorder folder containing game-named subfolders, review the scan preview and add it. Clips appear in the library without being copied.
+1. On first launch, the welcome window offers each available NVIDIA App and Medal capture folder, or **Choose folder…** when there are no suggestions. Later folders are added on **Home** with **Add folder…**: select a recorder folder containing game-named subfolders, review the scan preview and add it. Clips appear in the library without being copied.
 2. Open **Browse** to play recordings and find clips with search and filters; double-clicking a clip on Home also opens it there. In Lite, give a clip a title, press **U**, **K** or **D** to mark it Unsorted, Keep or Delete later, and use the **Share** bar to save it as an MP4. Marked clips are deleted only after **Delete marked…** is confirmed.
 3. In Full, open **Review Queue** and start a review from the selected pending clips, the first N pending results, or all pending results. **Editing** then opens the queue: type metadata and a working title in the command bar, and mark clips Keep or Discard as the review progresses.
 4. In Full, open **Export**, use **More → New project…**, filter **Available**, and use **Bulk actions → Add all matching** or **Add selected** below the list. Preview and remove exceptions in **Assigned**, then open **Export…** to configure and queue whole-file copies.
@@ -91,7 +91,7 @@ Projects (Full) group clips for export on the **Export** page. Collect clips fro
 
 ![Games with a game definition open](docs/images/en/games.png)
 
-Games lists every game DFSorter recognizes, built in or learned from NVIDIA App and capture folders. A game's code, such as VAL, is the prefix on its clips; learned games can be given a new code or merged. In Full, game definitions (the fields, values and aliases the command bar accepts) are edited here. In a source checkout, copy desired defaults from `configs/shipped/` to `configs/games/`; personal game YAML files there are ignored by Git.
+Games lists every game DFSorter recognizes, built in or learned from NVIDIA App, Medal and other capture folders. A game's code, such as VAL, is the prefix on its clips; learned games can be given a new code or merged. In Full, game definitions (the fields, values and aliases the command bar accepts) are edited here. In a source checkout, copy desired defaults from `configs/shipped/` to `configs/games/`; personal game YAML files there are ignored by Git.
 
 ### Notifications
 

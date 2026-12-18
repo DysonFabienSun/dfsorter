@@ -195,7 +195,7 @@ neutral treatment appropriate to each component.
 
 #### Full and Lite appearance
 
-Full and Lite share a slate library and a violet working area in Dark and when System resolves to Dark. Lite uses filled controls (`#1E2832`), an inset search field (`#10161C`), its own hover and pressed values, quieter control borders and a soft primary fill. Scrollbars are neutral and the NVIDIA marker uses secondary text in both themes. See §3 for navigation.
+Full and Lite share a slate library and a violet working area in Dark and when System resolves to Dark. Lite uses filled controls (`#1E2832`), an inset search field (`#10161C`), its own hover and pressed values, quieter control borders and a soft primary fill. Scrollbars are neutral and recorder markers use secondary text in both themes. See §3 for navigation.
 
 ### Theme selection and switching
 
@@ -294,7 +294,7 @@ game selector, initially Select a game…. Disable Add until a registered game i
 Keep the assignment group available for empty or fully classified folders. Explain the recursive,
 persistent scope and preservation of existing assigned games in muted text; keep Games…
 guidance nearby. Report the count of conflicting folder detections when assigning one game.
-In an NVIDIA folder dialog, show the disabled Detect from folder names selector with a muted explanation.
+In a recorder folder dialog, show the disabled Detect from folder names selector with a muted explanation.
 
 For a manual folder in automatic mode, place the mapping table 12 px below the results
 and their notes. Align **Game folder**, **Clips**, and **Game** in shared columns. Show
@@ -584,7 +584,7 @@ keyboard focus uses the focus-colored border. At rest it must not resemble a sel
 Games… and Rescan retain the ordinary neutral button treatment. More… is a text-only
 ghost action with secondary text, a transparent resting border, and a quiet neutral hover.
 Keep its menu indicator hidden and its accessible tooltip describing folder actions.
-Place the NVIDIA suggestion above the folder list with its left text aligned to folder-row text. Use the folder rows' semibold primary role for the announcement and their smaller secondary role for the elided path. Place Add and × at the right using ordinary neutral controls.
+Stack eligible recorder suggestions above the folder list in registry order, with their left text aligned to folder-row text. Use the folder rows' semibold primary role for the announcement and their smaller secondary role for the elided path. Place Add and × at the right using ordinary neutral controls.
 
 ### Review Queue
 
@@ -786,7 +786,7 @@ visibility after manual scrolling; focus and entered text stay in the active cel
 
 ### Welcome and guided tour
 
-Use a window-sized black dim layer at alpha 150/255. The welcome card is centered, frameless, and 520 px wide. Use `surface_panel`, a 1 px panel edge at alpha 30/255, 2 px corners and 12 × 2 px accent ticks at the top left and bottom right. Keep 16 px insets and size the height to the content. Use a 17 px semibold title, 13 px wrapping secondary introduction, and 12 px secondary note. Space the introduction, folder box, add-folder link, note, and action row by 10, 14, 12, 8, and 18 px respectively. Extend the recessed folder box 6 px beyond the text column on each side and inset its content 12 px. Align the folder path and detection hint beside the primary folder action. Place **Skip setup** on the left and **Start the tour** on the right. Folder dialogs open above the card.
+Use a window-sized black dim layer at alpha 150/255. The welcome card is centered, frameless, and 520 px wide. Use `surface_panel`, a 1 px panel edge at alpha 30/255, 2 px corners and 12 × 2 px accent ticks at the top left and bottom right. Keep 16 px insets and size the height to the content. Use a 17 px semibold title, 13 px wrapping secondary introduction, and 12 px secondary note. Space the introduction, folder box, add-folder link, note, and action row by 10, 14, 12, 8, and 18 px respectively. Extend the recessed folder box 6 px beyond the text column on each side and inset its content 12 px. Use one recessed row per eligible recorder, with the path and brand badge on one line. Align the path and detection hint beside each primary folder action. Separate consecutive rows by 6 px. Place **Skip setup** on the left and **Start the tour** on the right. Folder dialogs open above the card.
 
 The tour uses the same card styling, with a 380–420 px width and a 32 px `surface_panel_header` strip. The strip carries a 14 px semibold title and a right-aligned 12 px secondary step count. Wrap the 13 px secondary body. Set the footer with **Skip tour** on the left and neutral **Back** and primary **Next** or **Done** on the right. Cut a hole in the dim layer 4 px beyond the target on each side and draw its 2 px accent ring with 2 px corners. Place the card to the right, above, below, or left in that order as space permits. Keep the card within a 12 px window margin and clamp the 8 px pointer along the card edge. Recompute the cutout and placement as the page or window geometry changes.
 

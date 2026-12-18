@@ -90,7 +90,7 @@ Verified at Base `117c9c6`.
 - [x] S5 Welcome window rows per eligible source (Q9). Migrate `test_onboarding.py:218-266` to the new controller API; add a case with NVIDIA and Medal both suggested: two rows, each Add calls `add_source_folder(kind)` for its own kind and only that row turns into **Added**; zero suggestions keeps **Choose folder…**; the one-line path and badge alignment assertions hold for each row. — check: `uv run pytest tests/test_onboarding.py -k "welcome" -q` passes.
 - [x] S6 Rename the folder action to **Edit or remove folder…** (Q14); update `test_ui.py:3461`. — check: `uv run pytest tests/test_ui.py -k "folder_context_menu or folder_menu" -q` passes (record the exact selection used).
 - [x] S7 Translations (Q16): `pyside6-lupdate` over `src/dfsorter/*.py` into `i18n/dfsorter_zh_CN.ts` with the merge heuristics disabled (as in P20), enter the Q16 strings, mark finished, drop the obsolete "Edit capture folder…" entry. — check: `uv run pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/2026-12-18-038-medal-folders/check.qm` → 0 unfinished; `uv run pytest tests/test_i18n.py -q` passes.
-- [ ] S8 Docs: update the spec lines listed in Context so every NVIDIA-only rule that now applies to recorder sources says so (§4 catalog version 13 and the CHECK-free kind/source, §9.6 welcome rows per source, §10 marker/suggestions/order, §11.1 Medal reader and `Screen Recording`, §11.2 locked selector and the renamed action, §17 Medal source marker); `specs/ui-layout-guide.md` 297 and 587; `README.md` and `README.zh-CN.md` lines about automatic discovery and the welcome window. — check: diff review only; `git grep -n "Edit capture folder" -- specs README.md README.zh-CN.md src tests` returns nothing.
+- [x] S8 Docs: update the spec lines listed in Context so every NVIDIA-only rule that now applies to recorder sources says so (§4 catalog version 13 and the CHECK-free kind/source, §9.6 welcome rows per source, §10 marker/suggestions/order, §11.1 Medal reader and `Screen Recording`, §11.2 locked selector and the renamed action, §17 Medal source marker); `specs/ui-layout-guide.md` 297 and 587; `README.md` and `README.zh-CN.md` lines about automatic discovery and the welcome window. — check: diff review only; `git grep -n "Edit capture folder" -- specs README.md README.zh-CN.md src tests` returns nothing.
 
 ## Acceptance checks
 - [ ] `uv run pytest tests/test_medal.py tests/test_recorder_sources.py tests/test_scanning.py tests/test_folder_mapping.py tests/test_folder_assignment.py -q` → all pass.
@@ -121,5 +121,7 @@ Baseline: c248038, 2026-12-18. Clean worktree at plan commit on top of Base 117c
 - S5: 5bb74ab, with follow-up ea66009 for tab navigation and the Home path-order preservation. `uv run pytest tests/test_onboarding.py -k welcome -q` → 8 passed, 24 deselected with the offscreen host activated for focus assertions.
 
 - S6: 1eeb242, `uv run pytest tests/test_ui.py -k 'home_folder_context or folder_menu' -q` → 3 passed, 408 deselected. The actual test names use `home_folder_context`.
+
+- S7: 5517e36, extraction found 7 new entries and 1 obsolete entry; `uv run pyside6-lrelease i18n/dfsorter_zh_CN.ts -qm .scratch/2026-12-18-038-medal-folders/check.qm` → 1,255 finished, 0 unfinished. `uv run pytest tests/test_i18n.py -q` → 10 passed.
 
 ## Review
