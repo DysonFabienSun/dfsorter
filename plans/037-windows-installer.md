@@ -1,7 +1,7 @@
 # P37 — A per-user Windows installer and a Start menu shortcut action
 <!-- File plans/037-windows-installer.md; ID P37. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: in progress
 Base: 98e939f
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -98,3 +98,21 @@ Blocked: none.
 Summary: Added the per-user installer and documented the two Windows distribution options. Both use the same application layout and ZIP updater, which now refreshes Apps & Features registration for the matching installation. The localized cog action confirms before taking over a shortcut that opens another copy. The CI workflow builds both packages and gates artifact upload on silent install and uninstall verification.
 
 ## Review
+
+### R1 — 2026-12-18
+Verdict: fix needed
+Reviewed: 98e939f..f557b45
+Checks run:
+- `git diff 98e939f --stat -- packaging/shortcut.ps1 packaging/build-live.ps1 src/dfsorter/app_paths.py` → empty (run by the reviewer)
+- `uv run python -c "from dfsorter import start_menu; start_menu._check(0x80070005)"` → `OverflowError: Python int too large to convert to C long` (run by the reviewer)
+- `uv run python .scratch/2026-12-18-037-review/assets/mta_probe.py` (write_shortcut on an MTA thread) → same `OverflowError` raised from `_initialize_com` (run by the reviewer)
+- `uv run ruff check` on the changed Python files → 1 error, I001 in `src/dfsorter/ui.py` (run by the reviewer)
+- `uv run pytest tests/test_start_menu.py` → 11 passed, accepted from Execution notes at 036ed53 (only plan files changed after)
+- `uv run pytest tests/test_portable_release.py -k "installed_version or update_preserves_state or failed_replacement"` → 6 passed, accepted from Execution notes at 036ed53
+- Cog menu captures, en and zh_CN Dark → the item sits directly after "Check for updates…" with the same font and row height; reviewed the executor's captures (sheet `.scratch/2026-12-18-037-review/sheet.html`)
+- Untagged CI run and manual Setup.exe walkthrough → not run; they need the owner to push and dispatch the workflow
+Findings:
+- **R1-A** [must] `src/dfsorter/start_menu.py` `_check` / `_initialize_com`. `ctypes.WinError(result & 0xFFFFFFFF)` raises `OverflowError` for every failing HRESULT. That bypasses `except OSError` in `Window.create_start_menu_shortcut`, so a real COM failure (for example access denied on the `.lnk`) becomes an unhandled exception instead of the Q14 warning. `CoInitializeEx` returns a signed int, so `_RPC_E_CHANGED_MODE = 0x80010106` never matches and MTA-thread callers fail. Expected: normalize the HRESULT to signed (`ctypes.c_long(result).value`), compare against signed constants, and raise `OSError` (for example `ctypes.WinError(signed)`). Add tests: `_check(0x80070005)` raises `OSError`, and `write_shortcut` succeeds on a thread already initialized as MTA.
+- **R1-B** [should] Style: ruff I001 import order in `src/dfsorter/ui.py` (`from . import app_paths`). `start_menu.py` and `test_start_menu.py` have lines up to ~190 characters against `line-length = 100`; wrap the COM calls (E501 isn't selected, so ruff doesn't flag them).
+- **R1-C** [note] `DFSorter.iss` `FolderIsWritable` creates the chosen folder when Next is pressed. Canceling afterwards leaves an empty folder. Acceptable; record only.
+- **R1-D** [note] After R1-A, a patterns.md row "Start menu shortcut with AppUserModelID from Python (no PowerShell)": dfsorter `src/dfsorter/start_menu.py`.
