@@ -8,7 +8,8 @@ from PySide6.QtCore import QCoreApplication
 
 from .app_paths import tool
 from .folder_assignment import assigned_game, validate_assignment
-from .folder_mapping import folder_decision
+from .folder_mapping import folder_decision, recorder_folder_label
+from .recorder_sources import source
 
 translate = QCoreApplication.translate
 
@@ -77,6 +78,7 @@ def discover_paths(
     root = root.resolve()
     if not root.is_dir():
         raise ValueError(translate("media", "Capture folder unavailable: {root}").format(root=root))
+    recorder = source(kind)
     found = []
 
     def walk_error(error):
@@ -104,14 +106,15 @@ def discover_paths(
             if assignment_mode == "automatic":
                 _, game, label = folder_decision(
                     parent, root, registry, rules if kind == "manual" else None,
-                    profiles, nvidia=kind == "nvidia",
+                    profiles, source=recorder,
                 )
             item = {"path": str(path), "game": assigned_game(game, assignment_mode, forced_game)}
             if label is not None:
                 item.update(learned_label=label, profile_name=game)
-            elif kind == "nvidia" and assignment_mode == "automatic" and game is None and parent != root:
-                item["learned_label"] = path.relative_to(root).parts[0]
-                item["game"] = item["learned_label"]
+            elif recorder and assignment_mode == "automatic" and game is None:
+                label = recorder_folder_label(parent, root, recorder)
+                if label is not None:
+                    item.update(learned_label=label, game=label)
             found.append(item)
     return found
 

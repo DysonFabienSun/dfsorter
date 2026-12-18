@@ -13,11 +13,21 @@ def relative_folder(folder, root):
     return str(folder.relative_to(root)).replace("/", "\\")
 
 
-def folder_decision(parent, root, registry, rules, profiles=None, *, nvidia=False):
+def recorder_folder_label(parent, root, source):
+    parts = parent.relative_to(root).parts
+    return parts[0] if parts and parts[0].casefold() not in source.no_game_folders else None
+
+
+def folder_decision(parent, root, registry, rules, profiles=None, *, source=None):
     immediate_parent = parent
-    if nvidia and parent == root and not (profiles and profile_key(parent.name) in profiles):
-        return parent, None, None
+    if source and recorder_folder_label(parent, root, source) is None:
+        if parent != root or not (
+            source.allow_root_profile and profiles and profile_key(parent.name) in profiles
+        ):
+            return parent, None, None
     while parent.is_relative_to(root):
+        if source and parent == root and not source.allow_root_profile:
+            break
         if rules:
             key = rule_key(parent.relative_to(root))
             if key in rules:

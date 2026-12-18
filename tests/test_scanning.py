@@ -16,7 +16,7 @@ from dfsorter.scanning import ScanCoordinator
 @pytest.mark.parametrize("kind", ["nvidia", "manual"])
 def test_scan_learns_unmatched_labels_only_from_nvidia(catalogue, registry, tmp_path, monkeypatch, kind):
     monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
-    monkeypatch.setattr("dfsorter.scanning.nvidia.tracker_index", lambda root: {})
+    monkeypatch.setattr("dfsorter.nvidia.tracker_index", lambda root: {})
     root = tmp_path / "captures"
     label = "ACE COMBAT 8  WINGS OF THEVE"
     for source in [root / label / "nested" / "x.mp4", root / "Valorant" / "y.mp4",
@@ -46,9 +46,9 @@ def test_scan_learns_unmatched_labels_only_from_nvidia(catalogue, registry, tmp_
 
 def test_scan_learns_nvidia_display_name_and_keeps_folder_alias(catalogue, registry, tmp_path, monkeypatch):
     monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
-    monkeypatch.setattr("dfsorter.scanning.nvidia.tracker_index",
+    monkeypatch.setattr("dfsorter.nvidia.tracker_index",
                         lambda root: {"recorder label": ("nvidia_slug", "42")})
-    monkeypatch.setattr("dfsorter.scanning.nvidia.display_names", lambda: {"42": "Displayed Game"})
+    monkeypatch.setattr("dfsorter.nvidia.display_names", lambda: {"42": "Displayed Game"})
     root = tmp_path / "captures"
     directory = root / "Recorder label"
     directory.mkdir(parents=True)
@@ -120,9 +120,9 @@ def test_nvidia_display_name_beats_profile_before_folder_label_fallback(catalogu
     monkeypatch.setattr("dfsorter.scanning.tool", lambda name: None)
     monkeypatch.setattr("dfsorter.nvidia_profiles.driver_profile_index",
                         lambda: profile_index(["NieR:Automata", "Palworld"]))
-    monkeypatch.setattr("dfsorter.scanning.nvidia.tracker_index",
+    monkeypatch.setattr("dfsorter.nvidia.tracker_index",
                         lambda root: {"nier automata": ("tracker_slug", "42")})
-    monkeypatch.setattr("dfsorter.scanning.nvidia.display_names", lambda: {"42": "Displayed Game"})
+    monkeypatch.setattr("dfsorter.nvidia.display_names", lambda: {"42": "Displayed Game"})
     directory = tmp_path / "captures" / "Recorder label"
     for label in ("NieR Automata", "Palworld", "temp"):
         child = directory / label
@@ -427,3 +427,42 @@ def test_cancel_during_ingestion_rolls_back_folder(catalogue, tmp_path):
     with pytest.raises(InterruptedError):
         catalogue.ingest(folder_id, [dict(path=str(folder / "new.mp4"), game=None)], cancelled)
     assert not catalogue.clips()
+
+
+def test_medal_scan_learns_subfolders_and_keeps_recordings_unclassified(
+    catalogue, tmp_path, monkeypatch,
+):
+    monkeypatch.setattr("dfsorter.scanning.tool", lambda name: "ffprobe")
+    monkeypatch.setattr("dfsorter.scanning.inspect_media", lambda *args: dict(duration=1, created=None, error=None, hdr=0))
+    monkeypatch.setattr("dfsorter.nvidia_profiles.driver_profile_index",
+                        lambda: profile_index(["NieR:Automata", "Screen Recording", "Clips"]))
+    configs = tmp_path / "games"
+    configs.mkdir()
+    (configs / "valorant.yaml").write_text(
+        "name: VALORANT\ncode: VAL\nfields: {}\ndisplay_order: []\n", encoding="utf-8",
+    )
+    registry = Registry(configs)
+    root = tmp_path / "Clips"
+    paths = {
+        "Apex Legends/a.mp4": "Apex Legends",
+        "sCrEeN ReCoRdInG/b.mp4": None,
+        "sCrEeN ReCoRdInG/VALORANT/nested.mp4": None,
+        "c.mp4": None,
+        "NieR Automata/d.mp4": "NieR:Automata",
+    }
+    for name in paths:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    folder_id = catalogue.add_folder(root)
+    catalogue.save_folder_mapping(folder_id, {"Apex Legends": "VALORANT"}, [], [])
+    assert catalogue.convert_source_root("medal", root) == folder_id
+
+    _, errors, _ = ScanCoordinator(catalogue, registry).run(catalogue.folders())
+
+    assert not errors
+    assert {Path(clip["source_path"]).relative_to(root).as_posix(): clip["game"]
+            for clip in catalogue.clips()} == paths
+    assert {game["name"]: game["source"] for game in catalogue.games()} == {
+        "Apex Legends": "medal", "NieR:Automata": "nvidia",
+    }

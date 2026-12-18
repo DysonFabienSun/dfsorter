@@ -627,10 +627,9 @@ class Catalogue:
         if kind not in ("manual", *kinds()):
             raise ValueError(f"Invalid capture folder kind: {kind!r}")
         assignment_mode, forced_game = validate_assignment(assignment_mode, forced_game)
-        if kind == "nvidia" and assignment_mode != "automatic":
-            raise ValueError(
-                translate("catalogue", "NVIDIA folders detect games from NVIDIA's folder names")
-            )
+        recorder = recorder_source(kind)
+        if recorder and assignment_mode != "automatic":
+            raise ValueError(translate("catalogue", recorder.locked_note))
         path = Path(normalized(path))
         if not path.is_dir():
             raise ValueError(translate("catalogue", "Capture folder does not exist"))
@@ -974,10 +973,9 @@ class Catalogue:
                 raise ValueError(translate("catalogue", "Capture folder no longer exists"))
             if row["kind"] not in ("manual", *kinds()):
                 raise ValueError(f"Invalid capture folder kind: {row['kind']!r}")
-            if row["kind"] == "nvidia" and mode is not None and mode != "automatic":
-                raise ValueError(
-                    translate("catalogue", "NVIDIA folders detect games from NVIDIA's folder names")
-                )
+            recorder = recorder_source(row["kind"])
+            if recorder and mode is not None and mode != "automatic":
+                raise ValueError(translate("catalogue", recorder.locked_note))
             if destination is not None:
                 new, rows, updates = self.migration_plan(folder_id, destination, database=database)
                 database.executemany(

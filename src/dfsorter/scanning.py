@@ -6,11 +6,12 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication
 
-from . import nvidia, nvidia_profiles
+from . import nvidia_profiles
 from .app_paths import tool
 from .catalogue import normalized
 from .game_identity import normalize_label, slug
 from .media import discover_paths, inspect_media
+from .recorder_sources import NVIDIA, source
 
 translate = QCoreApplication.translate
 
@@ -21,8 +22,8 @@ def game_candidates(registry, root, found, *, kind):
     }
     if not labels:
         return {}
-    tracker = nvidia.tracker_index(root) if kind == "nvidia" else {}
-    names = nvidia.display_names() if tracker else {}
+    recorder = source(kind)
+    tracker, names = recorder.game_metadata(root) if recorder and recorder.game_metadata else ({}, {})
     config_ids = {
         game.game_id: game for game in registry.games.values() if game.source == "config"
     }
@@ -32,17 +33,18 @@ def game_candidates(registry, root, found, *, kind):
         short_name, cms_id = tracker.get(normalized_label.casefold(), (None, None))
         game_id = slug(profile) if profile else short_name or slug(label)
         name = names.get(cms_id, profile or normalized_label)
+        learned_source = NVIDIA.kind if profile or cms_id else kind
         match = registry.game(name) or config_ids.get(game_id)
         if match and match.source == "config" and profile:
             candidates[label] = dict(
                 game_id=match.game_id, name=match.name, aliases=(name, label),
-                nvidia_cms_id=cms_id, configured=True,
+                nvidia_cms_id=cms_id, source=learned_source, configured=True,
             )
         elif match and match.source == "config":
             configured[label] = match.name
         else:
             candidates[label] = dict(
-                game_id=game_id, name=name, aliases=(label,), nvidia_cms_id=cms_id,
+                game_id=game_id, name=name, aliases=(label,), nvidia_cms_id=cms_id, source=learned_source,
             )
     for item in found:
         label = item.get("learned_label")

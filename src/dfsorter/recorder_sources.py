@@ -21,6 +21,7 @@ class RecorderSource:
     dismiss_label: str
     found_hint: str
     locked_note: str
+    allow_root_profile: bool = False
 
     @property
     def dismissed_state_key(self):
@@ -28,11 +29,13 @@ class RecorderSource:
 
 
 def _nvidia_metadata(root):
-    return nvidia.tracker_index(root), nvidia.display_names()
+    tracker = nvidia.tracker_index(root)
+    return tracker, nvidia.display_names() if tracker else {}
 
 
 NVIDIA = RecorderSource(
     kind="nvidia",
+    allow_root_profile=True,
     display_name="NVIDIA",
     detect=nvidia.detect_root,
     no_game_folders=frozenset(),

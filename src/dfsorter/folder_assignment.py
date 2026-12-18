@@ -1,5 +1,7 @@
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
+from .recorder_sources import source
+
 translate = QCoreApplication.translate
 MODES = {
     "automatic": QT_TRANSLATE_NOOP("folder_assignment", "Detect from folder names"),
@@ -35,7 +37,7 @@ def assigned_game(detected, mode, game):
 
 
 def assignment_summary(folder):
-    if folder.get("kind") == "nvidia":
+    if source(folder.get("kind")) is not None:
         return translate("folder_assignment", "Automatic")
     mode, game = validate_assignment(folder.get("assignment_mode"), folder.get("forced_game"))
     return (
