@@ -1,7 +1,7 @@
 # P37 — A per-user Windows installer and a Start menu shortcut action
 <!-- File plans/037-windows-installer.md; ID P37. IDs: DFDesign standards/ids.md. -->
 
-Status: in progress
+Status: review
 Base: 98e939f
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -96,6 +96,12 @@ Follow-ups: The reviewer and owner still need the untagged CI run and the manual
 Blocked: none.
 
 Summary: Added the per-user installer and documented the two Windows distribution options. Both use the same application layout and ZIP updater, which now refreshes Apps & Features registration for the matching installation. The localized cog action confirms before taking over a shortcut that opens another copy. The CI workflow builds both packages and gates artifact upload on silent install and uninstall verification.
+
+### Response to R1 — 2026-12-18
+
+- R1-A [must] fixed in c008d75. The shortcut code treats HRESULTs as signed 32-bit values, raises an OSError for COM failures, and uses the existing apartment when CoInitializeEx returns RPC_E_CHANGED_MODE. Added tests for signed and unsigned error input and for shortcut creation and read-back when the writer runs on an MTA thread.
+- Checks: `uv run pytest tests/test_start_menu.py` → 14 passed. The reviewer’s direct `_check(0x80070005)` probe now raises `PermissionError` with WinError -2147024891. `uv run python .scratch/2026-12-18-037-review/assets/mta_probe.py` → write ok, target read back. `uv run ruff check src/dfsorter/start_menu.py tests/test_start_menu.py` → all checks passed.
+- R1-B remains open. R1-C and R1-D remain review notes. The untagged CI run and manual installer walkthrough are still pending.
 
 ## Review
 
