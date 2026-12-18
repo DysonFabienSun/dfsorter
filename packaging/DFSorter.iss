@@ -52,18 +52,39 @@ Filename: "{app}\DFSorter.exe"; Description: "{cm:LaunchProgram,DFSorter}"; \
 [Code]
 function FolderIsWritable(const Folder: String): Boolean;
 var
-  Probe: String;
+  Directory, ExistingAncestor, Parent, Probe: String;
 begin
   Result := False;
-  if not DirExists(Folder) then
-    if not ForceDirectories(Folder) then
+  Directory := RemoveBackslashUnlessRoot(ExpandFileName(Folder));
+  ExistingAncestor := Directory;
+  while not DirExists(ExistingAncestor) do
+  begin
+    Parent := ExtractFileDir(ExistingAncestor);
+    if (Parent = '') or (Parent = ExistingAncestor) then
       Exit;
-  repeat
-    Probe := AddBackslash(Folder) + '.dfsorter-' + IntToStr(Random(2147483647)) + '.tmp';
-  until not FileExists(Probe) and not DirExists(Probe);
-  Result := SaveStringToFile(Probe, 'DFSorter', False);
-  if FileExists(Probe) then
-    Result := DeleteFile(Probe) and Result;
+    ExistingAncestor := Parent;
+  end;
+  try
+    if Directory <> ExistingAncestor then
+      if not ForceDirectories(Directory) then
+        Exit;
+    repeat
+      Probe := AddBackslash(Directory) + '.dfsorter-' + IntToStr(Random(2147483647)) + '.tmp';
+    until not FileExists(Probe) and not DirExists(Probe);
+    try
+      Result := SaveStringToFile(Probe, 'DFSorter', False);
+    finally
+      if FileExists(Probe) then
+        Result := DeleteFile(Probe) and Result;
+    end;
+  finally
+    while Directory <> ExistingAncestor do
+    begin
+      if DirExists(Directory) and not RemoveDir(Directory) then
+        Result := False;
+      Directory := ExtractFileDir(Directory);
+    end;
+  end;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
