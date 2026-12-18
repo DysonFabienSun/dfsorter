@@ -1,4 +1,17 @@
+param(
+    [string]$IsccPath,
+    [string]$ChineseIsl
+)
+
 $ErrorActionPreference = 'Stop'
+$buildInstaller = $IsccPath -or $ChineseIsl
+if ($buildInstaller) {
+    if (-not $IsccPath -or -not $ChineseIsl) {
+        throw 'Provide both -IsccPath and -ChineseIsl to build the installer.'
+    }
+    $compiler = (Resolve-Path -LiteralPath $IsccPath).Path
+    $languageFile = (Resolve-Path -LiteralPath $ChineseIsl).Path
+}
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $root
 if (-not $IsWindows) { throw 'Windows is required for the portable release build.' }
@@ -74,3 +87,14 @@ if ($LASTEXITCODE -ne 0) { throw 'Release manifest generation failed.' }
 $zip = Join-Path $root 'build/DFSorter-Windows-x64.zip'
 Compress-Archive -LiteralPath $portable -DestinationPath $zip -Force
 Write-Output "Portable release: $zip"
+
+if ($buildInstaller) {
+    $output = Join-Path $root 'build'
+    $installer = Join-Path $output 'DFSorter-Windows-x64-Setup.exe'
+    & $compiler "/DAppVersion=$version" "/DPayloadDir=$portable" "/DChineseIsl=$languageFile" `
+        "/O$output" '/FDFSorter-Windows-x64-Setup' (Join-Path $PSScriptRoot 'DFSorter.iss')
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $installer -PathType Leaf)) {
+        throw 'Inno Setup did not produce the release installer.'
+    }
+    Write-Output "Windows installer: $installer"
+}
