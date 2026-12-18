@@ -1,4 +1,4 @@
-name: Windows portable release
+name: Windows packages and release
 
 on:
   push:
@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing version tag to build into a draft release
-        required: true
+        description: Existing version tag for a draft release. Leave blank to build inspection artifacts.
+        required: false
         type: string
 
 permissions:
@@ -17,19 +17,34 @@ permissions:
 jobs:
   release:
     runs-on: windows-2022
-    env:
-      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: Resolve release tag
+        id: release-tag
+        shell: pwsh
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: |
+          $tag = ''
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF_TYPE -eq 'tag') {
+            $tag = $env:GITHUB_REF_NAME
+          } elseif (-not [string]::IsNullOrWhiteSpace($env:REQUESTED_TAG)) {
+            $tag = $env:REQUESTED_TAG.Trim()
+          }
+          if ($tag) {
+            if ($tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
+              throw "Invalid release tag: $tag."
+            }
+            "tag=$tag" >> $env:GITHUB_OUTPUT
+            "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+          }
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: ${{ inputs.tag || github.ref }}
+          ref: ${{ steps.release-tag.outputs.tag && format('refs/tags/{0}', steps.release-tag.outputs.tag) || github.ref }}
       - name: Restore original annotated tag after checkout
+        if: steps.release-tag.outputs.tag != ''
         shell: pwsh
         run: |
-          if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
-            throw "Invalid release tag: $env:RELEASE_TAG."
-          }
           # Checkout can replace the local tag object with its peeled commit.
           git fetch --force origin "refs/tags/${env:RELEASE_TAG}:refs/tags/${env:RELEASE_TAG}"
           if ($LASTEXITCODE -ne 0) { throw 'Failed to fetch original release tag.' }
@@ -43,6 +58,7 @@ jobs:
         with:
           enable-cache: true
       - name: Verify version tag
+        if: steps.release-tag.outputs.tag != ''
         shell: pwsh
         run: |
           $version = python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])"
@@ -50,6 +66,7 @@ jobs:
             throw "Tag $env:RELEASE_TAG does not match project version v$version."
           }
       - name: Abort if release already exists
+        if: steps.release-tag.outputs.tag != ''
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,16 +85,104 @@ jobs:
             throw "Release lookup failed with HTTP $($response.StatusCode)."
           }
       - name: Read proposed changelog from annotated tag
+        if: steps.release-tag.outputs.tag != ''
         shell: pwsh
         run: ./packaging/read-release-notes.ps1 -Tag $env:RELEASE_TAG -OutputPath "$env:RUNNER_TEMP/release-notes.md"
-      - name: Build portable ZIP
+      - name: Install pinned Inno Setup compiler
         shell: pwsh
-        run: ./packaging/build-release.ps1
-      - name: Name ZIP for release
+        run: |
+          $tool = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $tool
+          if ((Get-FileHash -LiteralPath $tool -Algorithm SHA256).Hash -ne '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732') {
+            throw 'Inno Setup checksum mismatch.'
+          }
+          $destination = Join-Path $env:RUNNER_TEMP 'dfsorter-inno'
+          $arguments = @(
+            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', '/NORESTART', '/NOICONS', ('/DIR="{0}"' -f $destination)
+          )
+          $process = Start-Process -FilePath $tool -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru
+          $compiler = Join-Path $destination 'ISCC.exe'
+          if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
+            throw "Inno Setup installation failed (exit $($process.ExitCode))."
+          }
+          "DFSORTER_ISCC=$compiler" >> $env:GITHUB_ENV
+      - name: Download pinned Simplified Chinese installer messages
         shell: pwsh
-        run: Rename-Item -LiteralPath ./build/DFSorter-Windows-x64.zip -NewName "DFSorter-$env:RELEASE_TAG-Windows-x64.zip"
+        run: |
+          $language = Join-Path $env:RUNNER_TEMP 'ChineseSimplified.isl'
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/jrsoftware/issrc/is-6_7_3/Files/Languages/Unofficial/ChineseSimplified.isl' -OutFile $language
+          if ((Get-FileHash -LiteralPath $language -Algorithm SHA256).Hash -ne '7d544b9bb1d142cfa11f2e5d3cc8abe2e55f8e066c5124e3772675aa236e1278') {
+            throw 'Simplified Chinese installer messages checksum mismatch.'
+          }
+          "DFSORTER_CHINESE_ISL=$language" >> $env:GITHUB_ENV
+      - name: Build portable ZIP and installer
+        shell: pwsh
+        run: ./packaging/build-release.ps1 -IsccPath $env:DFSORTER_ISCC -ChineseIsl $env:DFSORTER_CHINESE_ISL
+      - name: Verify silent install and uninstall
+        shell: pwsh
+        run: |
+          $setup = (Resolve-Path -LiteralPath 'build/DFSorter-Windows-x64-Setup.exe').Path
+          $version = (Get-Content -LiteralPath 'build/dist/DFSorter/release.json' -Raw | ConvertFrom-Json).version
+          $install = Join-Path $env:RUNNER_TEMP 'DFSorter installer check'
+          $launcher = Join-Path $install 'DFSorter.exe'
+          $manifest = Join-Path $install 'release.json'
+          $uninstaller = Join-Path $install 'unins000.exe'
+          $registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{2C5D1F79-FFAA-44F3-99DE-69F8405CAC58}_is1'
+          $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'DFSuite\DFSorter.lnk'
+          $probe = Join-Path $install 'data\probe.txt'
+          $silent = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          if ((Test-Path -LiteralPath $registry) -or (Test-Path -LiteralPath $shortcut) -or (Test-Path -LiteralPath $install)) {
+            throw 'The runner already has a DFSorter installation, shortcut or verification folder.'
+          }
+          try {
+            $arguments = $silent + @('/TASKS=startmenu', ('/DIR="{0}"' -f $install))
+            $process = Start-Process -FilePath $setup -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru
+            if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $launcher -PathType Leaf) -or
+                -not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
+              throw "DFSorter installation failed (exit $($process.ExitCode))."
+            }
+            if ((Get-ItemPropertyValue -LiteralPath $registry -Name DisplayVersion) -ne $version) {
+              throw "Apps & Features does not show DFSorter version $version."
+            }
+            if (-not (Test-Path -LiteralPath $shortcut -PathType Leaf)) {
+              throw 'DFSuite Start menu shortcut is missing.'
+            }
+            $shell = New-Object -ComObject WScript.Shell
+            if ($shell.CreateShortcut($shortcut).TargetPath -ne $launcher) {
+              throw 'DFSuite Start menu shortcut points to the wrong executable.'
+            }
+            New-Item -ItemType Directory -Path (Split-Path -Parent $probe) | Out-Null
+            Set-Content -LiteralPath $probe -Value 'keep'
+          } finally {
+            if (Test-Path -LiteralPath $uninstaller -PathType Leaf) {
+              $process = Start-Process -FilePath $uninstaller -ArgumentList $silent -WindowStyle Hidden -Wait -PassThru
+              if ($process.ExitCode -ne 0) { throw "DFSorter uninstall failed (exit $($process.ExitCode))." }
+            }
+          }
+          if ((Test-Path -LiteralPath $launcher) -or (Test-Path -LiteralPath $registry) -or
+              (Test-Path -LiteralPath $shortcut) -or -not (Test-Path -LiteralPath $probe -PathType Leaf)) {
+            throw 'Uninstall must remove the executable, registration and shortcut and preserve data\probe.txt.'
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dfsorter-windows-x64
+          path: |
+            build/DFSorter-*.zip
+            build/DFSorter-*-Setup.exe
+          if-no-files-found: error
+          compression-level: 0
+      - name: Name both packages for release
+        if: steps.release-tag.outputs.tag != ''
+        shell: pwsh
+        run: |
+          $base = "DFSorter-$env:RELEASE_TAG-Windows-x64"
+          Rename-Item -LiteralPath ./build/DFSorter-Windows-x64.zip -NewName "$base.zip"
+          Rename-Item -LiteralPath ./build/DFSorter-Windows-x64-Setup.exe -NewName "$base-Setup.exe"
       - name: Create draft GitHub Release
+        if: steps.release-tag.outputs.tag != ''
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$env:RELEASE_TAG" "./build/DFSorter-$env:RELEASE_TAG-Windows-x64.zip" --title "DFSorter $env:RELEASE_TAG" --notes-file "$env:RUNNER_TEMP/release-notes.md" --verify-tag --draft
+        run: |
+          $base = "./build/DFSorter-$env:RELEASE_TAG-Windows-x64"
+          gh release create "$env:RELEASE_TAG" "$base.zip" "$base-Setup.exe" --title "DFSorter $env:RELEASE_TAG" --notes-file "$env:RUNNER_TEMP/release-notes.md" --verify-tag --draft
