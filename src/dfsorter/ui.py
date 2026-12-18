@@ -866,7 +866,7 @@ class Window(QMainWindow):
         actions = [
             (translate("ui", "Settings…"), self.open_settings, None),
             (translate("ui", "Check for updates…"), self.check_for_updates, None),
-            *((translate("ui", "Create Start menu shortcut"), self.create_start_menu_shortcut, None),) if app_paths.portable_release() else (),
+            *(([(translate("ui", "Create Start menu shortcut"), self.create_start_menu_shortcut, None)] if app_paths.portable_release() else [])),
             (translate("ui", "Capture folders…"), lambda: self.panel("Home"), None),
             *([] if self.lite else [
                 None,
