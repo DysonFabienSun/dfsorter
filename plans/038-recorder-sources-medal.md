@@ -1,7 +1,7 @@
 # P38 — Recorder sources: Medal folder discovery on a shared NVIDIA/Medal registry
 <!-- File plans/038-recorder-sources-medal.md; ID P38. IDs: DFDesign standards/ids.md. -->
 
-Status: review
+Status: done
 Base: 117c9c6
 Created: 2026-12-18 · Approved: 2026-12-18
 
@@ -51,7 +51,7 @@ Verified at Base `117c9c6`.
   - property `dismissed_state_key` = `f"{kind}_dismissed_root"`, so the existing `nvidia_dismissed_root` keeps working.
   - Helpers: `source(kind) -> RecorderSource | None`, `kinds() -> tuple[str, ...]`, `detect_roots() -> dict[str, Path]` (only detected kinds).
   No config file, no settings, no YAML.
-- Q11 Medal reader: new `src/dfsorter/medal.py`, modeled on `nvidia.py`: `detect_root(*, settings_path=None)`. On non-Windows without `settings_path`, return `None`. Path default `%APPDATA%\Medal\store\settings.json`, read with `utf-8-sig`, take `clipFolder`, validate with the same rules as `nvidia._root` (non-empty string, no NUL, absolute), resolve, append `Clips`, return it only if it is a directory. Missing file, bad JSON, missing key, invalid value → `None` with one warning per source per launch (`_warn_once`); no default-path guessing.
+- Q11 Medal reader: new `src/dfsorter/medal.py`, modeled on `nvidia.py`: `detect_root(*, settings_path=None)`. On non-Windows without `settings_path`, return `None`. Path default `%APPDATA%\Medal\store\settings.json`, read with `utf-8-sig`, take `recorder.clipFolder`, falling back to a top-level `clipFolder` only when the nested value is absent or not a string (amended 2026-12-18 during execution, 83437f5: the installed settings nest the key under `recorder`, which the planner's flat probe missed), validate with the same rules as `nvidia._root` (non-empty string, no NUL, absolute), resolve, append `Clips`, return it only if it is a directory. Missing file, bad JSON, missing key, invalid value → `None` with one warning per source per launch (`_warn_once`); no default-path guessing.
 - Q12 Window and controller API (replaces the NVIDIA-only names; tests migrate, no compatibility aliases):
   - `ui.py` imports `detect_roots as detect_source_roots`; `window.source_roots: dict[str, Path]` (replaces `nvidia_root`); `refresh_source_roots()` (replaces `refresh_nvidia_root`); startup calls `catalogue.convert_source_root(kind, root)` for each detected root.
   - `FolderController`: `suggested_root(kind, folders)`, `suggested_roots(folders) -> list[tuple[RecorderSource, Path]]`, `refresh_source_detection(folders)`, `dismiss_source_folder(kind)`, `add_source_folder(kind)` (returns the added path like today), `build_source_detection(folder_surfaces)`.
@@ -139,3 +139,24 @@ Baseline: c248038, 2026-12-18. Clean worktree at plan commit on top of Base 117c
 The shared registry drives recorder discovery, startup conversion, classification, and the Home and Welcome rows. Catalog v13 migration was verified on a copy of the owner's catalog. The folder action and new source text compile in zh-CN. The remaining documentation reconciliation is the reviewer's Q11 amendment.
 
 ## Review
+
+### R1 — 2026-12-18
+Verdict: pass
+Reviewed: 117c9c6..6f726e4
+Checks run:
+- `uv run python .scratch/2026-12-18-038-review/fk_probe.py data/dfsorter.db .scratch/2026-12-18-038-review/catalog` (copy of the owner's catalog) → version 13; `sources` and `folder_rules` still reference `folders`; inserting a source with a missing folder fails (FK enforced); deleting a folder cascades 53 of 53 sources; `folder_path_identity` index present; 1 backup written (run by the reviewer)
+- Acceptance branch grep `git grep -n -i -E "(==|!=) \"nvidia\"|kind=\"nvidia\"|nvidia=" -- src/dfsorter ":!src/dfsorter/nvidia*.py" ":!src/dfsorter/recorder_sources.py"` → no matches (run by the reviewer)
+- zh-CN entries for the seven Q16 strings present and finished in `i18n/dfsorter_zh_CN.ts` (run by the reviewer)
+- Classification and recorder tests → 61 passed, accepted from Execution notes at 83437f5 (only plan commits after it)
+- Home/source UI selection → 13 passed, accepted from Execution notes at 9d41dca (later code commits touch only `medal.py`, `onboarding.py` and their tests)
+- Welcome selection → 8 passed, accepted from Execution notes at 951eeaf
+- `pyside6-lrelease` → 1,255 finished, 0 unfinished, accepted from Execution notes at 9d41dca
+- Catalog-copy migration and live `medal.detect_root()` → `E:\2. Library\Recordings\MEDAL\Clips`, accepted from Execution notes at 83437f5
+- Captures inspected (`home-dark`, `home-dark-zh`, `home-menu-dark`, `welcome-dark`); review sheet `.scratch/2026-12-18-038-review/sheet.html`
+Findings:
+- **R1-A** [note] Folder-card "No detected games" (`folder_controller.py`, `"details": games or "No detected games"`) is untranslated in zh-CN; it predates P38 (executor follow-up). → F43
+- **R1-B** [note] Welcome rows place each source badge right after its elided path, so the NVIDIA and Medal badges don't line up across rows (welcome-dark.png). Consistent with the single-row design; align them only if the owner wants. → F44
+- **R1-C** [note] The Q11 deviation (nested `recorder.clipFolder`) is correct for the installed Medal; Q11 amended above.
+- **R1-D** [note] Suggest a DFDesign `standards/patterns.md` row "Recorder-source registry for auto-detected capture folders": dfsorter `src/dfsorter/recorder_sources.py` plus `medal.py` (settings at `%APPDATA%\Medal\store\settings.json` → `recorder.clipFolder`, clips in `Clips\<Game>`).
+
+Accepted under the owner's pre-approved order (2026-12-18: release as v2.0.2 after this plan).

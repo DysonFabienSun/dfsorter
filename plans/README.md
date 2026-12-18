@@ -88,3 +88,5 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 - F40 Full tour: 6 spotlight steps (Review Queue, Start review, command bar and chips, Keep/Discard with Shift+Enter, Export projects, Games fields) on the P34 engine, shown the first time Full opens when `tour_full_seen` is unset, plus a Full "Guided tour" Settings entry (P34 Q2, Q6). → P35
 - F41 The installer folder check creates the chosen folder on Next; canceling afterwards leaves it empty (P37 R1-C). Fixed in P37 (b3e3d96).
 - F42 Add a DFDesign `standards/patterns.md` row "Start menu shortcut with AppUserModelID from Python (no PowerShell)": dfsorter `src/dfsorter/start_menu.py` (P37 R1-D). Done in DFDesign v1.24.4.
+- F43 Translate the folder-card "No detected games" text for zh-CN (P38 R1-A).
+- F44 Align source badges across the welcome card's folder rows (P38 R1-B).
