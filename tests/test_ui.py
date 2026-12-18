@@ -3459,7 +3459,7 @@ def test_deletion_confirmation_and_settings(window, application, tmp_path, monke
 
 @pytest.mark.parametrize("enabled", [True, False])
 def test_home_folder_context_toggle(window, application, tmp_path, enabled):
-    window.toggle_theme()
+    window.set_theme("dark", persist=False)
     assert wait_for(application, lambda: window.worker is None and not window.activities.busy())
     window.scan_timer.stop()
     window.scan_retry_timer.stop()
@@ -3484,10 +3484,11 @@ def test_home_folder_context_toggle(window, application, tmp_path, enabled):
     assert menu.isVisible()
     assert window.selected_id(window.folders) == target
     assert [action.text() for action in menu.actions()] == [
-        "Edit capture folder…",
+        "Edit or remove folder…",
         "Pause scanning" if enabled else "Resume scanning",
     ]
     assert all(action.isEnabled() for action in menu.actions())
+    assert window.folder_edit_action in window.folder_menu.actions()
     assert "Relink folder…" not in [action.text() for action in window.folder_menu.actions()]
     assert "Remove folder…" not in [action.text() for action in window.folder_menu.actions()]
     action = menu.actions()[1]
@@ -3504,7 +3505,7 @@ def test_home_folder_context_toggle(window, application, tmp_path, enabled):
 
 
 def test_home_folder_context_guards(window, application, tmp_path):
-    window.toggle_theme()
+    window.set_theme("dark", persist=False)
     add_clips(window, tmp_path)
     window.panel("Home")
     menu = window.folder_context_menu

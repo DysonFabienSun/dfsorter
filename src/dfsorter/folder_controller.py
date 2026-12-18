@@ -804,7 +804,7 @@ class FolderController:
             translate("folder_controller", "Pause scanning"), window.toggle_folder
         )
         window.folder_edit_action = window.folder_menu.addAction(
-            translate("folder_controller", "Edit capture folder…"), window.edit_capture_folder
+            translate("folder_controller", "Edit or remove folder…"), window.edit_capture_folder
         )
         window.folder_toggle_action.setToolTip(
             translate(
