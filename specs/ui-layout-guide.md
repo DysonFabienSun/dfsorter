@@ -433,7 +433,7 @@ the same role substitutions. Top-level menus, combo popups and tooltips use the 
 | `work.edgeLight` | `button.edgeLight` | White at 14% | `#4C3C8C` at 18% |
 | `work.edgeDark` | `button.edgeDark` | Black at 30% | `#4C3C8C` at 26% |
 
-The working-area library search and Lite verdict track use `work.track`. Checked Unsorted
+The working-area library search and Lite verdict track use `work.track`; the volume slider remainder uses `work.borderStrong`. Checked Unsorted
 uses `work.active`. Primary actions, semantic fills, selection, focus, rating and game
 colors, and the timeline retain their shared roles.
 

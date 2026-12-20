@@ -926,6 +926,7 @@ def _working_area_rules(source, values):
         WorkAreaFrame QListWidget[contentSurface="secondary"] { background: %(work_raised)s; }
         WorkAreaFrame QLineEdit[librarySearch="true"],
         WorkAreaFrame QWidget#liteVerdictSwitch { background: %(work_track)s; }
+        WorkAreaFrame QSlider#volume::groove:horizontal { background: %(work_border_strong)s; }
         QMenu[slatePopup="true"], #slateComboPopup { background: %(surface_panel)s; }
         WorkAreaFrame QPushButton[role="undefined"]:checked,
         WorkAreaFrame #liteVerdictSwitch QPushButton[role="undefined"]:checked {
