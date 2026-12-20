@@ -25,6 +25,7 @@ from PySide6.QtGui import (
     QColor,
     QFont,
     QFontMetrics,
+    QFontMetricsF,
     QIcon,
     QIconEngine,
     QLinearGradient,
@@ -662,9 +663,14 @@ class ShortcutHintButton(QPushButton):
         group_width = icon_width + label_width + self.hint_gap + hint_width
         left = contents.x() + (contents.width() - group_width) // 2
         if icon_width:
+            metrics = QFontMetricsF(self.font())
+            cap_centre = (
+                contents.y() + contents.height() / 2 - metrics.height() / 2
+                + metrics.ascent() - metrics.capHeight() / 2
+            )
+            icon_top = round(cap_centre - icon_size.height() / 2)
             glyph.paint(
-                painter, QRect(left, contents.center().y() - icon_size.height() // 2,
-                               icon_size.width(), icon_size.height()),
+                painter, QRect(left, icon_top, icon_size.width(), icon_size.height()),
                 Qt.AlignmentFlag.AlignCenter,
                 QIcon.Mode.Normal if self.isEnabled() else QIcon.Mode.Disabled,
             )

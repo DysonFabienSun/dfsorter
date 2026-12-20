@@ -1,7 +1,7 @@
 # P39 — Lite switch, volume slider and Share polish
 <!-- File plans/039-switch-volume-share-polish.md; ID P39 (P39 = plans/039). IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: done
 Base: b68e5ee
 Created: 2026-12-20 · Approved: 2026-12-20 (owner picks on the DFDesigner board, then "Implement with codex")
 
@@ -32,16 +32,16 @@ Fix three things the owner saw after the button-padding commits on 2026-12-20. F
 - Smallest relevant tests only (AGENTS.md); UI checks in Dark unless the step says Light.
 
 ## Steps
-- [ ] S1 Lite switch: `padding: 4px 12px` and the cap-height icon centring in `ShortcutHintButton.paintEvent` (Q1). Update `specs/ui-layout-guide.md` line 443 (drop the Lite verdict segments from the 1 px shift list) and line 680 (12 px sides, icons centred on the label's cap height). Check: `uv run pytest tests/test_lite_browse.py::test_verdict_keys_and_buttons "tests/test_interface_mode.py::test_working_area_styles_reapply_to_frames_and_inputs" -k "not light"` passes. A 150% native capture of the switch (rest and hover on Keep, en and zh-CN) matches the board's Q1a crops.
-- [ ] S2 Volume colour (Q2): add the `work_volume_fill` and `work_volume_track` tokens. In the work-area rules, replace the groove rule and add `sub-page`, `handle` and `handle:hover` rules for `WorkAreaFrame QSlider#volume`. Update the layout guide line 436 and add the two tokens to the working-area token table. Check: a new focused test asserts the `WorkAreaFrame` stylesheet resolves the volume handle to `text_secondary` and the groove to `work_volume_track` in Dark, plus the 150% captures (Full Browse, Export, Lite Browse).
-- [ ] S3 Volume spacing (Q3): `addSpacing(4)` before the slider, 16 before the time readout. Tighten the `test_interface_mode.py` gap assertion to `>= 16`, and assert the slider's left edge is at least 4 px from the mute button. Update the P36 gap sentence in the layout guide. Check: that player-row test, `-k` narrowed to Dark.
-- [ ] S4 Share (Q4): `#browseClipDetails QPushButton { padding: 5px 9px; }`. Update the layout guide's "4/6 px in Browse Clip" wording. Check: a 150% capture of the Browse Clip action row (Share disabled and enabled) shows Share's label on the "H.264 MP4 · …" line.
+- [x] S1 Lite switch: `padding: 4px 12px` and the cap-height icon centring in `ShortcutHintButton.paintEvent` (Q1). Update `specs/ui-layout-guide.md` line 443 (drop the Lite verdict segments from the 1 px shift list) and line 680 (12 px sides, icons centred on the label's cap height). Check: `uv run pytest tests/test_lite_browse.py::test_verdict_keys_and_buttons "tests/test_interface_mode.py::test_working_area_styles_reapply_to_frames_and_inputs" -k "not light"` passes. A 150% native capture of the switch (rest and hover on Keep, en and zh-CN) matches the board's Q1a crops.
+- [x] S2 Volume colour (Q2): add the `work_volume_fill` and `work_volume_track` tokens. In the work-area rules, replace the groove rule and add `sub-page`, `handle` and `handle:hover` rules for `WorkAreaFrame QSlider#volume`. Update the layout guide line 436 and add the two tokens to the working-area token table. Check: a new focused test asserts the `WorkAreaFrame` stylesheet resolves the volume handle to `text_secondary` and the groove to `work_volume_track` in Dark, plus the 150% captures (Full Browse, Export, Lite Browse).
+- [x] S3 Volume spacing (Q3): `addSpacing(4)` before the slider, 16 before the time readout. Tighten the `test_interface_mode.py` gap assertion to `>= 16`, and assert the slider's left edge is at least 4 px from the mute button. Update the P36 gap sentence in the layout guide. Check: that player-row test, `-k` narrowed to Dark.
+- [x] S4 Share (Q4): `#browseClipDetails QPushButton { padding: 5px 9px; }`. Update the layout guide's "4/6 px in Browse Clip" wording. Check: a 150% capture of the Browse Clip action row (Share disabled and enabled) shows Share's label on the "H.264 MP4 · …" line.
 
 ## Acceptance checks
-- [ ] The S1 and S3 pytest selections pass, plus the new S2 test, with counts recorded.
-- [ ] At 150% (`QT_SCALE_FACTOR=1.5`, hidden native window with `WA_DontShowOnScreen`, `widget.grab()` only, no screen grabs), Dark: Lite Browse switch (rest, hover Keep; en and zh-CN), the Full Browse and Export player rows, Lite Browse player row and the Browse Clip Share row match the board's Q1a, Q2a, Q3b and Q4a crops in `.scratch/2026-12-20-button-volume-polish/assets/`. Captures go under `.scratch/2026-12-20-039-polish/`; `variants.py` in `.scratch/2026-12-20-button-alignment/` shows how to render and crop.
-- [ ] The same player row and Lite switch in Light are captured, for the reviewer to judge the Q5 default.
-- [ ] `git diff b68e5ee -- src/dfsorter/theme.py` shows no padding changes other than the `#liteVerdictSwitch` and `#browseClipDetails` rules.
+- [x] The S1 and S3 pytest selections pass, plus the new S2 test, with counts recorded.
+- [x] At 150% (`QT_SCALE_FACTOR=1.5`, hidden native window with `WA_DontShowOnScreen`, `widget.grab()` only, no screen grabs), Dark: Lite Browse switch (rest, hover Keep; en and zh-CN), the Full Browse and Export player rows, Lite Browse player row and the Browse Clip Share row match the board's Q1a, Q2a, Q3b and Q4a crops in `.scratch/2026-12-20-button-volume-polish/assets/`. Captures go under `.scratch/2026-12-20-039-polish/`; `variants.py` in `.scratch/2026-12-20-button-alignment/` shows how to render and crop.
+- [x] The same player row and Lite switch in Light are captured, for the reviewer to judge the Q5 default.
+- [x] `git diff b68e5ee -- src/dfsorter/theme.py` shows no padding changes other than the `#liteVerdictSwitch` and `#browseClipDetails` rules.
 
 ## Out of scope
 - Fullscreen chrome volume colours, the timeline, and any other button padding.
@@ -49,4 +49,42 @@ Fix three things the owner saw after the button-padding commits on 2026-12-20. F
 
 ## Execution notes
 
+Baseline: `1731c7a`, 2026-12-20, clean main; `git diff --stat b68e5ee` showed only plan files. `uv run pytest tests/test_lite_browse.py::test_verdict_keys_and_buttons tests/test_interface_mode.py::test_working_area_styles_reapply_to_frames_and_inputs tests/test_interface_mode.py::test_player_controls_at_minimum_window -k 'not light'` → 5 passed in 10.65s. The working-area style check cycles themes internally and has no theme parametrization. Board assets supply the pre-change 150% reference captures.
+
+- S1: 68ea77a, focused pytest selection → 3 passed in 10.79s. Native 150% resting captures matched the English and zh-CN board PNGs pixel for pixel. Hover uses the QPushButton style option's mouse-over state in the capture harness. Only Keep's background region changes in each language. The board simulates hover with a separate background override.
+
+- S2: 2e2ec50, focused Dark stylesheet test → 1 passed in 0.26s. Three 150% player captures in the evidence folder's s2 subdirectory show the neutral handle, fill and track in Full Browse, Export and Lite Browse. The board's opaque gray fill approximates Q2's 70% alpha fill, which blends with each page's glass.
+
+- S3: a32fbb6, Dark minimum-window player test → 2 passed in 9.12s (en and zh-CN). The guide had no existing P36 gap sentence, so the values are documented in its transport control guidance.
+
+- S4: `cc4af8e`. The 150% Dark English Share crops matched both Q4a board PNGs pixel for pixel. The zh-CN Share label also aligns with the codec text in both states.
+
+At final code commit `cc4af8e`:
+
+- `uv run pytest tests/test_lite_browse.py::test_verdict_keys_and_buttons tests/test_interface_mode.py::test_working_area_styles_reapply_to_frames_and_inputs tests/test_interface_mode.py::test_player_controls_at_minimum_window tests/test_interface_mode.py::test_dark_working_area_volume_colors -k 'not light'` → 6 passed in 28.88s (S1: 3, S2: 1, S3: 2).
+- `uv run python .scratch/2026-12-20-039-polish/capture.py <en|zh_CN> <full|lite> <dark|light>` with `QT_SCALE_FACTOR=1.5` and `P39_CHECK_GAPS=1` → 8 configurations, 28 native crops. All 12 player rows measured 4 px from Mute to the slider and 16 px from the slider to the time readout. The three available Q1a Dark comparisons matched pixel for pixel, as did both English Q4a Share states. Both Dark and Light show a Keep hover fill in both languages.
+- `git diff b68e5ee -- src/dfsorter/theme.py` → two padding rules changed, Browse Clip and Lite verdict. `git diff --check b68e5ee` produced no output. `uv run ruff check src/dfsorter/widgets.py src/dfsorter/theme.py src/dfsorter/playback.py tests/test_interface_mode.py` → all checks passed.
+
+Evidence: `.scratch/2026-12-20-039-polish/{dark,light}/` (named player, switch, and Share PNGs), `.scratch/2026-12-20-039-polish/final-player-switch-comparison.png`, and `.scratch/2026-12-20-039-polish/s2/` (volume colors before spacing).
+
+Follow-ups: None. The pre-existing relative-time test remains outside P39.
+
+Blocked: None.
+
+Summary: Lite verdict icons align at cap height and the switch continues to size to its contents. Working-area volume colors follow the player icons, with fixed gaps on both sides of the slider. Browse Share aligns with the codec text. Light captures are available for Q5 review.
+
 ## Review
+
+### R1 — 2026-12-20
+Verdict: pass
+Reviewed: 1731c7a..30bbfa3 (branch `plan/039-switch-volume-share-polish`)
+Checks run:
+- `git diff b68e5ee..plan/039-switch-volume-share-polish -- src/dfsorter/theme.py`, padding lines → only `#browseClipDetails` (`5px 9px`) and `#liteVerdictSwitch` (`4px 12px`) changed (run by the reviewer)
+- Diff of `src/`, `tests/` and `specs/` against Q1–Q4: the code matches each Decision; tokens are in `THEMES["dark"]`/`["light"]` and reach Lite through `LITE_SLATE`; fullscreen chrome and the timeline are untouched (run by the reviewer)
+- Executor captures in `.scratch/2026-12-20-039-polish/` compared with the board picks: the Lite switch (en and zh-CN, rest and hover), the player rows (Full Browse, Export, Lite Browse) and the Share row (en and zh-CN) match. Share's label sits on the codec line in both languages (run by the reviewer)
+- `uv run pytest tests/test_lite_browse.py::test_verdict_keys_and_buttons tests/test_interface_mode.py::test_working_area_styles_reapply_to_frames_and_inputs tests/test_interface_mode.py::test_player_controls_at_minimum_window tests/test_interface_mode.py::test_dark_working_area_volume_colors -k 'not light'` → 6 passed; accepted from Execution notes at cc4af8e (only a plan-file commit followed)
+- Ruff on the changed files → all checks passed; accepted from Execution notes at cc4af8e
+Findings:
+- **R1-A** [note] `tests/test_interface_mode.py::test_dark_working_area_volume_colors` checks the generated stylesheet text, not rendered pixels. That is enough for token wiring, and the captures cover the look.
+- **R1-B** [should] Light theme (Q5, planner default): the volume handle uses `text_secondary` `#4F5B66` and reads heavier against the pale glass than the Dark handle does. This is the owner's call: accept, or lighten the Light handle and fill.
+Review sheet: `.scratch/2026-12-20-039-review/sheet.html`

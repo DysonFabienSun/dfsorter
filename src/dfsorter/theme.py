@@ -56,6 +56,8 @@ THEMES = {
         "work_border": "#2E4C3C8C",
         "work_border_subtle": "#1A4C3C8C",
         "work_border_strong": "#4C4C3C8C",
+        "work_volume_fill": "#B34F5B66",
+        "work_volume_track": "#2E4C3C8C",
         "work_edge_light": "#2E4C3C8C",
         "work_edge_dark": "#424C3C8C",
         "panel_drop": "#101820",
@@ -162,6 +164,8 @@ THEMES = {
         "work_border": "#1AFFFFFF",
         "work_border_subtle": "#0FFFFFFF",
         "work_border_strong": "#2EFFFFFF",
+        "work_volume_fill": "#B3A1B1C0",
+        "work_volume_track": "#24FFFFFF",
         "work_edge_light": "#24FFFFFF",
         "work_edge_dark": "#4C000000",
         "work_glass_hue_cap": 45,
@@ -633,7 +637,7 @@ def stylesheet(colors=None, *, lite=False):
             border-radius: %(radius_control)spx; padding: 3px 8px 5px 8px; min-height: 20px;
         }
         QPushButton[role="primary"], QPushButton[role="prominentNeutral"], QPushButton[role="completed"] { min-height: 22px; }
-        #browseClipDetails QPushButton { padding: 4px 9px 6px 9px; }
+        #browseClipDetails QPushButton { padding: 5px 9px; }
         #browseClipDetails QPushButton[role="primary"], #browseClipDetails QPushButton[role="completed"] { min-height: 24px; }
         QPushButton:hover, QToolButton:hover, QToolButton#configYamlButton:hover { background: %(surface_hover)s; }
         QPushButton:pressed, QToolButton:pressed, QToolButton#configYamlButton:pressed { background: %(surface_pressed)s; }
@@ -865,7 +869,7 @@ def stylesheet(colors=None, *, lite=False):
         QWidget#liteVerdictSwitch {
             background: %(bg_library_search)s; border-radius: %(radius_control)spx;
         }
-        #liteVerdictSwitch QPushButton { background: transparent; border: 1px solid transparent; padding: 3px 6px 5px 6px; }
+        #liteVerdictSwitch QPushButton { background: transparent; border: 1px solid transparent; padding: 4px 12px; }
         #liteVerdictSwitch QPushButton:hover { background: %(surface_hover)s; }
         #liteVerdictSwitch QPushButton:pressed { background: %(surface_pressed)s; }
         #liteVerdictSwitch QPushButton[role="undefined"]:checked { background: %(surface_pressed)s; }
@@ -926,7 +930,10 @@ def _working_area_rules(source, values):
         WorkAreaFrame QListWidget[contentSurface="secondary"] { background: %(work_raised)s; }
         WorkAreaFrame QLineEdit[librarySearch="true"],
         WorkAreaFrame QWidget#liteVerdictSwitch { background: %(work_track)s; }
-        WorkAreaFrame QSlider#volume::groove:horizontal { background: %(work_border_strong)s; }
+        WorkAreaFrame QSlider#volume::groove:horizontal { background: %(work_volume_track)s; }
+        WorkAreaFrame QSlider#volume::sub-page:horizontal { background: %(work_volume_fill)s; }
+        WorkAreaFrame QSlider#volume::handle:horizontal { background: %(text_secondary)s; }
+        WorkAreaFrame QSlider#volume::handle:horizontal:hover { background: %(text_primary)s; }
         QMenu[slatePopup="true"], #slateComboPopup { background: %(surface_panel)s; }
         WorkAreaFrame QPushButton[role="undefined"]:checked,
         WorkAreaFrame #liteVerdictSwitch QPushButton[role="undefined"]:checked {

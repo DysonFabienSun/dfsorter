@@ -27,7 +27,7 @@ from dfsorter.config_editor import GAME_SOURCE_ROLE
 from dfsorter.i18n import install_translators
 from dfsorter.interface_mode import is_lite
 from dfsorter.onboarding import WelcomeOverlay
-from dfsorter.theme import GEIST_FONT, THEMES, lite_heading_font, widget_colors
+from dfsorter.theme import GEIST_FONT, THEMES, lite_heading_font, stylesheet, widget_colors
 from dfsorter.ui import Window
 from dfsorter.unavailable_dialog import UnavailableClipsDialog
 
@@ -638,6 +638,18 @@ def test_working_area_styles_reapply_to_frames_and_inputs(mode, open_window, mon
                 assert button.grab().toImage().pixelColor(7, 5) == QColor(colors[fill])
 
 
+def test_dark_working_area_volume_colors():
+    colors = THEMES["dark"]
+    rules = stylesheet(colors)
+    for part, token in (
+        ("groove:horizontal", "work_volume_track"),
+        ("sub-page:horizontal", "work_volume_fill"),
+        ("handle:horizontal", "text_secondary"),
+        ("handle:horizontal:hover", "text_primary"),
+    ):
+        assert f"WorkAreaFrame QSlider#volume::{part} {{ background: {colors[token]}; }}" in rules
+
+
 @pytest.mark.parametrize("mode", ["full", "lite"])
 def test_working_area_home_neutral_controls(mode, open_window, monkeypatch, application):
     monkeypatch.setenv("DFSORTER_INTERFACE", mode)
@@ -881,8 +893,10 @@ def test_player_controls_at_minimum_window(language, open_window, application, a
                 assert (window.width(), window.height()) == (expected_width, 700), (mode, panel)
                 assert player.control_bar.isVisible()
                 assert 56 <= player.volume.width() <= 100, (mode, panel)
-                gap = player.time.geometry().left() - player.volume.geometry().right() - 1
-                assert gap >= 12, (language, mode, panel, gap)
+                mute_gap = player.volume.geometry().left() - player.mute.geometry().right() - 1
+                time_gap = player.time.geometry().left() - player.volume.geometry().right() - 1
+                assert mute_gap >= 4, (language, mode, panel, mute_gap)
+                assert time_gap >= 16, (language, mode, panel, time_gap)
                 bar = player.control_bar
                 controls = []
                 for widget in bar.findChildren(QWidget):
