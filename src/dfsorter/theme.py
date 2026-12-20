@@ -346,7 +346,6 @@ SIZES = {
     "lite_workspace_inset": 10,
     "lite_panel_header": 36,
     "lite_share_header": 44,
-    "lite_verdict_width": 366,
     "lite_verdict_height": 40,
     "lite_heading_inset": 15,
     "lite_heading_gap": 8,

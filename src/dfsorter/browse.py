@@ -194,7 +194,7 @@ class BrowsePage(QWidget):
             self.verdict_group = QButtonGroup(self)
             self.verdict_switch = QWidget()
             self.verdict_switch.setObjectName("liteVerdictSwitch")
-            self.verdict_switch.setMinimumSize(SIZES["lite_verdict_width"], SIZES["lite_verdict_height"])
+            self.verdict_switch.setMinimumHeight(SIZES["lite_verdict_height"])
             verdict_row = QHBoxLayout(self.verdict_switch)
             verdict_row.setContentsMargins(4, 4, 4, 4)
             verdict_row.setSpacing(3)
@@ -214,7 +214,7 @@ class BrowsePage(QWidget):
                 button.clicked.connect(lambda checked, value=verdict: self.set_verdict(value))
                 self.verdict_group.addButton(button)
                 self.verdict_buttons[verdict] = button
-                verdict_row.addWidget(button, 1)
+                verdict_row.addWidget(button)
             layout.addWidget(self.verdict_switch, 0, Qt.AlignmentFlag.AlignLeft)
         self.marker_buttons = []
         for icon_name, label, callback in [

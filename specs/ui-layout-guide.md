@@ -677,7 +677,7 @@ to preserve text alignment.
 
 Below the title, show the source filename in secondary text and a three-segment
 **Unsorted · ★ Keep · Delete later** switch with U, K and D hints inside the segments.
-Inset the three controls by 4 px with 3 px gaps in a 366 × 40 px reference switch and center each icon, text and key hint group. Let font metrics drive growth. Use a 14 px star and trash icon and distinguish checked Unsorted, Keep and Delete later with neutral, green and muted red fills.
+Inset the three controls by 4 px with 3 px gaps in a 40 px tall switch. Each segment takes its content width (icon, text and key hint group with the shared padding) and the switch hugs the segments. Use a 14 px star and trash icon and distinguish checked Unsorted, Keep and Delete later with neutral, green and muted red fills.
 Keep just the title row in the Clip body while Share is expanded.
 
 The Share top row targets 44 px. Align the integrated Share heading, range, arrow, folder, separator and effective filename on one text baseline. Vertically center the heading icon, Share button and 16 px chevron. Elide the folder in the middle and preserve the full path
