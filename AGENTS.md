@@ -6,7 +6,7 @@
 - Use `uv` to manage Python environments and dependencies and to run Python commands.
 
 ## Plans
-- Multi-step work comes as `plans/NNN-topic.md`, indexed in `plans/README.md` (standard: DFDesign `standards/plans.md`). When executing a plan: read it fully, follow its Decisions and step order, make one commit per step where practical, tick each step as it lands, and record baseline, results, deviations and follow-ups under `## Execution notes`. Set Status to `review` when done.
+- Multi-step work comes as `plans/NNN-topic.md`, indexed in `plans/README.md` (standard: DFDesign `standards/plans.md`). When executing a plan: read it fully, follow its Decisions and step order, work on a `plan/NNN-topic` branch with one commit per step where practical, tick each step as it lands, and record baseline, results, deviations and follow-ups under `## Execution notes`. Set Status to `review` when done.
 - Stop and ask when a step conflicts with the code or a Decision looks wrong. Do not expand scope; record follow-ups instead.
 - Reusable approaches from the other DF projects are indexed in `D:/1. Workflow/2. Resources (for Projects)/DFS/DFDesign/standards/patterns.md`; adapt those before inventing new ones.
 
@@ -94,6 +94,7 @@
 ## Git
 - Check `git status` before starting and before committing. Do not commit, revert or stash changes you did not make; report them.
 - Small single-purpose commits with imperative subjects. No AI attribution trailers.
+- Plans land on `main` as one squash commit when the owner accepts; the plan branch keeps the step, review and fix history and is not deleted. Plan-approval and `Prepare vX.Y.Z release` commits stay on `main`. Direct tasks: one commit per independent change, with fix-ups folded in (DFDesign `standards/git.md` → Branches and squash merges). Existing history stays as it is.
 - Do not push, tag, force-push or rewrite history unless asked.
 
 ## Premise Checking
