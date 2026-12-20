@@ -555,9 +555,9 @@ def stylesheet(colors=None, *, lite=False):
         QWidget[role="filenamePreview"] { background: %(surface_control)s; border: 1px solid %(border_subtle)s; border-radius: 4px; }
         QFrame[role="warningNotice"] { background: %(status_warning_soft)s; border-left: 3px solid %(status_warning)s; border-radius: 4px; }
         QComboBox[role="projectIdentity"], QComboBox[role="projectIdentity"] QAbstractItemView { font-size: %(font_md)spx; font-weight: 600; }
-        QPushButton[role="compactDisclosure"] { padding: 4px 7px; min-height: 18px; }
+        QPushButton[role="compactDisclosure"] { padding: 3px 7px 5px 7px; min-height: 18px; }
         QPushButton[role="compactDisclosure"]:focus { border: 1px solid %(focus)s; }
-        QPushButton[role="statusCounter"] { background: transparent; border: 1px solid transparent; padding: 1px 4px; min-height: 18px; color: %(text_secondary)s; }
+        QPushButton[role="statusCounter"] { background: transparent; border: 1px solid transparent; padding: 0px 4px 2px 4px; min-height: 18px; color: %(text_secondary)s; }
         QPushButton[role="statusCounter"][statusEmphasis="ready"] { color: %(text_primary)s; font-weight: 600; }
         QPushButton[role="statusCounter"][statusEmphasis="warning"] { color: %(status_warning)s; background: %(status_warning_soft)s; border-color: %(status_warning)s; font-weight: 600; }
         QPushButton[role="statusCounter"][statusEmphasis="error"] { color: %(status_danger)s; background: %(status_danger_soft)s; border-color: %(status_danger)s; font-weight: 600; }
@@ -631,10 +631,10 @@ def stylesheet(colors=None, *, lite=False):
         QPushButton, QToolButton, QToolButton#configYamlButton {
             background: %(surface_subtle)s; border: 1px solid %(border_subtle)s;
             border-top-color: %(button_edge_light)s; border-bottom-color: %(button_edge_dark)s;
-            border-radius: %(radius_control)spx; padding: 4px 8px; min-height: 20px;
+            border-radius: %(radius_control)spx; padding: 3px 8px 5px 8px; min-height: 20px;
         }
         QPushButton[role="primary"], QPushButton[role="prominentNeutral"], QPushButton[role="completed"] { min-height: 22px; }
-        #browseClipDetails QPushButton { padding: 5px 9px; }
+        #browseClipDetails QPushButton { padding: 4px 9px 6px 9px; }
         #browseClipDetails QPushButton[role="primary"], #browseClipDetails QPushButton[role="completed"] { min-height: 24px; }
         QPushButton:hover, QToolButton:hover, QToolButton#configYamlButton:hover { background: %(surface_hover)s; }
         QPushButton:pressed, QToolButton:pressed, QToolButton#configYamlButton:pressed { background: %(surface_pressed)s; }
@@ -682,12 +682,12 @@ def stylesheet(colors=None, *, lite=False):
         QLineEdit[inlineTitle="true"] QToolButton { background: transparent; }
         QToolButton[unavailableSources="true"]:focus { border: 1px solid transparent; }
         QToolButton[unavailableSources="true"]:checked { border: 1px solid %(accent_default)s; }
-        QPushButton[captureFolderAction="true"], QToolButton[captureFolderAction="true"] { min-height: 24px; }
+        QPushButton[captureFolderAction="true"], QToolButton[captureFolderAction="true"] { min-height: 24px; padding: 4px 8px; }
         QPushButton[role="prominentNeutral"][captureFolderAction="true"] { background: %(surface_prominent_neutral)s; color: %(text_primary)s; border: 1px solid %(border_default)s; }
         QPushButton[role="prominentNeutral"][captureFolderAction="true"]:hover { background: %(accent_soft)s; border-color: %(accent_default)s; }
         QPushButton[role="prominentNeutral"][captureFolderAction="true"]:focus { border: 1px solid %(focus)s; }
         QPushButton[role="prominentNeutral"][captureFolderAction="true"]:pressed { background: %(accent_soft_hover)s; }
-        QToolButton#captureFolderMenuButton { background: transparent; color: %(text_secondary)s; border: 1px solid transparent; border-radius: 4px; padding: 4px 8px; max-height: 24px; }
+        QToolButton#captureFolderMenuButton { background: transparent; color: %(text_secondary)s; border: 1px solid transparent; border-radius: 4px; padding: 3px 8px 5px 8px; max-height: 24px; }
         QToolButton#captureFolderMenuButton:hover { background: %(surface_hover)s; border-color: %(border_subtle)s; }
         QToolButton#captureFolderMenuButton:focus { border-color: %(focus)s; }
         QToolButton#captureFolderMenuButton:pressed { background: %(surface_pressed)s; }
@@ -829,7 +829,7 @@ def stylesheet(colors=None, *, lite=False):
         QPushButton:disabled, QToolButton:disabled, QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled { background: %(surface_subtle)s; border-color: %(border_subtle)s; color: %(text_disabled)s; }
         QToolButton:disabled { background: transparent; border-color: transparent; }
         QPushButton[role="statusCounter"]:disabled,
-        QPushButton[role="statusCounter"][statusEmphasis]:disabled { background: transparent; border: 1px solid transparent; padding: 1px 4px; color: %(text_disabled)s; }
+        QPushButton[role="statusCounter"][statusEmphasis]:disabled { background: transparent; border: 1px solid transparent; padding: 0px 4px 2px 4px; color: %(text_disabled)s; }
         QPushButton[role="completed"], QPushButton[shareCompleted="true"], QToolButton[shareCompleted="true"] { background: %(status_success_soft)s; color: %(status_success)s; border: 1px solid %(status_success)s; }
         QPushButton[role="completed"] { font-weight: 600; }
         QLabel:disabled, QMenu::item:disabled, QMenuBar::item:disabled { color: %(text_disabled)s; }
@@ -866,7 +866,7 @@ def stylesheet(colors=None, *, lite=False):
         QWidget#liteVerdictSwitch {
             background: %(bg_library_search)s; border-radius: %(radius_control)spx;
         }
-        #liteVerdictSwitch QPushButton { background: transparent; border: 1px solid transparent; padding: 4px 6px; }
+        #liteVerdictSwitch QPushButton { background: transparent; border: 1px solid transparent; padding: 3px 6px 5px 6px; }
         #liteVerdictSwitch QPushButton:hover { background: %(surface_hover)s; }
         #liteVerdictSwitch QPushButton:pressed { background: %(surface_pressed)s; }
         #liteVerdictSwitch QPushButton[role="undefined"]:checked { background: %(surface_pressed)s; }
