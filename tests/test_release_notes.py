@@ -81,7 +81,7 @@ def test_workflow_restores_annotation_after_checkout_and_checks_source(repositor
         Loader=yaml.BaseLoader,
     )
     restore = next(
-        step["run"] for step in workflow["jobs"]["release"]["steps"]
+        step["run"] for step in workflow["jobs"]["build"]["steps"]
         if step.get("name") == "Restore original annotated tag after checkout"
     )
     result = subprocess.run(
