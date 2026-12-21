@@ -820,31 +820,38 @@ def test_library_minimum_tracks_hidden_captured_filter(open_window, application,
     assert window.splitter.sizes() == sizes
 
 
-def test_full_library_filters_wrap_together(open_window, application, monkeypatch):
+def test_full_library_filters_wrap_per_page(open_window, application, monkeypatch):
     monkeypatch.setenv("DFSORTER_INTERFACE", "full")
     window = open_window()
     assert window.library_panel.minimumWidth() <= 400
-    for width, expected_rows in ((1400, 1), (1000, 2), (1400, 1)):
-        if width == 1400:
-            window.reset_layout()
-        window.resize(width, 900)
+    window.reset_layout()
+    application.processEvents()
+    row = window.clip_library.filter_row
+    inset = window.library_panel.width() - window.filters.width()
+    for page in ("Home", "Browse", "Session"):
+        window.navigate_panel(page)
         application.processEvents()
-        list_tops, divider_positions = set(), set()
-        for page in ("Home", "Browse", "Session"):
-            window.navigate_panel(page)
+        buttons = window.library_filter_buttons(page)
+        if page == "Session":
+            buttons += (window.captured_filter,)
+        buttons += (window.unavailable_toggle, window.time_sort)
+        fit = row.row_width(buttons)
+        for width in (fit, fit - 1, fit):
+            pane = width + inset
+            window.splitter.setSizes([pane, sum(window.splitter.sizes()) - pane])
             application.processEvents()
-            buttons = list(window.library_filter_buttons(page))
-            if page == "Session":
-                buttons.append(window.captured_filter)
-            buttons.extend((window.unavailable_toggle, window.time_sort))
-            centers = sorted(button.geometry().center().y() for button in buttons)
-            assert 1 + sum(b - a > 1 for a, b in zip(centers, centers[1:])) == expected_rows
+            assert window.filters.width() == width
+            centers = [button.geometry().center().y() for button in buttons]
+            assert (centers[2] > centers[0] + 1) == (width < fit)
             for button in buttons:
                 assert button.width() >= button.sizeHint().width()
                 assert window.filters.rect().contains(button.geometry())
-            list_tops.add(window.library.mapTo(window, QPoint()).y())
-            divider_positions.add(window.splitter.handle(1).mapTo(window, QPoint()).x())
-        assert len(list_tops) == len(divider_positions) == 1
+        if page != "Session":
+            sizes = window.splitter.sizes()
+            window.navigate_panel("Session")
+            application.processEvents()
+            assert window.splitter.sizes() == sizes
+            assert window.project_filter.y() > window.game_filter.y()
 
 
 @pytest.mark.parametrize("language", ["en", "zh_CN"])

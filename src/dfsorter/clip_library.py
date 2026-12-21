@@ -44,7 +44,7 @@ translate = QCoreApplication.translate
 
 
 class LibraryFilterLayout(FlowLayout):
-    """Use the same wrap point and row heights for every library filter set."""
+    """Wrap visible filters per page while sharing the library minimum width."""
 
     def __init__(self, shared, browse, captured, actions):
         super().__init__()
@@ -72,7 +72,8 @@ class LibraryFilterLayout(FlowLayout):
         return QSize(width, self.heightForWidth(width))
 
     def _arrange(self, rect, *, measure=False):
-        wrapped = rect.width() < self.single_line_width()
+        visible = tuple(button for button in self.all_buttons if not button.isHidden())
+        wrapped = rect.width() < self.row_width(visible)
         rows = (self.first_row, self.second_row) if wrapped else (self.all_buttons,)
         y = rect.y()
         for row in rows:
