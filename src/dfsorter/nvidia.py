@@ -78,7 +78,9 @@ def _text(value):
 
 
 def _cms_id(value):
-    return str(value) if type(value) is int else _text(value)
+    text = str(value) if type(value) is int else _text(value)
+    # NVIDIA writes 0 for applications that have no catalog ID.
+    return None if text == "0" else text
 
 
 def tracker_index(root, *, tracker_path=None):

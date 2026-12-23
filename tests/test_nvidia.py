@@ -34,6 +34,20 @@ def test_bad_tracker_is_optional_and_warns_once(tmp_path, caplog, contents):
     assert len([row for row in caplog.records if row.levelno == logging.WARNING]) == 1
 
 
+@pytest.mark.parametrize("missing", [0, "0"])
+def test_zero_cms_id_is_not_joined(tmp_path, missing):
+    root = tmp_path / "NVIDIA"
+    tracker = write_json(tmp_path / "UGCTracker.json", {"UGC": [
+        {"path": str(root / "Defilade" / "clip.mp4"), "profileName": "Defilade",
+         "shortName": "", "cmsId": missing},
+    ]})
+    storage = write_json(tmp_path / "ApplicationStorage.json", {"Applications": [
+        {"Application": {"CmsId": missing, "DisplayName": "Adobe Premiere Pro"}},
+    ]})
+    assert nvidia.tracker_index(root, tracker_path=tracker) == {"defilade": (None, None)}
+    assert nvidia.display_names(storage_path=storage) == {}
+
+
 def test_tracker_and_application_storage_join_by_cms_id(tmp_path):
     root = tmp_path / "NVIDIA"
     label = "ACE COMBAT 8  WINGS OF THEVE"
