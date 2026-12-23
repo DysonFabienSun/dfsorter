@@ -107,6 +107,10 @@ DFSorter 把片库和设置保存在解压后应用文件夹内的 `data\` 中�
 
 欢迎通过 [GitHub Issues](https://github.com/DysonFabienSun/dfsorter/issues) 提交错误报告、功能建议和其他意见。简单描述发生了什么或希望有什么功能，就足以开始讨论。感谢帮助改进 DFSorter :O
 
+## 友情链接
+
+- [LINUX DO](https://linux.do)：新的理想型社区
+
 ## 许可证
 
 DFSorter 基于 [MIT 许可证](LICENSE) 发布。
