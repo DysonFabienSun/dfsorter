@@ -49,6 +49,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .agent_edit import AgentEditButton, AgentEditDialog, build_agent_prompt
 from .app_paths import agent_guide_path
 from .config import GAME_CODE_MAX_LENGTH, GAME_CODE_PATTERN, GLOBAL_FIELDS, title
 from .config_store import GameFile, new_game_path, validate_candidate, yaml_parser
@@ -57,6 +58,7 @@ from .game_identity import normalize_label
 from .game_identity_pane import GameIdentityPane, add_identity_rows, game_source_label
 from .history import EditHistory
 from .output import safe_stem
+from .release_update import installed_release
 from .theme import COLORS, SIZES, font, role, symbol_text, title_styles, widget_colors
 from .widgets import PanelHeader, add_search_icon, set_icon, success_check_icon, tool
 
@@ -69,7 +71,6 @@ GAME_SOURCE_ROLE = Qt.ItemDataRole.UserRole + 4
 GAME_IDENTITY_ROLE = Qt.ItemDataRole.UserRole + 5
 YAML_IDENTITY_ROLE = Qt.ItemDataRole.UserRole + 6
 MATCHING_HELP_TITLE = QT_TRANSLATE_NOOP("config_editor", "How matching works")
-AGENT_PROMPT_COPIED = QT_TRANSLATE_NOOP("config_editor", "Agent prompt copied.")
 EXTERNAL_CHANGE_NOTICE = QT_TRANSLATE_NOOP(
     "config_editor",
     "Game configuration files changed on disk. Reload applies them; "
@@ -802,6 +803,9 @@ class ConfigEditor(QWidget):
         self.loading = False
         self.files_loaded = False
         self.promoting_game_id = None
+        # Game files changed on disk and not yet named in the status line.
+        self.disk_updates = set()
+        self.disk_update_text = ""
         self.sidebar_header = PanelHeader(
             translate("config_editor", "Games"), glyph="gamepad-2"
         )
@@ -850,6 +854,7 @@ class ConfigEditor(QWidget):
         self.content.addWidget(self.learned_identity)
         if window.lite:
             return
+        self.build_agent_button()
         body = QVBoxLayout(self.fields_editor)
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(8)
@@ -887,7 +892,10 @@ class ConfigEditor(QWidget):
         self.save_button = action(translate("config_editor", "Save"), self.save)
         role(self.save_button, "primary")
         self.tabs.currentChanged.connect(self.clear_save_confirmation)
-        self.tabs.currentChanged.connect(self.clear_agent_prompt)
+        self.tabs.currentChanged.connect(self.clear_disk_update)
+        self.learned_identity.tabs.currentChanged.connect(self.clear_disk_update)
+        for control in (self.learned_identity.name, self.learned_identity.code):
+            control.textEdited.connect(self.clear_disk_update)
         actions.addWidget(self.save_button)
         body.addLayout(actions)
         QApplication.instance().installEventFilter(self)
@@ -904,6 +912,61 @@ class ConfigEditor(QWidget):
 
     def leave(self, target):
         self.clear_save_confirmation()
+        if not self.window.lite:
+            self.clear_disk_update()
+
+    def build_agent_button(self):
+        self.agent_request = ""
+        self.agent_dialog = None
+        self.agent_button = AgentEditButton(
+            translate("agent_edit", "Edit with agent (external)"),
+            used=bool(self.window.settings.get("agent_edit_used", False)),
+        )
+        self.agent_button.clicked.connect(self.open_agent_edit)
+        header = self.window.page_strips["Config"]
+        # The visible edge keeps the heading inset; the glow margin extends past it.
+        inset = SIZES["lite_heading_inset"]
+        header.layout().setContentsMargins(inset, 0, inset - SIZES["agent_glow"], 0)
+        header.actions.addWidget(self.agent_button)
+        header.layout().align_control(self.agent_button)
+
+    def open_agent_edit(self):
+        if self.agent_dialog is not None:
+            return
+        self.commit_table_edit()
+        dialog = AgentEditDialog(
+            self.window, build_prompt=self.agent_prompt, guide=agent_guide_path(),
+            request=self.agent_request, dirty=self.dirty,
+        )
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.request_changed.connect(lambda text: setattr(self, "agent_request", text))
+        dialog.prompt_copied.connect(self.mark_agent_edit_used)
+        dialog.finished.connect(lambda _result: setattr(self, "agent_dialog", None))
+        self.agent_dialog = dialog
+        dialog.open()
+
+    def agent_prompt(self, request):
+        selected = {}
+        item = self.games.currentItem()
+        identity = item.data(GAME_IDENTITY_ROLE) if item else None
+        if identity:
+            selected = {"name": identity["name"], "code": identity["code"]}
+        elif item and self.source is not None:
+            if self.source.digest is None:
+                selected = {"name": self.name.text()}
+            elif path := self.selected_yaml_path():
+                selected = {"name": item.text(), "path": path}
+        release = installed_release()
+        return build_agent_prompt(
+            self.window.root, release["version"] if release else "source",
+            agent_guide_path(), request, **selected,
+        )
+
+    def mark_agent_edit_used(self):
+        self.agent_button.set_used()
+        if not self.window.settings.get("agent_edit_used"):
+            self.window.settings["agent_edit_used"] = True
+            self.window.save_settings()
 
     def build_yaml_button(self):
         button = QToolButton()
@@ -920,7 +983,6 @@ class ConfigEditor(QWidget):
         self.agent_guide_action = menu.addAction(
             translate("config_editor", "Open agent guide"), self.open_agent_guide
         )
-        menu.addAction(translate("config_editor", "Copy agent prompt"), self.copy_agent_prompt)
         menu.aboutToShow.connect(self.update_yaml_menu)
         button.setMenu(menu)
         self.update_yaml_menu()
@@ -957,23 +1019,6 @@ class ConfigEditor(QWidget):
         path = agent_guide_path()
         if path.is_file():
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
-
-    def copy_agent_prompt(self):
-        directory = self.directory.resolve()
-        report = directory.parent / "validation-report.txt"
-        QApplication.clipboard().setText(
-            "Update DFSorter game configurations.\n"
-            f"Guide: {agent_guide_path()}\n"
-            f"Config folder: {directory}\n"
-            "Read the guide first. Edit only the YAML files in the config folder. "
-            f"After each change, read {report} and fix every problem it lists.\n"
-            "Requested change: "
-        )
-        self.message(translate("config_editor", AGENT_PROMPT_COPIED))
-
-    def clear_agent_prompt(self):
-        if self.status.text() == translate("config_editor", AGENT_PROMPT_COPIED):
-            self.message("")
 
     def clear_save_confirmation(self):
         if self.window.lite:
@@ -1203,9 +1248,10 @@ class ConfigEditor(QWidget):
         self.review_preview.setFont(preview_font)
 
     def message(self, value, error=False):
-        self.status.setText(value)
-        role(self.status, "error" if error else "secondary")
-        self.status.setVisible(bool(value))
+        for status in (self.status, self.learned_identity.status):
+            status.setText(value)
+            role(status, "error" if error else "secondary")
+            status.setVisible(bool(value))
 
     def edit_history(self):
         if self.source is None:
@@ -1391,7 +1437,7 @@ class ConfigEditor(QWidget):
         return error
 
     def restore_state(self, state):
-        self.clear_agent_prompt()
+        self.clear_disk_update()
         self.cancel_revert()
         self.commit_table_edit()
         self.loading = True
@@ -1501,7 +1547,7 @@ class ConfigEditor(QWidget):
 
     def mark_dirty(self, *_):
         if not self.loading and self.source is not None:
-            self.clear_agent_prompt()
+            self.clear_disk_update()
             if self.tabs.currentWidget() is not self.recovery:
                 self.refresh_presentation_previews()
             self.cancel_revert()
@@ -1603,6 +1649,36 @@ class ConfigEditor(QWidget):
                 if fields:
                     self.fields.setCurrentItem(fields[0])
             self.tabs.setCurrentIndex(tab)
+        self.show_disk_update()
+
+    def show_disk_update(self):
+        if self.window.lite or not self.disk_updates:
+            return
+        names = []
+        for filename in self.disk_updates:
+            path = self.directory / filename
+            # Files that failed to load are reported through the notification instead.
+            if any(error.startswith(filename + ":") for error in self.window.registry.errors):
+                continue
+            names.append(GameFile(path).draft()["name"] if path.is_file() else path.stem)
+        self.disk_updates.clear()
+        if not names:
+            return
+        names.sort(key=str.casefold)
+        listed = ", ".join(names[:3])
+        if len(names) > 3:
+            listed += " " + translate("config_editor", "and {count} more").format(
+                count=len(names) - 3
+            )
+        self.disk_update_text = translate("config_editor", "Updated from disk: {names}").format(
+            names=listed
+        )
+        self.message(self.disk_update_text)
+
+    def clear_disk_update(self):
+        if self.disk_update_text and self.status.text() == self.disk_update_text:
+            self.message("")
+        self.disk_update_text = ""
 
     def learned_rows(self):
         for identity in self.window.catalogue.games():
@@ -2267,6 +2343,7 @@ class ConfigEditor(QWidget):
                         self.fields.setCurrentItem(items[0])
                 self.tabs.setCurrentIndex(tab)
                 self.last_state = self.history_state()
+            self.show_disk_update()
             history = self.histories.get(filename)
             if history is not None:
                 if operation := history.pending():

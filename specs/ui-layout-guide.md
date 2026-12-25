@@ -759,10 +759,20 @@ Learned games use an unboxed form with the same input and label typography and c
 After a successful save, the action shows **Saved** with a leading checkmark and uses the shared success colors while disabled.
 Place the **Open YAML folder** split button immediately before Revert in the footer.
 Match Revert's neutral styling, height, text alignment and interaction states. Use a
-trailing chevron and divider for the menu section. Show prompt confirmations and pending
-external changes in the existing secondary status line above the footer.
+trailing chevron and divider for the menu section. Show pending external changes and
+**Updated from disk** in the existing secondary status line above the footer. Learned games
+have no footer and show the same line below their tabs.
 The center Games panel uses the shared Games strip. Align it with the Home and Review Queue
-strips. The Games navigator uses the sidebar strip and search toolbar described in Left pane.
+strips. In FULL its right side holds **Edit with agent (external)**: a 26 px `surface.raised` button with a
+`sparkles` icon, semibold 13 px primary text and a 1.5 px outline running from `agent_start` to
+`agent_end` (Dark `#43B6C3` → `#A897F0`, Light `#087F8C` → `#6B57C8`). The soft glow is painted in
+a 5 px margin inside the widget, so the button fills the 36 px header and never changes size.
+Its visible right edge keeps the
+15 px heading inset, and the glow margin extends past it. Keyboard focus replaces the outline with the shared 2 px `focus` ring. Amber stays reserved for
+focus, and Save stays the page's main action. The panel it opens is about 520 px wide, with 16 px
+outer padding, 8 px spacing, a pane heading, form-heading label, helper and secondary text, the
+shared warning color for the unsaved-draft line, a link-style **Open agent guide** and a primary
+**Copy prompt**. The Games navigator uses the sidebar strip and search toolbar described in Left pane.
 Align search with game-row content and preserve the shared list-row and selection styling.
 New game uses a compact application-owned modal dialog with Canonical game name and Display code inputs, concise muted requirements, an inline error, and right-aligned Cancel / Create draft actions. Reuse shared form typography, 16 px outer padding, 8 px spacing, and the primary action role. Temporary game rows reuse the existing list delegate, displaying the name above code · field count · Unsaved; update the count as fields change, and select and reveal the new row immediately. Discard removes it; Save replaces Unsaved with YAML size.
 

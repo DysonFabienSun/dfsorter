@@ -1,7 +1,7 @@
 # P40 — Edit game configs with an agent, made obvious
 <!-- File plans/040-edit-with-agent.md; ID P40 (P40 = plans/040). IDs: DFDesign standards/ids.md. -->
 
-Status: ready
+Status: done
 Base: 3d0c66a
 Created: 2026-12-26 · Approved: 2026-12-26 (owner `picks`, nothing clicked, so the board defaults apply)
 
@@ -73,6 +73,7 @@ Design board: `.scratch/2026-12-26-040-agent-config/01-agent-button/board.html`.
 - Q13 Tour: the FULL tour's Game fields step gains the sentence "Edit with agent hands the same changes to a coding agent." No extra step, and the tour is not shown again to people who have seen it.
 - Q14 README: a short **Editing game fields with an agent** part under Games in both languages: what it does, the three steps, that DFSorter stays open, where the backups go. Add one feature bullet. Re-capture `docs/images/{en,zh-CN}/games.png` with a YAML-backed game selected, using the method in `.scratch/2026-12-18-readme-shots/`.
 - Q15 zh-CN strings (planner): Edit with agent 用智能体编辑 · Requested change 修改需求 · Copy prompt 复制提示词 · Copied 已复制 · Copy the prompt. 复制提示词。 · Paste it into the agent. 粘贴到智能体中。 · Keep DFSorter open… 保持 DFSorter 开启。保存的更改会自动载入，发现的问题会列出供智能体修复。 · intro Codex、Claude Code 等编程智能体可以编辑游戏的字段、值和别名。智能体在 DFSorter 之外运行，需要能够访问本机文件。 · placeholder 例如：添加新的 Valorant 特工，并为武器设置更短的别名 · helper 留空则根据常玩的游戏给出建议。 · warning 未保存的编辑会推迟载入智能体所做的更改。请先保存或还原。 · Updated from disk: {names} 已从磁盘更新：{names} · and {count} more 等另外 {count} 个 · tour sentence “用智能体编辑”可将同样的修改交给编程智能体完成。
+- Q16 Button label (owner, 2026-12-26, after R1): the header button reads **Edit with agent (external)**, zh-CN **用智能体编辑（导出）**. This replaces the label in Q4 and Q15 for the button only. The panel title stays **Edit with agent** / 用智能体编辑, so the button needs its own string. Text that names the button (tour, READMEs, specs, layout guide) uses the new label, and the two README Games images are captured again.
 
 ## Constraints
 - The YAML format, loader rules, watcher timing, draft conflict protection and report format do not change.
@@ -82,20 +83,20 @@ Design board: `.scratch/2026-12-26-040-agent-config/01-agent-button/board.html`.
 - UI text is impersonal American English (AGENTS.md).
 
 ## Steps
-- [ ] S1 Prompt: `src/dfsorter/agent_edit.py` with a pure `build_agent_prompt(...)` for Q9, and `.gitignore` for Q10. Check: new `tests/test_agent_edit.py` covers a YAML-backed game, a learned game, an unsaved draft, no selection, an empty request, and a root containing spaces and Chinese characters. Every path is absolute.
-- [ ] S2 Guide: Q11. Check: `uv run pytest tests/test_agent_guide.py`.
-- [ ] S3 Panel: `AgentEditDialog` (Q3, Q8). Check: tests for copy, Copied reset, the kept request, the dirty warning and Escape.
-- [ ] S4 Button: the glow button in the Games header, tokens, motion and first-use setting (Q1, Q2, Q4–Q7); move **Copy agent prompt**. Add `sparkles.svg` to `resources/icons` from `node_modules/lucide-static/icons`. Check: tests that it is visible for a YAML-backed and a learned game, absent in LITE, stops animating when hidden or with Windows animation off, and settles after the first copy. Update the two existing YAML-menu tests in `tests/test_config_editor.py`.
-- [ ] S5 Status line and tour (Q12, Q13). Check: the external-change tests in `tests/test_config_editor.py`, and the FULL tour test.
-- [ ] S6 zh-CN strings (Q15) in `i18n/dfsorter_zh_CN.ts`, and specs §17 and the layout guide. Check: `uv run pytest tests/test_i18n.py`.
-- [ ] S7 README in both languages and the two Games images (Q14). Check: diff review; images show the button.
+- [x] S1 Prompt: `src/dfsorter/agent_edit.py` with a pure `build_agent_prompt(...)` for Q9, and `.gitignore` for Q10. Check: new `tests/test_agent_edit.py` covers a YAML-backed game, a learned game, an unsaved draft, no selection, an empty request, and a root containing spaces and Chinese characters. Every path is absolute.
+- [x] S2 Guide: Q11. Check: `uv run pytest tests/test_agent_guide.py`.
+- [x] S3 Panel: `AgentEditDialog` (Q3, Q8). Check: tests for copy, Copied reset, the kept request, the dirty warning and Escape.
+- [x] S4 Button: the glow button in the Games header, tokens, motion and first-use setting (Q1, Q2, Q4–Q7); move **Copy agent prompt**. Add `sparkles.svg` to `resources/icons` from `node_modules/lucide-static/icons`. Check: tests that it is visible for a YAML-backed and a learned game, absent in LITE, stops animating when hidden or with Windows animation off, and settles after the first copy. Update the two existing YAML-menu tests in `tests/test_config_editor.py`.
+- [x] S5 Status line and tour (Q12, Q13). Check: the external-change tests in `tests/test_config_editor.py`, and the FULL tour test.
+- [x] S6 zh-CN strings (Q15) in `i18n/dfsorter_zh_CN.ts`, and specs §17 and the layout guide. Check: `uv run pytest tests/test_i18n.py`.
+- [x] S7 README in both languages and the two Games images (Q14). Check: diff review; images show the button.
 
 ## Acceptance checks
-- [ ] `uv run pytest tests/test_agent_edit.py tests/test_agent_guide.py tests/test_i18n.py` → all pass, and the narrowed selections from S4 and S5 pass.
-- [ ] Games in FULL, Dark, 150%, English and zh-CN, with (1) a learned game and (2) a YAML-backed game selected: the button is fully visible and matches the board's picked look. Captures in `.scratch/2026-12-26-040-agent-config/`.
-- [ ] The same two states in Light, plus the open panel in Dark and Light: no clipped text or halo.
+- [x] `uv run pytest tests/test_agent_edit.py tests/test_agent_guide.py tests/test_i18n.py` → all pass, and the narrowed selections from S4 and S5 pass.
+- [x] Games in FULL, Dark, 150%, English and zh-CN, with (1) a learned game and (2) a YAML-backed game selected: the button is fully visible and matches the board's picked look. Captures in `.scratch/2026-12-26-040-agent-config/`.
+- [x] The same two states in Light, plus the open panel in Dark and Light: no clipped text or halo.
 - [ ] End to end on a temporary copy of the app folder: paste the copied prompt into an agent with a one-line request. It reads the guide, makes a backup, edits one YAML file, and the report has a newer time and no problems. Games shows "Updated from disk".
-- [ ] `git status` shows no change under `configs/games/` or `configs/shipped/`.
+- [x] `git status` shows no change under `configs/games/` or `configs/shipped/`.
 
 ## Out of scope
 - Running an agent inside DFSorter, API keys or a chat view.
@@ -104,6 +105,91 @@ Design board: `.scratch/2026-12-26-040-agent-config/01-agent-button/board.html`.
 
 ## Execution notes
 <!-- Executor only. -->
+Executor: Claude Sonnet 5.6, Orca worker. Branch `plan/040-edit-with-agent` from `main` f6eeef6.
+
+Baseline: f6eeef6, 2026-12-26. `pytest tests/test_agent_guide.py tests/test_i18n.py tests/test_config_editor.py -k "agent or yaml_menu or external or i18n or catalog or resolve or zh"` → 24 passed, 74 deselected. `pytest tests/test_onboarding.py -k full` → 7 passed. Code matched Context (only the plan commit since `Base`).
+
+- S1: f6e2feb, `tests/test_agent_edit.py` → 4 passed.
+- S2: df23ac9, `tests/test_agent_guide.py` → 3 passed.
+- S3: 052a9ba, `tests/test_agent_edit.py` → 8 passed.
+- S4: 821afae, `-k "agent or yaml_menu"` → 14 passed; LITE test → 1 passed. This commit left one call to the removed `clear_agent_prompt` in `restore_state` (Undo would raise); the narrow selection missed it. Fixed in S5.
+- S5: fe66b47, full `tests/test_config_editor.py` → 92 passed; FULL tour → 7 passed.
+- S6: a9afeb5, `tests/test_i18n.py` → 10 passed; 194 `translate()` literals in the changed modules all resolve in zh-CN.
+- S7: e9d5afb, diff and image review.
+
+Final checks (one row per check):
+- e9d5afb `pytest tests/test_agent_edit.py tests/test_agent_guide.py tests/test_i18n.py` → 21 passed.
+- e9d5afb `pytest tests/test_config_editor.py -k "agent or yaml_menu or external or disk_update or own_save"` → 19 passed, 73 deselected.
+- e9d5afb `pytest tests/test_onboarding.py -k full` → 7 passed; `tests/test_interface_mode.py::test_lite_game_identities` → 1 passed.
+- e9d5afb Captures, offscreen at 150%, temporary app folder with shipped configs, `learned` = Marvel Rivals, `yaml` = VALORANT, en and zh-CN, Dark and Light, plus the panel in each → button whole, panel text unclipped and unoverlapped. Windows animation was forced off for the stills.
+- e9d5afb End to end, temporary copy of the app folder (`src`, `resources`, `i18n`, shipped configs), app offscreen → prompt copied from the panel; the executor, **not a separate agent**, then followed it: read the guide, backed up `VALORANT.yaml`, added one alias; report time 00:52:33 → 00:52:45, `Result: no problems`, Games read `Updated from disk: VALORANT`. The requested alias `awp` already exists in the shipped file, so `opr` was added instead. **Acceptance box left unticked: no independent agent ran the prompt.**
+- e9d5afb `git diff f6eeef6 HEAD -- configs/` and `git status -- configs` → empty.
+- `ruff check` on changed files → clean except `src/dfsorter/ui.py` I001 (import order, present before this plan).
+
+Evidence: `.scratch/2026-12-26-040-agent-config/captures/` (`{en,zh_CN}-{dark,light}-{learned,yaml,panel}.png`, `*-header.png`, `headers-sheet.png`, `e2e-updated.png`), `e2e-prompt.txt`, `e2e-app.log`, `capture.py`.
+
+Deviations:
+- The disk-change line lists only files that loaded; a broken file is left to the existing notification.
+- The guide describes the Tarkov model without "the owner's", since it ships to users.
+- The unsaved-draft warning and the keyboard focus ring are not in the captures (the warning is covered by tests).
+- The first `uv run` rebuilt and reinstalled 2 packages in `.venv`; no download lines appeared in the output shown, and `uv.lock` is unchanged. Later runs used `--no-sync`.
+- `readme_shot.py` read a temporary copy of the real catalog, settings and game files, as the README capture method does.
+
+Follow-ups:
+- The **Updated from disk** line lives in the YAML editor pane, so it is not visible while a learned game stays selected.
+- The button's 5 px glow margin puts its visible right edge 20 px from the header edge, against 15 px for other header content.
+- `src/dfsorter/ui.py` import order (ruff I001), pre-existing.
+
+Blocked: none.
+
+Summary: Games in FULL has the **Edit with agent** button and panel, the prompt carries absolute paths and rules, the guide coaches, backs up and creates files, disk reloads are named, and tour, zh-CN, specs, layout guide, READMEs and Games images are updated. Review first: the end-to-end acceptance with a real independent agent, and the breathing glow on a real window, which stills cannot show.
+
+### Response to R1 — 2026-12-26
+- R1-A [should] fixed in 629f230: the learned pane has its own status line below the tabs, and `message()` writes both panes, so edit, game switch, tab switch and leaving Games clear it. New test with a learned game selected, one case per clearing rule.
+- R1-B [should] fixed in 92bef9e: the Games header's right margin is the 15 px inset less the 5 px glow margin, so the visible edge is at 15 px and the glow stays inside the widget.
+- Q16 applied in 5572c84: button, tour sentence, zh-CN, READMEs, spec, layout guide and the two README images. The panel title is unchanged.
+- R1-C, R1-D, R1-E [note] no action.
+
+Checks at 5572c84:
+- `pytest tests/test_agent_edit.py tests/test_agent_guide.py tests/test_i18n.py` → 21 passed.
+- `pytest tests/test_config_editor.py -k "agent or yaml_menu or external or disk_update or own_save or identity_panes"` → 24 passed, 72 deselected.
+- `pytest tests/test_onboarding.py -k full` → 7 passed; `tests/test_interface_mode.py::test_lite_game_identities` at the R1-A code → 1 passed.
+- All `translate()` literals in `agent_edit`, `config_editor` and `onboarding` (194) resolve in zh-CN.
+- Offscreen at 150%, Dark: learned and YAML-backed, en and zh-CN, at 1400 px and at the minimum width (937 px en, 941 px zh-CN) → label whole, glow unclipped, right inset 15 px. The minimum width is the same with and without the button.
+- `git diff f6eeef6 HEAD -- configs/` → empty.
+
+Evidence: `.scratch/2026-12-26-040-agent-config/captures-r1/` (`{en,zh_CN}-{normal,minimum}-{learned,yaml}.png`, `*-header.png`, `headers-sheet.png`), `minwidth.py`.
 
 ## Review
 <!-- Reviewer only. -->
+
+### R1 — 2026-12-26
+Verdict: pass
+Reviewed: f6eeef6..163a09d
+Checks run:
+- `pytest tests/test_agent_edit.py tests/test_agent_guide.py tests/test_i18n.py` → 21 passed (run by the reviewer)
+- `pytest tests/test_config_editor.py`, all 92 tests in four parallel parts → 92 passed (run by the reviewer)
+- `pytest tests/test_onboarding.py -k full` → 7 passed; `tests/test_interface_mode.py::test_lite_game_identities` → 1 passed (run by the reviewer)
+- End to end with an independent agent (run by the reviewer): a separate `claude -p` session (Sonnet 5.6) got only the copied prompt, in a clean app copy exported from 163a09d with DFSorter running. Request: a `mode` field for VALORANT with three values and short aliases, not in titles. It made one timestamped backup, changed only `VALORANT.yaml`, and ended with command examples. Report 00:58:38 → 00:58:52, no problems; Games read `Updated from disk: VALORANT`. This closes the unticked acceptance check. Evidence: `.scratch/2026-12-26-p40-review/`.
+- Reload paths traced: both in-app writers (Games Save, Editing named values) pass `saved_source`, so DFSorter's own saves are not reported as disk updates (run by the reviewer)
+- Captures compared with the board's Q1a and Q3a, and `configs/` unchanged, accepted from Execution notes at e9d5afb; images inspected by the reviewer
+Findings:
+- **R1-A** [should] `src/dfsorter/config_editor.py` `show_disk_update` — the message goes to the status line inside the YAML editor pane, so nothing shows while a learned game is selected, and the pending names are cleared anyway. Expected (Q12): the line is visible on Games for every game type.
+- **R1-B** [should] Games header — the button's visible right edge is 20 px from the header edge; other header content is at 15 px. Expected: the visible edge lines up, with the glow margin extending past it.
+- **R1-C** [note] 821afae alone breaks Undo in Games (stale `clear_agent_prompt` call), fixed in fe66b47. The squash merge removes it from `main`.
+- **R1-D** [note] `src/dfsorter/ui.py` import order (ruff I001) predates this plan.
+- Owner's call, 2026-12-26: fix R1-A and R1-B, and apply Q16.
+- **R1-E** [note] The moving glow was not seen in a real window; left to the owner.
+
+### R2 — 2026-12-26
+Verdict: pass, accepted by the owner
+Reviewed: f6eeef6..518bde7
+Checks run:
+- `pytest tests/test_config_editor.py`, all 96 tests in four parallel parts → 96 passed (run by the reviewer)
+- `pytest tests/test_agent_edit.py tests/test_agent_guide.py tests/test_i18n.py tests/test_interface_mode.py::test_lite_game_identities` → 22 passed; `tests/test_onboarding.py -k full` → 7 passed (run by the reviewer)
+- Captures at normal and minimum width inspected: label whole, glow unclipped
+Earlier findings:
+- R1-A [should] fixed (629f230), verified by `test_disk_update_notice_shows_beside_a_learned_game`
+- R1-B [should] fixed (92bef9e), verified by the inset assertion and captures
+- Q16 applied (5572c84). The owner confirmed 导出 is intentional: the workflow is handed off elsewhere.
+Findings: none

@@ -455,7 +455,8 @@ def full_tour_steps(window):
             translate(
                 "onboarding",
                 "Each game's fields set what the command bar accepts, such as agent or map, with their values and short prefixes. "
-                "They are edited here and saved in configs/games.",
+                "They are edited here and saved in configs/games. "
+                "Edit with agent (external) hands the same changes to a coding agent.",
             ),
         ),
         closing_step(window, "Home"),

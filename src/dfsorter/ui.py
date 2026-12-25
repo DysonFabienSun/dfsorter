@@ -2246,6 +2246,7 @@ class Window(QMainWindow):
         self.load_game_registry(promoting_game=promoting_game)
         changed = {name for name, _ in previous.items() ^ self.game_config_snapshot.items()}
         self.config_editor.reset_game_histories(changed)
+        self.config_editor.disk_updates.update(changed)
         self.clip_actions.refresh_after_config_reload()
         if changed and self.current_panel == "Config":
             self.update_history_controls()

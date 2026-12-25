@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from dfsorter.agent_edit import AgentEditButton
 from dfsorter.app_paths import ROOT
 from dfsorter.catalogue import Catalogue
 from dfsorter.config_editor import GAME_SOURCE_ROLE
@@ -467,6 +468,7 @@ def test_lite_game_identities(open_window, application, app_root):
     window.game_configs_button.click()
     application.processEvents()
     editor = window.config_editor
+    assert not window.findChildren(AgentEditButton)
 
     learned_item, = editor.games.findItems("Example Game", Qt.MatchFlag.MatchExactly)
     editor.games.setCurrentItem(learned_item)

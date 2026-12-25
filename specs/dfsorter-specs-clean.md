@@ -489,7 +489,7 @@ On first run, show the welcome card after the main window opens. Offer one row p
 
 The Lite tour highlights the Home library, Browse preview, Browse verdict switch, Browse Share bar, Games tab, and Full / Lite switch, in that order, then points to Settings on Home. Skip targets that are hidden or have no size. **Back** and the Left arrow go to the previous step. **Next**, Enter, and the Right arrow advance. **Done**, **Skip tour**, and Esc end the tour on Home and save `tour_lite_seen: true`. Other controls in the main window do not respond while a tour is running. **Guided tour** appears immediately above **Reset window and panes** and opens the first step of the applicable tour. On first run, initialize `tour_lite_seen`, `tour_full_seen`, and `tour_editing_seen` to `false`. On later startups, initialize missing flags to `true`.
 
-After Full opens, automatically start its tour if `tour_full_seen` is `false`, there is no source mode override, and no welcome card or tour is open. The tour highlights the Review Queue panel, **Start review** or **End review**, the Editing command bar and field chips, the verdict buttons, the Export project selector and **Export…**, the Games **Fields** tab, and the Settings cog on Home. Without an active review, highlight the disabled Editing tab on Review Queue and skip the verdict step. The Editing steps and the disabled-tab fallback carry a muted hint about the detailed Editing tour. The Full tour uses the same controls as Lite, ends on Home, and saves `tour_full_seen: true` on completion or skip.
+After Full opens, automatically start its tour if `tour_full_seen` is `false`, there is no source mode override, and no welcome card or tour is open. The tour highlights the Review Queue panel, **Start review** or **End review**, the Editing command bar and field chips, the verdict buttons, the Export project selector and **Export…**, the Games **Fields** tab, and the Settings cog on Home. The Game fields step also says that **Edit with agent (external)** hands the same changes to a coding agent. Without an active review, highlight the disabled Editing tab on Review Queue and skip the verdict step. The Editing steps and the disabled-tab fallback carry a muted hint about the detailed Editing tour. The Full tour uses the same controls as Lite, ends on Home, and saves `tour_full_seen: true` on completion or skip.
 
 The first eligible Full visit to Editing starts its own tour once the clip loads, provided `tour_editing_seen` is `false` and the visit began outside another tour or the welcome card. A visit during another tour leaves the flag available for a later visit. In Full, **Settings → Guided tour** opens the Editing tour from Editing and the Full tour from other pages. The Editing tour highlights the player, command bar and field chips, verdict buttons, rating stars, Projects menu, review queue, and Settings cog. Single-clip Editing skips the queue and explains its own verdict and project-membership behavior. Completion or skip stays on Editing and saves `tour_editing_seen: true`. All three tours end with a callout pointing to the Settings cog. Tours wait for visible players to load and paint their paused frames beneath the dim layer. Load errors and timeouts allow the step to proceed.
 
@@ -1228,11 +1228,36 @@ Edits remain drafts until Save. Validate the prospective YAML and registry on ev
 Saving from the structured editor keeps the current game fields tab and selected field. After a successful save, the disabled Save button reads **Saved** with a green checkmark. Editing the draft, switching tabs or games, or leaving Games clears the confirmation.
 
 **Open YAML folder** opens `configs/games/`. Its split menu offers **Show game file in
-Explorer**, **Open agent guide**, and **Copy agent prompt**. Showing a file requires a
-saved selection. Opening the guide requires the installed or source guide to exist. The
-copied prompt identifies the absolute paths to the guide, editable YAML folder and report,
-and ends with a placeholder for the requested change. The confirmation clears on an edit,
-game switch or tab switch.
+Explorer** and **Open agent guide**. Showing a file requires a saved selection. Opening the
+guide requires the installed or source guide to exist.
+
+In FULL, the Games header holds **Edit with agent (external)** (zh-CN **用智能体编辑（导出）**) at its right side for YAML-backed, learned
+and invalid games. LITE has no such button. It opens a window-modal panel with an explanation,
+an optional **Requested change**, the three steps (copy, paste, keep DFSorter open), a warning
+when a game draft is unsaved, **Open agent guide**, **Close** and **Copy prompt**. Copying keeps
+the panel open and the button reads **Copied** until the request changes. The typed request is
+kept until DFSorter closes. Escape closes the panel. DFSorter only copies text: it starts no
+agent and sends nothing.
+
+The copied prompt is English plain text with absolute paths: the DFSorter folder, running
+version (`source` in a source run), guide, `configs/games/`, `configs/validation-report.txt`,
+`configs/agent-backups/`, and the selected game. A YAML-backed game shows its file path, a
+learned game its code and that it has no YAML file yet, and an unsaved new draft its name and
+that it is not saved yet. The line is omitted without a selection. The prompt states the rules
+(edit only the game YAML, back up first, check the report, reply in the user's language) and
+ends with the request, or with a pointer to the guide's **Coach the user** section.
+
+Backups are made by the agent in `configs/agent-backups/<YYYY-MM-DD-HHMMSS>/`, outside the
+watched folder. DFSorter never reads or deletes them.
+
+The button glows with a slow 3 s breath until the first copied prompt, which sets
+`agent_edit_used` (default `false`); afterwards it is a still outline without a glow. With
+Windows **Animation effects** off the glow does not move, and the animation stops while the
+button is hidden.
+
+After a reload caused by a disk change, the Games status line reads **Updated from disk:**
+followed by up to three game names, then **and N more**. It clears on an edit, game switch or
+tab switch. Files that fail to load are reported by the existing notification instead.
 
 DFSorter watches for game YAML edits, additions and deletions, including saves made by
 replacing files. It waits 400 ms after file activity settles and reloads only when file

@@ -4,11 +4,12 @@ from pathlib import Path
 
 import PySide6
 import pytest
-from PySide6.QtCore import QCoreApplication, QPoint, QSize, Qt
+import yaml
+from PySide6.QtCore import QAbstractAnimation, QCoreApplication, QPoint, QSize, Qt
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QMessageBox, QToolButton
 
-from dfsorter import config_editor
+from dfsorter import agent_edit, config_editor
 from dfsorter.app_paths import agent_guide_path
 from dfsorter.config import Registry
 from dfsorter.config_editor import (
@@ -22,6 +23,7 @@ from dfsorter.config_editor import (
 from dfsorter.config_store import GameFile, yaml_parser
 from dfsorter.i18n import install_translators
 from dfsorter.parsing import parse_command
+from dfsorter.theme import SIZES
 from dfsorter.ui import ROOT, Window, style_application
 
 
@@ -395,6 +397,33 @@ def test_external_edit_reloads_and_keeps_game_tab_and_field(editor_window):
         assert editor.tabs.currentIndex() == 1
         assert editor.field_key == "weapon"
         assert [weapon, ""] in editor.values.values()
+        assert editor.status.text() == "Updated from disk: VALORANT"
+    editor.tabs.setCurrentIndex(0)
+    assert not editor.status.text()
+
+
+@pytest.mark.parametrize("clear", ["edit", "game", "leave"])
+def test_disk_update_notice_names_games_and_clears(editor_window, clear):
+    window = editor_window
+    editor = open_weapon_field(window)
+    window.panel("Home")
+    for index in range(5):
+        (editor.directory / f"Added {index}.yaml").write_text(
+            f"name: Added {index}\ncode: AD{index}\nfields: {{}}\ndisplay_order: [mainline]\n",
+            encoding="utf-8",
+        )
+    (editor.directory / "Broken.yaml").write_text("name: [", encoding="utf-8")
+    assert window.check_external_game_configs()
+    window.panel("Config")
+    assert editor.status.text() == "Updated from disk: Added 0, Added 1, Added 2 and 2 more"
+    if clear == "edit":
+        editor.example.setText("Changed command example")
+    elif clear == "game":
+        select_game(editor, "Escape from Tarkov.yaml")
+    else:
+        window.panel("Home")
+        window.panel("Config")
+    assert not editor.status.text()
 
 
 @pytest.mark.parametrize("reload_path", ["watcher", "manual", "hidden"])
@@ -533,9 +562,9 @@ def test_yaml_menu_opens_folder_guide_and_selected_file(editor_window, monkeypat
     editor = open_weapon_field(editor_window)
     button = editor.yaml_button
     assert button.popupMode() == QToolButton.ToolButtonPopupMode.MenuButtonPopup
-    show_file, guide, prompt = button.menu().actions()
-    assert [item.text() for item in (show_file, guide, prompt)] == [
-        "Show game file in Explorer", "Open agent guide", "Copy agent prompt",
+    show_file, guide = button.menu().actions()
+    assert [item.text() for item in (show_file, guide)] == [
+        "Show game file in Explorer", "Open agent guide",
     ]
     launched = []
     opened = []
@@ -563,25 +592,122 @@ def test_yaml_menu_opens_folder_guide_and_selected_file(editor_window, monkeypat
     assert guide.toolTip() == "Agent guide not found"
 
 
-def test_agent_prompt_copies_paths_and_clears_confirmation(editor_window):
-    editor = open_weapon_field(editor_window)
-    prompt = editor.yaml_button.menu().actions()[2]
-    prompt.trigger()
-    text = QApplication.clipboard().text()
-    assert f"Guide: {agent_guide_path()}" in text
-    assert f"Config folder: {editor.directory}" in text
-    assert str(editor.directory.parent / "validation-report.txt") in text
-    assert text.endswith("Requested change: ")
-    assert editor.status.text() == "Agent prompt copied."
-    editor.tabs.setCurrentIndex(0)
-    assert not editor.status.text()
-    prompt.trigger()
-    editor.example.setText("Changed command example")
-    assert not editor.status.text()
-    editor.example.setText(editor.source.draft()["command_example"])
-    prompt.trigger()
-    select_game(editor, "Escape from Tarkov.yaml")
-    assert not editor.status.text()
+@pytest.mark.parametrize("clear", ["edit", "tab", "game", "leave"])
+def test_disk_update_notice_shows_beside_a_learned_game(editor_window, clear):
+    from PySide6.QtTest import QTest
+
+    window = editor_window
+    editor = learn_example_game(window)
+    pane = editor.learned_identity
+    add_external_weapon(editor.directory / "VALORANT.yaml", "Spectre2")
+    assert window.check_external_game_configs()
+    QApplication.processEvents()
+    assert editor.content.currentWidget() is pane
+    assert pane.status.isVisible()
+    assert pane.status.text() == "Updated from disk: VALORANT"
+    if clear == "edit":
+        QTest.keyClick(pane.code, Qt.Key.Key_End)
+        QTest.keyClick(pane.code, Qt.Key.Key_X, Qt.KeyboardModifier.ShiftModifier)
+    elif clear == "tab":
+        pane.tabs.setCurrentIndex(1)
+    elif clear == "game":
+        select_game(editor, "VALORANT.yaml")
+    else:
+        window.panel("Home")
+        window.panel("Config")
+    assert not pane.status.text()
+    assert not pane.status.isVisible()
+
+
+def open_agent_panel(editor):
+    editor.agent_button.click()
+    QApplication.processEvents()
+    return editor.agent_dialog
+
+
+def learn_example_game(window):
+    window.catalogue.learn_game("example_game", "Example Game", code="EXG")
+    window.load_game_registry()
+    window.panel("Config")
+    editor = window.config_editor
+    editor.refresh_files(game_name="Example Game")
+    editor.load_selected(editor.games.currentItem())
+    QApplication.processEvents()
+    return editor
+
+
+@pytest.mark.parametrize("game", ["yaml", "learned", "draft"])
+def test_agent_button_opens_a_panel_that_copies_the_selected_game(
+    editor_window, monkeypatch, game,
+):
+    window = editor_window
+    if game == "learned":
+        editor = learn_example_game(window)
+        expected = "Selected game: Example Game (code EXG), no YAML file yet"
+    else:
+        editor = open_weapon_field(window)
+        expected = f"Selected game: VALORANT ({editor.source.path})"
+    if game == "draft":
+        def create(dialog):
+            dialog.name.setText("Draft Game")
+            dialog.code.setText("DRFT")
+            return QDialog.DialogCode.Accepted
+
+        monkeypatch.setattr(NewGameDialog, "exec", create)
+        editor.new_game()
+        expected = "Selected game: Draft Game, not saved yet"
+    assert editor.agent_button.isVisible()
+    dialog = open_agent_panel(editor)
+    assert dialog.warning.isVisible() == (game == "draft")
+    dialog.request.setPlainText("shorter weapon aliases")
+    dialog.copy_button.click()
+    lines = QApplication.clipboard().text().splitlines()
+    assert expected in lines
+    assert f"DFSorter folder: {window.root.resolve()}" in lines
+    assert "DFSorter version: source" in lines
+    assert f"Guide (read first): {agent_guide_path()}" in lines
+    assert lines[-1] == "shorter weapon aliases"
+    dialog.close_button.click()
+    QApplication.processEvents()
+    assert editor.agent_dialog is None
+    assert open_agent_panel(editor).request.toPlainText() == "shorter weapon aliases"
+    editor.agent_dialog.reject()
+
+
+def test_agent_button_settles_after_the_first_copied_prompt(editor_window, monkeypatch):
+    monkeypatch.setattr(agent_edit, "windows_animations_enabled", lambda: True)
+    window = editor_window
+    editor = open_weapon_field(window)
+    button = editor.agent_button
+    size = button.size()
+    assert size.height() == window.page_strips["Config"].height()
+    assert button.y() == 0
+    header = window.page_strips["Config"]
+    visible_right = button.x() + button.width() - SIZES["agent_glow"]
+    assert header.width() - visible_right == SIZES["lite_heading_inset"]
+    assert button.animation.state() == QAbstractAnimation.State.Running
+    window.panel("Home")
+    assert button.animation.state() == QAbstractAnimation.State.Stopped
+    window.panel("Config")
+    assert button.animation.state() == QAbstractAnimation.State.Running
+    dialog = open_agent_panel(editor)
+    dialog.copy_button.click()
+    dialog.reject()
+    assert button.used and button.glow == 0
+    assert button.animation.state() == QAbstractAnimation.State.Stopped
+    assert button.size() == size
+    assert yaml.safe_load(window.settings_path.read_text(encoding="utf-8"))["agent_edit_used"] is True
+    window.panel("Home")
+    window.panel("Config")
+    assert button.animation.state() == QAbstractAnimation.State.Stopped
+
+
+def test_agent_button_stays_still_without_windows_animation(editor_window, monkeypatch):
+    monkeypatch.setattr(agent_edit, "windows_animations_enabled", lambda: False)
+    button = open_weapon_field(editor_window).agent_button
+    assert button.isVisible()
+    assert button.animation.state() == QAbstractAnimation.State.Stopped
+    assert button.glow > 0
 
 
 def test_paste_multiline_inserts_rows(editor_window):

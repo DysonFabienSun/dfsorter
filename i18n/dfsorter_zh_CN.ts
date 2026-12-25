@@ -180,6 +180,84 @@
     </message>
 </context>
 <context>
+    <name>agent_edit</name>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="231"/>
+        <source>Edit with agent</source>
+        <translation>用智能体编辑</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_editor.py" line="922"/>
+        <source>Edit with agent (external)</source>
+        <translation>用智能体编辑（导出）</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="240"/>
+        <source>A coding agent such as Codex or Claude Code can edit game fields, values and aliases. It runs outside DFSorter and needs access to files on this computer.</source>
+        <translation>Codex、Claude Code 等编程智能体可以编辑游戏的字段、值和别名。智能体在 DFSorter 之外运行，需要能够访问本机文件。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="244"/>
+        <source>Requested change</source>
+        <translation>修改需求</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="249"/>
+        <source>Example: add the new Valorant agent and shorter weapon aliases</source>
+        <translation>例如：添加新的 Valorant 特工，并为武器设置更短的别名</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="257"/>
+        <source>Leave it empty for suggestions based on the games played.</source>
+        <translation>留空则根据常玩的游戏给出建议。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="261"/>
+        <source>Copy the prompt.</source>
+        <translation>复制提示词。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="262"/>
+        <source>Paste it into the agent.</source>
+        <translation>粘贴到智能体中。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="265"/>
+        <source>Keep DFSorter open. Saved changes load by themselves, and problems are listed for the agent to fix.</source>
+        <translation>保持 DFSorter 开启。保存的更改会自动载入，发现的问题会列出供智能体修复。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="277"/>
+        <source>Unsaved edits delay changes made by the agent. Save or revert them first.</source>
+        <translation>未保存的编辑会推迟载入智能体所做的更改。请先保存或还原。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="283"/>
+        <source>Open agent guide</source>
+        <translation>打开智能体指南</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="288"/>
+        <source>Agent guide not found</source>
+        <translation>找不到智能体指南</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="292"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="295"/>
+        <source>Copy prompt</source>
+        <translation>复制提示词</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/agent_edit.py" line="317"/>
+        <source>Copied</source>
+        <translation>已复制</translation>
+    </message>
+</context>
+<context>
     <name>browse</name>
     <message>
         <location filename="../src/dfsorter/browse.py" line="54"/>
@@ -1224,11 +1302,6 @@ Thumbnail unavailable: {failure}</source>
         <translation>匹配规则说明</translation>
     </message>
     <message>
-        <location filename="../src/dfsorter/config_editor.py" line="72"/>
-        <source>Agent prompt copied.</source>
-        <translation>已复制智能体提示词。</translation>
-    </message>
-    <message>
         <location filename="../src/dfsorter/config_editor.py" line="73"/>
         <source>Game configuration files changed on disk. Reload applies them; unsaved edits must be saved or discarded first.</source>
         <translation>游戏配置文件已在磁盘上更改。重新加载即可应用；未保存的编辑需要先保存或放弃。</translation>
@@ -1460,11 +1533,6 @@ Aliases are other spellings of a value; they cannot repeat a value, another alia
         <location filename="../src/dfsorter/config_editor.py" line="921"/>
         <source>Open agent guide</source>
         <translation>打开智能体指南</translation>
-    </message>
-    <message>
-        <location filename="../src/dfsorter/config_editor.py" line="923"/>
-        <source>Copy agent prompt</source>
-        <translation>复制智能体提示词</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/config_editor.py" line="940"/>
@@ -1797,6 +1865,16 @@ Save the configuration?</source>
         <location filename="../src/dfsorter/config_editor.py" line="2391"/>
         <source>New game draft. Save to create the configuration file.</source>
         <translation>新游戏草稿。保存后将创建配置文件。</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_editor.py" line="1666"/>
+        <source>Updated from disk: {names}</source>
+        <translation>已从磁盘更新：{names}</translation>
+    </message>
+    <message>
+        <location filename="../src/dfsorter/config_editor.py" line="1663"/>
+        <source>and {count} more</source>
+        <translation>等另外 {count} 个</translation>
     </message>
 </context>
 <context>
@@ -3850,8 +3928,8 @@ Paused folders remain in the library but are excluded from new reviews. Unlinked
     </message>
     <message>
         <location filename="../src/dfsorter/onboarding.py" line="454"/>
-        <source>Each game&apos;s fields set what the command bar accepts, such as agent or map, with their values and short prefixes. They are edited here and saved in configs/games.</source>
-        <translation>每个游戏的字段决定命令栏接受的内容，例如 agent 或 map，以及对应的值和简短前缀。可在此编辑，并保存在 configs/games 中。</translation>
+        <source>Each game&apos;s fields set what the command bar accepts, such as agent or map, with their values and short prefixes. They are edited here and saved in configs/games. Edit with agent (external) hands the same changes to a coding agent.</source>
+        <translation>每个游戏的字段决定命令栏接受的内容，例如 agent 或 map，以及对应的值和简短前缀。可在此编辑，并保存在 configs/games 中。“用智能体编辑（导出）”可将同样的修改交给编程智能体完成。</translation>
     </message>
     <message>
         <location filename="../src/dfsorter/onboarding.py" line="329"/>

@@ -22,6 +22,7 @@ Functionalities:
 - Robust, editor-friendly clip triage system with ground-up-customizable tags and remarks.
 - Share whole clips or selected ranges as MP4 files with mixed audio tracks.
 - Assemble projects and export complete original files with configurable filenames and folder organization.
+- In Full, hand changes to game fields, values and aliases to a coding agent such as Codex or Claude Code with **Edit with agent (external)**.
 - English and Simplified Chinese interfaces, in Dark and Light themes.
 - Portable software where all databases stay local on the machine, in the folder.
 
@@ -92,6 +93,16 @@ Projects (Full) group clips for export on the **Export** page. Collect clips fro
 ![Games with a game definition open](docs/images/en/games.png)
 
 Games lists every game DFSorter recognizes, built in or learned from NVIDIA App, Medal and other capture folders. A game's code, such as VAL, is the prefix on its clips; learned games can be given a new code or merged. In Full, game definitions (the fields, values and aliases the command bar accepts) are edited here. In a source checkout, copy desired defaults from `configs/shipped/` to `configs/games/`; personal game YAML files there are ignored by Git.
+
+#### Editing game fields with an agent
+
+In Full, **Edit with agent (external)** at the top right of **Games** lets a coding agent such as Codex or Claude Code change game fields, values and aliases. The agent runs outside DFSorter and needs access to files on this computer; DFSorter only copies a prompt and sends nothing.
+
+1. Describe the change, or leave the box empty for suggestions, then select **Copy prompt**.
+2. Paste the prompt into the agent.
+3. Keep DFSorter open. Saved changes load by themselves, and problems are listed in `configs\validation-report.txt` for the agent to fix.
+
+The prompt asks the agent to back up each file before changing it, in `configs\agent-backups\`. To restore, copy a backup back into `configs\games\`.
 
 ### Notifications
 

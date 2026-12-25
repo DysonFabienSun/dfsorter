@@ -103,6 +103,12 @@ class GameIdentityPane(QWidget):
             self.tabs.addTab(identity, translate("game_identity_pane", "Identity"))
         if self.lite:
             body.addWidget(description)
+        else:
+            # The Games status line, shared with the game fields editor.
+            self.status = QLabel()
+            self.status.setWordWrap(True)
+            self.status.hide()
+            body.addWidget(self.status)
 
         self.form = form = QFormLayout()
         form.setVerticalSpacing(8)
