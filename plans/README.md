@@ -43,6 +43,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P37 | [A per-user Windows installer and a Start menu shortcut action](037-windows-installer.md) | done | 2026-12-18 | R3 pass, owner accepted; Inno per-user Setup.exe beside the ZIP, cog-menu shortcut action, Apps & Features version on update; CI run and walkthrough next |
 | P38 | [Recorder sources: Medal folder discovery on a shared NVIDIA/Medal registry](038-recorder-sources-medal.md) | done | 2026-12-18 | R1 pass, owner accepted |
 | P39 | [Lite switch, volume slider and Share polish](039-switch-volume-share-polish.md) | done | 2026-12-20 | R1 pass, owner accepted (R1-B Light handle accepted as is); first squash merge |
+| P40 | [Edit game configs with an agent, made obvious](040-edit-with-agent.md) | ready | 2026-12-26 | Q1a Q2a Q3a (defaults); executor Claude Sonnet |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
