@@ -10,7 +10,7 @@ DFSorter is a portable Windows app for browsing gameplay recordings and triaging
 
 DFSorter has two interfaces in one app:
 
-- **Lite** (the default for new installs): Home, Browse and Games. Watch clips, give them a title, sort them into Keep or Delete later, and share them.
+- **Lite** (the default for new installs): Home, Browse and Games. Watch clips, give them a title, sort them into Keep or Delete later, share them, and batch export a capture folder’s clips.
 - **Full**: adds Review Queue, Editing and Export for montage work, with keyboard-led reviews, structured metadata such as agent or map, ratings, tags, projects and whole-file exports.
 
 Switch between them with the **FULL | LITE** switch at the top right; DFSorter restarts in the chosen interface. Both use the same library, settings and game definitions.
@@ -21,6 +21,7 @@ Functionalities:
 - Interactive gallery of all tracked clips with hardware-accelerated video engine support.
 - Robust, editor-friendly clip triage system with ground-up-customizable tags and remarks.
 - Share whole clips or selected ranges as MP4 files with mixed audio tracks.
+- In Lite, batch export a capture folder's original files, filtered by game and date and time, without reviewing them first.
 - Assemble projects and export complete original files with configurable filenames and folder organization.
 - In Full, hand changes to game fields, values and aliases to a coding agent such as Codex or Claude Code with **Edit with agent (external)**.
 - English and Simplified Chinese interfaces, in Dark and Light themes.
@@ -63,6 +64,8 @@ The sections below give a little more context for each part of the app. The top 
 ![Home with the library and capture folders](docs/images/en/home-lite.png)
 
 Home manages capture folders and shows the clip library. **Add folder…** registers a recorder folder, **Rescan** checks for new recordings, and right-clicking a folder edits its settings or pauses scanning. Removing a folder never deletes its video files.
+
+In Lite, **Batch export** on a folder card copies that folder's clips to another folder, filtered by game, verdict and capture date and time. Nothing has to be reviewed or tagged first. Files keep their original names, or are named after their custom titles, and can be arranged in a folder for each game. Originals stay where they are.
 
 ### Browse
 

@@ -601,8 +601,7 @@ class Window(QMainWindow):
         for glyph in self.findChildren(QLabel):
             refresh_heading_icon(glyph)
         self.schedule_preload()
-        if not self.lite:
-            self.restore_export_jobs()
+        self.restore_export_jobs()
         QTimer.singleShot(0, self.rescan)
         if installed_release():
             QTimer.singleShot(0, lambda: self.check_for_updates(quiet=True))

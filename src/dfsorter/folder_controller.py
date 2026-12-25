@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from . import nvidia_profiles
+from .batch_export import BatchExportDialog
 from .catalogue import folder_overlaps
 from .folder_assignment import assignment_summary, validate_assignment
 from .folder_preview_dialog import FolderPathLabel, FolderPreviewDialog
@@ -365,6 +366,10 @@ class FolderController:
             window.folder_edit_action,
         ):
             action.setEnabled(folder is not None and window.worker is None and not window.activities.busy())
+        if window.folder_export_action is not None:
+            item = window.folders.currentItem()
+            data = item.data(FOLDER_ROLE) if item else None
+            window.folder_export_action.setEnabled(bool(data and data.get("batch")))
         window.folder_toggle_action.setText(
             translate("folder_controller", "Pause scanning")
             if not folder or folder["enabled"]
@@ -374,6 +379,16 @@ class FolderController:
         window.folder_unlinked_remove_action.setEnabled(
             folder_id == "__unlinked__" and window.worker is None
         )
+
+    def open_batch_export(self, folder_id):
+        window = self.window
+        if window.close_requested or all(
+            folder["folder_id"] != folder_id for folder in window.catalogue.folders()
+        ):
+            return
+        dialog = BatchExportDialog(window, folder_id)
+        dialog.exec()
+        dialog.deleteLater()
 
     def update_folder_size_row(self, item, data):
         window = self.window
@@ -683,6 +698,8 @@ class FolderController:
             )
             item = QListWidgetItem()
             item.setData(Qt.ItemDataRole.UserRole, folder["folder_id"])
+            # Lite cards carry Batch export, disabled while the folder has no clips.
+            batch = {"batch": bool(ids)} if window.lite else {}
             summary = translate("folder_controller", "{value} · {count} clips").format(
                 value=assignment_summary(folder), count=len(ids)
             )
@@ -705,6 +722,7 @@ class FolderController:
                     "details": games or "No detected games",
                     "game_details": game_details,
                     "source": folder["kind"] if folder["kind"] in kind_order else None,
+                    **batch,
                 },
             )
             window.folders.addItem(item)
@@ -836,10 +854,21 @@ class FolderController:
         folder_surfaces.setSpacing(12)
         self.build_source_detection(folder_surfaces)
         window.folders = QListWidget()
-        window.folders.setItemDelegate(CaptureFolderDelegate(window.folders, lite=window.lite))
+        delegate = CaptureFolderDelegate(window.folders, lite=window.lite)
+        window.folders.setItemDelegate(delegate)
         window.folders.setMinimumHeight(120)
         window.folders.setWordWrap(True)
         window.folder_context_menu = QMenu(window.folders)
+        window.folder_export_action = None
+        if window.lite:
+            window.folder_export_action = window.folder_context_menu.addAction(
+                translate("folder_controller", "Batch export…"),
+                lambda: self.open_batch_export(window.selected_id(window.folders)),
+            )
+            # Open after the click has finished, outside the list's event filter.
+            delegate.batchExportRequested.connect(
+                self.open_batch_export, Qt.ConnectionType.QueuedConnection
+            )
         window.folder_context_menu.addAction(window.folder_edit_action)
         window.folder_context_menu.addAction(window.folder_toggle_action)
         window.folder_context_menu.setToolTipsVisible(True)

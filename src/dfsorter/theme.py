@@ -310,6 +310,20 @@ def widget_colors(widget):
     return getattr(window, "theme_colors", COLORS)
 
 
+def current_colors(widget):
+    """Palette of the nearest ancestor window that has its own, including across popups.
+
+    A Lite theme switch updates the main window's palette but not the global COLORS, and
+    menus and dialogs are top-level widgets, so widget_colors() would miss it.
+    """
+    while widget is not None:
+        colors = getattr(widget, "theme_colors", None)
+        if colors is not None:
+            return colors
+        widget = widget.parentWidget()
+    return COLORS
+
+
 def register_heading_family(application):
     family = application.property("liteHeadingFamily")
     if family is None:
@@ -377,6 +391,8 @@ SIZES = {
     "folder_row_gap": 3,
     "folder_swatch": 8,
     "folder_column_gap": 12,
+    "folder_button_pad_x": 11,
+    "folder_button_gap": 10,
     "panel_padding": 12,
     "panel_gap": 8,
     "panel_header": 28,

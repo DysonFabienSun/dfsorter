@@ -71,6 +71,7 @@ from .theme import (
     RADII,
     SIZES,
     cjk_ui,
+    current_colors,
     font,
     line_gap,
     lite_heading_font,
@@ -1269,10 +1270,11 @@ class FilenamePreview(QWidget):
         option = QStyleOption()
         option.initFrom(self)
         self.style().drawPrimitive(QStyle.PrimitiveElement.PE_Widget, option, painter, self)
+        colors = current_colors(self)
         draw_underlined_text(
             painter, self.rect().adjusted(8, 0, -8, 0), self._text,
-            self.spans, self.font(), COLORS["text_primary"],
-            [(start, length, COLORS["tag_preview"]) for start, length in self.tag_spans],
+            self.spans, self.font(), colors["text_primary"],
+            [(start, length, colors["tag_preview"]) for start, length in self.tag_spans],
         )
 
 
@@ -1684,6 +1686,7 @@ class ClipDelegate(QStyledItemDelegate):
 
 
 class CaptureFolderDelegate(QStyledItemDelegate):
+    batchExportRequested = Signal(str)
     _marker_icon_size = 12
     _marker_icon_gap = 4
 
@@ -1696,6 +1699,8 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         self.lite = lite
         self._expanded_folders = set()
         self._pressed_toggle = None
+        self._pressed_batch = None
+        self._hovered_batch = None
         view.setMouseTracking(True)
         view.viewport().installEventFilter(self)
 
@@ -1706,6 +1711,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             view.scheduleDelayedItemsLayout()
         elif event_type == QEvent.Type.Leave:
             watched.unsetCursor()
+            self._set_hovered_batch(None)
         elif event_type in (
             QEvent.Type.MouseMove, QEvent.Type.MouseButtonPress,
             QEvent.Type.MouseButtonDblClick, QEvent.Type.MouseButtonRelease,
@@ -1716,14 +1722,24 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             view.initViewItemOption(option)
             option.rect = view.visualRect(index)
             over_toggle = index.isValid() and self.toggle_rect(option, index).contains(point)
+            over_batch = index.isValid() and self.batch_rect(option, index).contains(point)
+            enabled_batch = over_batch and index.data(FOLDER_ROLE)["batch"]
             if event_type == QEvent.Type.MouseMove:
-                if over_toggle:
+                self._set_hovered_batch(index if enabled_batch else None)
+                if over_toggle or enabled_batch:
                     watched.setCursor(Qt.CursorShape.PointingHandCursor)
                 else:
                     watched.unsetCursor()
             elif event.button() == Qt.MouseButton.LeftButton:
                 # Forward before QListWidget can change the current item on press.
                 if event_type == QEvent.Type.MouseButtonRelease:
+                    if self._pressed_batch is not None:
+                        clicked = enabled_batch and self._pressed_batch == index
+                        self._pressed_batch = None
+                        watched.update()
+                        if clicked:
+                            self.batchExportRequested.emit(index.data(Qt.ItemDataRole.UserRole))
+                        return True
                     if self._pressed_toggle is not None:
                         if over_toggle:
                             self.editorEvent(event, view.model(), option, index)
@@ -1732,7 +1748,36 @@ class CaptureFolderDelegate(QStyledItemDelegate):
                 elif over_toggle:
                     self._pressed_toggle = QPersistentModelIndex(index)
                     return True
+                elif over_batch:
+                    # A disabled button still keeps the click from selecting its card.
+                    self._pressed_batch = QPersistentModelIndex(index)
+                    watched.update()
+                    return True
         return super().eventFilter(watched, event)
+
+    def _set_hovered_batch(self, index):
+        hovered = None if index is None else QPersistentModelIndex(index)
+        if hovered != self._hovered_batch:
+            self._hovered_batch = hovered
+            self.parent().viewport().update()
+
+    def batch_rect(self, option, index):
+        """Lite folder cards carry a Batch export button at the right of the top row."""
+        if "batch" not in (index.data(FOLDER_ROLE) or {}):
+            return QRect()
+        card = self.card_rect(option)
+        metrics = QFontMetrics(font("sm", "semibold", base=option.font))
+        width = (metrics.horizontalAdvance(translate("widgets", "Batch export"))
+                 + 2 * SIZES["folder_button_pad_x"])
+        height = QFontMetrics(font("md", "semibold", base=option.font)).height() + 2
+        return QRect(card.right() - SIZES["folder_card_pad_x"] - width,
+                     card.top() + SIZES["folder_card_pad_top"] - 1, width, height)
+
+    def status_right(self, option, index):
+        batch = self.batch_rect(option, index)
+        if batch.isEmpty():
+            return self.card_rect(option).right() - SIZES["folder_card_pad_x"]
+        return batch.left() - SIZES["folder_button_gap"]
 
     def editorEvent(self, event, model, option, index):
         if (self._pressed_toggle == index
@@ -1817,7 +1862,7 @@ class CaptureFolderDelegate(QStyledItemDelegate):
         status = data.get("status", "")
         status_width = summary_metrics.horizontalAdvance(status) + (14 if status else 0)
         left = row.left() + SIZES["folder_card_pad_x"]
-        right = row.right() - SIZES["folder_card_pad_x"]
+        right = self.status_right(option, index)
         gap = 8
         width = max(0, right - left - status_width - gap)
         recorder = recorder_source(data.get("source"))
@@ -1888,7 +1933,8 @@ class CaptureFolderDelegate(QStyledItemDelegate):
 
         status = data.get("status", "")
         status_width = summary_metrics.horizontalAdvance(status)
-        status_rect = QRect(right - status_width, top, status_width, path_metrics.height())
+        status_rect = QRect(self.status_right(option, index) - status_width, top,
+                            status_width, path_metrics.height())
         painter.setFont(summary_font)
         painter.setPen(QColor(widget_colors(self.parent())["text_secondary"]))
         painter.drawText(status_rect, Qt.AlignmentFlag.AlignVCenter, status)
@@ -1897,6 +1943,8 @@ class CaptureFolderDelegate(QStyledItemDelegate):
             painter.setBrush(QColor(widget_colors(self.parent())[dot_color]))
             painter.setPen(Qt.PenStyle.NoPen)
             painter.drawEllipse(QPointF(status_rect.left() - 8, status_rect.center().y()), 3, 3)
+
+        self._paint_batch_button(painter, option, index)
 
         title, path, marker = self.title_layout(option, index)
         painter.setFont(path_font)
@@ -1952,6 +2000,27 @@ class CaptureFolderDelegate(QStyledItemDelegate):
                     data.get("details", ""), Qt.TextElideMode.ElideRight, right - left
                 ),
             )
+        painter.restore()
+
+    def _paint_batch_button(self, painter, option, index):
+        rect = self.batch_rect(option, index)
+        if rect.isEmpty():
+            return
+        colors = widget_colors(self.parent())
+        fill, text = "accent_default", "text_inverse"
+        if not index.data(FOLDER_ROLE)["batch"]:
+            fill, text = "surface_pressed", "text_disabled"
+        elif self._pressed_batch == index:
+            fill = "accent_pressed"
+        elif self._hovered_batch == index:
+            fill = "accent_hover"
+        painter.save()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(colors[fill]))
+        painter.drawRoundedRect(QRectF(rect), RADII["control"], RADII["control"])
+        painter.setFont(font("sm", "semibold", base=option.font))
+        painter.setPen(QColor(colors[text]))
+        painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, translate("widgets", "Batch export"))
         painter.restore()
 
     def game_rows(self, details, metrics, left, top, right):

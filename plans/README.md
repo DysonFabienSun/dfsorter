@@ -44,7 +44,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P38 | [Recorder sources: Medal folder discovery on a shared NVIDIA/Medal registry](038-recorder-sources-medal.md) | done | 2026-12-18 | R1 pass, owner accepted |
 | P39 | [Lite switch, volume slider and Share polish](039-switch-volume-share-polish.md) | done | 2026-12-20 | R1 pass, owner accepted (R1-B Light handle accepted as is); first squash merge |
 | P40 | [Edit game configs with an agent, made obvious](040-edit-with-agent.md) | done | 2026-12-26 | R2 pass, owner accepted; independent agent run passed; executor Claude Sonnet |
-| P41 | [Batch export from a capture folder in Lite](041-batch-export.md) | ready | 2026-12-26 | Q1a Q2a Q3a (defaults); executor Claude Sonnet |
+| P41 | [Batch export from a capture folder in Lite](041-batch-export.md) | done | 2026-12-26 | R2 pass, owner accepted; executor Claude Sonnet |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->

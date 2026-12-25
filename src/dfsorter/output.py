@@ -240,6 +240,38 @@ def prepare_export_manifest(clips, registry, destination, folders, formats=None,
     return manifest
 
 
+def prepare_batch_manifest(clips, registry, destination, folders, *, custom_titles=False,
+                           game_code=True, by_game=True):
+    """Freeze a Lite batch export: any verdict, no metadata requirements, missing sources left out."""
+    root = check_destination(destination, folders)
+    items = []
+    for clip in clips:
+        source = Path(clip["source_path"])
+        try:
+            source_stat = source.stat()
+        except OSError:
+            continue
+        if not source.is_file():
+            continue
+        game = registry.game(clip["game"])
+        custom = (clip.get("mainline") or "").strip() if custom_titles else ""
+        if custom:
+            stem = safe_stem(f"{game.code}_{custom}" if game_code and game else custom)
+        else:
+            stem = source.stem
+        directory = ""
+        if by_game:
+            directory = safe_stem(
+                (game.name if game else clip["game"]) or translate("output", "No game")
+            )
+        items.append({
+            "clip_id": clip["clip_id"], "source_path": str(source),
+            "source_size": source_stat.st_size, "source_mtime_ns": source_stat.st_mtime_ns,
+            "stem": stem, "directory": directory, "completed": None,
+        })
+    return {"destination": str(root), "items": items}
+
+
 def _hash_file(path, cancelled, advanced=lambda amount: None):
     digest = hashlib.sha256()
     with Path(path).open("rb") as source:
