@@ -45,6 +45,7 @@ Status board for this repository. One plan is `in progress` at a time. Statuses:
 | P39 | [Lite switch, volume slider and Share polish](039-switch-volume-share-polish.md) | done | 2026-12-20 | R1 pass, owner accepted (R1-B Light handle accepted as is); first squash merge |
 | P40 | [Edit game configs with an agent, made obvious](040-edit-with-agent.md) | done | 2026-12-26 | R2 pass, owner accepted; independent agent run passed; executor Claude Sonnet |
 | P41 | [Batch export from a capture folder in Lite](041-batch-export.md) | done | 2026-12-26 | R2 pass, owner accepted; executor Claude Sonnet |
+| P42 | [Share without black bars, or stretched to 16:9](042-share-picture.md) | ready | 2026-12-28 | Owner `picks`; bars removed automatically, stretch remembered per game, one picture tag beside Share |
 
 ## Ideas
 <!-- One line each, numbered F1, F2, … and never renumbered. When promoted, mark it "→ P<N>". -->
