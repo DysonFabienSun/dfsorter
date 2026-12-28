@@ -366,6 +366,35 @@ def test_share_bar_row_toggles_and_remembers(browse):
     assert page.filename.isVisible() and page.verdict_switch.isVisible()
 
 
+def test_share_hdr_flag_refresh_and_fold(browse):
+    page = browse.browse
+    flag = page.hdr_flag
+    source = page.clip["source_path"]
+    browse.media_info.pop(source, None)
+    page.update_share()
+    assert flag.isHidden() and page.color_summary.isHidden()
+
+    browse.remember_media([{"path": source, "hdr": False}])
+    assert flag.isHidden() and page.color_summary.isHidden()
+    browse.remember_media([{"path": source, "hdr": True}])
+    assert flag.isVisible() and not page.color_summary.isHidden()
+    assert flag.accessibleName() == "HDR → SDR"
+    assert flag.focusPolicy() == Qt.FocusPolicy.NoFocus
+    assert flag.toolTip() == flag.accessibleDescription() == page.color_summary.text()
+
+    browse.settings["hdr_sdr_mapping"] = "hable"
+    browse.refresh_video_preferences()
+    assert "Hable" in flag.toolTip()
+    assert flag.toolTip() == flag.accessibleDescription() == page.color_summary.text()
+
+    page.set_share_expanded(True)
+    QTest.mouseClick(flag, Qt.MouseButton.LeftButton)
+    assert not page.share_body.isVisible()
+    assert flag.isVisible()
+    browse.remember_media([{"path": source, "hdr": False}])
+    assert flag.isHidden() and page.color_summary.isHidden()
+
+
 def test_share_bar_chevron_keyboard(browse):
     page = browse.browse
     page.verdict_buttons["discard"].setFocus()
@@ -858,6 +887,53 @@ def test_share_picture_range_compacts_only_as_needed(browse, monkeypatch):
     tag.refresh()
     layout_at(narrow)
     assert header.range_label.text() == full_range
+    assert not header.arrow.isHidden()
+
+    flag = page.hdr_flag
+    flag.set_summary("HDR treatment")
+    flag_room = flag.label_width(flag.LABEL) + row.spacing()
+    short_room = flag.label_width("SDR") + row.spacing()
+    range_width = header.range_label.fontMetrics().horizontalAdvance(full_range)
+    time_width = header.range_label.fontMetrics().horizontalAdvance(header.time_span)
+    alone_limit = controls - row.spacing()
+    layout_at(alone_limit + range_width + flag_room)
+    assert header.range_label.text() == full_range
+    assert flag.text() == flag.LABEL
+    layout_at(alone_limit + time_width + flag_room)
+    assert header.range_label.text() == header.time_span
+    assert flag.text() == flag.LABEL
+    layout_at(alone_limit + time_width + short_room)
+    assert flag.text() == "SDR"
+    assert flag.accessibleName() == flag.LABEL
+    layout_at(1000)
+    assert flag.text() == flag.LABEL
+    assert header.range_label.text() == full_range
+
+    tag.picture = picture
+    tag.refresh()
+    both_limit = limit + flag_room
+    layout_at(both_limit)
+    assert not tag.show_size
+    assert flag.text() == flag.LABEL
+    assert header.range_label.text() == full_range
+    both_compact = both_limit - range_width + time_width
+    layout_at(both_compact)
+    assert header.range_label.text() == header.time_span
+    assert flag.text() == flag.LABEL
+    both_short = both_compact - flag_room + short_room
+    layout_at(both_short)
+    assert flag.text() == "SDR"
+    layout_at(both_short - header.arrow.sizeHint().width() - row.spacing() - 8)
+    assert tag.width() < tag.label_width(include_size=False)
+    assert tag.choice_label(STRETCHED) in tag.toolTip()
+    assert not tag.geometry().intersects(flag.geometry())
+    layout_at(both_compact)
+    assert flag.text() == flag.LABEL
+    assert tag.width() >= tag.label_width(include_size=False)
+    layout_at(both_limit)
+    assert header.range_label.text() == full_range
+    layout_at(1000)
+    assert tag.show_size
     assert not header.arrow.isHidden()
 
 

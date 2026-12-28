@@ -9,11 +9,13 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFileDialog,
     QFormLayout,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
+    QWidget,
 )
 
-from .browse_share import PictureTag
+from .browse_share import HdrFlag, PictureTag
 from .color import ColorPolicy
 from .config import title
 from .output import safe_stem
@@ -196,16 +198,27 @@ class ShareController:
             )
         mode.addItem(translate("share_controller", "Whole clip"), False)
         layout.addRow(translate("share_controller", "Share"), mode)
+        color_policy = ColorPolicy.from_settings(window.settings).for_source(clip["source_path"])
+        hdr = bool(window.media_info.get(clip["source_path"], {}).get("hdr"))
         picture_tag = PictureTag(window)
-        layout.addRow(translate("share_controller", "Picture"), picture_tag)
-        picture_label = layout.labelForField(picture_tag)
+        hdr_flag = HdrFlag()
+        picture_row = QWidget()
+        picture_layout = QHBoxLayout(picture_row)
+        picture_layout.setContentsMargins(0, 0, 0, 0)
+        picture_layout.addWidget(picture_tag)
+        picture_layout.addWidget(hdr_flag)
+        hdr_flag.set_summary(color_policy.summary if hdr else "")
+        picture_layout.addStretch()
+        layout.addRow(translate("share_controller", "Picture"), picture_row)
+        picture_label = layout.labelForField(picture_row)
         picture_label.setBuddy(picture_tag)
         picture_label.setMinimumHeight(picture_tag.minimumHeight())
-        layout.setRowVisible(picture_tag, False)
+        layout.setRowVisible(picture_row, hdr)
 
         def show_picture_row(available):
-            layout.setRowVisible(picture_tag, available)
-            if available and dialog.isVisible():
+            visible = available or hdr
+            layout.setRowVisible(picture_row, visible)
+            if visible and dialog.isVisible():
                 layout.activate()
                 dialog.resize(dialog.size().expandedTo(dialog.sizeHint()))
 
@@ -215,8 +228,7 @@ class ShareController:
                 translate("share_controller", "H.264 MP4 · All audio tracks mixed to stereo AAC")
             )
         )
-        color_policy = ColorPolicy.from_settings(window.settings).for_source(clip["source_path"])
-        if window.media_info.get(clip["source_path"], {}).get("hdr"):
+        if hdr:
             color_summary = QLabel(color_policy.summary)
             color_summary.setWordWrap(True)
             role(color_summary, "secondary")

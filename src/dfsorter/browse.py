@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .browse_share import PictureTag, ShareBarHeader, ShareBarSummary
+from .browse_share import HdrFlag, PictureTag, ShareBarHeader, ShareBarSummary
 from .color import ColorPolicy
 from .config import title
 from .deletion import delete_original, delete_reviewed, preview, recycle_original
@@ -259,6 +259,7 @@ class BrowsePage(QWidget):
         role(self.share_button, "primary")
         self.share_button.clicked.connect(self.share)
         self.picture_tag = PictureTag(window, compact=window.lite)
+        self.hdr_flag = HdrFlag()
         if window.lite:
             self.build_lite_share_panel(self.layout(), choose, info)
         else:
@@ -272,7 +273,7 @@ class BrowsePage(QWidget):
         panel_layout = QVBoxLayout(container)
         panel_layout.setContentsMargins(0, 0, 0, 0)
         panel_layout.setSpacing(0)
-        self.share_header = ShareBarHeader(self.share_button, self.picture_tag)
+        self.share_header = ShareBarHeader(self.share_button, self.picture_tag, self.hdr_flag)
         self.share_header.toggled.connect(lambda: self.set_share_expanded(not self.share_expanded))
         panel_layout.addWidget(self.share_header)
         self.share_body = QWidget()
@@ -318,8 +319,10 @@ class BrowsePage(QWidget):
         layout.addWidget(self.color_summary)
         footer = QHBoxLayout()
         role(info, "secondary")
+        self.encoding_summary = info
         footer.addWidget(info, 1)
         footer.addWidget(self.picture_tag, 0, Qt.AlignmentFlag.AlignVCenter)
+        footer.addWidget(self.hdr_flag, 0, Qt.AlignmentFlag.AlignVCenter)
         footer.addWidget(self.share_button)
         layout.addLayout(footer)
 
@@ -822,7 +825,11 @@ class BrowsePage(QWidget):
             return
         hdr = bool(self.clip and self.window.media_info.get(self.clip["source_path"], {}).get("hdr"))
         self.color_summary.setVisible(hdr)
-        self.color_summary.setText(ColorPolicy.from_settings(self.window.settings).for_source(self.clip["source_path"]).summary if hdr else "")
+        summary = ColorPolicy.from_settings(self.window.settings).for_source(self.clip["source_path"]).summary if hdr else ""
+        self.color_summary.setText(summary)
+        self.hdr_flag.set_summary(summary)
+        if not self.window.lite:
+            self.encoding_summary.setWordWrap(hdr)
         available = bool(self.clip and Path(self.clip["source_path"]).is_file())
         sharing = bool(self.clip and self.window.activities.active_share(self.clip["clip_id"]))
         completed = bool(

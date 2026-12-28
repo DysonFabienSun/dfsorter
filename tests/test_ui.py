@@ -3075,8 +3075,8 @@ def test_search_updates_live_and_invalid_query_preserves_results(window, applica
 
 @pytest.mark.parametrize("input_range", ["limited", "automatic"])
 @pytest.mark.parametrize("pane", ["Editing", "Export"])
-def test_generated_share_quality_is_frozen(window, tmp_path, monkeypatch, pane, input_range):
-    from dfsorter.browse_share import PictureTag
+def test_generated_share_quality_is_frozen(window, application, tmp_path, monkeypatch, pane, input_range):
+    from dfsorter.browse_share import HdrFlag, PictureTag
     from dfsorter.color import ColorPolicy
     from dfsorter.share_picture import STRETCHED, Picture, PictureRequest
 
@@ -3089,6 +3089,8 @@ def test_generated_share_quality_is_frozen(window, tmp_path, monkeypatch, pane, 
     window.current_panel = pane
     window.settings.update(share_quality="web_1080p", share_folder=str(tmp_path / "shares"))
     window.settings.update(hdr_input_range=input_range, hdr_sdr_mapping="bt2390")
+    hdr = pane == "Export"
+    window.media_info[clip["source_path"]] = {"hdr": hdr}
     work, calls = [], []
     monkeypatch.setattr(
         window.activities, "submit", lambda kind, title, function, **kwargs: work.append(function)
@@ -3098,21 +3100,45 @@ def test_generated_share_quality_is_frozen(window, tmp_path, monkeypatch, pane, 
     monkeypatch.setattr(window.picture_worker, "request", lambda *_: None)
     plain = Picture.from_video({"width": 1920, "height": 1080}, [])
     narrow = Picture.from_video({"width": 1440, "height": 1080}, [])
+    shown_windows = []
+
+    class WindowShowObserver(QObject):
+        def eventFilter(self, watched, event):
+            if event.type() == QEvent.Type.Show and isinstance(watched, QWidget) and watched.isWindow():
+                shown_windows.append(type(watched).__name__)
+            return False
 
     def confirm(dialog):
         tag = dialog.findChild(PictureTag)
-        assert not dialog.layout().isRowVisible(tag)
+        flag = dialog.findChild(HdrFlag)
+        row = tag.parentWidget()
+        assert flag.parentWidget() is row
+        assert dialog.layout().isRowVisible(row) == hdr
         window.picture_worker.ready.emit(tag.ticket, plain)
-        assert not dialog.layout().isRowVisible(tag)
+        assert dialog.layout().isRowVisible(row) == hdr
+        assert tag.isHidden()
+        assert flag.isHidden() == (not hdr)
+        if hdr:
+            assert flag.toolTip() == ColorPolicy(input_range, "bt2390").for_source(clip["source_path"]).summary
         tag.load(clip)
         window.picture_worker.ready.emit(tag.ticket, narrow)
-        assert dialog.layout().isRowVisible(tag)
+        assert dialog.layout().isRowVisible(row)
+        assert not tag.isHidden()
+        assert flag.isHidden() == (not hdr)
         tag.choose(STRETCHED)
         dialog.findChild(QLineEdit, "shareCustomFilename").setText("web clip")
+        dialog.show()
+        dialog.hide()
         return QDialog.DialogCode.Accepted
 
     monkeypatch.setattr(QDialog, "exec", confirm)
-    window.share()
+    observer = WindowShowObserver()
+    application.installEventFilter(observer)
+    try:
+        window.share()
+    finally:
+        application.removeEventFilter(observer)
+    assert shown_windows == ["QDialog"]
     assert len(work) == 1
     window.settings["share_quality"] = "native"
     window.settings.update(hdr_input_range="full", hdr_sdr_mapping="hable")

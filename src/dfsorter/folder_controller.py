@@ -609,8 +609,15 @@ class FolderController:
         window = self.window
         from .catalogue import normalized
 
+        browse = getattr(window, "browse", None)
+        source = browse.clip["source_path"] if browse is not None and browse.clip else None
+        refresh_share = False
         for item in found:
-            window.media_info[normalized(item["path"])] = item
+            path = normalized(item["path"])
+            window.media_info[path] = item
+            refresh_share |= path == source
+        if refresh_share:
+            browse.update_share()
 
     def refresh_folders(self, clips=None):
         window = self.window

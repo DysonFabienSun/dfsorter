@@ -42,12 +42,13 @@ class ShareHeaderLayout(TextBaselineLayout):
 class ShareBarHeader(QWidget):
     toggled = Signal()
 
-    def __init__(self, share_button, picture_tag):
+    def __init__(self, share_button, picture_tag, hdr_flag):
         super().__init__()
         self.setMinimumHeight(SIZES['lite_share_header'])
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.share_button = share_button
         self.picture_tag = picture_tag
+        self.hdr_flag = hdr_flag
         self.share_button.setCursor(Qt.CursorShape.ArrowCursor)
         row = ShareHeaderLayout(self)
         padding = SIZES["lite_heading_inset"]
@@ -62,6 +63,7 @@ class ShareBarHeader(QWidget):
         self.time_span = ""
         row.addWidget(self.range_label)
         row.addWidget(picture_tag, 0, Qt.AlignmentFlag.AlignVCenter)
+        row.addWidget(hdr_flag, 0, Qt.AlignmentFlag.AlignVCenter)
         self.arrow = QLabel("→")
         role(self.arrow, "muted")
         row.addWidget(self.arrow)
@@ -79,7 +81,7 @@ class ShareBarHeader(QWidget):
         row.align_to(
             self.heading,
             text=(self.range_label, self.arrow, self.summary),
-            controls=(self.heading_icon, self.picture_tag, self.share_button, self.chevron),
+            controls=(self.heading_icon, picture_tag, hdr_flag, self.share_button, self.chevron),
         )
 
     def set_range(self, label, time_span=""):
@@ -92,22 +94,33 @@ class ShareBarHeader(QWidget):
 
     def fit_row(self, width):
         tag = self.picture_tag
+        flag = self.hdr_flag
+        has_picture = not tag.isHidden()
+        has_hdr = not flag.isHidden()
         label = self.full_range
         arrow_visible = True
-        if not tag.isHidden():
+        if has_picture or has_hdr:
             row = self.layout()
             margins = row.contentsMargins()
             fixed = (self.heading_icon, self.heading, self.arrow, self.share_button, self.chevron)
-            room = width - margins.left() - margins.right() - 7 * row.spacing()
+            gaps = 6 + has_picture + has_hdr
+            room = width - margins.left() - margins.right() - gaps * row.spacing()
             room -= sum(widget.sizeHint().width() for widget in fixed)
             metrics = self.range_label.fontMetrics()
             full_room = room - metrics.horizontalAdvance(label)
-            show_size = full_room >= tag.label_width(include_size=True)
-            choice_width = tag.label_width(include_size=False)
-            if self.time_span and full_room < choice_width:
+            flag_width = flag.label_width(flag.LABEL) if has_hdr else 0
+            choice_width = tag.label_width(include_size=False) if has_picture else 0
+            if has_picture:
+                tag.set_size_visible(full_room >= tag.label_width(include_size=True) + flag_width)
+            if self.time_span and full_room < choice_width + flag_width:
                 label = self.time_span
-            tag.set_size_visible(show_size)
-            summary_room = room - metrics.horizontalAdvance(label) - tag.sizeHint().width()
+            summary_room = room - metrics.horizontalAdvance(label)
+            if has_hdr:
+                short = summary_room < choice_width + flag_width
+                flag.set_short(short)
+                summary_room -= flag.sizeHint().width()
+            if has_picture:
+                summary_room -= tag.sizeHint().width()
             folder, _, name, suffix = self.summary.visible_text(summary_room)
             arrow_visible = bool(folder.strip("…") or name.strip("…") or suffix)
         if self.range_label.text() != label:
@@ -250,10 +263,65 @@ class ShareBarSummary(QWidget):
             return True
         return super().event(event)
 
+CAPSULE_HEIGHT = 20
+CAPSULE_PADDING = 16
+
+
+def draw_capsule_text(widget, painter, label, left):
+    ratio = painter.device().devicePixelRatioF()
+    # Center the capitals and digits instead of the font's line box.
+    cap_height = QFontMetricsF(widget.font(), widget).capHeight()
+    baseline = round((widget.height() + cap_height) * ratio / 2) / ratio
+    painter.drawText(QPointF(left, baseline), label)
+
+
+class HdrFlag(QLabel):
+    LABEL = "HDR → SDR"
+
+    def __init__(self):
+        super().__init__(self.LABEL)
+        self.setFixedHeight(CAPSULE_HEIGHT)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.setAccessibleName(self.LABEL)
+        self.hide()
+
+    def set_summary(self, summary):
+        self.setToolTip(summary)
+        self.setAccessibleDescription(summary)
+        self.setVisible(bool(summary))
+
+    def set_short(self, short):
+        label = "SDR" if short else self.LABEL
+        if self.text() != label:
+            self.setText(label)
+
+    def label_width(self, label):
+        return self.fontMetrics().horizontalAdvance(label) + CAPSULE_PADDING
+
+    def sizeHint(self):
+        return QSize(self.label_width(self.text()), self.height())
+
+    def minimumSizeHint(self):
+        return self.sizeHint()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        color = QColor(widget_colors(self)["hdr_label"])
+        fill = QColor(color)
+        fill.setAlphaF(0.14)
+        painter.setPen(color)
+        painter.setBrush(fill)
+        radius = (self.height() - 1) / 2
+        painter.drawRoundedRect(self.rect().toRectF().adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
+        width = self.fontMetrics().horizontalAdvance(self.text())
+        draw_capsule_text(self, painter, self.text(), (self.width() - width) // 2)
+
+
 class PictureTag(QPushButton):
     CHEVRON_SIZE = 12
     CHEVRON_GAP = 6
-    CONTENT_PADDING = 16
+    CONTENT_PADDING = CAPSULE_PADDING
 
     availability_changed = Signal(bool)
 
@@ -268,7 +336,7 @@ class PictureTag(QPushButton):
         self.choice = ORIGINAL
         self.explicit_choice = False
         self.setObjectName("sharePictureTag")
-        self.setFixedHeight(20)
+        self.setFixedHeight(CAPSULE_HEIGHT)
         self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setAutoDefault(False)
@@ -385,10 +453,7 @@ class PictureTag(QPushButton):
         text_color = option.palette.color(group, QPalette.ColorRole.ButtonText)
         painter.setPen(text_color)
         ratio = painter.device().devicePixelRatioF()
-        # Center the capitals and digits instead of the font's line box.
-        cap_height = QFontMetricsF(self.font(), self).capHeight()
-        baseline = round((self.height() + cap_height) * ratio / 2) / ratio
-        painter.drawText(QPointF(start, baseline), label)
+        draw_capsule_text(self, painter, label, start)
 
         size = self.CHEVRON_SIZE
         disclosure = QRect(start + width + self.CHEVRON_GAP, (self.height() - size) // 2, size, size)
