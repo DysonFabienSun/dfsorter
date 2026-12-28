@@ -113,6 +113,10 @@ class Catalogue:
                     duration REAL, created TEXT, error TEXT, inspected_at REAL NOT NULL,
                     hdr INTEGER
                 );
+                CREATE TABLE IF NOT EXISTS picture_cache (
+                    path TEXT PRIMARY KEY, size INTEGER NOT NULL, mtime_ns INTEGER NOT NULL,
+                    rule_version INTEGER NOT NULL, result TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS export_jobs (
                     job_id TEXT PRIMARY KEY, manifest TEXT NOT NULL,
                     status TEXT NOT NULL, created_at TEXT NOT NULL
@@ -478,6 +482,20 @@ class Catalogue:
                 "(path,size,mtime_ns,duration,created,error,inspected_at,hdr) VALUES "
                 "(:path,:size,:mtime_ns,:duration,:created,:error,:inspected_at,:hdr)",
                 [{**entry, "hdr": entry.get("hdr")} for entry in entries],
+            )
+
+    def cached_picture(self, path, identity, rule_version):
+        rows = self.rows(
+            "SELECT result FROM picture_cache WHERE path=? AND size=? AND mtime_ns=? "
+            "AND rule_version=?", (str(path), *identity, rule_version),
+        )
+        return json.loads(rows[0]["result"]) if rows else None
+
+    def cache_picture(self, path, identity, rule_version, result):
+        with self.connection() as database:
+            database.execute(
+                "INSERT OR REPLACE INTO picture_cache (path,size,mtime_ns,rule_version,result) "
+                "VALUES (?,?,?,?,?)", (str(path), *identity, rule_version, json.dumps(result)),
             )
 
     @contextmanager

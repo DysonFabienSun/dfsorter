@@ -114,6 +114,7 @@ from .theme import (
     widget_colors,
 )
 from .thumbnails import ThumbnailCache
+from .picture_worker import PictureWorker
 from .tips import TipLibrary
 from .ui_menus import CheckMenu as CheckMenu
 from .ui_menus import FilterMenuButton as FilterMenuButton
@@ -342,6 +343,7 @@ class Window(QMainWindow):
         self.folder_size_pending = False
         self.clip_folder_names = self.catalogue.clip_folder_names()
         self.thumbnails = ThumbnailCache(self.root, self, settings=self.settings)
+        self.picture_worker = PictureWorker(self.catalogue, self)
         self.thumbnails.ready.connect(self.thumbnail_ready)
         self.thumbnail_timer = QTimer(self)
         self.thumbnail_timer.setSingleShot(True)
@@ -2354,6 +2356,7 @@ class Window(QMainWindow):
             self.save_settings()
             self.settings_dialog.reject()
         self.thumbnails.close()
+        self.picture_worker.close()
         self.preload_timer.stop()
         self.browse_time_timer.stop()
         self.library_time_timer.stop()

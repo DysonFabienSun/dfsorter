@@ -664,6 +664,18 @@ def stylesheet(colors=None, *, lite=False):
         QPushButton:hover, QToolButton:hover, QToolButton#configYamlButton:hover { background: %(surface_hover)s; }
         QPushButton:pressed, QToolButton:pressed, QToolButton#configYamlButton:pressed { background: %(surface_pressed)s; }
         QPushButton:checked, QToolButton:checked { background: %(accent_soft)s; border-color: %(accent_default)s; }
+        QPushButton#sharePictureTag {
+            min-height: 0; padding: 0 7px; border-radius: 10px;
+            background: %(surface_control)s; border: 1px solid %(border_default)s;
+        }
+        QPushButton#sharePictureTag:hover:enabled { background: %(surface_hover)s; }
+        QPushButton#sharePictureTag[pictureAdjusted="true"]:enabled {
+            background: %(accent_soft)s; border-color: %(accent_default)s;
+        }
+        QPushButton#sharePictureTag[pictureAdjusted="true"]:hover:enabled {
+            background: %(accent_soft_hover)s;
+        }
+        QPushButton#sharePictureTag:focus { border-color: %(focus)s; }
         QPushButton[autoCollection="true"] { border-color: %(accent_default)s; }
         QPushButton[role="primary"] { background: %(accent_default)s; color: %(text_inverse)s; border-color: %(accent_default)s; font-weight: 600; }
         QPushButton[role="primary"]:hover { background: %(accent_hover)s; border-color: %(accent_hover)s; }

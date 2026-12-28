@@ -653,7 +653,7 @@ Custom title   [spans output folder + picker + Share label + selector          ]
 Output folder  [expanding input                    ] [picker] Share [140 px   ]
                [10 px explicit gap before I/O summary]
 Range summary
-Encoding hint                                                        [Share]
+Encoding hint                                         [Picture tag] [Share]
 ```
 
 Diagram describes relationships, not character-width dimensions. In [BrowsePage](../src/dfsorter/browse.py), title action aligns top with wrapping title and uses 12 px row gap. Form uses shared `QGridLayout` columns, 6 px horizontal / 10 px vertical spacing. Custom title spans columns 1–4. The folder occupies expanding column 1, picker 2, Share label 3, selector 4. Share label has 12 px left inset. The title input right edge aligns with the selector right edge through the grid.
@@ -686,6 +686,8 @@ The Share top row targets 44 px. Align the integrated Share heading, range, arro
 in its tooltip. When space shrinks, preserve the last folder segment with a leading
 `…\` before eliding the filename. Elide that segment on the right if space is still
 tight. Preserve the full filename in its tooltip and keep Share and the chevron visible.
+The Share picture tag is a 20 px rounded button on the existing row. Place it after the range and before the arrow in Lite, immediately left of Share in Full Browse, and on a **Picture** row under **Share** in the Editing and Export dialog. Use the shared live palette, with a neutral fill and border for Original and accent-soft fill and accent outline for adjusted pictures. Center the visible capitals and digits within the tag. Show the choice, output dimensions, and a trailing 12 px chevron-down icon in the tag text color, with a 6 px gap. In Lite, shrink the folder and filename first, then hide the dimensions if needed and retain them in the tooltip. If the picture choice still needs more space, show only the selected time span and keep the full range label in the tooltip and accessible name. Hide the arrow when no folder or filename text fits alongside it. Restore the full range label and arrow as space allows. Keep the minimum window width and header height. The tag opens the same checkable menu with a click, Enter or Space, and does not toggle the Share panel. Hide it during inspection or when there is no available adjustment. Disable it while Share is active for the clip.
+
 Set the filename in 12 px JetBrains Mono with
 Consolas as a fallback. Mute the `.mp4` suffix and the **No title** placeholder.
 Align the filename and suffix to the same text baseline as the surrounding labels.

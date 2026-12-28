@@ -2981,7 +2981,13 @@ def test_home_and_session_cards_show_compact_time_without_rebuilding(
 def test_browse_temporary_range_and_share(window, application, tmp_path, monkeypatch):
     ids = add_clips(window, tmp_path, valid=True)
     window.catalogue.patch(ids[0], {"in_ms": 500, "out_ms": 1500})
-    before = catalogue_dump(window)
+    def catalog_without_picture_cache():
+        return [
+            row for row in catalogue_dump(window)
+            if not row.startswith('INSERT INTO "picture_cache"')
+        ]
+
+    before = catalog_without_picture_cache()
     window.panel("Browse")
     browse = window.browse
     assert wait_for(application, lambda: not browse.player.awaiting_frame)
@@ -3029,7 +3035,7 @@ def test_browse_temporary_range_and_share(window, application, tmp_path, monkeyp
     window.panel("Home")
     assert browse.clip is None
     assert not browse.custom_title.text()
-    assert catalogue_dump(window) == before
+    assert catalog_without_picture_cache() == before
     window.panel("Browse")
     assert wait_for(application, lambda: not browse.player.awaiting_frame)
     assert (browse.in_ms, browse.out_ms) == (500, 1500)
@@ -3070,7 +3076,9 @@ def test_search_updates_live_and_invalid_query_preserves_results(window, applica
 @pytest.mark.parametrize("input_range", ["limited", "automatic"])
 @pytest.mark.parametrize("pane", ["Editing", "Export"])
 def test_generated_share_quality_is_frozen(window, tmp_path, monkeypatch, pane, input_range):
+    from dfsorter.browse_share import PictureTag
     from dfsorter.color import ColorPolicy
+    from dfsorter.share_picture import STRETCHED, Picture, PictureRequest
 
     window.set_theme("dark")
     ids = add_clips(window, tmp_path)
@@ -3087,7 +3095,19 @@ def test_generated_share_quality_is_frozen(window, tmp_path, monkeypatch, pane, 
     )
     monkeypatch.setattr("dfsorter.ui.share_clip", lambda *args, **kwargs: calls.append(kwargs))
 
+    monkeypatch.setattr(window.picture_worker, "request", lambda *_: None)
+    plain = Picture.from_video({"width": 1920, "height": 1080}, [])
+    narrow = Picture.from_video({"width": 1440, "height": 1080}, [])
+
     def confirm(dialog):
+        tag = dialog.findChild(PictureTag)
+        assert not dialog.layout().isRowVisible(tag)
+        window.picture_worker.ready.emit(tag.ticket, plain)
+        assert not dialog.layout().isRowVisible(tag)
+        tag.load(clip)
+        window.picture_worker.ready.emit(tag.ticket, narrow)
+        assert dialog.layout().isRowVisible(tag)
+        tag.choose(STRETCHED)
         dialog.findChild(QLineEdit, "shareCustomFilename").setText("web clip")
         return QDialog.DialogCode.Accepted
 
@@ -3099,6 +3119,8 @@ def test_generated_share_quality_is_frozen(window, tmp_path, monkeypatch, pane, 
     work[0](lambda: False, lambda *args: None)
     assert calls[0]["quality"] == "web_1080p"
     assert calls[0]["color_policy"] == ColorPolicy(input_range, "bt2390").for_source(clip["source_path"])
+
+    assert calls[0]["picture_request"] == PictureRequest(STRETCHED, narrow)
 
 
 @pytest.mark.parametrize("input_range", ["limited", "automatic"])

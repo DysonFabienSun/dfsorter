@@ -9,6 +9,7 @@ from PySide6.QtCore import QCoreApplication
 
 from .app_paths import tool
 from .color import BT2390_ERROR, ColorPolicy, require_bt2390
+from .share_picture import ORIGINAL
 from .share_profiles import frame_rate, share_quality, web_profile
 
 translate = QCoreApplication.translate
@@ -83,6 +84,7 @@ def probe(path, cancelled=lambda: False):
 def encode_share(
     clip, destination, stem, selected_range, cancelled, progress, *,
     detailed_progress=None, quality="native", color_policy=None,
+    picture_request=None, catalogue=None,
 ):
     """Create a share; detailed progress uses -1 while output time is unknown."""
     executable = tool("ffmpeg")
@@ -97,6 +99,17 @@ def encode_share(
     audio = [stream for stream in info["streams"] if stream["codec_type"] == "audio"]
     if not videos:
         raise ValueError(translate("sharing", "Source has no video stream"))
+    picture = picture_request.picture if picture_request else None
+    choice = picture_request.choice if picture_request else ORIGINAL
+    if picture_request and choice is None:
+        from .picture_inspection import inspect_picture
+
+        picture = inspect_picture(
+            source, catalogue, cancelled, info=info,
+            expected_identity=(before.st_size, before.st_mtime_ns),
+        )
+        choice = picture.initial_choice(picture_request.remember_stretch) if picture else ORIGINAL
+    picture_size = picture.output_size(choice, quality) if choice != ORIGINAL else None
     hdr = videos[0].get("color_transfer") in {"smpte2084", "arib-std-b67"}
     color_policy = (color_policy or ColorPolicy()).for_source(source)
     if hdr and color_policy.mapping == "bt2390":
@@ -133,18 +146,24 @@ def encode_share(
             filters.append(
                 f"{inputs}amix=inputs={len(audio)}:duration=longest:dropout_transition=0:normalize=1,apad,atrim=start={audio_start}:end={audio_end},asetpts=PTS-STARTPTS[mixed]"
             )
-        reencode = bool(web) or selected_range or videos[0]["codec_name"] != "h264" or hdr
+        reencode = (
+            bool(web or picture_size) or selected_range or videos[0]["codec_name"] != "h264" or hdr
+        )
         if reencode:
             treatment = color_policy.sdr_filter() + "," if hdr else ""
             timestamps = "" if seeking else "setpts=PTS-STARTPTS,"
-            web_filters = ""
-            if web:
-                web_filters = f"scale={web.width}:{web.height}:flags=lanczos,setsar=1,"
-                if web.fps:
-                    web_filters += f"fps={web.fps},"
+            picture_filters = ""
+            if picture_size and picture.crop:
+                crop = picture.crop
+                picture_filters = f"crop={crop.width}:{crop.height}:{crop.x}:{crop.y},"
+            size = picture_size or ((web.width, web.height) if web else None)
+            if size:
+                picture_filters += f"scale={size[0]}:{size[1]}:flags=lanczos,setsar=1,"
+            if web and web.fps:
+                picture_filters += f"fps={web.fps},"
             filters.append(
                 f"[0:{videos[0]['index']}]{timestamps}trim=start={start}:end={end},"
-                f"setpts=PTS-STARTPTS,{treatment}{web_filters}format=yuv420p[video]"
+                f"setpts=PTS-STARTPTS,{treatment}{picture_filters}format=yuv420p[video]"
             )
         arguments = [
             executable,
@@ -255,8 +274,11 @@ def encode_share(
             or len(output_audio) != bool(audio)
         ):
             raise OSError(translate("sharing", "Share output failed codec/stream validation"))
+        output_size = output_video[0]["width"], output_video[0]["height"]
+        if picture_size and output_size != picture_size:
+            raise OSError(translate("sharing", "Share output failed codec/stream validation"))
         if web and (
-            (output_video[0]["width"], output_video[0]["height"]) != (web.width, web.height)
+            (not picture_size and output_size != (web.width, web.height))
             or output_video[0].get("pix_fmt") != "yuv420p"
             or output_video[0].get("profile") != "High"
             or frame_rate(output_video[0]) > 60

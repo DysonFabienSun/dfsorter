@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
 )
 
+from .browse_share import PictureTag
 from .color import ColorPolicy
 from .config import title
 from .output import safe_stem
@@ -195,6 +196,20 @@ class ShareController:
             )
         mode.addItem(translate("share_controller", "Whole clip"), False)
         layout.addRow(translate("share_controller", "Share"), mode)
+        picture_tag = PictureTag(window)
+        layout.addRow(translate("share_controller", "Picture"), picture_tag)
+        picture_label = layout.labelForField(picture_tag)
+        picture_label.setBuddy(picture_tag)
+        picture_label.setMinimumHeight(picture_tag.minimumHeight())
+        layout.setRowVisible(picture_tag, False)
+
+        def show_picture_row(available):
+            layout.setRowVisible(picture_tag, available)
+            if available and dialog.isVisible():
+                layout.activate()
+                dialog.resize(dialog.size().expandedTo(dialog.sizeHint()))
+
+        picture_tag.availability_changed.connect(show_picture_row)
         layout.addRow(
             QLabel(
                 translate("share_controller", "H.264 MP4 · All audio tracks mixed to stereo AAC")
@@ -282,7 +297,12 @@ class ShareController:
         prefix.toggled.connect(update_choices)
         custom.textChanged.connect(update_choices)
         update_choices()
-        if dialog.exec() != QDialog.DialogCode.Accepted:
+        picture_tag.load(clip)
+        result = dialog.exec()
+        picture_request = picture_tag.request()
+        picture_tag.load(None)
+        dialog.deleteLater()
+        if result != QDialog.DialogCode.Accepted:
             return
         folder = destination.text().strip()
         if not folder:
@@ -317,6 +337,7 @@ class ShareController:
                 detailed_progress=progress,
                 quality=quality,
                 color_policy=color_policy,
+                picture_request=picture_request, catalogue=window.catalogue,
             ),
             clip_id=clip["clip_id"], subtitle=f"{safe_stem(stem)}.mp4",
             destination=folder,

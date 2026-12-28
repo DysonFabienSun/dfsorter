@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .browse_share import ShareBarHeader, ShareBarSummary
+from .browse_share import PictureTag, ShareBarHeader, ShareBarSummary
 from .color import ColorPolicy
 from .config import title
 from .deletion import delete_original, delete_reviewed, preview, recycle_original
@@ -258,6 +258,7 @@ class BrowsePage(QWidget):
         self.share_button = QPushButton(translate("browse", "Share"))
         role(self.share_button, "primary")
         self.share_button.clicked.connect(self.share)
+        self.picture_tag = PictureTag(window, compact=window.lite)
         if window.lite:
             self.build_lite_share_panel(self.layout(), choose, info)
         else:
@@ -271,7 +272,7 @@ class BrowsePage(QWidget):
         panel_layout = QVBoxLayout(container)
         panel_layout.setContentsMargins(0, 0, 0, 0)
         panel_layout.setSpacing(0)
-        self.share_header = ShareBarHeader(self.share_button)
+        self.share_header = ShareBarHeader(self.share_button, self.picture_tag)
         self.share_header.toggled.connect(lambda: self.set_share_expanded(not self.share_expanded))
         panel_layout.addWidget(self.share_header)
         self.share_body = QWidget()
@@ -318,6 +319,7 @@ class BrowsePage(QWidget):
         footer = QHBoxLayout()
         role(info, "secondary")
         footer.addWidget(info, 1)
+        footer.addWidget(self.picture_tag, 0, Qt.AlignmentFlag.AlignVCenter)
         footer.addWidget(self.share_button)
         layout.addLayout(footer)
 
@@ -566,12 +568,17 @@ class BrowsePage(QWidget):
             == self.window.clip_load_key(self.player.loaded_clip)
         )
         if clip and self.clip and clip["clip_id"] == self.clip["clip_id"] and same_source:
+            self.picture_tag.update_game(clip["game"])
             if self.window.lite:
                 self.clip = deepcopy(clip)
+                self.render_title()
+            elif clip["game"] != self.clip["game"]:
+                self.clip["game"] = clip["game"]
                 self.render_title()
             return
         clip_changed = (clip and clip["clip_id"]) != (self.clip and self.clip["clip_id"])
         self.clip = deepcopy(clip)
+        self.picture_tag.load(clip)
         self.window.queue_work_glass()
         self.in_ms = clip["in_ms"] if clip else None
         self.out_ms = clip["out_ms"] if clip else None
@@ -748,6 +755,7 @@ class BrowsePage(QWidget):
     def leave(self, target=None):
         self.set_fullscreen(False)
         self.clip = None
+        self.picture_tag.load(None)
         self.in_ms = self.out_ms = None
         if self.window.lite:
             self.reset_share_name()
@@ -821,11 +829,14 @@ class BrowsePage(QWidget):
             self.clip and self.window.share_completed
             and self.window.share_context == ("Browse", self.clip["clip_id"])
         )
+        if hasattr(self, "picture_tag"):
+            self.picture_tag.setEnabled(available and not sharing)
         if not self.window.lite:
             self.delete_button.setEnabled(available)
         name = self.effective_share_name()
         if self.window.lite:
             range_label = translate("browse", "Whole clip")
+            time_span = ""
             if self.mode.currentData() and self.valid_range():
                 start, end = (
                     f"{ms // 60000:02d}:{ms // 1000 % 60:02d}" for ms in (self.in_ms, self.out_ms)
@@ -833,7 +844,8 @@ class BrowsePage(QWidget):
                 range_label = translate("browse", "Selected range · {start}–{end}").format(
                     start=start, end=end
                 )
-            self.share_header.range_label.setText(range_label)
+                time_span = f"{start}–{end}"
+            self.share_header.set_range(range_label, time_span)
             self.share_header.summary.set_summary(self.destination.text().strip(), name)
             self.share_name_label.set_summary("", name)
             self.share_reset_button.setVisible(bool(self.share_override))
@@ -972,6 +984,7 @@ class BrowsePage(QWidget):
         quality = share_quality(self.window.settings.get("share_quality", "native"))
         color_policy = ColorPolicy.from_settings(self.window.settings).for_source(clip["source_path"])
         folders = self.window.catalogue.folders()
+        picture_request = self.picture_tag.request()
         self.window.settings["share_folder"] = destination
         self.window.save_settings()
         self.window.activities.submit(
@@ -985,6 +998,7 @@ class BrowsePage(QWidget):
                 detailed_progress=progress,
                 quality=quality,
                 color_policy=color_policy,
+                picture_request=picture_request, catalogue=self.window.catalogue,
             ),
             clip_id=clip["clip_id"],
             subtitle=f"{safe_stem(custom)}.mp4",

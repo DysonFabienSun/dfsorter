@@ -1,5 +1,6 @@
 import ctypes
 import html
+import re
 import sys
 from collections import OrderedDict
 from functools import lru_cache
@@ -946,8 +947,13 @@ class LazySvgIconEngine(QIconEngine):
 
 
 @lru_cache(maxsize=128)
-def icon(name, color=None, fill=False, size=24, y_offset=0, right_padding=0, dpr=None, *, palette=None):
+def icon(
+    name, color=None, fill=False, size=24, y_offset=0, right_padding=0, dpr=None, *,
+    palette=None, tint_stroke=False,
+):
     source = (ICONS / f"{name}.svg").read_bytes()
+    if tint_stroke:
+        source = re.sub(rb'stroke="#[0-9A-Fa-f]{6}"', b'stroke="currentColor"', source)
     secondary, primary, accent, hover, disabled = palette or tuple(COLORS[role] for role in (
         "text_secondary", "text_primary", "accent_default", "accent_hover", "text_disabled",
     ))

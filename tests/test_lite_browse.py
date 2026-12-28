@@ -725,3 +725,175 @@ def test_folder_game_free_text_without_profiles_or_in_full(browse, monkeypatch, 
     dialog.name.setText("Custom game")
     assert dialog.create.isEnabled()
     assert dialog.candidate()["name"] == "Custom game"
+
+
+def test_share_picture_memory_and_late_result(browse, monkeypatch, application):
+    from dfsorter.share_picture import NO_BARS, ORIGINAL, STRETCHED, Crop, Picture
+
+    page = browse.browse
+    tag = page.picture_tag
+    worker = browse.picture_worker
+    monkeypatch.setattr(worker, "request", lambda *_: None)
+    source = page.clip.copy()
+    barred = Picture.from_video(
+        {"width": 1920, "height": 1080}, [Crop(1440, 1080, 240, 0)] * 5,
+    )
+    narrow = Picture.from_video({"width": 1440, "height": 1080}, [])
+    tag.load(source)
+    assert tag.isHidden()
+    worker.ready.emit(tag.ticket, narrow)
+    assert tag.choice == ORIGINAL and "1440×1080" in tag.text()
+    assert tag.isVisible()
+
+    QTest.mouseClick(tag, Qt.MouseButton.LeftButton)
+    menu = application.activePopupWidget()
+    assert menu is not None
+    assert [item.isChecked() for item in menu.actions()] == [True, False]
+    menu.actions()[1].trigger()
+    menu.close()
+    assert not page.share_expanded
+    assert tag.choice == STRETCHED and "1920×1080" in tag.text()
+    assert browse.settings["share_stretch_games"] == ["VALORANT"]
+
+    tag.load(source)
+    stale = tag.ticket
+    tag.load(dict(source, game="Other"))
+    worker.ready.emit(stale, barred)
+    assert tag.isHidden()
+    worker.ready.emit(tag.ticket, barred)
+    assert tag.choice == NO_BARS
+
+    tag.load(source)
+    worker.ready.emit(tag.ticket, barred)
+    assert tag.choice == STRETCHED
+    tag.choose(ORIGINAL)
+    assert browse.settings["share_stretch_games"] == []
+    tag.load(source)
+    worker.ready.emit(tag.ticket, barred)
+    assert tag.choice == NO_BARS
+
+
+def test_share_picture_submission_before_result(browse, monkeypatch, tmp_path):
+    from dfsorter.share_picture import ORIGINAL, STRETCHED, Picture, PictureRequest
+
+    page = browse.browse
+    tag = page.picture_tag
+    monkeypatch.setattr(browse.picture_worker, "request", lambda *_: None)
+    tag.load(page.clip)
+    browse.settings["share_stretch_games"] = ["VALORANT"]
+    page.share_override = "pending"
+    page.destination.setText(str(tmp_path))
+    jobs = []
+    encoded = []
+    monkeypatch.setattr(browse.activities, "submit", lambda *args, **kwargs: jobs.append(args[2]))
+    monkeypatch.setattr("dfsorter.browse.share_clip", lambda *args, **kwargs: encoded.append(kwargs))
+    page.share()
+    narrow = Picture.from_video({"width": 1440, "height": 1080}, [])
+    browse.picture_worker.ready.emit(tag.ticket, narrow)
+    assert tag.choice == STRETCHED
+    tag.choose(ORIGINAL)
+    jobs[0](lambda: False, lambda *_: None)
+    assert encoded[0]["picture_request"] == PictureRequest(remember_stretch=True)
+
+
+def test_share_picture_range_compacts_only_as_needed(browse, monkeypatch):
+    from dfsorter.share_picture import STRETCHED, Picture
+
+    page = browse.browse
+    header = page.share_header
+    tag = page.picture_tag
+    monkeypatch.setattr(page.player.media, "duration", lambda: 2000)
+    page.in_ms, page.out_ms = 200, 1800
+    page.refresh_range(default=True)
+    header.summary.set_summary("Recordings/Long folder name/Shares", "a longer filename")
+    full_range = "Selected range · 00:00–00:01"
+    assert header.range_label.text() == full_range
+
+    def layout_at(width):
+        header.setFixedWidth(width)
+        header.layout().activate()
+
+    picture = Picture.from_video({"width": 1440, "height": 1080}, [])
+    tag.picture = picture
+    tag.choice = STRETCHED
+    tag.refresh()
+    layout_at(1000)
+    assert tag.show_size
+    assert not header.arrow.isHidden()
+    assert header.range_label.text() == full_range
+
+    # Test a width with room for the choice but no dimensions or folder/filename.
+    row = header.layout()
+    margins = row.contentsMargins()
+    fixed = (header.heading_icon, header.heading, header.arrow, header.share_button, header.chevron)
+    controls = sum(widget.sizeHint().width() for widget in fixed)
+    controls += margins.left() + margins.right() + 7 * row.spacing()
+    limit = controls + header.range_label.sizeHint().width() + tag.label_width(include_size=False)
+    layout_at(limit)
+    assert not tag.show_size
+    assert header.range_label.text() == full_range
+    assert header.arrow.isHidden()
+    assert header.summary.isHidden()
+    assert tag.width() >= tag.label_width(include_size=False)
+
+    # An even tighter width leaves room for the choice after compacting the range.
+    narrow = limit - 55
+    layout_at(narrow)
+    assert not tag.show_size
+    assert header.range_label.text() == "00:00–00:01"
+    assert header.range_label.accessibleName() == full_range
+    assert header.range_label.toolTip() == full_range
+    assert tag.width() >= tag.label_width(include_size=False)
+
+    layout_at(limit)
+    assert header.range_label.text() == full_range
+    assert not tag.show_size
+    layout_at(1000)
+    assert tag.show_size
+    assert not header.arrow.isHidden()
+    assert not header.range_label.toolTip()
+    assert not header.summary.isHidden()
+
+    tag.picture = None
+    tag.refresh()
+    layout_at(narrow)
+    assert header.range_label.text() == full_range
+    assert not header.arrow.isHidden()
+
+
+@pytest.mark.parametrize("browse", ["lite", "full"], indirect=True)
+def test_share_picture_same_clip_updates_game(browse, monkeypatch):
+    from dfsorter.share_picture import ORIGINAL, STRETCHED, Picture, PictureRequest
+
+    page = browse.browse
+    tag = page.picture_tag
+    clip = {**page.clip, "game": "VALORANT"}
+    reassigned = {**clip, "game": "Apex Legends"}
+    monkeypatch.setattr(page.player, "loaded_clip", clip)
+    monkeypatch.setattr(
+        browse.picture_worker, "request", lambda *_: pytest.fail("Clip was inspected again")
+    )
+    browse.settings["share_stretch_games"] = ["Apex Legends"]
+    pending = object()
+    tag.ticket = pending
+    page.load(reassigned)
+    assert tag.ticket is pending
+    assert tag.game == page.clip["game"] == "Apex Legends"
+    assert tag.request() == PictureRequest(remember_stretch=True)
+
+    picture = Picture.from_video({"width": 1440, "height": 1080}, [])
+    browse.picture_worker.ready.emit(pending, picture)
+    assert tag.choice == STRETCHED
+    page.load(clip)
+    assert tag.choice == ORIGINAL
+    assert browse.settings["share_stretch_games"] == ["Apex Legends"]
+
+    tag.choose(ORIGINAL)
+    page.load(reassigned)
+    assert tag.choice == ORIGINAL
+    assert tag.picture is picture
+    assert browse.settings["share_stretch_games"] == ["Apex Legends"]
+    tag.choose(ORIGINAL)
+    assert browse.settings["share_stretch_games"] == []
+    tag.choose(STRETCHED)
+    assert browse.settings["share_stretch_games"] == ["Apex Legends"]

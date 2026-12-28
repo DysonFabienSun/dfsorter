@@ -811,6 +811,22 @@ Bypasses the Recycle Bin and cannot be undone. Catalog records and references fr
         <source>No title</source>
         <translation>无标题</translation>
     </message>
+    <message>
+        <source>Original</source>
+        <translation>原始画面</translation>
+    </message>
+    <message>
+        <source>No black bars</source>
+        <translation>去除黑边</translation>
+    </message>
+    <message>
+        <source>Stretched to 16:9</source>
+        <translation>拉伸至 16:9</translation>
+    </message>
+    <message>
+        <source>Picture of the shared clip: {choice} · {size}</source>
+        <translation>分享画面: {choice} · {size}</translation>
+    </message>
 </context>
 <context>
     <name>catalogue</name>
@@ -6214,6 +6230,10 @@ BT.2390 将 HDR 映射为 SDR，用于缩略图、分享以及在 SDR 显示器�
         <location filename="../src/dfsorter/share_controller.py" line="305"/>
         <source>Unassigned</source>
         <translation>未分类</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>画面</translation>
     </message>
 </context>
 <context>

@@ -35,29 +35,38 @@ class WebProfile:
     peak: int
 
 
-def web_profile(video):
-    width, height = Fraction(video["width"]), Fraction(video["height"])
-    native_width, native_height = width, height
+def video_geometry(video):
+    width, height = int(video["width"]), int(video["height"])
     try:
         aspect = Fraction(video.get("sample_aspect_ratio", "1:1").replace(":", "/"))
-        if aspect > 0:
-            width *= aspect
-    except (ValueError, ZeroDivisionError):
-        pass
-    # FFmpeg autorotates before filtering; calculate the post-rotation display size.
+        if aspect <= 0:
+            aspect = Fraction(1)
+    except (AttributeError, ValueError, ZeroDivisionError):
+        aspect = Fraction(1)
+    # FFmpeg autorotates before filtering; quarter turns invert the sample ratio.
     rotation = next(
         (item["rotation"] for item in video.get("side_data_list", []) if "rotation" in item), 0
     )
     if abs(float(rotation)) % 180 == 90:
-        width, height = height, width
-        native_width, native_height = native_height, native_width
+        return height, width, Fraction(1), aspect
+    return width, height, aspect, Fraction(1)
+
+
+def fit_web_size(width, height, native_width, native_height):
+    width, height = Fraction(width), Fraction(height)
     limit_width, limit_height = (1920, 1080) if width >= height else (1080, 1920)
     factor = min(
         Fraction(1), native_width / width, native_height / height,
         limit_width / width, limit_height / height,
     )
-    output_width = max(2, int(width * factor) // 2 * 2)
-    output_height = max(2, int(height * factor) // 2 * 2)
+    return max(2, int(width * factor) // 2 * 2), max(2, int(height * factor) // 2 * 2)
+
+
+def web_profile(video):
+    width, height, x_scale, y_scale = video_geometry(video)
+    output_width, output_height = fit_web_size(
+        width * x_scale, height * y_scale, width, height,
+    )
     rate = frame_rate(video)
     fps = None
     if rate > 60:

@@ -20,7 +20,7 @@ Functionalities:
 - Live tracking of common recording folders (NVIDIA ShadowPlay, Medal, OBS, etc.), including automatic discovery of NVIDIA App recordings and Medal clips.
 - Interactive gallery of all tracked clips with hardware-accelerated video engine support.
 - Robust, editor-friendly clip triage system with ground-up-customizable tags and remarks.
-- Share whole clips or selected ranges as MP4 files with mixed audio tracks.
+- Share whole clips or selected ranges as MP4 files with mixed audio tracks. Share removes detected black bars by default. The picture tag can keep the original or stretch narrower landscape pictures to 16:9, with stretch remembered per game.
 - In Lite, batch export a capture folder's original files, filtered by game and date and time, without reviewing them first.
 - Assemble projects and export complete original files with configurable filenames and folder organization.
 - In Full, hand changes to game fields, values and aliases to a coding agent such as Codex or Claude Code with **Edit with agent (external)**.

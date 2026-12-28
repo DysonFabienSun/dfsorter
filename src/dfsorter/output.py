@@ -515,6 +515,8 @@ def share_clip(
     detailed_progress=None,
     quality="native",
     color_policy=None,
+    picture_request=None,
+    catalogue=None,
 ):
     from .sharing import encode_share
 
@@ -527,6 +529,8 @@ def share_clip(
         options["quality"] = quality
     if color_policy is not None:
         options["color_policy"] = color_policy
+    if picture_request is not None:
+        options.update(picture_request=picture_request, catalogue=catalogue)
     return encode_share(
         clip, destination, safe_stem(stem), selected_range, cancelled, progress, **options
     )

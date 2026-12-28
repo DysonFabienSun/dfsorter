@@ -462,6 +462,7 @@ class SettingsDialog(QDialog):
     def save_share_preference(self):
         self.window.settings["share_quality"] = self.share_quality.currentData()
         self.window.save_settings()
+        self.window.browse.picture_tag.refresh()
 
     def save_video_preferences(self):
         self.window.settings["hdr_input_range"] = self.hdr_input_range.currentData()
