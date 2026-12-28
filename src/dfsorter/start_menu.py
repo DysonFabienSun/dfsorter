@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import logging
 import os
 import uuid
 from ctypes import wintypes
@@ -51,7 +52,8 @@ _CLSID_SHELLLINK = _GUID.from_buffer_copy(UUID("00021401-0000-0000-C000-00000000
 _IID_ISHELLLINKW = _GUID.from_buffer_copy(UUID("000214F9-0000-0000-C000-000000000046").bytes_le)
 _IID_IPERSISTFILE = _GUID.from_buffer_copy(UUID("0000010B-0000-0000-C000-000000000046").bytes_le)
 _IID_IPROPERTY_STORE = _GUID.from_buffer_copy(UUID("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99").bytes_le)
-_PROGRAMS_FOLDER = _GUID.from_buffer_copy(UUID("625B53C3-AB48-4EC1-BA1F-A1EF4146FC19").bytes_le)
+_START_MENU_FOLDER = _GUID.from_buffer_copy(UUID("625B53C3-AB48-4EC1-BA1F-A1EF4146FC19").bytes_le)
+_PROGRAMS_FOLDER = _GUID.from_buffer_copy(UUID("A77F5D77-2E2B-44C3-A6A2-ABA601054A51").bytes_le)
 _APPUSERMODEL_ID_KEY = _GUID.from_buffer_copy(UUID("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3").bytes_le)
 
 
@@ -79,17 +81,26 @@ def _initialize_com():
     return ole32, result in (_COM_OK, _COM_S_FALSE)
 
 
-def shortcut_path() -> Path:
+def _shortcut_in(folder) -> Path:
     if os.name != "nt":
         raise OSError("Start menu shortcuts require Windows")
     shell32 = ctypes.WinDLL("shell32", use_last_error=True)
     output = ctypes.c_wchar_p()
     _check(
-        shell32.SHGetKnownFolderPath(ctypes.byref(_PROGRAMS_FOLDER), 0, None, ctypes.byref(output))
+        shell32.SHGetKnownFolderPath(ctypes.byref(folder), 0, None, ctypes.byref(output))
     )
     path = Path(output.value) / "DFSuite" / "DFSorter.lnk"
     ctypes.WinDLL("ole32").CoTaskMemFree(output)
     return path
+
+
+def shortcut_path() -> Path:
+    return _shortcut_in(_PROGRAMS_FOLDER)
+
+
+def misplaced_shortcut_path() -> Path:
+    """Where v2.0.1 to v2.1.0 wrote the shortcut: beside Programs, not inside it."""
+    return _shortcut_in(_START_MENU_FOLDER)
 
 
 def _create_shell_link():
@@ -215,3 +226,19 @@ def write_shortcut(path: Path, target: Path, working_directory: Path, icon: Path
         _release(link)
         if should_uninitialize:
             ole32.CoUninitialize()
+
+
+def remove_misplaced_shortcut(target: Path):
+    """Remove the shortcut left by v2.0.1 to v2.1.0 when it opens this copy."""
+    try:
+        path = misplaced_shortcut_path()
+        existing = read_target(path)
+        if existing is None or os.path.normcase(existing.resolve()) != os.path.normcase(
+            Path(target).resolve()
+        ):
+            return
+        path.unlink()
+        if not any(path.parent.iterdir()):
+            path.parent.rmdir()
+    except OSError:
+        logging.warning("Could not remove the misplaced Start menu shortcut", exc_info=True)

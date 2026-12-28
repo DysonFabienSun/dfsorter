@@ -959,6 +959,7 @@ class Window(QMainWindow):
                 path, target, app_paths.ROOT,
                 app_paths.resource_path("resources/mascot/dfsorter.ico"), "DFSorter.Desktop",
             )
+            start_menu.remove_misplaced_shortcut(target)
         except OSError as error:
             message = translate("ui", "Could not create the Start menu shortcut.\n\n{error}")
             QMessageBox.warning(self, title, message.format(error=error))

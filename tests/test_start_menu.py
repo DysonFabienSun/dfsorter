@@ -54,6 +54,49 @@ def test_shortcut_roundtrip_and_app_id(tmp_path):
     assert start_menu.read_app_user_model_id(path) == "DFSorter.Desktop"
 
 
+def test_shortcut_path_is_inside_the_programs_folder():
+    shell = ctypes.WinDLL("shell32")
+    folder = ctypes.create_unicode_buffer(260)
+    assert shell.SHGetFolderPathW(None, 0x0002, None, 0, folder) == 0  # CSIDL_PROGRAMS
+    assert start_menu.shortcut_path() == Path(folder.value) / "DFSuite/DFSorter.lnk"
+    assert start_menu.misplaced_shortcut_path() == (
+        Path(folder.value).parent / "DFSuite/DFSorter.lnk"
+    )
+
+
+@pytest.mark.parametrize("case", ["own", "own-with-neighbor", "other-copy", "missing"])
+def test_remove_misplaced_shortcut_only_for_this_copy(tmp_path, monkeypatch, case):
+    path = tmp_path / "Start Menu/DFSuite/DFSorter.lnk"
+    target = tmp_path / "DFSorter.exe"
+    other = tmp_path / "other.exe"
+    target.touch()
+    other.touch()
+    monkeypatch.setattr(start_menu, "misplaced_shortcut_path", lambda: path)
+    if case != "missing":
+        start_menu.write_shortcut(
+            path, other if case == "other-copy" else target, tmp_path,
+            tmp_path / "icon.ico", "DFSorter.Desktop",
+        )
+    neighbor = path.with_name("DFReel.lnk")
+    if case == "own-with-neighbor":
+        neighbor.touch()
+    start_menu.remove_misplaced_shortcut(target)
+    assert path.exists() == (case == "other-copy")
+    assert neighbor.exists() == (case == "own-with-neighbor")
+    assert path.parent.exists() == (case in {"own-with-neighbor", "other-copy"})
+
+
+def test_failed_removal_of_misplaced_shortcut_is_not_an_error(tmp_path, monkeypatch):
+    path = tmp_path / "DFSuite/DFSorter.lnk"
+    target = tmp_path / "DFSorter.exe"
+    target.touch()
+    start_menu.write_shortcut(path, target, tmp_path, tmp_path / "icon.ico", "DFSorter.Desktop")
+    monkeypatch.setattr(start_menu, "misplaced_shortcut_path", lambda: path)
+    monkeypatch.setattr(Path, "unlink", Mock(side_effect=PermissionError("Access denied")))
+    start_menu.remove_misplaced_shortcut(target)
+    assert path.exists()
+
+
 def test_overwrite(tmp_path):
     path = tmp_path / "DFSorter.lnk"
     first = tmp_path / "a.exe"
@@ -111,6 +154,7 @@ def shortcut_mocks(shortcut_window, tmp_path, monkeypatch):
     monkeypatch.setattr(start_menu, "shortcut_path", Mock(return_value=shortcut))
     monkeypatch.setattr(start_menu, "read_target", Mock(return_value=None))
     monkeypatch.setattr(start_menu, "write_shortcut", Mock())
+    monkeypatch.setattr(start_menu, "remove_misplaced_shortcut", Mock())
     monkeypatch.setattr(shortcut_window, "confirm", Mock())
     monkeypatch.setattr(QMessageBox, "information", Mock())
     monkeypatch.setattr(QMessageBox, "warning", Mock())
@@ -157,6 +201,7 @@ def test_action_creates_or_repairs_shortcut(shortcut_window, shortcut_mocks, sam
         "Create Start menu shortcut",
         "Start menu shortcut created: DFSuite › DFSorter.",
     )
+    start_menu.remove_misplaced_shortcut.assert_called_once_with(target.resolve())
 
 
 @pytest.mark.parametrize("replace", [False, True], ids=["no", "yes"])
@@ -181,6 +226,7 @@ def test_action_confirms_replacing_other_shortcut(shortcut_window, shortcut_mock
         QMessageBox.information.assert_called_once()
     else:
         start_menu.write_shortcut.assert_not_called()
+        start_menu.remove_misplaced_shortcut.assert_not_called()
         QMessageBox.information.assert_not_called()
 
 
