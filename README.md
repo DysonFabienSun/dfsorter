@@ -2,7 +2,7 @@
 
 # DFSorter
 
-English | [简体中文](README.zh-CN.md)
+English | [简体中文](README.zh-CN.md) · [Website](https://dysonfabiensun.github.io/dfsorter/?lang=en)
 
 DFSorter is a portable Windows app for browsing gameplay recordings and triaging clips for montage editing. It tracks ShadowPlay, Medal, OBS, and other capture folders as new clips arrive, with searchable playback, mixed audio tracks, and sharing of whole clips or selected ranges. DFSorter catalogs original recordings by reference rather than duplicating them; Share and Export create output files only when requested.
 

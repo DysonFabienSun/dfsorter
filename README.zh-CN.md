@@ -2,7 +2,7 @@
 
 # DFSorter
 
-[English](README.md) | 简体中文
+[English](README.md) | 简体中文 · [官网](https://dysonfabiensun.github.io/dfsorter/?lang=zh)
 
 DFSorter 是一款便携式 Windows 应用，用于浏览游戏录像，并为集锦剪辑整理片段。它会跟踪 ShadowPlay、Medal、OBS 等录制文件夹，新片段出现时自动收录，支持搜索播放、混合音轨，以及分享整个片段或所选范围。DFSorter 只记录原始录像的位置，不会复制文件；分享和导出只在需要时生成输出文件。
 
